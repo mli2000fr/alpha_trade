@@ -9735,3 +9735,76 @@ Les SL de première séance représentent 10,96 % des achats pour le témoin, 10
 Validation supplémentaire **PASS** : frais/PnL/capital/DD réconciliés, fenêtres J+1/J+2 et plafonds respectés, sorties horizon à open11, absence d’achat d’un signal exclu, régime admissible et budget vol20 raccordé aux deux chemins d’entrée. Les trois résultats sont importés dans l’historique IHM.
 
 Voir [protocole détaillé](q051_ceiling_overlays_20261128_protocol.md).
+
+<!-- Q051_WINDOW60_20261129 -->
+
+# Q051 TOP10 — fenêtres de 61 séances
+
+2021–1 octobre 2026 ; 4 000 USD continus. Même Oracle classique ; score LONG>0,50 / AUC calibration≥0,50, SL5/open11, sans TP/trailing, plafond1x, sans B4/vol20/régime.
+Deux nouveaux entraînements : LONG par titre sur 61×29 valeurs (24 indicateurs+OHLCV), puis tête commune anti-SL sur 61×49 valeurs (44 indicateurs+OHLCV). Fit/calibration annuels causaux ; les mêmes constructeurs de fenêtres servent en prédiction.
+
+| Cas | Capital final $ | Rendement | DD max | Gagnants | Trades |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Q051 témoin TOP10 — 24 variables | 15237.79 | +280.94 % | -40.45 % | 35.62 % | 1471 |
+| Q051 TOP10 — LONG fenêtre J-60..J | 14365.65 | +259.14 % | -37.32 % | 35.54 % | 1421 |
+| Q051 TOP10 — LONG et anti-SL fenêtre J-60..J | 5426.19 | +35.65 % | -30.55 % | 34.85 % | 1366 |
+
+Sources/poids/fenêtres : protocol.json, jobs/*/models.json, heads/*/models.json. Prix historiques supplémentaires figés en lecture seule ; aucun remplacement de prix ou couverture dans les fenêtres du témoin. Période déjà étudiée, aucune nouvelle validation indépendante et aucune certification PIT/live. Aucun changement de production.
+
+<!-- Q051_WINDOW60_20261129_POSTFLIGHT -->
+
+Interprétation : la fenêtre J-60..J seule réduit le DD maximal de 3,13 points, mais le rendement cumulé recule de 21,80 points face au témoin. Le taux gagnant est pratiquement inchangé. L’anti-SL supplémentaire abaisse davantage le DD mais dégrade fortement le rendement et ne relève pas le taux gagnant. Ces deux variantes ne démontrent donc pas de supériorité sur le témoin dans cet échantillon. Le DD du tableau est mesuré intraday ; le panneau inférieur du graphique montre le DD aux clôtures. Contrôles de chronologie, comptabilité, horizon et conservation des sélections : PASS. Les deux cas sont inscrits dans l’historique IHM ; aucun changement de production.
+
+Reprises documentées CUK→CCL et TOELY→TELWY : voir doc/ml/q051_window60_20261129.md.
+
+<!-- Q051_REALISM_AUDIT_20261129 -->
+
+Audit des neuf courbes Q051/SPY : anomalies d’échelle DD/MLI identifiées dans Q051 TOP10, Vol20 TOP10 et plafond/attente2. Les chiffres restent archivés mais nécessitent un replay corrigé. Les deux tests LONG60/ANTI60 sont aussi touchés sur DD. Vol20 TOP5 et famille B : aucune de ces anomalies identifiée par le contrôle ciblé, sans certification de tout le corpus. Détails : ../backtesting/audit_realisme_comparaison_q051_20261129.md. Aucun profil de production modifié.
+
+<!-- Q051_PRICE_REPAIR_20261129 -->
+
+# Comparaison Q051 après correction des prix
+
+Replays du 29 novembre 2026 : 2021 au 1er octobre 2026, 4 000 USD continus. Même modèles et signaux ; prix quotidiens cohérents communs. Le plafond est recalculé causalement avec les prix corrigés.
+
+| Cas | Rendement initial | Rendement corrigé | DD corrigé | Capital final | Gagnants |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Q051 témoin TOP5 | +206.51 % | +206.50 % | -36.89 % | 12260.16 $ | 35.01 % |
+| Vol20 + régime TOP5 | +125.98 % | +126.71 % | -24.29 % | 9068.41 $ | 35.79 % |
+| Q051 témoin TOP10 | +280.94 % | +201.55 % | -40.45 % | 12061.85 $ | 35.48 % |
+| Vol20 + régime TOP10 | +150.90 % | +162.74 % | -17.58 % | 10509.45 $ | 36.24 % |
+| Témoin apparié B, 24 variables | +129.06 % | +129.06 % | -39.12 % | 9162.34 $ | 34.23 % |
+| B seul, 29 variables TOP10 | +297.35 % | +297.35 % | -40.99 % | 15894.14 $ | 37.63 % |
+| B + anti-SL TOP10 | +303.52 % | +303.52 % | -34.98 % | 16140.82 $ | 38.13 % |
+| Q051 TOP10 plafond, attente 2 séances | +364.84 % | +242.70 % | -46.26 % | 13708.10 $ | 34.39 % |
+| LONG fenêtre J-60..J | +259.14 % | +126.74 % | -37.32 % | 9069.62 $ | 35.25 % |
+| LONG et anti-SL fenêtre J-60..J | +35.65 % | -10.01 % | -35.23 % | 3599.49 $ | 34.58 % |
+
+Les huit courbes de stratégies de la popin sont désormais ces replays corrigés. SPY conserve sa courbe en cours seuls, sans dividendes ni frais.
+
+Les choix par défaut ne dépendent plus du rendement : SPY, Vol20 + régime TOP5, Vol20 + régime TOP10, Q051 témoin TOP5, B seul. SPY sert de benchmark simple ; Vol20 est candidat prudent ; B reste offensif. Le témoin B sert au contrôle expérimental ; anti-SL et plafond/attente comportent des réserves spécifiques.
+
+La correction supprime les mélanges de base DD/MLI identifiés dans les exécutions ; elle ne certifie pas toutes les anciennes données ML. Les scores sont conservés pour isoler l’effet des prix du replay. Contrôles de chaque entrée/sortie réalisée contre les OHLC corrigés, de comptabilité, frais et cumul annuel : PASS. L’univers est rétrospectif, la période a déjà été utilisée pour de nombreux choix, les remplissages sont simplifiés et les protections sont partiellement journalières. Les prix ajustés ne reproduisent pas complètement les quantités brutes, fractions et délais de conversion du broker. Le plafond garde une restriction de couverture 5m connue ex post. Aucun replay n’est certifié identique au live.
+
+Aucune configuration de trading, aucun modèle, aucune donnée SQL et aucun ordre réel modifiés. Les anciens résultats sont conservés. Les nouvelles archives et validations sont dans artifacts\research\us_q051_price_repair\20261129-v1.
+
+<!-- Q051_REGIME_ONLY_CORRECTED_20261129 -->
+
+## Q051 TOP10 régime SPY seul sans Vol20
+
+2021 au 1er octobre 2026, 4 000 USD continus, prix corrigés, mêmes modèles/signaux et configuration. Seul le budget de volatilité externe est retiré ; filtre SPY conservé. Résultat : 4 799,51 USD, +19,99 %, DD intraday −39,78 %, gagnants 34,41 %, 1 264 trades clôturés, exposition moyenne 77,25 %. Référence Vol20 + régime : +162,74 %, DD −17,58 %, gagnants 36,24 %, exposition 46,22 %. Témoin sans les deux : +201,55 %, DD −40,45 %. Contrôles de retrait du seul Vol20, comptabilité et prix réalisés : PASS. Le régime seul est défavorable dans ce replay ; aucune conclusion sur Vol20 seul sans régime, non testé ici. Historique IHM : 20261129_q051_regime_only_top10. Rapport : ../backtesting/q051_regime_seul_20261129.md. Exploratoire, aucun changement de production.
+
+<!-- Q051_VOL20_ONLY_CORRECTED_20261129 -->
+
+# Q051 TOP10 avec Vol20 sans régime SPY
+
+2021 au 1er octobre 2026, 4 000 USD continus, mêmes modèles, signaux, prix corrigés et règles du portefeuille. Le budget de volatilité 20 % est conservé ; seul le filtre d’entrée SPY est désactivé. Risque 1,25 %, poids 20 %, plafond des achats 1×, capacité margin 2×, position complète, entrée open J+1, SL5 %, aucun TP/trailing/renforcement, sortie open11, sans B4.
+
+| Variante | Capital final | Rendement | DD max intraday | Gagnants |
+| --- | ---: | ---: | ---: | ---: |
+| Vol20 + régime TOP10 | 10509.45 $ | +162.74 % | -17.58 % | 36.24 % |
+| Vol20 seul TOP10 | 10719.97 $ | +168.00 % | -20.82 % | 36.43 % |
+| Régime seul TOP10 | 4799.51 $ | +19.99 % | -39.78 % | 34.41 % |
+| Sans Vol20 ni régime TOP10 | 12061.85 $ | +201.55 % | -40.45 % | 35.48 % |
+
+Le DD du graphique est aux clôtures. Univers rétrospectif, période déjà étudiée, scores conservés, prix ajustés, conversions et remplissages simplifiés, couverture 5m partielle. Aucun changement de production ni ordre broker.
