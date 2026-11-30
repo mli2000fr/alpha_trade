@@ -21,6 +21,9 @@ REALISM_AUDIT=PROJECT/'doc/backtesting/audit_realisme_comparaison_q051_20261129.
 REPAIR_REPORT=PROJECT/'doc/backtesting/q051_prix_corriges_20261129.md'
 VOL20_ONLY=PROJECT/'artifacts/research/us_q051_vol20_only/20261129-v1'
 VOL20_ONLY_LABEL='Vol20 seul, sans régime — TOP10'
+C_BUDGET=PROJECT/'artifacts/research/us_q051_modulated_budget/20261130-v1'
+C_LABEL='C — Vol25/20, bascule corrigée — TOP10'
+C_GUIDE=PROJECT/'doc/backtesting/q051_budget_module_20261130.md'
 GUIDE=PROJECT/'doc/backtesting/guide_reconstruction_comparaison_q051.md'
 GUIDE_ANNEX_FILES=('contrats_et_configurations.json','modeles_annuels.csv',
     'fenetres_per_symbol_long.csv','folds_oracle.csv','tetes_anti_sl.csv','variables.json',
@@ -30,7 +33,7 @@ CURVE_LABELS=('Q051 témoin — TOP5','Volatilité 20 % + régime — TOP5',
               'Témoin B — 24 variables, mêmes Oracle','B seul — 29 variables, TOP10',
               'B + anti-SL témoin — TOP10',
               'Q051 témoin TOP10 — plafond, attente deux séances','SPY')
-CREDIBILITY_ORDER=(CURVE_LABELS[8],VOL20_ONLY_LABEL,CURVE_LABELS[2],CURVE_LABELS[1],CURVE_LABELS[0],
+CREDIBILITY_ORDER=(CURVE_LABELS[8],VOL20_ONLY_LABEL,CURVE_LABELS[2],CURVE_LABELS[1],C_LABEL,CURVE_LABELS[0],
                    CURVE_LABELS[5],CURVE_LABELS[3],CURVE_LABELS[6],CURVE_LABELS[4],CURVE_LABELS[7])
 DISPLAY_LABELS={CURVE_LABELS[1]:'Vol20 + régime — TOP5',CURVE_LABELS[2]:'Vol20 + régime — TOP10'}
 # Qualitative validation priorities, not estimated probabilities or fitted scores.
@@ -48,6 +51,10 @@ PROFILE_ASSESSMENTS={
     CURVE_LABELS[1]:dict(credibility='Prix et comparaison appariée contrôlés ; exploratoire',
         feasibility='Intermédiaire : mêmes dépendances que TOP10',reliability='À confirmer ; aucun avantage observé face au TOP10 protégé',
         reason='Alternative protégée, mais rendement et DD moins favorables que TOP10 sur la période étudiée.'),
+    C_LABEL:dict(credibility='Prix, cibles et calendrier causal contrôlés ; règle issue des audits',
+        feasibility='Plus complexe : budget permanent et état de protection quotidien',
+        reliability='À confirmer ; années déjà utilisées pour définir les règles',
+        reason='Compromis historique rendement/DD intéressant ; priorité derrière les protections permanentes plus simples.'),
     CURVE_LABELS[0]:dict(credibility='Prix réalisés contrôlés ; exploratoire',
         feasibility='Plus simple : entrée J+1, SL et échéance',reliability='À confirmer ; exposition élevée et DD important',
         reason='Témoin opérationnel simple pour mesurer les protections ; risque historique élevé sans Vol20.'),
@@ -148,6 +155,38 @@ def standalone_vol20_spec():
     return spec
 
 
+def standalone_c_spec():
+    """Publish the completed C curve only after price and applied-budget proofs."""
+    path=C_BUDGET/'comparison-publication.json'
+    if not path.is_file():return None
+    read=lambda p:json.loads(Path(p).read_text(encoding='utf-8'))
+    spec=read(path)
+    if (spec.get('status')!='PASS' or spec.get('case')!='C_VOL25_20_RECOVERY'
+            or spec.get('normal_target')!=.25 or spec.get('protected_target')!=.20):
+        raise ValueError('Publication du profil C non qualifiée')
+    for file in ('validation','root_validation','modulation_validation'):
+        source=PROJECT/spec[file]
+        if (hashlib.sha256(source.read_bytes()).hexdigest()!=spec[file+'_sha256']
+                or read(source).get('status')!='PASS'):
+            raise ValueError('Validation du profil C modifiée')
+    proof=read(PROJECT/spec['validation'])
+    modulation=read(PROJECT/spec['modulation_validation'])
+    if (proof.get('pilot') is not False or proof.get('realized_price_scales') is not True
+            or modulation.get('every_applied_target_checked') is not True
+            or modulation.get('permanent_budget') is not True
+            or modulation.get('case')!='C_VOL25_20_RECOVERY'):
+        raise ValueError('Prix ou budget du profil C non qualifiés')
+    folder=PROJECT/spec['folder']
+    for file,key in [('report.json','report_sha256'),('equity-daily.csv','equity_sha256')]:
+        if hashlib.sha256((folder/file).read_bytes()).hexdigest()!=spec[key]:
+            raise ValueError('Archive du profil C modifiée')
+    report=read(folder/'report.json')
+    if (report.get('research_case')!='C_VOL25_20_RECOVERY' or report.get('permanent_budget') is not True
+            or report.get('normal_target')!=.25 or report.get('protected_target')!=.20):
+        raise ValueError('Contrat du profil C incompatible')
+    return spec
+
+
 def comparison_data():
     read=lambda p:json.loads(p.read_text(encoding='utf-8'))
     corrected=corrected_comparison_specs()
@@ -169,6 +208,10 @@ def comparison_data():
     if vol20 is not None:
         specifications.append((VOL20_ONLY_LABEL,PROJECT/vol20['folder'],PROJECT/vol20['validation']))
         metadata[VOL20_ONLY_LABEL]=vol20
+    c_profile=standalone_c_spec()
+    if c_profile is not None:
+        specifications.append((C_LABEL,PROJECT/c_profile['folder'],PROJECT/c_profile['validation']))
+        metadata[C_LABEL]=c_profile
     rows=[];curves=[]
     for label,folder,validation in specifications:
         if validation is not None and read(validation).get('status') not in ('PASS','ARITHMETIC_CHECKS_PASS_RESEARCH_ONLY'):
@@ -258,6 +301,7 @@ def comparison_figure(curves, selected=None):
     colors=['#2455cc','#008f72','#ee8b22','#8c44ac','#b17b28','#ce3458','#009eb1','#00a35b','#737373']
     palette=dict(zip(CURVE_LABELS,colors))
     palette[VOL20_ONLY_LABEL]='#df3c92'
+    palette[C_LABEL]='#16704c'
     labels=credibility_labels(list(curves) if selected is None else selected)
     drawdowns=closing_drawdowns(curves.loc[:,labels])
     for label in labels:
@@ -286,11 +330,17 @@ def _reset_curve_selection(labels, defaults):
 def render_curve_selection(table):
     ordered=credibility_table(table)
     defaults=default_curve_labels(table)
-    revision=('20261129-three-criteria-v5' if VOL20_ONLY_LABEL in table['Courbe'].values else
+    revision=('20261130-modulated-c-v6' if C_LABEL in table['Courbe'].values else
+              '20261129-three-criteria-v5' if VOL20_ONLY_LABEL in table['Courbe'].values else
               '20261129-ordered-corrected-v3' if table['Qualification des prix'].eq('Rejoué — prix contrôlés').any()
               else '20261129-ordered-v3')
     if st.session_state.get('bt_winner_credibility_selection_version')!=revision:
-        for label in ordered['Courbe']:st.session_state.pop(curve_checkbox_key(label),None)
+        # Adding C keeps explicit choices made in the existing comparison.
+        # A fresh session still selects the first five validation priorities.
+        migrating_c=(revision=='20261130-modulated-c-v6'
+            and st.session_state.get('bt_winner_credibility_selection_version')=='20261129-three-criteria-v5')
+        if not migrating_c:
+            for label in ordered['Courbe']:st.session_state.pop(curve_checkbox_key(label),None)
         st.session_state['bt_winner_credibility_selection_version']=revision
     st.markdown('**Variantes à afficher**')
     st.caption('Liste, tableau et légendes suivent une priorité globale de validation : crédibilité des données et du test, '
@@ -374,7 +424,8 @@ def show_reference_comparison():
         st.warning('Les archives TOP10 classique, vol20 TOP10 et plafond/attente comportent des incohérences '
                    'de prix DD/MLI et ne sont pas cochées par défaut. Les courbes corrigées remplaceront '
                    'ensemble ces archives après la fin et la validation des replays.')
-    st.caption('Crédibilité : SPY pour la simplicité ; vol20 + régime pour la prudence ; B seul pour une '
+    st.caption('Crédibilité : SPY pour la simplicité ; vol20 + régime pour la prudence ; C pour étudier une '
+               'protection modulée ; B seul pour une '
                'validation plus offensive. Le témoin B est surtout un contrôle expérimental. '
                'L’anti-SL et les entrées avec attente gardent des réserves supplémentaires.')
     if REALISM_AUDIT.is_file():
@@ -383,6 +434,9 @@ def show_reference_comparison():
     if repaired and REPAIR_REPORT.is_file():
         st.download_button('Comparaison avant / après correction des prix (.md)',REPAIR_REPORT.read_bytes(),
             file_name=REPAIR_REPORT.name,mime='text/markdown',key='bt_winner_price_repair_report',on_click='ignore')
+    if C_LABEL in table['Courbe'].values and C_GUIDE.is_file():
+        st.download_button('Profil C — règles et résultats (.md)',C_GUIDE.read_bytes(),
+            file_name=C_GUIDE.name,mime='text/markdown',key='bt_winner_c_guide',on_click='ignore')
     render_reconstruction_guide()
     selected=render_curve_selection(table)
     if selected:
@@ -421,6 +475,15 @@ def show_reference_comparison():
             st.write('Vol20 seul, sans régime — TOP10 : mêmes modèles, signaux, prix corrigés et budget '
                 'de volatilité 20 %. Le filtre d’entrée SPY est désactivé. Les achats ne sont donc plus '
                 'conditionnés à SPY > 98 % de sa moyenne 200 séances. SL5 %, sortie open11, sans B4.')
+        if C_LABEL in table['Courbe'].values:
+            st.write('C — Vol25/20, bascule corrigée — TOP10 : mêmes modèles et sélection Q051 TOP10, '
+                'avec un budget de volatilité permanent de 25 %, abaissé à 20 % pendant les alertes. '
+                'Alerte après deux clôtures SPY sous 98 % de sa SMA200 et rendement vingt séances négatif, '
+                'sans signal de reprise simultané. Sortie après trois clôtures au-dessus de son EMA20 '
+                'avec rendement cinq séances positif. La reprise a priorité en cas de contradiction. '
+                'Clôture J utilisée pour les achats J+1 ; covariance sur 60 séances closes. '
+                'Les positions détenues gardent SL5/open11, sans liquidation à la bascule. '
+                'Cette case affiche une archive : elle ne modifie ni le formulaire du backtest ni us_pipeline.')
         values=table.set_index('Courbe')
         def performance(label):
             row=values.loc[label]

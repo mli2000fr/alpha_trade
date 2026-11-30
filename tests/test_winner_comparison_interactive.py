@@ -5,7 +5,7 @@ import pandas as pd
 from streamlit.testing.v1 import AppTest
 from ihm.components.winner_profile_comparison import (comparison_data,default_curve_labels,
     curve_checkbox_key,closing_drawdowns,comparison_figure,display_curve_label,
-    CREDIBILITY_ORDER,credibility_table,VOL20_ONLY_LABEL,profile_assessment_table)
+    CREDIBILITY_ORDER,credibility_table,VOL20_ONLY_LABEL,C_LABEL,profile_assessment_table)
 
 
 def traces(app,axis='y'):
@@ -24,7 +24,7 @@ show_reference_comparison()
     assert {button.proto.id.split('-')[-1] for button in app.get('download_button')} >= {
         'bt_winner_compare_guide_md','bt_winner_compare_guide_zip'}
     assert any('Lire le guide complet' in expander.label for expander in app.expander)
-    assert len(app.checkbox)==len(table)==10
+    assert len(app.checkbox)==len(table)==11
     assert {c.key for c in app.checkbox if c.value}=={curve_checkbox_key(s) for s in defaults}
     assert traces(app)==defaults
     assert traces(app,'y2')==defaults
@@ -35,6 +35,9 @@ show_reference_comparison()
     assert any('Vol20 seul, sans régime — TOP10' in checkbox.label for checkbox in app.checkbox)
     assert not any('Régime SPY seul' in checkbox.label for checkbox in app.checkbox)
     assert VOL20_ONLY_LABEL in traces(app)
+    assert C_LABEL in traces(app) and C_LABEL in traces(app,'y2')
+    assert any('C — Vol25/20' in c.label and '+200,71 %' in c.label and '−23,77' in c.label.replace('-','−')
+               for c in app.checkbox)
     # A user may display a low-credibility archive without changing defaults.
     # Their explicit choice is retained on subsequent reruns.
     extra='Q051 témoin TOP10 — plafond, attente deux séances'
@@ -103,6 +106,7 @@ def test_corrected_publication_loads_whole_set_and_rejects_pilot_or_changed_repo
     (tmp_path/'published.json').write_text(json.dumps(manifest))
     monkeypatch.setattr(comparison,'PRICE_REPAIR',tmp_path)
     monkeypatch.setattr(comparison,'standalone_vol20_spec',lambda:None)
+    monkeypatch.setattr(comparison,'standalone_c_spec',lambda:None)
     table,curves,_=comparison.comparison_data()
     assert len(curves.columns)==9 and len(table)==9
     assert table['Qualification des prix'].eq('Rejoué — prix contrôlés').sum()==8
@@ -171,10 +175,56 @@ def test_three_criteria_are_explicit_and_future_reliability_is_not_claimed():
     table,_,_=comparison_data()
     assessment=profile_assessment_table(table.iloc[::-1])
     assert assessment['Profil'].tolist()==[display_curve_label(label) for label in CREDIBILITY_ORDER]
-    assert assessment['Priorité de validation'].tolist()==list(range(1,11))
+    assert assessment['Priorité de validation'].tolist()==list(range(1,12))
     for field in ['Crédibilité du test','Faisabilité opérationnelle','Fiabilité','Pourquoi ce rang']:
         assert assessment[field].str.len().gt(10).all()
     assert assessment.iloc[1:]['Fiabilité'].str.startswith('À confirmer').all()
     assert default_curve_labels(table)==[
         'SPY',VOL20_ONLY_LABEL,'Volatilité 20 % + régime — TOP10',
-        'Volatilité 20 % + régime — TOP5','Q051 témoin — TOP5']
+        'Volatilité 20 % + régime — TOP5',C_LABEL]
+
+
+def test_c_is_the_exact_completed_modulated_result():
+    table,curves,_=comparison_data()
+    row=table.set_index('Courbe').loc[C_LABEL]
+    assert row['Capital final ($)']==12028.49
+    assert row['Rendement (%)']==200.71
+    assert row['DD intraday (%)']==-23.77
+    assert row['DD sur clôtures (%)']==-22.43
+    assert row['Trades clôturés']==1452
+    assert round(curves[C_LABEL].iloc[-1],2)==12028.49
+    figure=comparison_figure(curves,[C_LABEL,'Q051 témoin — TOP10','SPY'])
+    assert len(figure.data)==6
+    assert [t.meta for t in figure.data[:3]]==[t.meta for t in figure.data[3:]]
+
+
+def test_c_publication_rejects_wrong_case_or_target(tmp_path,monkeypatch):
+    import pytest
+    import ihm.components.winner_profile_comparison as comparison
+    monkeypatch.setattr(comparison,'C_BUDGET',tmp_path)
+    assert comparison.standalone_c_spec() is None
+    for case,normal in [('C_COST12',.25),('C_VOL25_20_RECOVERY',.30)]:
+        (tmp_path/'comparison-publication.json').write_text(json.dumps(dict(
+            status='PASS',case=case,normal_target=normal,protected_target=.20)))
+        with pytest.raises(ValueError,match='non qualifiée'):
+            comparison.standalone_c_spec()
+
+
+def test_adding_c_preserves_previous_explicit_checkbox_choices():
+    # Existing sessions retain their deliberate SPY/extra choices as C appears.
+    extra='Q051 témoin TOP10 — plafond, attente deux séances'
+    code=f'''
+import streamlit as st
+from ihm.components.winner_profile_comparison import comparison_data,render_curve_selection,curve_checkbox_key
+if 'seeded' not in st.session_state:
+    st.session_state['bt_winner_credibility_selection_version']='20261129-three-criteria-v5'
+    st.session_state[curve_checkbox_key('SPY')]=False
+    st.session_state[curve_checkbox_key({extra!r})]=True
+    st.session_state['seeded']=True
+render_curve_selection(comparison_data()[0])
+'''
+    app=AppTest.from_string(code).run(timeout=30)
+    assert not app.exception
+    assert not app.checkbox(key=curve_checkbox_key('SPY')).value
+    assert app.checkbox(key=curve_checkbox_key(extra)).value
+    assert app.checkbox(key=curve_checkbox_key(C_LABEL)).value
