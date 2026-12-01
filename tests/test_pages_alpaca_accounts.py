@@ -24,6 +24,14 @@ def test_positions_display_converts_broker_ratios_without_changing_raw_values():
     assert source.iloc[0].unrealized_plpc=='-0.07824' and source.iloc[0].qty=='13'
 
 
+def test_positions_columns_use_winner_sessions_and_explicit_new_york_exit():
+    columns=alpaca_accounts._positions_column_config()
+    assert columns['holding_sessions']['label']=='Séances détenues'
+    assert 'entrée incluse' in columns['holding_sessions']['help']
+    assert columns['exit_due_at']['label']=='Sortie prévue (New York)'
+    assert columns['exit_due_at']['type_config']['timezone']=='America/New_York'
+
+
 def test_ihm_brokers_page_failover_doctrine() -> None:
     summary = {
         "primary_broker": "alpaca",
