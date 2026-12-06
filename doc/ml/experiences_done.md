@@ -9882,3 +9882,29 @@ B témoin est reproduit exactement (capital, trades et événements). Seul le bu
 B possède des modèles Oracle annuels différents de ceux de Q051. La comparaison de transfert pertinente est B+C contre B. Les années ont déjà été étudiées : résultats exploratoires, univers rétrospectif, intraday partiel, repli OHLC et conversions simplifiées. Aucun changement de production.
 
 Archives : `artifacts/research/us_b_c_budget/20261130-v1`. Règles et sources : `protocol.json`. Résultats annuels : `annual-comparison.csv`. Courbes capital/DD aux clôtures : `comparison.png`.
+
+<!-- B_CALIBRATION_RISK_20261205 -->
+
+**Qualification finale — calibration pool :**44signaux hérités des six transitions annuelles,31trades et2,62 % d’exposition moyenne ; aucun autre signal sélectionné par les nouveaux scores. Les+38,12 % / DD−5,76 % ne valident pas un avantage du calibrateur. L’actualisation trimestrielle locale donne+173,38 % / DD−44,62 %, contre+297,35 % / DD−40,99 % du témoin. Aucun nouveau profil promu.
+
+
+# B — actualisation/calibration et budgets de risque
+
+2021–1er octobre 2026 ; 4 000 USD continus ; Oracle et B29 gelés pour les témoins ; SL5/open11 ; frais inclus.
+Toutes les périodes ont déjà été explorées. Univers rétrospectif, couverture intraday partielle, aucun changement de production.
+
+| Cas | Rendement | DD intraday | Gagnants | Exposition moyenne |
+|---|---:|---:|---:|---:|
+| B témoin — identité | +297.35 % | -40.99 % | 37.63 % | 87.63 % |
+| B — budget fixe à 60 % | +132.49 % | -28.15 % | 37.32 % | 52.29 % |
+| B — Vol20 covariance empirique | +96.14 % | -28.03 % | 36.35 % | 49.58 % |
+| B — Vol20 covariance Ledoit–Wolf | +8.90 % | -37.90 % | 35.81 % | 60.84 % |
+| B témoin — modèles annuels | +297.35 % | -40.99 % | 37.63 % | 87.63 % |
+| B annuel — calibration pool Oracle | +38.12 % | -5.76 % | 51.61 % | 2.62 % |
+| B actualisé chaque trimestre — calibration locale | +173.38 % | -44.62 % | 34.97 % | 92.33 % |
+| B actualisé chaque trimestre — calibration pool Oracle | +38.12 % | -5.76 % | 51.61 % | 2.62 % |
+
+Les protocoles gelés, contrôles et résultats annuels sont dans les sous-dossiers risk, models et model_replays.
+Le témoin à budget fixe réduit utilise risque0,75 %, poids12 % et plafond0,6×. Les deux Vol20 utilisent60séances closes, sans régime ni liquidation forcée.
+Les actualisations trimestrielles réservent126séances à la calibration, après purge des labels H10. Le calibrateur pool est monotone, régularisé et pondéré par date.
+Les filtres AUC de calibration locale sont conservés au sein de chaque paire, afin d’isoler le changement de calibration. Ils ne mesurent pas l’AUC du nouveau score pool.
