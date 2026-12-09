@@ -36,8 +36,11 @@ class Settings:
     horizon_sessions: int = 10
     fee_per_leg: float = .0008
     feature_mode: str = 'compact'
+    model_selection: str = 'calendar_year'
 
     def __post_init__(self):
+        if self.model_selection not in ('calendar_year', 'latest_available'):
+            raise ValueError('Directional model_selection: calendar_year ou latest_available requis')
         if self.feature_mode not in ('compact','compact_volatility','oracle'):
             raise ValueError('Directional feature mode must be compact, compact_volatility or oracle')
         if type(self.enabled) is not bool or any(type(v) is not int for v in
@@ -72,6 +75,34 @@ def settings(horizon=None,feature_mode=None,universe_size=None):
 
 def enabled(protocol):
     return protocol.get('training_config',{}).get('oracle_path_directional_enabled',False) is True
+
+
+class ModelSelector:
+    """Opt-in mature-head routing; legacy batches retain annual selection."""
+    def __init__(self, manifest):
+        from bisect import bisect_left
+        self.bisect_left = bisect_left
+        self.policy = manifest.get('contract', {}).get('model_selection', 'calendar_year')
+        if self.policy not in ('calendar_year', 'latest_available'):
+            raise ValueError('Unknown directional model selection policy')
+        self.annual = {(r['symbol'], r['year'], r['side']): r for r in manifest['models']}
+        self.groups = {}
+        for r in manifest['models']:
+            self.groups.setdefault((r['symbol'], r['side']), []).append(r)
+        for key, rows in self.groups.items():
+            rows.sort(key=lambda r: (pd.Timestamp(r['available']), r['year']))
+            self.groups[key] = ([pd.Timestamp(r['available']) for r in rows], rows)
+
+    def select(self, symbol, side, day):
+        day = pd.Timestamp(day)
+        if self.policy == 'calendar_year':
+            record = self.annual.get((symbol, day.year, side))
+            if record is not None and pd.Timestamp(record['available']) >= day:
+                raise ValueError('Modèle directionnel futur')
+            return record
+        dates, rows = self.groups.get((symbol, side), ([], []))
+        index = self.bisect_left(dates, day) - 1
+        return rows[index] if index >= 0 else None
 
 
 def use_long_selection(protocol, requested=None):
@@ -174,6 +205,16 @@ def split(panel,year,side):
             good[good.date.ge(a)&good.date.lt(b)&good.available.lt(b)])
 
 
+def split_refresh(panel, asof, side, calibration_sessions=126):
+    good=panel.loc[panel[side].notna()&panel.available.le(pd.Timestamp(asof))]
+    dates=sorted(good.date.unique())
+    if len(dates)<=calibration_sessions:
+        return good.iloc[:0],good.iloc[:0]
+    boundary=pd.Timestamp(dates[-calibration_sessions])
+    return (good.loc[good.date.lt(boundary)&good.available.lt(boundary)],
+            good.loc[good.date.ge(boundary)])
+
+
 def train(cfg,engine,root,progress,*,oracle_features=None,benchmark=None,years=None):
     import joblib
     from sklearn.impute import SimpleImputer
@@ -222,9 +263,15 @@ def train(cfg,engine,root,progress,*,oracle_features=None,benchmark=None,years=N
                 else panels(g,bench,calendar,feature_mode=contract.feature_mode))
             panel=f.merge(labels(g,calendar,contract,registry.get(symbol,())),on='date',validate='one_to_one')
             for year in range(start.year+2,end.year+2):
+                # Deployment candidates do not rebuild unused historical heads.
+                # Their history is in the frozen baseline; predictions before
+                # the refresh cutoff explicitly have no directional head.
+                if getattr(cfg,'oracle_path_refresh',False) and year!=end.year+1:continue
                 if years is not None and year not in years:continue
                 for side in ['long','short']:
-                    fit,cal=split(panel,year,side)
+                    refresh=(getattr(cfg,'oracle_path_refresh',False) and year==end.year+1)
+                    fit,cal=(split_refresh(panel,end,side,cfg.walk_forward.val_size) if refresh
+                        else split(panel,year,side))
                     if (len(fit)<756 or len(cal)<126 or
                         fit[side].value_counts().reindex([0.,1.],fill_value=0).min()<40 or
                         cal[side].value_counts().reindex([0.,1.],fill_value=0).min()<15):
@@ -255,6 +302,8 @@ def train(cfg,engine,root,progress,*,oracle_features=None,benchmark=None,years=N
                         fit_available_max=str(fit.available.max().date()),calibration_start=str(cal.date.min().date()),
                         calibration_end=str(cal.date.max().date()),available=str(cal.available.max().date()),
                         fit_rows=len(fit),calibration_rows=len(cal))
+                    if refresh:
+                        record.update(training_policy='asof',refresh_asof=str(end.date()))
                     from .directional_metrics import model_metrics
                     record['metrics'],predictions=model_metrics(panel,weights,record,calendar,end,
                         horizon_sessions=contract.horizon_sessions)
@@ -304,10 +353,22 @@ def load_manifest(root):
     for r in m['models']:
         key=(r['symbol'],r['year'],r['side'])
         path=(root/r['file']).resolve()
+        if r.get('training_policy')=='asof':
+            cutoff=pd.Timestamp(r.get('refresh_asof'))
+            causal=(m['contract'].get('model_selection')=='latest_available'
+                and p.get('training_config',{}).get('oracle_path_refresh') is True
+                and str(cutoff.date())==p.get('refresh_contract',{}).get('asof')
+                and pd.Timestamp(r['fit_start'])<=pd.Timestamp(r['fit_end'])
+                and pd.Timestamp(r['fit_end'])<pd.Timestamp(r['fit_available_max'])
+                and pd.Timestamp(r['fit_available_max'])<pd.Timestamp(r['calibration_start'])
+                and pd.Timestamp(r['calibration_start'])<=pd.Timestamp(r['calibration_end'])
+                and pd.Timestamp(r['calibration_end'])<pd.Timestamp(r['available'])<=cutoff)
+        else:
+            causal=(r.get('training_policy') in (None,'annual')
+                and pd.Timestamp(r['fit_available_max'])<pd.Timestamp(f"{r['year']-1}-01-01")
+                and pd.Timestamp(r['available'])<pd.Timestamp(f"{r['year']}-01-01"))
         if (key in keys or not path.is_relative_to(root.resolve()) or r['symbol'] not in p['universe']
-            or r['side'] not in ['long','short'] or digest(path)!=r['sha256']
-            or not pd.Timestamp(r['fit_available_max'])<pd.Timestamp(f"{r['year']-1}-01-01")
-            or not pd.Timestamp(r['available'])<pd.Timestamp(f"{r['year']}-01-01")):
+            or r['side'] not in ['long','short'] or digest(path)!=r['sha256'] or not causal):
             raise ValueError('Modèle par titre corrompu ou non causal')
         keys.add(key)
     return m,digest(root/'directional/manifest.json')
@@ -363,7 +424,7 @@ def infer(engine,root,scores,*,oracle_features=None,bar_frame=None):
         bench=load_benchmark_bars(engine,benchmark_symbol=protocol['training_config']['data']['benchmark_symbol'],
             start_date=str(start.date()),end_date=str(last.date()))
     calendar=nyse_sessions(start.date(),last.date())
-    records={(r['symbol'],r['year'],r['side']):r for r in m['models']}
+    selector=ModelSelector(m)
     feature_groups=(oracle_features.groupby('symbol',sort=False).indices if oracle_features is not None else {})
     names=sorted(set(scores.symbol));out=[];cache={}
     for offset in range(0,len(names),25):
@@ -381,7 +442,7 @@ def infer(engine,root,scores,*,oracle_features=None,bar_frame=None):
             for row in scores[scores.symbol.eq(symbol)].itertuples():
                 item=dict(date=row.date,symbol=symbol,long_probability=None,short_probability=None,long_model_sha256=None,short_model_sha256=None)
                 for side in ['long','short']:
-                    record=records.get((symbol,row.date.year,side))
+                    record=selector.select(symbol,side,row.date)
                     if record is None or row.date not in f.index:continue
                     if pd.Timestamp(record['available'])>=row.date:raise ValueError('Modèle directionnel futur')
                     # Models are local, hashed artifacts of the selected batch, never user uploads.
@@ -448,14 +509,14 @@ def validate_saved(root,oracle,saved):
     if (b.duplicated(['date','symbol']).any() or len(a)!=len(b)
         or set(zip(a.date,a.symbol))!=set(zip(b.date,b.symbol)) or not b.manifest_sha256.eq(checksum).all()):
         raise ValueError('Prédictions directionnelles incomplètes/dupliquées/autre contrat')
-    records={(r['symbol'],r['year'],r['side']):r for r in m['models']}
+    selector=ModelSelector(m)
     for r in b.itertuples():
         for side in ['long','short']:
             prob=getattr(r,side+'_probability');checksum_model=getattr(r,side+'_model_sha256')
             if pd.isna(prob):
                 if pd.notna(checksum_model):raise ValueError('Score absent avec modèle annoncé')
                 continue
-            record=records.get((r.symbol,r.date.year,side))
+            record=selector.select(r.symbol,side,r.date)
             if (record is None or checksum_model!=record['sha256'] or not 0<=float(prob)<=1
                 or pd.Timestamp(record['available'])>=r.date):
                 raise ValueError('Score directionnel non causal ou autre modèle')

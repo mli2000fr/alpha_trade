@@ -64,9 +64,10 @@ def contract(batch, artifacts_dir, day):
                 raise ValueError('B + anti-SL : sélectionner un batch avec tête anti-SL entraînée')
             load_anti_manifest(root)
     manifest, _ = load_manifest(root)
-    if not any(r['side'] == 'long' and r['year'] == day.year and pd.Timestamp(r['available']).date() < day
-               for r in manifest['models']):
-        raise ValueError('Q051 : aucun modèle LONG causal pour cette année')
+    from modelFactory.oracle_path.directional import ModelSelector
+    selector=ModelSelector(manifest)
+    if not any(selector.select(symbol,'long',day) is not None for symbol in protocol['universe']):
+        raise ValueError('Q051 : aucun modèle LONG causal disponible à cette date')
     return root, protocol
 
 

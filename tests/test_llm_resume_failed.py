@@ -27,7 +27,7 @@ def parent_fixture(engine,monkeypatch):
         val=json.loads(raw['output'][-1]['content'][0]['text']);val['symbol']=c['symbol']
         raw['output'][-1]['content'][0]['text']=json.dumps(val)
         return raw
-    with pytest.raises(RuntimeError,match='1 réponses invalides'):
+    with pytest.raises(RuntimeError,match='1 échecs avant réponse; 0 réponses invalides'):
         runner.analyze(engine=engine,batch_id='oracle',trade_date=NOW.date(),symbol_source='universe',
             run_id='parent',config=cfg,inputs=[a,b],client=old_client,check_account=False)
     # Repository finish stamps real UTC in normal operation; deterministic fixture only.
