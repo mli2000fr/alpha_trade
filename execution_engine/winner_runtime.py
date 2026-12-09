@@ -503,6 +503,17 @@ class WinnerCampaignRuntime:
         moo, late = self.deadline_window()
         if not (moo or late):
             return self.now >= due
+        from common.q051_paper import exit_tif
+        validity=(exit_tif(self.state) if self.state.get('paper_strategy_profile') is not None else 'opg') if moo else None
+        timing=('DAY_OPEN' if validity=='day' else 'MOO') if moo else 'LATE_MARKET'
+        return self.submit_deadline_exit(validity=validity,timing=timing)
+
+    def submit_deadline_exit(self, *, validity=None, timing, queued_open=None):
+        """One shared durable EXIT for watcher and authorized batch queue.
+
+        The caller qualifies the official submission window. The queue also
+        requires broker sell-order and available-quantity checks after cancels.
+        """
         for operation in self.state['operations']:
             if operation['action'] == 'EXIT':
                 return True  # One exit intent only; rejected/unknown state needs explicit review.
@@ -527,13 +538,18 @@ class WinnerCampaignRuntime:
         own = next((x for x in positions if x['symbol'] == self.state['symbol']), None)
         if own is None or str(own.get('side')) != 'long' or float(own['qty']) < quantity:
             raise ValueError('Broker quantity does not cover deadline sale; reconcile first')
-        from common.q051_paper import exit_tif
-        validity=(exit_tif(self.state) if self.state.get('paper_strategy_profile') is not None else 'opg') if moo else None
+        if queued_open is not None:
+            from execution_engine.winner_horizon_queue import require_no_other_sells
+            require_no_other_sells(self)
+            available=float(own.get('qty_available',float('nan')))
+            if not math.isfinite(available) or available < quantity:
+                raise ValueError('Available broker quantity does not cover queued horizon exit')
         intent = make_intent(self.state, self.state['campaign_id']+'-deadline', quantity=quantity,
             side='sell', role=IntentRole.EXIT, order_type='market',
-            price=float(self.state['lots'][0]['entry']), tif=validity)
+            price=float(self.state['lots'][0]['entry']), tif=validity,
+            entry_mode='horizon_queue' if queued_open is not None else None)
         operation = self.reserve('EXIT', intent, booked_quantity=0,
-            execution_timing=('DAY_OPEN' if validity=='day' else 'MOO') if moo else 'LATE_MARKET')
+            execution_timing=timing, **({'queued_open':queued_open.isoformat()} if queued_open is not None else {}))
         try:
             order = self.broker.submit(self.state, intent)
         except Exception as exc:
