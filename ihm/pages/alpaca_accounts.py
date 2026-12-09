@@ -22,6 +22,7 @@ from ihm.services.alpaca_accounts import (
 	resolve_selected_account_id,
 )
 from ihm.services.orphan_adoption_service import adopt_after_close
+from ihm.services.position_holding import get_position_holding_lots, with_holding_period
 from ihm.services.db import db_available
 from ihm.services.queries import (
 	get_broker_account_snapshots_history,
@@ -50,6 +51,14 @@ def _positions_column_config() -> dict[str, Any]:
 		'symbol':st.column_config.TextColumn('Symbole',help='Code boursier du titre.'),
 		'side':st.column_config.TextColumn('Sens de la position',help='LONG : détention achetée. SHORT : vente à découvert.'),
 		'qty':st.column_config.NumberColumn('Quantité détenue',help='Nombre d’actions actuellement détenues selon Alpaca.'),
+		'holding_sessions':st.column_config.NumberColumn('Séances détenues',format='%d',
+			help='Séances de marché US depuis le premier achat exécuté de la campagne Winner, entrée incluse. '
+			'Week-ends et jours fériés exclus ; avant l’ouverture, la nouvelle séance ne compte pas encore. '
+			'Sans campagne Winner, utilise le plus ancien lot encore détenu. Vide si la date ou le calendrier ne peut pas être confirmé.'),
+		'exit_due_at':st.column_config.DatetimeColumn('Sortie prévue (New York)',format='DD/MM/YYYY HH:mm',
+			timezone='America/New_York',help='Ouverture de sortie figée par Winner au premier achat réel. '
+			'Pour H10 : ouverture de la 11e séance. Un renforcement ou changement de config ne repousse pas cette date. '
+			'Cette date est informative : l’exécution dépend du watcher et du broker.'),
 		'avg_entry_price':st.column_config.NumberColumn('Prix moyen d’entrée ($)',format='%.2f $',help='Prix moyen des achats ou ventes à découvert ayant ouvert la position.'),
 		'current_price':st.column_config.NumberColumn('Dernier cours ($)',format='%.2f $',help='Dernier prix communiqué par le broker pour cette position.'),
 		'market_value':st.column_config.NumberColumn('Valeur de la position ($)',format='%.2f $',help='Valeur de marché communiquée par Alpaca, signée selon le sens de la position.'),
@@ -154,6 +163,7 @@ def _render_capital_history(*, account_id: str, portfolio_history: pd.DataFrame,
 def _clear_page_caches() -> None:
 	get_live_account.clear()
 	get_live_positions.clear()
+	get_position_holding_lots.clear()
 	get_live_orders.clear()
 	get_live_portfolio_history.clear()
 	get_broker_account_snapshots_history.clear()
@@ -255,6 +265,11 @@ def render() -> None:
 			except Exception as exc:  # noqa: BLE001
 				st.warning(f"Impossible de lire les positions live : {exc}")
 			else:
+				positions_df = with_holding_period(
+					positions_df,
+					get_position_holding_lots(selected_account_id, selected_account.mode),
+					account_id=selected_account_id, broker_mode=selected_account.mode,
+				)
 				def _sell_all_callback(symbol: str, row: pd.Series) -> None:  # noqa: ARG001
 					try:
 						close_payload = close_position_all(selected_account_id, symbol)
@@ -289,6 +304,7 @@ def render() -> None:
 					# - tableau « Historique des ordres (broker) » (l'ordre de clôture y apparaît),
 					# - état du compte (cash / buying power impactés).
 					get_live_positions.clear()
+					get_position_holding_lots.clear()
 					get_live_orders.clear()
 					get_live_account.clear()
 					get_execution_orders.clear()
@@ -315,6 +331,9 @@ def render() -> None:
 						),
 					],
 				)
+				st.caption('Séances détenues : entrée incluse, week-ends et jours fériés exclus. Pour Winner H10 : '
+					'sortie prévue à l’ouverture de la 11e séance, affichée à l’heure de New York. '
+					'Une valeur absente indique une date, un calendrier ou un rapprochement de quantité non confirmé pour ce compte.')
 
 	with right_col:
 		with st.container(border=True):

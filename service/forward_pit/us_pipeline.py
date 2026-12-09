@@ -247,6 +247,44 @@ def additional_paper_accounts(options, policy, steps):
 
 
 def execute_pipeline(engine, cfg, run_id, dry_run, *, now=None):
+    """The broker exit phase also runs when a workflow fails before step12.
+
+    Existing positions' frozen exits still run after a workflow failure,
+    including watcher startup failure. New-entry checks remain unchanged.
+    """
+    from service.forward_pit.batch import BatchRunError
+    from execution_engine.winner_horizon_queue import enabled,run as queue_exits
+    outcome=None
+    failure=None
+    try:
+        outcome=_execute_pipeline(engine,cfg,run_id,dry_run,now=now)
+    except BatchRunError as exc:
+        outcome=exc.outcome
+        failure=exc
+    if (outcome is not None and not dry_run and outcome.details.get('execution_orders')
+            and outcome.details.get('execution_mode')=='paper' and enabled(load_pipeline_policy())):
+        results=[]
+        directory=ROOT/'artifacts/operations/us_pipeline'/run_id
+        accounts=list(dict.fromkeys([outcome.details['account_id'],*outcome.details.get('other_paper_accounts',[])]))
+        for account in accounts:
+            try:
+                result=queue_exits(engine,account,source_run_id=run_id,directory=directory)
+            except Exception as exc:
+                LOGGER.exception('Contrôle final des sorties échéance impossible compte=%s',account)
+                result=dict(account_id=account,status='FAILED',submitted=0,failed=1,reason=str(exc)[:400])
+            results.append(result)
+            if result.get('failed'):
+                outcome.failed=max(outcome.failed,1)  # Global final-phase failure, not extra workflow steps.
+                outcome.warnings.append(f'Sorties échéance {account} : {result["failed"]} sortie(s) non confirmée(s)')
+        outcome.details['horizon_exit_queue']=results
+        directory.mkdir(parents=True,exist_ok=True)
+        (directory/'horizon-exits-summary.json').write_text(json.dumps(results,indent=2),encoding='utf-8')
+    if failure is not None:
+        raise failure
+    return outcome
+
+
+def _execute_pipeline(engine, cfg, run_id, dry_run, *, now=None):
     # Lazy import prevents the registration module from forming an import cycle.
     from service.forward_pit.batch import Outcome, BatchRunError
     from ihm.services.process_registry import start_pipeline_workflow, poll_pipeline_run
@@ -306,6 +344,8 @@ def execute_pipeline(engine, cfg, run_id, dry_run, *, now=None):
                    for s in account_steps]) for account_options, account_steps in account_plans],
         watcher_before_execution=any(s.num=='12' for s in steps) and options.execution_mode=='paper',
         execution_orders=any(s.num=='12' for s in steps) and options.execution_mode=='paper')
+    from execution_engine.winner_horizon_queue import enabled as horizon_queue_enabled
+    plan['horizon_exit_queue_enabled']=horizon_queue_enabled(policy)
     if options.q051_paper_enabled:
         from common.q051_paper import reference
         active_profile = reference(options.q051_profile_id)

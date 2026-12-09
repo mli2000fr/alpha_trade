@@ -916,6 +916,15 @@ def intent_to_alpaca_payload(intent: OrderIntent, config: ExecutionConfig | None
         "time_in_force": tif,
         "client_order_id": alpaca_client_id,
     }
+    if intent.winner_entry_mode == 'horizon_queue':
+        if (config is None or config.market_code!='US_EQ' or config.broker_mode!='paper'
+                or intent.broker_mode!='paper' or not intent.winner_campaign_id
+                or not intent.winner_campaign_id.startswith('wp-')
+                or intent.intent_role!=IntentRole.EXIT or intent.side!='sell'
+                or intent.order_type!='market' or tif!='day'
+                or not is_effectively_integer_quantity(intent.qty) or intent.qty<=0):
+            raise ValueError('Sortie différée réservée aux clôtures LONG Winner US PAPER')
+        payload['position_intent']='sell_to_close'
     if intent.order_type == "limit" and intent.limit_price is not None:
         payload["limit_price"] = str(intent.limit_price)
     if intent.order_type == "stop" and intent.stop_price is not None:

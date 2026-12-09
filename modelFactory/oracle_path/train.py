@@ -322,6 +322,9 @@ def fit_folds(dataset, columns, cfg, root, progress):
     if oof.duplicated(["date", "symbol"]).any():
         raise ValueError("Oracle parcours : doublons OOF")
     oof.to_parquet(root / "oof_predictions.parquet", index=False)
+    if getattr(cfg,'oracle_path_refresh',False):
+        from .serving_refresh import fit_serving_fold
+        summaries.append(fit_serving_fold(dataset,columns,cfg,root,progress))
     candidates = {backend: metrics(oof.assign(**{SCORE: oof[f"score_{backend}"]}), horizon=horizon)
                   for backend in ("lightgbm", "catboost") if f"score_{backend}" in oof}
     return {"folds": summaries, "skipped_folds": skipped, "overall": metrics(oof, horizon=horizon),
@@ -350,6 +353,8 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
     registry = load_security_discontinuities()
     backend=resolve_backend(cfg.oracle_path_backend,enable_catboost=cfg.baseline.enable_catboost)
     training_config=asdict(cfg)
+    if not cfg.oracle_path_refresh:
+        training_config.pop('oracle_path_refresh',None)  # legacy fingerprints unchanged
     if not cfg.oracle_path_anti_sl_enabled:
         training_config.pop('oracle_path_anti_sl_enabled',None)  # preserve legacy fingerprints
     if cfg.oracle_path_directional_feature_mode=='compact':
@@ -376,6 +381,13 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
         from .directional import settings
         protocol['directional_contract']=asdict(settings(horizon=horizon,
             feature_mode=cfg.oracle_path_directional_feature_mode,universe_size=len(symbols)))
+        if cfg.oracle_path_refresh:
+            protocol['directional_contract']['model_selection']='latest_available'
+            protocol['refresh_contract']=dict(asof=end,validation_sessions=cfg.walk_forward.val_size,
+                oracle_policy='terminal_mature_fold',directional_policy='latest_available',
+                serving_after=end,automatic_promotion=False)
+        else:
+            protocol['directional_contract'].pop('model_selection',None)
         if cfg.oracle_path_directional_feature_mode=='compact':
             protocol['directional_contract'].pop('feature_mode',None)
     if cfg.oracle_path_anti_sl_enabled:

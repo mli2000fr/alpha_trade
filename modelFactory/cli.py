@@ -788,6 +788,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument('--oracle-path-directional-features',choices=['compact','compact_volatility','oracle'],default='compact',
                    help='Variables par titre : compact (24, legacy), compact_volatility (29, groupe B), ou profil exact de l’Oracle.')
     p.add_argument('--oracle-path-anti-sl',action='store_true',help='Ajoute au bundle H10/B29 une tête anti-SL première séance ; veto automatique après TOP LONG, sans remplacement.')
+    p.add_argument('--oracle-path-refresh',action='store_true',
+                   help='Nouveau batch uniquement : fold Oracle final disponible après la fin des données et dernière tête directionnelle mature, sans basculer le batch quotidien.')
     p.add_argument("--oracle-barrier-model-only", action="store_true", default=False,
                    help="Modèle séparé TP avant SL, LONG/SHORT ; entrée J+1 open. Paramètres oracle_barrier dans config.yaml ; recherche uniquement.")
     p.add_argument("--oracle-barrier-tp-pct", type=float, default=None, help="Fraction TP (0.20 = 20%%). Défaut config.yaml.")
@@ -1104,6 +1106,7 @@ def main(args: list[str] | None = None) -> None:
             (load_oracle_path_horizon() if opts.oracle_path_model_only else 20)),
         oracle_path_backend=opts.oracle_path_backend,
         oracle_path_directional_enabled=opts.oracle_path_directional,
+        oracle_path_refresh=opts.oracle_path_refresh,
         oracle_path_directional_feature_mode=opts.oracle_path_directional_features,
         oracle_path_anti_sl_enabled=opts.oracle_path_anti_sl,
         oracle_barrier=barrier_config,

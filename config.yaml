@@ -108,6 +108,7 @@ us_pipeline:
   execution_mode: paper  # Aucun ordre sans étape 12 sélectionnée.
   account_id: default    # 11/12 en PAPER et 13/14 (même en simulation) exigent un compte paper.
   run_other_paper_accounts: true  # Après succès du compte principal : 11 puis 12 sur chaque autre compte PAPER, sans refaire 10.
+  horizon_exit_queue_enabled: true  # Après le workflow avec étape12, préparer les sorties Winner échues pour la prochaine ouverture, même si le watcher/workflow échoue. PAPER uniquement.
   steps: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12]  # Séances US lundi–jeudi.
   steps_friday: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12]  # Séance US vendredi, liste figée même après minuit.
 
