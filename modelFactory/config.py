@@ -582,6 +582,7 @@ class TrainingConfig:
     oracle_path_directional_enabled: bool = False
     oracle_path_directional_feature_mode: str = 'compact'  # compact24 | compact_volatility29 (B) | exact Oracle
     oracle_path_anti_sl_enabled: bool = False
+    oracle_path_refresh: bool = False  # Opt-in: terminal serving fold + latest mature head.
     oracle_barrier: OracleBarrierConfig = field(default_factory=OracleBarrierConfig)
     long_feature_profile: str = "long.json"
     short_feature_profile: str = "short.json"
@@ -593,6 +594,11 @@ class TrainingConfig:
     directional_oracle_pool_pct: float = 0.20
 
     def __post_init__(self) -> None:
+        if type(self.oracle_path_refresh) is not bool:
+            raise ValueError('oracle_path_refresh: booléen requis')
+        if self.oracle_path_refresh and (not self.data.oracle_path_model_only or
+                not self.oracle_path_directional_enabled or self.oracle_path_anti_sl_enabled):
+            raise ValueError('Refresh: bundle parcours directionnel sans anti-SL requis')
         if self.max_workers < 1:
             raise ValueError("max_workers doit être >= 1.")
         if self.batch_id is not None and (not self.batch_id.strip() or Path(self.batch_id).name != self.batch_id):

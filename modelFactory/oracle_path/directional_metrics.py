@@ -39,13 +39,19 @@ def model_metrics(panel,weights,record,calendar,end,*,horizon_sessions=10):
     from . import validate_horizon
     stride=validate_horizon(horizon_sessions)+1
     side=record['side'];year=int(record['year'])
-    fit,cal=split(panel,year,side)
+    refresh=record.get('training_policy')=='asof'
+    if refresh:
+        from .directional import split_refresh
+        fit,cal=split_refresh(panel,record['refresh_asof'],side,record['calibration_rows'])
+    else:
+        fit,cal=split(panel,year,side)
     if (len(fit)!=record['fit_rows'] or len(cal)!=record['calibration_rows']
             or str(fit.date.min().date())!=record['fit_start'] or str(fit.date.max().date())!=record['fit_end']
             or str(cal.date.min().date())!=record['calibration_start'] or str(cal.date.max().date())!=record['calibration_end']):
         raise ValueError('Reconstructed panel differs from frozen training/calibration membership')
     cutoff=pd.Timestamp(end)
-    test=panel[panel.date.dt.year.eq(year)&panel[side].notna()&panel.available.le(cutoff)].copy()
+    test_scope=(panel.date.gt(pd.Timestamp(record['available'])) if refresh else panel.date.dt.year.eq(year))
+    test=panel[test_scope&panel[side].notna()&panel.available.le(cutoff)].copy()
     if not test.empty and (test.date.le(pd.Timestamp(record['available'])).any()
             or test.date.le(pd.Timestamp(record['fit_available_max'])).any()):
         raise ValueError('Noncausal held-out directional evaluation')

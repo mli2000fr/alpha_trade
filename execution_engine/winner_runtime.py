@@ -420,7 +420,18 @@ class WinnerCampaignRuntime:
             if lot['remaining'] and not exit_pending and any(
                     raw.get('status') in ('canceled', 'cancelled', 'rejected', 'expired') for raw in observations):
                 self.save()  # Preserve any confirmed fills before requiring repair.
-                raise ValueError('A campaign protection is terminal while shares remain; repair required')
+                terminal = [raw for raw in observations if raw.get('status') in
+                            ('canceled', 'cancelled', 'rejected', 'expired')]
+                # Cancellation is asynchronous: the previous deadline tick may
+                # have stopped at pending_cancel. Resume the forced exit only
+                # in its official submission window, with confirmed cancels and
+                # no unresolved operation. deadline() still rechecks every leg,
+                # raced fill and broker holding before reserving one sell.
+                if (any(raw.get('status') not in ('canceled', 'cancelled') for raw in terminal)
+                        or self.pending() or not any(self.deadline_window())):
+                    raise ValueError('A campaign protection is terminal while shares remain; repair required')
+                LOG.warning('Campaign %s: confirmed protection cancellation; resuming due-open exit',
+                            self.state['campaign_id'])
         self.save()
 
     def apply_lot_sale(self, lot, raw):
@@ -469,24 +480,35 @@ class WinnerCampaignRuntime:
                 lot.update(peak=next_lot['peak'], last_bar_end=next_lot['last_bar_end'])
             self.save()
 
-    def deadline(self):
+    def deadline_window(self):
+        """Official opening submission window or regular-hours overdue close."""
         if not self.state.get('due_open') or not any(l['remaining'] for l in self.state['lots']):
-            return False
+            return False, False
         from common.market_calendar import get_market_calendar
         cal = get_market_calendar('US_EQ', allow_us_weekday_fallback=False)
         due, ny = aware(self.state['due_open']), self.now.astimezone(ZoneInfo('America/New_York'))
         sessions = [s for s in cal.sessions(ny.date(), ny.date()) if s.is_open]
         if not sessions:
-            return self.now >= due
+            return False, False
         session = sessions[0]
         # Never remove standing stops for an entire night to prequeue MOO.
         moo = due.date() == self.now.date() and due-timedelta(minutes=10) <= self.now < due-timedelta(minutes=2)
         late = due <= self.now and session.open_at_utc <= self.now < session.close_at_utc
+        return moo, late
+
+    def deadline(self):
+        if not self.state.get('due_open') or not any(l['remaining'] for l in self.state['lots']):
+            return False
+        due = aware(self.state['due_open'])
+        moo, late = self.deadline_window()
         if not (moo or late):
             return self.now >= due
         for operation in self.state['operations']:
             if operation['action'] == 'EXIT':
                 return True  # One exit intent only; rejected/unknown state needs explicit review.
+        if not self.state.get('deadline_cancel_started_at'):
+            self.state['deadline_cancel_started_at'] = self.now.isoformat()
+            self.save()  # Record transition before the first asynchronous cancel.
         # Cancel and observe every leg first, then account for fills during cancel.
         for lot in self.state['lots']:
             if not lot['remaining']:

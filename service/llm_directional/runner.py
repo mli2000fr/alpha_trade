@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import text, bindparam
 from .config import load_filter_config, FilterConfig
 from .repository import Repository, dumps, digest, utcnow
-from .openai_client import ResponsesClient, build_request, PROTOCOL_VERSION
+from .openai_client import ResponsesClient, ProviderTransportError, build_request, PROTOCOL_VERSION
 from .validation import parse_response, select_symbols, FRESH_QUALIFICATIONS
 from common.daily_bar_sources import daily_source_filter
 
@@ -131,6 +131,7 @@ def analyze(*, engine, batch_id, trade_date, symbol_source, capital_preset_key='
         config_json=dumps(config.snapshot()), input_json=dumps(snapshot), input_sha256=digest(snapshot),
         protocol_version=_protocol(contexts))
     items, errors = [], []
+    failure_counts = dict(transport=0, before_response=0, invalid_response=0)
     try:
         logging.info('Filtre %s modèle=%s ; mode=%s ; PAPER uniquement',
                      config.provider_label, config.analysis_model, config.analysis_mode)
@@ -151,6 +152,7 @@ def analyze(*, engine, batch_id, trade_date, symbol_source, capital_preset_key='
                 observed = utcnow()
             except Exception as exc:
                 error = f'{type(exc).__name__}: {str(exc)[:600]}'
+                failure_counts['transport' if isinstance(exc, ProviderTransportError) else 'before_response'] += 1
             # Commit raw answer BEFORE parsing or applying any decision rule.
             repo.record(run_id=run_id, symbol=context['symbol'], oracle_rank=context['oracle_rank'],
                 oracle_score=context['oracle_score'], observed_at=observed, request_json=dumps(request),
@@ -158,15 +160,16 @@ def analyze(*, engine, batch_id, trade_date, symbol_source, capital_preset_key='
                 response_sha256=digest(response) if response is not None else None,
                 status='RECEIVED', selected=False)
             try:
-                if error:
-                    raise RuntimeError(error)
-                parsed = parse_response(response, context['symbol'], config, observed, context=context)
-                parsed['oracle_rank'] = context['oracle_rank']
-                items.append(parsed)
-                status = 'VALID'
+                if not error:
+                    parsed = parse_response(response, context['symbol'], config, observed, context=context)
+                    parsed['oracle_rank'] = context['oracle_rank']
+                    items.append(parsed)
+                    status = 'VALID'
             except Exception as exc:
                 # Our transport removes headers/error bodies; truncate any parser echoes.
                 error = f'{type(exc).__name__}: {str(exc)[:600]}'
+                failure_counts['invalid_response'] += 1
+            if error:
                 errors.append(f'{context["symbol"]}: {error}')
             repo.finalize_assessment(run_id, context['symbol'], status=status, parsed=parsed, error=error)
             logging.info('LLM %d/%d %s %s outcome=%s fresh_web_sources=%s fresh_local_sources=%s blockers=%s',
@@ -197,7 +200,11 @@ def analyze(*, engine, batch_id, trade_date, symbol_source, capital_preset_key='
             pass
         raise
     if errors:
-        raise RuntimeError(f'Analyse {run_id} échouée; {len(errors)} réponses invalides; aucun candidat publié')
+        raise RuntimeError(f'Analyse {run_id} échouée; '
+            f'{failure_counts["transport"]} erreurs réseau; '
+            f'{failure_counts["before_response"]} échecs avant réponse; '
+            f'{failure_counts["invalid_response"]} réponses invalides; '
+            f'{len(items)} réponses valides conservées; aucun candidat publié')
     return {'run_id': run_id, 'status': 'completed', 'requested': len(contexts),
             'received': len(items), 'persisted': len(items), 'selected': selected,
             'failed': 0, 'warning_count': 0,

@@ -153,6 +153,21 @@ def attach_calibration_auc(verified,root):
             long_auc_available_date=record['available'],long_auc_model_sha256=record['sha256'],
             long_auc_source='calibration'))
     if not rows:raise ValueError('Aucune AUC de calibration disponible ; compléter les diagnostics per-symbol du batch')
-    a=verified.copy();a['date']=pd.to_datetime(a.date);a['_auc_year']=a.date.dt.year
+    a=verified.copy();a['date']=pd.to_datetime(a.date)
+    if manifest.get('contract',{}).get('model_selection','calendar_year')=='latest_available':
+        from modelFactory.oracle_path.directional import ModelSelector
+        selector=ModelSelector(manifest)
+        # AUC follows the causal model chosen by inference, never the OOS test.
+        attached=[]
+        lookup={(r['symbol'],r['long_auc_model_sha256']):r for r in rows}
+        for row in a.to_dict('records'):
+            record=selector.select(row['symbol'],'long',row['date'])
+            cal=lookup.get((row['symbol'],record['sha256'])) if record else None
+            row.update({k:(cal.get(k) if cal else None) for k in
+                ['long_auc','long_auc_available_date','long_auc_model_sha256','long_auc_source']})
+            attached.append(row)
+        return pd.DataFrame(attached,columns=[*a.columns,*[c for c in
+            ['long_auc','long_auc_available_date','long_auc_model_sha256','long_auc_source'] if c not in a]])
+    a['_auc_year']=a.date.dt.year
     attached=a.merge(pd.DataFrame(rows),on=['symbol','_auc_year'],how='left',validate='many_to_one')
     return attached.drop(columns='_auc_year')
