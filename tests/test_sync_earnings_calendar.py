@@ -2,8 +2,22 @@ from __future__ import annotations
 
 import json
 from datetime import date
+from unittest.mock import Mock
 
 from dataIntegrityEngine import sync_earnings_calendar
+
+
+def test_collector_passes_verified_https_session_and_closes_it(tmp_path,monkeypatch):
+    session=Mock();seen=[]
+    monkeypatch.setattr(sync_earnings_calendar,'verified_session',lambda:session)
+    monkeypatch.setattr(sync_earnings_calendar,'list_symbols_for_source',lambda *a,**kw:['A'])
+    monkeypatch.setattr(sync_earnings_calendar,'fetch_earnings_calendar',lambda s,**kw:seen.append(kw['session']) or [])
+    monkeypatch.setattr(sync_earnings_calendar,'upsert_earnings_calendar',lambda rows:0)
+    result=sync_earnings_calendar.sync_earnings_calendar(from_date=date(2026,12,3),to_date=date(2027,1,9),
+        sleep_seconds=0,batch_size=25,bookmark_path=tmp_path/'bookmark.json')
+    assert result['completed_symbols']==1 and result['failed_symbols']==0
+    assert seen==[session]
+    session.close.assert_called_once()
 
 
 def _context(

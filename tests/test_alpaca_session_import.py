@@ -123,6 +123,57 @@ def test_rights_quota_failure_stops_even_if_preexisting_coverage(monkeypatch):
     assert result['pending_symbol_list']==['B','SPY']
 
 
+def test_network_outage_waits_and_retries_same_symbol_before_next(monkeypatch):
+    import requests
+    kw,fetch,_,_,gate=environment(monkeypatch)
+    waits=[];kw['sleep_fn']=waits.append
+    fetch.side_effect=[requests.ConnectionError('DNS down'),module.CircuitOpenError('cooldown'),[bar()],[bar()],[bar()]]
+    result=module.run(target_date=DAY,symbols=['A','B'],**kw)
+    assert [c.args[0] for c in fetch.call_args_list]==['A','A','A','B','SPY']
+    assert waits==[60.,60.]
+    assert result['status']=='COMPLETED' and result['failed_symbols']==0
+    assert result['rows_upserted_stock_bars_daily']==3 and kw['session'].commit.call_count==3
+    assert [r['symbol'] for r in result['network_recoveries']]==['A','A']
+    assert result['symbol_errors']==[] and gate.call_args.kwargs['excluded_symbols']==set()
+
+
+def test_persistent_network_failure_stops_with_rest_pending_even_if_old_gate_passes(monkeypatch):
+    import requests
+    kw,fetch,_,_,gate=environment(monkeypatch)
+    waits=[];kw['sleep_fn']=waits.append;fetch.side_effect=requests.Timeout('network down')
+    result=module.run(target_date=DAY,symbols=['A','B'],**kw)
+    assert [c.args[0] for c in fetch.call_args_list]==['A','A','A']
+    assert result['status']=='FAILED' and result['stopped_reason']=='network_recovery_exhausted'
+    assert result['failed_symbol_list']==['A'] and result['pending_symbol_list']==['B','SPY']
+    assert result['attempted_symbols']==1 and result['pending_symbols']==2
+    assert waits==[60.,60.] and result['rows_upserted_stock_bars_daily']==0
+    kw['session'].commit.assert_not_called()
+    assert gate.call_args.kwargs['excluded_symbols']=={'A'}
+
+
+@pytest.mark.parametrize('status',[401,403,429])
+def test_network_recovery_never_retries_access_denial_or_quota(monkeypatch,status):
+    import requests
+    fetch=Mock(side_effect=requests.HTTPError(response=Mock(status_code=status)))
+    monkeypatch.setattr(module,'fetch_daily_history',fetch)
+    wait=Mock()
+    with pytest.raises(requests.HTTPError):
+        module.fetch_with_network_recovery('A',start='2026-10-12',end=str(DAY),account_id='default',sleep_fn=wait)
+    assert fetch.call_count==1
+    wait.assert_not_called()
+
+
+def test_recovered_download_still_rejects_bad_target_and_never_uses_prior_rows(monkeypatch):
+    import requests
+    kw,fetch,daily,_,gate=environment(monkeypatch)
+    kw['sleep_fn']=Mock()
+    invalid={**bar(),'v':0,'n':0,'vw':0}
+    fetch.side_effect=[requests.ConnectionError('DNS'),[invalid],[bar()]]
+    result=module.run(target_date=DAY,symbols=['A'],**kw)
+    assert result['failed_symbol_list']==['A'] and gate.call_args.kwargs['excluded_symbols']=={'A'}
+    assert all(r['symbol']=='SPY' for r in daily)
+
+
 def test_older_invalid_bar_does_not_discard_valid_target(monkeypatch):
     kw,fetch,daily,raw,gate=environment(monkeypatch)
     invalid={**bar('2026-10-16'),'v':0,'n':0,'vw':0}

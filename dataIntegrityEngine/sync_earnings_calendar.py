@@ -12,6 +12,7 @@ from uuid import uuid4
 import requests
 
 from common.utils import configure_root_logging
+from common.verified_http import verified_session
 from database.cleaning_audits import record_earnings_audit_run
 from database.selector_reference import list_symbols_for_source, normalize_symbol_source, upsert_earnings_calendar
 from service.finnhub.clientFinnhub import MIN_REQUEST_INTERVAL_SECONDS, fetch_earnings_calendar
@@ -390,7 +391,7 @@ def sync_earnings_calendar(
         summary["symbols_remaining"] = 0
         return summary
 
-    session = requests.Session()
+    session = verified_session()
     try:
         total_pending = len(pending_symbols)
         total_batches = (total_pending + batch_size - 1) // batch_size

@@ -1,5 +1,53 @@
 # Batch US — Pipeline quotidien configurable 1 à 14
 
+## 11 décembre 2026 — certificat Finnhub et reprise à l'étape5
+
+Le run`20261211_071547_6ac200b2` a réussi1–4, puis échoué en5 avec
+`SSLCertVerificationError: unable to get local issuer certificate`. La session
+Requests propre au collecteur Finnhub ne chargeait pas les racines Windows.
+Le client Finnhub par défaut et la session explicite de
+`sync_earnings_calendar` utilisent maintenant `common.verified_http.verified_session` :
+racines Certifi + racines déjà approuvées par Windows, vérification du serveur
+et du nom maintenue. Aucun certificat issu du serveur ajouté, aucun `verify=False`.
+
+42tests ciblés passent, dont session vérifiée du collecteur, fermeture des
+sessions possédées/conservation des sessions fournies, reprise bookmark et
+refus des sources/étapes ambiguës. Une lecture Finnhub réelle est confirmée
+avant lancement. La reprise opérationnelle ponctuelle est
+`scripts.operations.resume_us_pipeline_20261211`, via le launcher habituel et
+son option`-RecoverySessionDate 2026-12-10`. Elle vérifie les reçus1–4 réussis,
+la couverture exacte des cours J, l'échec5 et l'absence de risque/exécution
+déjà tentés ; elle conserve les options et l'identité de sélection non encore
+utilisée. Le nouveau workflow`20261211_085906_7e8730a7` exécute5,6,7,9,10,11,12,
+puis11/12sur les comptes PAPER secondaires. Validation humaine GPT et watchers
+natifs conservés, sans modification YAML. Journal de lancement :
+`artifacts/operations/resume_us_pipeline_20261211/launch.json`.
+
+## 11 décembre 2026 — reprise réseau de l'import SIP
+
+Deux tentatives de la séance du 10 décembre ont échoué en étape1 après une
+coupure de connexion/DNS vers Alpaca. L'import parcourait les titres suivants
+pendant l'ouverture du coupe-circuit :294 puis307 titres étaient refusés sans
+nouvel appel. La couverture de la tentative restait sous90 %.
+
+`dataIntegrityEngine/import_alpaca_session.py` attend maintenant le cooldown
+complet du coupe-circuit, puis reprend **le même titre**, avec trois cycles de
+lecture maximum, en conservant les retries HTTP internes habituels. Le circuit
+n'est pas réinitialisé ni contourné. En cas d'épuisement, le batch s'arrête avec
+`network_recovery_exhausted` ; les titres suivants restent `pending`, sans être
+déclarés en échec. Les attentes sont journalisées dans `network_recoveries`.
+
+La reprise ne rejoue que des GET historiques et ne valide/écrit les deux tables
+qu'une fois le téléchargement complet et les cours qualifiés. Date J, provenance
+SIP, absence de remplissage, égalité entre les deux tables, benchmark et proxies
+restent contrôlés. Les refus d'accès ou de quota restent bloquants, sans nouveau
+fournisseur de secours. Aucun seuil de couverture ou de risque modifié.
+
+Validation :125 tests ciblés passent (`test_alpaca_session_import`,
+`test_us_pipeline_recovery`, `test_us_pipeline_batch`), notamment reprise du même
+titre, compteurs de commits sans doublon, panne persistante et titres en attente,
+refus401/403/429 et rejet des cours J invalides même après reprise réseau.
+
 <!-- doc-status:start -->
 > Statut documentaire au 2026-10-10 — Guide courant : lire aussi les contrats transverses actualisés. Les inventaires générés localisent le code ; ils ne prouvent ni état en base ni réussite opérationnelle. [Référence actuelle](../ETAT_ACTUEL_IMPLEMENTATION.md).
 <!-- doc-status:end -->
