@@ -8,6 +8,7 @@ import streamlit as st
 
 from ihm.components.db_controls import render_db_connection_form
 from ihm.components.metrics import metric_row
+from ihm.components.alpaca_performance import render_account_performance
 from ihm.components.symbol_table import ActionSpec, render_symbol_table
 from ihm.components.tables import show_dataframe
 from ihm.pages import run_page_if_standalone
@@ -161,6 +162,8 @@ def _render_capital_history(*, account_id: str, portfolio_history: pd.DataFrame,
 
 
 def _clear_page_caches() -> None:
+	from ihm.services.alpaca_performance import clear_comparison_cache
+	clear_comparison_cache()
 	get_live_account.clear()
 	get_live_positions.clear()
 	get_position_holding_lots.clear()
@@ -216,6 +219,7 @@ def render() -> None:
 
 	account_ids = [account.account_id for account in accounts]
 	account_labels = {account.account_id: build_account_label(account) for account in accounts}
+	render_account_performance(tuple(account_ids), account_labels)
 	default_account_id = resolve_selected_account_id(st.session_state.get("selected_account_id"))
 	resolved_default_account_id = str(default_account_id) if default_account_id in account_ids else account_ids[0]
 	default_index = account_ids.index(resolved_default_account_id)
