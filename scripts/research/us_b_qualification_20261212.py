@@ -17,7 +17,7 @@ for method in ('RAW','MONO','QUAL','POOL','VOL25','BAND'):
     CASES[method] = ('B',4000,20)
 
 
-def run(case):
+def run(case, *, signal_file=None, output_folder=None):
     from backtesting.simulator import BacktestEngine
     from backtesting.winner_campaign_replay import metrics
     from backtesting.winner_portfolio_budget import replay_protections
@@ -25,7 +25,7 @@ def run(case):
     from backtesting.isolation import ReadOnlyReplay
     from common.config_loader import replay_market_registry
     source, capital, slots = CASES[case]
-    path = ROOT / case
+    path = ROOT / case if output_folder is None else Path(output_folder)
     path.mkdir(exist_ok=True, parents=True)
     data = archive.ROOT / 'inputs'
     spec = archive.read(archive.ROOT/'protocol.json')
@@ -42,6 +42,10 @@ def run(case):
     signals = data/f'signals-{source}.parquet'
     if case in ('RAW','MONO','QUAL','POOL'):
         signals = ROOT/f'{case}.parquet'
+    if signal_file is not None:
+        if output_folder is None or case!='B':
+            raise ValueError('Alternative signals require a separate B research folder')
+        signals = Path(signal_file)
     target = .25 if case in ('VOL25','BAND') else .2 if protected else None
     atomic_json(path/'protocol.json',dict(config=asdict(config), signal_hash=digest(signals),
                 target=target, upper=.30 if case=='BAND' else None, rule='J close, open J+1, floor retained',
@@ -91,7 +95,7 @@ def run(case):
         raise ValueError('Sale exceeds holding')
     if counts.max()>slots or counts.min()<0:
         raise ValueError('Position quota')
-    if case in ('B','V'):
+    if case in ('B','V') and signal_file is None:
         ref = archive.ROOT/'cases'/source/'result'
         pd.testing.assert_frame_equal(pd.read_parquet(ref/'equity-5m.parquet'),curve.reset_index(drop=True))
         pd.testing.assert_frame_equal(pd.read_csv(ref/'trades.csv'),pd.read_csv(path/'trades.csv'))

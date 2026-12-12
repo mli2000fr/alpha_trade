@@ -73,6 +73,11 @@ def load_contract(artifacts_dir, batch_id):
         load_anti_sl(root)
         if report.get('anti_sl_manifest_sha256')!=digest(root/'anti_sl/manifest.json'):
             raise ValueError('Manifeste anti-SL différent du rapport publié')
+    if protocol.get('training_config',{}).get('oracle_path_expected_value_enabled'):
+        from .expected_value import load_manifest as load_expected_value
+        load_expected_value(root)
+        if report.get('expected_value_manifest_sha256')!=digest(root/'expected_value/manifest.json'):
+            raise ValueError('Manifeste du reclassement différent du rapport publié')
     requested=protocol.get('training_backend')
     if requested is not None:
         if (requested not in CHOICES or protocol.get('backend')!=DECLARATIONS[requested]

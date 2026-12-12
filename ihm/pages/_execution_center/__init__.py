@@ -3573,8 +3573,10 @@ def _build_launch_options() -> tuple[PipelineLaunchOptions, bool]:
         ml_oracle_path_directional_enabled = bool(ml_oracle_path_model_only and ml_directional_profiles_enabled)
         from ihm.components.oracle_path_training_features import render_volatility_features
         ml_oracle_path_directional_feature_mode=render_volatility_features(ml_oracle_path_directional_enabled)
-        from ihm.components.oracle_path_training_features import render_anti_sl_features
+        from ihm.components.oracle_path_training_features import render_anti_sl_features, render_expected_value
         ml_oracle_path_anti_sl_enabled=render_anti_sl_features(ml_oracle_path_directional_enabled,
+            ml_oracle_path_directional_feature_mode,ml_oracle_horizon)
+        ml_oracle_path_expected_value_enabled=render_expected_value(ml_oracle_path_directional_enabled,
             ml_oracle_path_directional_feature_mode,ml_oracle_horizon)
         if ml_oracle_path_directional_enabled:
             _path_directional=path_directional_settings(horizon=ml_oracle_horizon)
@@ -5320,6 +5322,7 @@ def _build_launch_options() -> tuple[PipelineLaunchOptions, bool]:
             ml_oracle_path_directional_enabled=ml_oracle_path_directional_enabled,
             ml_oracle_path_directional_feature_mode=ml_oracle_path_directional_feature_mode,
             ml_oracle_path_anti_sl_enabled=ml_oracle_path_anti_sl_enabled,
+            ml_oracle_path_expected_value_enabled=ml_oracle_path_expected_value_enabled,
             ml_oracle_barrier_model_only=bool(ml_oracle_barrier_model_only),
             ml_oracle_barrier_tp_pct=_barrier_config.take_profit_pct if _barrier_config else None,
             ml_oracle_barrier_sl_pct=_barrier_config.stop_loss_pct if _barrier_config else None,

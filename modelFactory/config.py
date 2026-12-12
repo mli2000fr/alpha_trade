@@ -582,6 +582,7 @@ class TrainingConfig:
     oracle_path_directional_enabled: bool = False
     oracle_path_directional_feature_mode: str = 'compact'  # compact24 | compact_volatility29 (B) | exact Oracle
     oracle_path_anti_sl_enabled: bool = False
+    oracle_path_expected_value_enabled: bool = False
     oracle_path_refresh: bool = False  # Opt-in: terminal serving fold + latest mature head.
     oracle_barrier: OracleBarrierConfig = field(default_factory=OracleBarrierConfig)
     long_feature_profile: str = "long.json"
@@ -622,6 +623,11 @@ class TrainingConfig:
             raise ValueError('Features du bundle : compact, compact_volatility ou oracle requis.')
         if self.oracle_path_directional_feature_mode!='compact' and not self.oracle_path_directional_enabled:
             raise ValueError('Features Oracle per-symbol : activer le bundle parcours LONG/SHORT.')
+        if type(self.oracle_path_expected_value_enabled) is not bool:
+            raise ValueError('Espérance de gain — booléen requis.')
+        if self.oracle_path_expected_value_enabled and (not self.oracle_path_directional_enabled
+                or self.oracle_horizon!=10 or self.oracle_path_directional_feature_mode!='compact_volatility'):
+            raise ValueError('Espérance de gain — bundle Oracle parcours H10 + per-symbol B29 requis.')
         if type(self.oracle_path_anti_sl_enabled) is not bool:
             raise ValueError('Anti-SL : booléen requis.')
         if self.oracle_path_anti_sl_enabled and (not self.oracle_path_directional_enabled or self.oracle_horizon!=10

@@ -10030,3 +10030,18 @@ M1. Score brut +65,13 % et recalibrage monotone +90,40 %, avec DD respectifs de 
 R1. Répartition initiale B/protégé 25/75 +55,98 %, DD −27,20 %. 50/50 +143,95 %, DD −28,08 %. La réduction de capital et de places modifie fortement les achats. R2. Budget B 25 % sur les entrées +46,50 %, DD −41,78 %. Avec réduction des détenus au-dessus de 30 %, +48,56 %, DD −42,59 %. Deux déclenchements seulement.
 
 L1. Sur les quatre dates v12 arrivées à échéance, TOP5 GPT et TOP5 LONG obtiennent chacun 10 gagnants sur 20. Quarante signaux sur dix-huit titres distincts, fenêtres communes. Données insuffisantes pour conclure. Aucun appel GPT supplémentaire. [Archives](../../artifacts/research/us_b_qualification/20261212-v1/).
+
+## 12 décembre 2026 — Espérance nette après Oracle et B
+
+[Rapport et courbes](../backtesting/us_b_expected_value_20261212.md). Six millésimes annuels, trois modèles LightGBM par année pour la probabilité de réussite et les montants conditionnels gagnants et perdants. B29 et rang Oracle. Quatre replays de janvier 2021 au 1er octobre 2026, 4 000 $ et SL5/open11.
+
+Le seul reclassement des choix de B atteint +364,60 %, DD −38,60 %, réussite 36,02 % contre +297,35 %, DD −40,99 %, réussite 37,63 % pour B. Filtre supplémentaire espérance strictement positive +180,61 %, DD −38,09 %. Classement élargi aux candidats Oracle disponibles +278,05 %, DD −46,03 %. Les quantités sur 614 transactions communes expliquent 2 769 $ des 2 818 $ de gains clôturés supplémentaires du reclassement. DD annuel plus profond cinq périodes sur six. Couverture cinq minutes partielle. Recommandation de suivi séparé du seul reclassement, sans changement du batch.
+
+## 2026-12-12 — Sensibilité du reclassement de B au capital de départ
+
+[Rapport et courbes](../backtesting/us_b_ev_capital_20261212.md). Dix portefeuilles vérifiés sur les mêmes 1 443 séances, dont huit nouveaux replays. Le reclassement améliore rendement et DD maximal à 4 000, 8 000 et 10 000 $. À 6 000 $ le rendement est proche et le DD réduit. À 2 000 $ le rendement passe de +205,38 % à +178,32 % et le DD de −40,12 % à −44,24 %. Taux gagnant inférieur pour les cinq montants. Couverture intrajournalière partielle. Les différents capitaux partagent les mêmes données historiques. Conserver la sélection B et évaluer le reclassement séparément, sans changement de production.
+
+
+## 2026-12-12 — Variables Oracle et trajectoires pour B et le reclassement
+
+[Étude et résultats annuels](../backtesting/us_b_incremental_features_20261212.md). Sélection sur 2021–2023, réentraînements annuels et évaluation sur 2024–2026 partiel. Gain net moyen par signal du TOP10 B à +0,628 % contre +0,338 %, +0,507 % et +0,486 % avec les trajectoires de 20, 30 et 50 séances. Pour le reclassement, la fenêtre de 30 séances améliore le premier rang mais dégrade le TOP3 sur chacune des années. Aucun changement de production. Mesures sur signaux indépendamment du capital disponible.

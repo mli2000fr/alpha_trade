@@ -12,6 +12,18 @@ def traces(app,axis='y'):
     return [t.get('meta',t['name']) for t in json.loads(app.get('plotly_chart')[0].proto.spec)['data'] if t['yaxis']==axis]
 
 
+def test_expected_value_archive_matches_paired_replay():
+    from ihm.components.winner_profile_comparison import EV_LABEL
+    table, curves, _ = comparison_data()
+    row=table.set_index('Courbe').loc[EV_LABEL]
+    assert row['Capital final ($)']==18583.97 and row['Rendement (%)']==364.60
+    assert row['DD intraday (%)']==-38.60 and row['DD sur clôtures (%)']==-36.80
+    assert row['Trades clôturés']==1416 and row['Trades gagnants (%)']==36.02
+    assert EV_LABEL not in default_curve_labels(table)
+    assert curves[EV_LABEL].iloc[0]==4000 and round(curves[EV_LABEL].iloc[-1],2)==18583.97
+    assert len(comparison_figure(curves,[EV_LABEL]).data)==2
+
+
 def test_popup_defaults_credible_five_and_checkbox_choices_persist():
     table,_,_=comparison_data();defaults=default_curve_labels(table)
     assert len(defaults)==5 and defaults[0]=='SPY'
@@ -24,7 +36,7 @@ show_reference_comparison()
     assert {button.proto.id.split('-')[-1] for button in app.get('download_button')} >= {
         'bt_winner_compare_guide_md','bt_winner_compare_guide_zip'}
     assert any('Lire le guide complet' in expander.label for expander in app.expander)
-    assert len(app.checkbox)==len(table)==11
+    assert len(app.checkbox)==len(table)==len(CREDIBILITY_ORDER)
     assert {c.key for c in app.checkbox if c.value}=={curve_checkbox_key(s) for s in defaults}
     assert traces(app)==defaults
     assert traces(app,'y2')==defaults
@@ -107,6 +119,7 @@ def test_corrected_publication_loads_whole_set_and_rejects_pilot_or_changed_repo
     monkeypatch.setattr(comparison,'PRICE_REPAIR',tmp_path)
     monkeypatch.setattr(comparison,'standalone_vol20_spec',lambda:None)
     monkeypatch.setattr(comparison,'standalone_c_spec',lambda:None)
+    monkeypatch.setattr(comparison,'expected_value_archive',lambda:None)
     table,curves,_=comparison.comparison_data()
     assert len(curves.columns)==9 and len(table)==9
     assert table['Qualification des prix'].eq('Rejoué — prix contrôlés').sum()==8
@@ -175,7 +188,7 @@ def test_three_criteria_are_explicit_and_future_reliability_is_not_claimed():
     table,_,_=comparison_data()
     assessment=profile_assessment_table(table.iloc[::-1])
     assert assessment['Profil'].tolist()==[display_curve_label(label) for label in CREDIBILITY_ORDER]
-    assert assessment['Priorité de validation'].tolist()==list(range(1,12))
+    assert assessment['Priorité de validation'].tolist()==list(range(1,len(CREDIBILITY_ORDER)+1))
     for field in ['Crédibilité du test','Faisabilité opérationnelle','Fiabilité','Pourquoi ce rang']:
         assert assessment[field].str.len().gt(10).all()
     assert assessment.iloc[1:]['Fiabilité'].str.startswith('À confirmer').all()

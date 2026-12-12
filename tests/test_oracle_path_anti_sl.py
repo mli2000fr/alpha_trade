@@ -227,7 +227,8 @@ def test_amplitude_only_external_routes_refuse_anti_head_before_sql(monkeypatch)
 
 
 @pytest.mark.parametrize('active',[False,True])
-def test_outer_training_publishes_optional_head_only_after_directional(tmp_path,monkeypatch,active):
+@pytest.mark.parametrize('with_ev',[False,True])
+def test_outer_training_publishes_optional_head_only_after_directional(tmp_path,monkeypatch,active,with_ev):
     from dataclasses import replace
     from tests.test_oracle_path import config,bars
     from modelFactory.oracle_path import train as trainer,directional as d
@@ -236,6 +237,7 @@ def test_outer_training_publishes_optional_head_only_after_directional(tmp_path,
     monkeypatch.setattr('common.config_loader.load_config', lambda: dict(oracle_path=dict(
         directional=dict(enabled=True, oracle_top_n=20, selected_n=5))))
     cfg=replace(config(tmp_path/'batch'),oracle_horizon=10,oracle_path_directional_enabled=True,
+        oracle_path_expected_value_enabled=with_ev,
         oracle_path_directional_feature_mode='compact_volatility',oracle_path_anti_sl_enabled=active)
     symbols=[f'S{i:02}' for i in range(20)]
     pieces=[]
@@ -259,10 +261,22 @@ def test_outer_training_publishes_optional_head_only_after_directional(tmp_path,
         assert not (root/'report.json').exists()
         atomic_json(root/'anti_sl/manifest.json',dict(status='COMPLETED'))
         return dict(models=[{}],skipped=[])
+    def expected_value(root,progress):
+        order.append('ev')
+        assert (root/'directional/manifest.json').is_file() and not (root/'report.json').exists()
+        atomic_json(root/'expected_value/manifest.json',dict(status='COMPLETED'))
+        return dict(models=[dict(year=2021)])
+    monkeypatch.setattr('modelFactory.oracle_path.expected_value.train',expected_value)
     monkeypatch.setattr(d,'train',directions);monkeypatch.setattr(a,'train',head)
     report=trainer.train_oracle_path(cfg,object(),'batch',symbols)
     root=Path(cfg.artifacts_dir)/'oracle_path';protocol=json.loads((root/'protocol.json').read_text())
-    assert order==(['directional','anti_sl'] if active else ['directional'])
+    assert order==['directional']+(['ev'] if with_ev else [])+(['anti_sl'] if active else [])
+    if with_ev:
+        assert report['expected_value_models']==3 and report['expected_value_auto_rerank'] is False
+        assert report['expected_value_manifest_sha256']==digest(root/'expected_value/manifest.json')
+    else:
+        assert 'expected_value_contract' not in protocol
+        assert 'oracle_path_expected_value_enabled' not in protocol['training_config']
     if active:
         assert report['anti_sl_manifest_sha256']==digest(root/'anti_sl/manifest.json')
         assert protocol['anti_sl_contract']==asdict(a.Contract()) and report['anti_sl_auto_filter']

@@ -24,6 +24,9 @@ VOL20_ONLY_LABEL='Vol20 seul, sans régime — TOP10'
 C_BUDGET=PROJECT/'artifacts/research/us_q051_modulated_budget/20261130-v1'
 C_LABEL='C — Vol25/20, bascule corrigée — TOP10'
 C_GUIDE=PROJECT/'doc/backtesting/q051_budget_module_20261130.md'
+EV_STUDY=PROJECT/'artifacts/research/us_b_ev_capital/20261212-v1'
+EV_LABEL='B + reclassement par espérance de gain — TOP10'
+EV_GUIDE=PROJECT/'doc/backtesting/us_b_ev_capital_20261212.md'
 GUIDE=PROJECT/'doc/backtesting/guide_reconstruction_comparaison_q051.md'
 GUIDE_ANNEX_FILES=('contrats_et_configurations.json','modeles_annuels.csv',
     'fenetres_per_symbol_long.csv','folds_oracle.csv','tetes_anti_sl.csv','variables.json',
@@ -34,11 +37,15 @@ CURVE_LABELS=('Q051 témoin — TOP5','Volatilité 20 % + régime — TOP5',
               'B + anti-SL témoin — TOP10',
               'Q051 témoin TOP10 — plafond, attente deux séances','SPY')
 CREDIBILITY_ORDER=(CURVE_LABELS[8],VOL20_ONLY_LABEL,CURVE_LABELS[2],CURVE_LABELS[1],C_LABEL,CURVE_LABELS[0],
-                   CURVE_LABELS[5],CURVE_LABELS[3],CURVE_LABELS[6],CURVE_LABELS[4],CURVE_LABELS[7])
+                   CURVE_LABELS[5],CURVE_LABELS[3],EV_LABEL,CURVE_LABELS[6],CURVE_LABELS[4],CURVE_LABELS[7])
 DISPLAY_LABELS={CURVE_LABELS[1]:'Vol20 + régime — TOP5',CURVE_LABELS[2]:'Vol20 + régime — TOP10'}
 # Qualitative validation priorities, not estimated probabilities or fitted scores.
 # Core data/execution limitations apply to all ML strategies, including the top five.
 PROFILE_ASSESSMENTS={
+    EV_LABEL:dict(credibility='Prix et trésorerie contrôlés sur cinq capitaux de départ',
+        feasibility='Trois modèles supplémentaires par année pour trier les achats',
+        reliability='À confirmer. Très sensible au capital initial et aux quantités entières',
+        reason='Même sélection que B. Le reclassement améliore rendement et DD pour trois montants sur cinq, avec un taux gagnant plus faible.'),
     CURVE_LABELS[8]:dict(credibility='Référence simple ; dividendes et frais exclus',
         feasibility='La plus simple : achat conservé',reliability='Réplication simple ; rendement futur inconnu',
         reason='Point de comparaison le plus facile à reproduire, sans sélection ML ni sorties fréquentes.'),
@@ -187,6 +194,29 @@ def standalone_c_spec():
     return spec
 
 
+def expected_value_archive():
+    """Only the paired $4,000 case belongs on the common chart."""
+    proof=EV_STUDY/'validated.json'
+    if not proof.is_file():return None
+    checks=json.loads(proof.read_text(encoding='utf-8'))
+    summary=EV_STUDY/'comparison.csv'
+    daily=EV_STUDY/'daily.csv'
+    if (checks['status']!='PASS' or checks['cases']!=10 or checks['sessions']!=1443
+            or not 0<=checks['max_cash_error']<1e-6
+            or hashlib.sha256(summary.read_bytes()).hexdigest()!=checks['output']
+            or hashlib.sha256(daily.read_bytes()).hexdigest()!=checks['daily_sha256']):
+        raise ValueError('Comparaison par espérance de gain non validée')
+    table=pd.read_csv(summary)
+    row,=table[(table.initial==4000)&(table.case=='RERANK')].itertuples()
+    equity=pd.read_csv(daily,index_col=0,parse_dates=True)['4000-RERANK'].tz_localize(None)
+    if (len(equity)!=checks['sessions'] or equity.isna().any() or not (equity>0).all()
+            or abs(100*(equity.iloc[-1]/4000-1)-row.return_pct)>1e-6
+            or abs(closing_drawdowns(equity).min()-row.close_dd_pct)>1e-6):
+        raise ValueError('Courbe du reclassement incompatible avec le bilan')
+    return equity,dict(final_equity=row.final,return_pct=row.return_pct,max_drawdown_pct=row.dd_pct,
+                       closed_lot_trades=row.n,win_pct=row.win_pct)
+
+
 def comparison_data():
     read=lambda p:json.loads(p.read_text(encoding='utf-8'))
     corrected=corrected_comparison_specs()
@@ -212,6 +242,10 @@ def comparison_data():
     if c_profile is not None:
         specifications.append((C_LABEL,PROJECT/c_profile['folder'],PROJECT/c_profile['validation']))
         metadata[C_LABEL]=c_profile
+    ev=expected_value_archive()
+    if ev is not None:
+        specifications.append((EV_LABEL,EV_STUDY,None))
+        metadata[EV_LABEL]=dict(reserve='Sensibilité au capital initial et couverture intraday partielle')
     rows=[];curves=[]
     for label,folder,validation in specifications:
         if validation is not None and read(validation).get('status') not in ('PASS','ARITHMETIC_CHECKS_PASS_RESEARCH_ONLY'):
@@ -236,8 +270,11 @@ def comparison_data():
             if (audit.get('baseline_exact') is not True or audit.get('configurations_identical') is not True
                     or len(checks)!=1 or checks[0].get('status')!='PASS'):
                 raise ValueError(f'Contrôles du plafond d’entrée absents ou invalides : {label}')
-        r=read(folder/'report.json')
-        equity=pd.read_csv(folder/'equity-daily.csv',index_col=0,parse_dates=True).iloc[:,0].astype(float)
+        if label==EV_LABEL:
+            equity,r=ev
+        else:
+            r=read(folder/'report.json')
+            equity=pd.read_csv(folder/'equity-daily.csv',index_col=0,parse_dates=True).iloc[:,0].astype(float)
         if equity.index.has_duplicates or not equity.index.is_monotonic_increasing:
             raise ValueError(f'Dates de courbe invalides : {label}')
         if abs(equity.iloc[-1]-r['final_equity'])>1e-6:
@@ -302,6 +339,7 @@ def comparison_figure(curves, selected=None):
     palette=dict(zip(CURVE_LABELS,colors))
     palette[VOL20_ONLY_LABEL]='#df3c92'
     palette[C_LABEL]='#16704c'
+    palette[EV_LABEL]='#5625bc'
     labels=credibility_labels(list(curves) if selected is None else selected)
     drawdowns=closing_drawdowns(curves.loc[:,labels])
     for label in labels:
@@ -437,6 +475,9 @@ def show_reference_comparison():
     if C_LABEL in table['Courbe'].values and C_GUIDE.is_file():
         st.download_button('Profil C — règles et résultats (.md)',C_GUIDE.read_bytes(),
             file_name=C_GUIDE.name,mime='text/markdown',key='bt_winner_c_guide',on_click='ignore')
+    if EV_LABEL in table['Courbe'].values and EV_GUIDE.is_file():
+        st.download_button('B + espérance de gain — méthode et résultats (.md)',EV_GUIDE.read_bytes(),
+            file_name=EV_GUIDE.name,mime='text/markdown',key='bt_winner_ev_guide',on_click='ignore')
     render_reconstruction_guide()
     selected=render_curve_selection(table)
     if selected:
@@ -505,6 +546,11 @@ def show_reference_comparison():
             f'Témoin apparié à 24 variables : {performance(CURVE_LABELS[4])}. Ces deux courbes utilisent les mêmes '
             'Oracle annuels entre elles, différents des archives Q051 précédentes : comparer B directement à son témoin apparié. '
             'Le profil charge les réglages du portefeuille ; les variables sont figées à l’entraînement du batch choisi.')
+        if EV_LABEL in values.index:
+            st.write(f'B + reclassement par espérance de gain — {performance(EV_LABEL)}. '
+                'Les mêmes titres que B seul sont examinés par espérance nette décroissante. '
+                'Les trois modèles estiment la probabilité de réussite, le gain moyen et la perte moyenne. '
+                'Aucun veto anti-SL dans cette simulation. Les résultats varient selon le capital de départ.')
         st.write('B + anti-SL témoin reprend B seul et les mêmes modèles Oracle/B : après le TOP10 LONG, '
             'un modèle commun à 44 variables écarte les risques de SL première séance supérieurs au percentile 90 '
             'de calibration, sans remplacer les titres exclus. Les dix séances sont une fenêtre passée de variables. '
