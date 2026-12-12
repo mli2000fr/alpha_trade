@@ -10020,3 +10020,13 @@ Sept tests ciblés PASS : absence de capital créé par la vente short, financem
 Conclusion : couverture permanente25/50 % non retenue pour B dans ces conditions. Chaque cas réduit le rendement et aggrave le DD maximal aux clôtures. Cela ne réfute pas toutes les autres fréquences ou formes de couverture ; aucune variante supplémentaire n'a été optimisée après observation. Limites conservées : univers rétrospectif, prix révisés/ajustés, couverture intraday LONG partielle, années déjà explorées, coûts d'emprunt supposés, absence de nouveau holdout indépendant et de parité complète avec le broker.
 
 Archives : `artifacts/research/us_b_spy_hedge/20261210-v1` ; protocole/scellés, `comparison.csv`, `annual-comparison.csv`, `capital-comparison.csv`, `comparison.png`, `window-comparison.csv`, `drawdown-episodes.csv`, `capital-gap-attribution.csv`, `independent-review.json`, journaux/transactions/reconstitutions par cas. Lanceur : `scripts/research/us_b_spy_hedge_20261210.py` ; comptabilité isolée : `scripts/research/b_spy_hedge_20261210.py` ; contrôle indépendant : `scripts/research/review_b_spy_hedge_20261210.py`.
+
+## 12 décembre 2026 — B, qualification LONG et maîtrise du drawdown
+
+[Rapport complet, courbes, règles et fichiers](../backtesting/us_b_qualification_20261212.md). Replays 2021–1er octobre 2026, 4 000 $ sans remise à zéro, modèles annuels avant GPT. Douze simulations, dix résultats après consolidation. Témoins B (+297,35 %, DD −40,99 %) et Q051 Vol20 + régime TOP10 (+162,74 %, DD −17,58 %) reproduits exactement. Couverture cinq minutes partielle. Aucune promotion en production.
+
+M1. Score brut +65,13 % et recalibrage monotone +90,40 %, avec DD respectifs de −50,39 % et −48,87 %. Qualification AUC indépendante +62,84 %, DD −17,29 %, exposition 24,53 %. Sur 10 448 propositions, 6 657 ont des scores constants dans le bloc de vérification. M2. Régression logistique commune B29 + rang Oracle, AUC quotidienne 0,532, taux gagnant des signaux 36,63 % contre 35,39 % pour B. Une fois le portefeuille rejoué, rendement −5,58 %, DD −38,35 %. Aucun gain robuste.
+
+R1. Répartition initiale B/protégé 25/75 +55,98 %, DD −27,20 %. 50/50 +143,95 %, DD −28,08 %. La réduction de capital et de places modifie fortement les achats. R2. Budget B 25 % sur les entrées +46,50 %, DD −41,78 %. Avec réduction des détenus au-dessus de 30 %, +48,56 %, DD −42,59 %. Deux déclenchements seulement.
+
+L1. Sur les quatre dates v12 arrivées à échéance, TOP5 GPT et TOP5 LONG obtiennent chacun 10 gagnants sur 20. Quarante signaux sur dix-huit titres distincts, fenêtres communes. Données insuffisantes pour conclure. Aucun appel GPT supplémentaire. [Archives](../../artifacts/research/us_b_qualification/20261212-v1/).
