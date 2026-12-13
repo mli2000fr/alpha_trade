@@ -245,6 +245,8 @@ def qualified_selection(engine, run_id, trade_date, account_id, *, now=None, all
         raise ValueError('Run LLM non finalisé ou date/compte incompatible')
     if not run['completed_at'] or not run['completed_at'] <= now <= run['completed_at'] + timedelta(hours=config.max_run_age_hours):
         raise ValueError('Analyse LLM expirée ou datée du futur')
+    from service.paper_reset.guard import check_selection
+    check_selection(account_id, run['completed_at'])
     if not allow_consumed and (run['risk_run_id'] or run['execution_started_at']):
         raise ValueError('Run LLM déjà consommé; pas de nouvelles cibles implicites')
     snapshot = json.loads(run['input_json'])

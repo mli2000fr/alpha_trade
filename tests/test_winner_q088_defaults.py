@@ -154,7 +154,7 @@ def test_default_q051_and_selected_q088_match_frozen_settings_and_preserve_edits
     assert p['confirmation_bars']==0 and p['entry_valid_sessions']==1
     assert asdict(policy)==before_policy and asdict(risk)==before_risk
     assert at.selectbox(key='bt_winner_profile_choice').value=='q088'
-    assert len(at.selectbox(key='bt_winner_profile_choice').options)==9
+    assert len(at.selectbox(key='bt_winner_profile_choice').options)==12
     assert any('+35,13 %' in message.value for message in at.info)
     assert not any(b.key in ('bt_winner_reset_q088','bt_winner_reset_reference','bt_winner_reset_settings')
                    for b in at.button)

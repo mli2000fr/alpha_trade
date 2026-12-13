@@ -33,6 +33,8 @@ us_watcher_services:
 us_pipeline:
   priority: P0
   enabled: true
+  # Suivi P5 indépendant du pipeline et de P4. false suspend les prochains passages.
+  p5_forward_enabled: true
   status: ACTIVE
   market_code: US_EQ
   provider: internal_pipeline

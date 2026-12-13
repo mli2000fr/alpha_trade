@@ -219,6 +219,88 @@ def _render_last_run(row: dict[str, Any] | None) -> None:
         st.error(str(row["error_message"]))
 
 
+@st.dialog("Réinitialisation des comptes Alpaca PAPER", width="large")
+def _paper_reset_preview() -> None:
+    from service.paper_reset import operation
+    from service.paper_reset.storage import Blocked
+    st.warning("Cette action efface les données locales de default, test1 et test2. "
+               "Aucun compte ne sera supprimé chez Alpaca. Aucun ordre ne sera envoyé ou annulé.")
+    st.caption("Le guide reprend l’audit initial du 13 décembre 2026. Les compteurs ci-dessous sont actualisés à l’ouverture.")
+    guide = Path(__file__).resolve().parents[2] / "doc" / "reinitialisation_comptes_alpaca_paper.md"
+    try:
+        content = guide.read_bytes()
+        markdown = content.decode("utf-8")
+    except (OSError, UnicodeError):
+        st.error("Le guide de réinitialisation est indisponible sur ce poste.")
+    else:
+        st.download_button("📄 Télécharger le guide de réinitialisation (.md)", data=content,
+                           file_name=guide.name, mime="text/markdown", on_click="ignore",
+                           key="us_pipeline_reset_guide")
+        with st.expander("Lire le guide dans cette fenêtre"):
+            with st.container(height=420):
+                st.markdown(markdown)
+    try:
+        with st.spinner("Lecture des compteurs de la base US…"):
+            counts, default_virtual = operation.preview()
+    except Blocked as exc:
+        st.error(str(exc))
+        return
+    except Exception as exc:
+        st.error(f"Contrôle préalable indisponible ({type(exc).__name__}). Aucun nettoyage.")
+        return
+    for metrics in (
+        [("Ordres", "execution_broker_orders"), ("Exécutions", "execution_broker_fills"),
+         ("Positions locales ouvertes", "open_positions")],
+        [("Campagnes Winner", "execution_winner_campaigns"), ("Décisions", "risk_decisions"),
+         ("Relevés de positions", "broker_positions_snapshots")],
+    ):
+        for col, (label, key) in zip(st.columns(3), metrics):
+            col.metric(label, f"{counts[key]:,}".replace(",", " "))
+    with st.expander("Détail des tables concernées"):
+        st.dataframe([{"Table": name, "Lignes": n} for name,n in counts.items()
+                      if name != "open_positions"], hide_index=True)
+    st.write("Alpaca doit confirmer trois comptes PAPER distincts, sans position ni ordre ouvert. "
+             "Les watchers locaux s’arrêteront entre deux cycles. Les anciens comptes ayant déjà "
+             "passé des ordres seront bloqués dans l’application jusqu’au remplacement de leurs clés.")
+    st.caption("Sauvegarde SQL et fichiers en quarantaine dans backups/paper_reset. "
+               "Les analyses GPT, les modèles, les backtests et les données de marché sont conservés.")
+    st.caption("Les archives contiennent des données de compte non chiffrées. Protégez ce dossier. "
+               "Si le nettoyage échoue après l’arrêt des watchers, vérifiez leur état dans l’étape 12.bis.")
+    with st.form("paper_reset_confirm", clear_on_submit=True):
+        st.checkbox("Sauvegarde obligatoire avant nettoyage", value=True, disabled=True)
+        virtual = st.checkbox("Réinitialiser le pilote et les portefeuilles virtuels B, T3, P1-A et P1-B",
+                              value=default_virtual)
+        code = st.text_input("Code de confirmation", type="password", autocomplete="off")
+        confirm = st.checkbox("Je confirme la réinitialisation des données locales des trois comptes PAPER.")
+        left, right = st.columns(2)
+        cancel = left.form_submit_button("Annuler")
+        submit = right.form_submit_button("Réinitialiser définitivement", type="primary")
+    if cancel:
+        st.rerun()
+    if not submit:
+        return
+    bar = st.progress(0., text="Vérification de la confirmation")
+    try:
+        result = operation.reset(code, confirmed=confirm, reset_virtual=virtual,
+                                 progress=lambda title,p: bar.progress(p,text=title))
+    except Blocked as exc:
+        bar.empty()
+        st.error(str(exc))
+    except Exception as exc:
+        bar.empty()
+        st.error(f"Opération interrompue ({type(exc).__name__}). Vérifiez les verrous et le rapport avant reprise.")
+    else:
+        _latest_collection_runs.clear()
+        _task_states.clear()
+        st.session_state["paper_reset_receipt"] = result
+        try:
+            from ihm.pages.alpaca_accounts import _clear_page_caches
+            _clear_page_caches()
+        except Exception:
+            st.cache_data.clear()
+        st.rerun()
+
+
 def _render_run_buttons(spec, *, disabled, recovery):
     """The dated recovery action is shown only for an unfinished pre-open session."""
     regular, catchup = st.columns(2) if recovery.get('visible') else (st.container(), None)
@@ -419,6 +501,23 @@ def _render_batch(
             scheduled_running = bool(task and str(task.get("state")) == "Running")
             disabled = not spec.runnable or bool(active) or scheduled_running
             _render_run_buttons(spec, disabled=disabled, recovery=recovery)
+            if spec.name == "us_pipeline":
+                if st.button("🗑️ Réinitialiser les comptes Alpaca PAPER", key="us_pipeline_reset_preview",
+                             use_container_width=True):
+                    _paper_reset_preview()
+                receipt = st.session_state.get("paper_reset_receipt")
+                if receipt:
+                    st.success(f"Réinitialisation terminée · {sum(receipt['counts'].values()):,} lignes "
+                               f"et {receipt['files']} éléments archivés.")
+                    st.code(receipt["backup"], language=None)
+                    if receipt["replace"]:
+                        st.warning("Remplacez les clés de ces comptes avant la reprise puis rechargez "
+                                   "les services et les watchers · " + ", ".join(receipt["replace"]))
+                    with st.expander("Rapport de réinitialisation"):
+                        st.json(receipt)
+                    if st.button("Masquer le rapport", key="paper_reset_hide"):
+                        st.session_state.pop("paper_reset_receipt", None)
+                        st.rerun()
             if not spec.runnable:
                 st.caption("Activation impossible tant que le batch est désactivé ou en attente de fournisseur/quota.")
             elif active:

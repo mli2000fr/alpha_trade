@@ -81,6 +81,20 @@ oracle_backtest:
 
 us_pipeline:
   gpt_filter_enabled: true  # true = filtre GPT/DeepSeek après le classement LONG ; défaut partagé avec la page Pipeline.
+  paper_account_reset:
+    enabled: true
+    confirmation_code: "1234"  # À personnaliser. Confirmation locale dans la page Batch.
+    account_ids: [default, test1, test2]
+    backup_before_reset: true  # La réinitialisation exige une sauvegarde.
+    reset_virtual_pilot: true  # Pilote de décision et simulations B, T3, P1-A, P1-B.
+  # Simulations locales indépendantes à l'étape 10, sans GPT ni envoi d'ordre Alpaca.
+  # Chaque capital initial a ses propres historiques. Le pilote de décision PAPER reste inchangé.
+  virtual_portfolios:
+    initial_capital: 100000  # USD par portefeuille simulé
+    b_enabled: true         # B témoin avant reclassement, sans anti-SL
+    t3_enabled: true
+    p1_a_enabled: true
+    p1_b_enabled: true
   gpt_require_qualified_evidence_for_manual_selection: false  # false = choix humain autorisé malgré preuves partielles ; validité, identité, expiration et risque maintenus.
   # Ancien profil PAPER : TOP10% Oracle H10 -> TOP5 LONG, score>0.50/AUC>=0.50,
   # SL5/open11, budget covariance 60 séances vol20 + SPY>0.98*SMA200.
@@ -95,12 +109,35 @@ us_pipeline:
   # plafond achats1x/capacité margin2x ; sans vol20/régime/B4/DD/facteurs/corrélation/secteurs.
   # Les profils versionnés gardent les contrôles compte/capital/verrous et les protections déjà ouvertes.
   b_anti_sl_reference:
-    enabled: true
+    enabled: false
     model_batch_id: model-factory-20261118172104-2f6a31  # Étape10 autorisée seulement après publication complète de l'entraînement.
     artifacts_dir: artifacts/models
     apply_anti_sl: false  # false = B témoin ; true = B + anti-SL. Choix figé par sélection10, repris à11/12.
     entry_time_in_force: day  # day = séance J+1 entière ; opg = enchère d'ouverture uniquement. Figé pour chaque nouvelle sélection.
     exit_time_in_force: day   # Vente H10 préparée pour open11, valable pendant la séance plutôt qu'à la seule enchère.
+  # Pilote PAPER commun aux comptes. Pour activer UN profil, désactiver d'abord
+  # b_anti_sl_reference et q051_vol20_regime. Le filtre GPT reste indépendant.
+  # B29 → espérance nette → risque marginal T3 → pilote 100 000 $, 5 titres, 20 % maximum.
+  # Batch B actuel : poids d’espérance de recherche vérifiés, signaux 2026 uniquement.
+  # Nouveau batch : entraîner B H10 avec reclassement par espérance et indiquer son identifiant.
+  t3:
+    enabled: false  # 100 % des poids du pilote
+    model_batch_id: model-factory-20261213163023-2320eb
+    artifacts_dir: artifacts/models
+    entry_time_in_force: day
+    exit_time_in_force: day
+  p1_a:
+    enabled: true  # 70 à 100 % selon le recul intraday sur 20 séances
+    model_batch_id: model-factory-20261213163023-2320eb
+    artifacts_dir: artifacts/models
+    entry_time_in_force: day
+    exit_time_in_force: day
+  p1_b:
+    enabled: false  # 50 à 100 % selon les trois risques sur 20 et 60 séances
+    model_batch_id: model-factory-20261213163023-2320eb
+    artifacts_dir: artifacts/models
+    entry_time_in_force: day
+    exit_time_in_force: day
   # Sélection fonctionnelle du batch us_pipeline ; horaires/univers dans batch.yaml.
   # Entiers uniques 1..14, ordre d'exécution toujours numérique, arrêt au premier échec.
   # 10 = prédiction, 11 = risque, 12 = exécution. LIVE interdit.

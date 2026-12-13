@@ -1876,7 +1876,14 @@ class ProtectionWatcherService:
         )
 
         try:
+            from service.paper_reset.guard import stopping
+            def resetting():
+                return getattr(self._watcher, '_default_broker_mode', None) == 'paper' and stopping(account_id)
+
             while True:
+                if resetting():
+                    metrics["status"] = "STOPPED"
+                    break
                 metrics["iterations"] += 1
                 iteration = int(metrics["iterations"])
                 try:
@@ -1970,7 +1977,13 @@ class ProtectionWatcherService:
                     metrics["status"] = "COMPLETED"
                     break
 
-                self._sleep(self._cfg.interval_seconds if has_work else self._cfg.idle_interval_seconds)
+                delay = self._cfg.interval_seconds if has_work else self._cfg.idle_interval_seconds
+                if self._sleep is time.sleep:
+                    deadline = time.monotonic() + delay
+                    while (left := deadline - time.monotonic()) > 0 and not resetting():
+                        self._sleep(min(2., left))
+                else:
+                    self._sleep(delay)
         except KeyboardInterrupt:
             metrics["status"] = "STOPPED"
             LOGGER.info("Service watcher protections interrompu proprement.")
@@ -2167,6 +2180,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
+    if args.broker_mode == 'paper':
+        from service.paper_reset.guard import check_available
+        check_available(args.account)
     configure_root_logging(
         level=getattr(logging, args.log_level.upper(), logging.INFO),
         log_path="./log/execution_protection_watcher.log",

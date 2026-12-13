@@ -153,7 +153,7 @@ def panels(bars,benchmark,calendar,*,feature_mode='compact'):
     return f.loc[eligible].copy()
 
 
-def labels(bars,calendar,contract,breaks=()):
+def labels(bars,calendar,contract,breaks=(),*,include_net=False):
     """Net outcome after SL or open(H+1), fully mature and identity/source qualified.
 
     SHORT excludes borrow/dividend/locate costs and is archived, never traded.
@@ -161,7 +161,7 @@ def labels(bars,calendar,contract,breaks=()):
     """
     a=bars.set_index('date').reindex(calendar)
     k=contract.horizon_sessions
-    if len(a)<k+2:return pd.DataFrame(columns=['date','available','long','short'])
+    if len(a)<k+2:return pd.DataFrame(columns=['date','available','long','short']+(['net'] if include_net else []))
     raw=a[['open','high','low','close','adj_close','volume','is_filled']].apply(pd.to_numeric,errors='coerce')
     factor=raw.adj_close.fillna(raw.close)/raw.close
     p=raw[['open','high','low','close']].multiply(factor,axis=0)
@@ -195,6 +195,9 @@ def labels(bars,calendar,contract,breaks=()):
         exit_price=np.where(hit.any(axis=1),stopped,o[:,k+1])
         net=(exit_price*(1-fee)-entry*(1+fee)) if side=='long' else (entry*(1-fee)-exit_price*(1+fee))
         out[side]=np.where(valid,(net>0).astype(float),np.nan)
+        if include_net and side=='long':
+            with np.errstate(divide='ignore',invalid='ignore'):
+                out['net']=np.where(valid,net/(entry*(1+fee)),np.nan)
     return out
 
 
@@ -250,6 +253,11 @@ def train(cfg,engine,root,progress,*,oracle_features=None,benchmark=None,years=N
     records=[];sources={};skipped=[];oos_files=[]
     feature_groups=(oracle_features.groupby('symbol',sort=False).indices if oracle_features is not None else {})
     files=sorted((root/'chunks').glob('*/bars.parquet'))
+    ev_pool=None
+    if protocol.get('expected_value_contract'):
+        from .expected_value import ranked_pool
+        ev_pool=ranked_pool(root,protocol)
+        ev_parts=[]
     total=len(protocol['universe']);done=0
     for file in files:
         sources[str(file.relative_to(root))]=digest(file)
@@ -261,7 +269,13 @@ def train(cfg,engine,root,progress,*,oracle_features=None,benchmark=None,years=N
                 else oracle_features.iloc[:0]) if oracle_features is not None else None
             f=(oracle_panels(g,calendar,symbol_features,columns) if contract.feature_mode=='oracle'
                 else panels(g,bench,calendar,feature_mode=contract.feature_mode))
-            panel=f.merge(labels(g,calendar,contract,registry.get(symbol,())),on='date',validate='one_to_one')
+            outcomes=labels(g,calendar,contract,registry.get(symbol,()),include_net=ev_pool is not None)
+            panel=f.merge(outcomes,on='date',validate='one_to_one')
+            if ev_pool is not None and symbol in ev_pool:
+                # Collect before per-symbol selection, including stocks with no qualified LONG model.
+                examples=panel[panel.net.notna()].merge(ev_pool[symbol],on=['date','symbol'],validate='one_to_one')
+                if not examples.empty:
+                    ev_parts.append(examples[['date','symbol',*columns,'oracle_rank','available','net']])
             for year in range(start.year+2,end.year+2):
                 # Deployment candidates do not rebuild unused historical heads.
                 # Their history is in the frozen baseline; predictions before
@@ -324,6 +338,13 @@ def train(cfg,engine,root,progress,*,oracle_features=None,benchmark=None,years=N
         short_limitations='No borrow, locate or dividend costs; archived branch only')
     if contract.feature_mode=='oracle':
         result['oracle_feature_profile_sha256']=digest(root/'feature_profile.json')
+    if ev_pool is not None:
+        if not ev_parts:
+            raise ValueError('Espérance de gain — aucun exemple Oracle hors échantillon exploitable.')
+        ev_file=root/'expected_value/training-panel.parquet'
+        ev_file.parent.mkdir(exist_ok=True)
+        pd.concat(ev_parts,ignore_index=True).to_parquet(ev_file,index=False)
+        result['expected_value_training_sha256']=digest(ev_file)
     if years is not None:result['requested_years']=sorted(years)
     atomic_json(marker,result)
     return result

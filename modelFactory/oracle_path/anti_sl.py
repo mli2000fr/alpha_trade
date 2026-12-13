@@ -71,13 +71,16 @@ def labels(bars,calendar,stop_loss_pct,breaks=()):
         (p.low.shift(-1).to_numpy()[:-2]<=stop).astype(float),np.nan)))
 
 
-def oof_pool(root,protocol):
+def oof_pool(root,protocol,*,fraction=Contract().oracle_pool_fraction):
     from .train import digest
     from . import SCORE
     parts=[]
     for folder in sorted((Path(root)/'folds').iterdir()):
         if not (folder/'done.json').is_file():continue
         done=json.loads((folder/'done.json').read_text());file=folder/'oof.parquet'
+        if (protocol.get('refresh_contract') and done['metrics'].get('serving_only') is True
+                and 'oof.parquet' not in done['files']):
+            continue  # terminal serving fold has no historical predictions
         if done['files'].get('oof.parquet')!=digest(file):raise ValueError('Anti-SL: corrupt OOF fold')
         champion=done['champion'];weight=folder/champion['model_file']
         if done['files'].get(champion['model_file'])!=digest(weight):raise ValueError('Anti-SL: corrupt OOF champion')
@@ -88,7 +91,7 @@ def oof_pool(root,protocol):
     if not parts:raise ValueError('Anti-SL: causal Oracle OOF history required')
     a=pd.concat(parts,ignore_index=True)
     if a.duplicated(['date','symbol']).any() or not a[SCORE].between(0,1).all():raise ValueError('Anti-SL: invalid OOF keys/scores')
-    count=max(1,int(np.ceil(len(protocol['universe'])*Contract().oracle_pool_fraction)))
+    count=max(1,int(np.ceil(len(protocol['universe'])*fraction)))
     return a.sort_values(['date',SCORE,'symbol'],ascending=[True,False,True]).groupby('date').head(count)[['date','symbol']]
 
 

@@ -349,6 +349,9 @@ def _execute_pipeline(engine, cfg, run_id, dry_run, *, now=None):
     if options.q051_paper_enabled:
         from common.q051_paper import reference
         active_profile = reference(options.q051_profile_id)
+        if active_profile.get('pilot'):
+            LOGGER.info('Pilote PAPER partagé %s, espérance nette + T3, 5 positions maximum, poids maximal 20%%',
+                        active_profile['pilot']['sizing'])
         LOGGER.info('Profil %s PAPER actif : TOP10%% Oracle H10 → TOP%d LONG, SL5/open11, '
             'plafond achats1x, sans B4/DD15 ni options ; LLM activé=%s anti-SL=%s vol20=%s régime=%s sélection=%s modèle=%s',
             options.q051_profile_id, active_profile['selection']['long_top_n'],

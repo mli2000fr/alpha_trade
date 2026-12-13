@@ -161,6 +161,7 @@ class BacktestRunOptions:
     conviction_calibration_run_id: str | None = None
     # Dedicated intraday route; legacy positional arguments keep their order.
     winner_enabled: bool = False
+    winner_pilot_settings: dict[str,object] | None = None
     winner_top_n: int = 20
     winner_symbol_source: str = 'universe-file:config/univers_batch/univers_filtred_tradable.txt'
     winner_max_leverage: float = 1.0
@@ -366,6 +367,10 @@ def build_backtesting_command(
                 '--account-type', options.account_type, '--max-leverage', str(options.winner_max_leverage),
                 '--margin-interest-annual', str(options.margin_interest_rate),
                 '--research-assumptions', '--output-dir', options.output_dir]
+            if options.winner_pilot_settings is not None:
+                from backtesting.winner_pilot_book import PilotSettings
+                PilotSettings(**options.winner_pilot_settings)
+                command.extend(['--pilot-settings-json',json.dumps(options.winner_pilot_settings,allow_nan=False)])
             if options.winner_cost_per_leg_bps is not None:
                 command.extend(['--cost-per-leg-bps', str(options.winner_cost_per_leg_bps)])
             if options.winner_factor_model is not None:

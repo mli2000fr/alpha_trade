@@ -65,6 +65,24 @@ def test_fetch_company_profile_returns_payload(monkeypatch) -> None:
     assert session.calls[0]["timeout"] == clientFinnhub.DEFAULT_TIMEOUT_SECONDS
 
 
+def test_default_calendar_uses_verified_session_and_closes_it(monkeypatch):
+    monkeypatch.setenv('FINNHUB_API_KEY','demo-token')
+    session=_FakeSession([_FakeResponse({'earningsCalendar':[]})])
+    factory_calls=[]
+    monkeypatch.setattr(clientFinnhub,'verified_session',lambda:factory_calls.append(True) or session)
+    assert clientFinnhub.fetch_earnings_calendar('A',from_date='2026-12-03',to_date='2027-01-09')==[]
+    assert factory_calls==[True] and session.closed
+    assert session.calls[0]['url'].startswith('https://finnhub.io/')
+
+
+def test_provided_calendar_session_is_retained_and_not_closed(monkeypatch):
+    monkeypatch.setenv('FINNHUB_API_KEY','demo-token')
+    session=_FakeSession([_FakeResponse({'earningsCalendar':[]})])
+    monkeypatch.setattr(clientFinnhub,'verified_session',lambda:pytest.fail('must retain supplied session'))
+    assert clientFinnhub.fetch_earnings_calendar('A',from_date='2026-12-03',to_date='2027-01-09',session=session)==[]
+    assert not session.closed
+
+
 def test_fetch_symbol_sector_returns_none_when_missing(monkeypatch) -> None:
     monkeypatch.delenv("CLE_FINNHUB", raising=False)
     monkeypatch.setenv("FINNHUB_API_KEY", "demo-token")

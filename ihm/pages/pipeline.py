@@ -2186,6 +2186,9 @@ def render() -> None:
     if active_paper['enabled']:
         from common.q051_paper import reference
         strategy = reference(active_paper['profile_id'])
+        if strategy.get('pilot'):
+            st.caption('Pilote virtuel commun aux comptes PAPER. Reclassement par espérance puis risque T3, '
+                       '5 positions maximum et plafond de 20 % par titre avant validation GPT éventuelle.')
         st.info(f'Batch us_pipeline : {strategy["reference"]} activé en PAPER — '
                 f'TOP10 % Oracle H10 → jusqu’à {strategy["selection"]["long_top_n"]} LONG per-symbol, SL5 %, sortie open11. '
                 f'Anti-SL : {"activé" if strategy["selection"].get("apply_anti_sl", True) else "désactivé"}. '

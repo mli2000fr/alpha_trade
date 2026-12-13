@@ -91,6 +91,12 @@ def format_report(report):
                      f"{value(candidate['mean_path_amplitude_top_10_titles_pct'])} % | "
                      f"{value(candidate['mean_path_amplitude_top_20_titles_pct'])} % | "
                      f"{value(candidate['mean_path_amplitude_top_50_titles_pct'])} % |")
+    if report.get('expected_value_models'):
+        lines.extend(['', '## Reclassement par espérance de gain', '',
+            f"{report['expected_value_models']} modèles entraînés pour les années "
+            + ', '.join(map(str,report['expected_value_years'])) + '.',
+            'Chaque année dispose de trois modèles communs aux titres du TOP 10 % Oracle hors échantillon.',
+            'Le manifeste expected_value/manifest.json détaille leurs diagnostics. Aucun reclassement automatique.'])
     if report.get('anti_sl_auto_filter'):
         lines.extend(['', '## Anti-SL automatique après le classement LONG', '',
             f"{report['anti_sl_models']} têtes annuelles ; {report['anti_sl_skipped']} années sans tête qualifiée.",
@@ -353,6 +359,8 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
     registry = load_security_discontinuities()
     backend=resolve_backend(cfg.oracle_path_backend,enable_catboost=cfg.baseline.enable_catboost)
     training_config=asdict(cfg)
+    if not cfg.oracle_path_expected_value_enabled:
+        training_config.pop('oracle_path_expected_value_enabled',None)
     if not cfg.oracle_path_refresh:
         training_config.pop('oracle_path_refresh',None)  # legacy fingerprints unchanged
     if not cfg.oracle_path_anti_sl_enabled:
@@ -390,6 +398,9 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
             protocol['directional_contract'].pop('model_selection',None)
         if cfg.oracle_path_directional_feature_mode=='compact':
             protocol['directional_contract'].pop('feature_mode',None)
+    if cfg.oracle_path_expected_value_enabled:
+        from .expected_value import contract_for
+        protocol['expected_value_contract']=contract_for(protocol)
     if cfg.oracle_path_anti_sl_enabled:
         from .anti_sl import Contract
         if protocol['directional_contract']['stop_loss_pct']!=Contract().stop_loss_pct:
@@ -487,6 +498,13 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
             contract = protocol['directional_contract']
             result['directional_selection']=(f'TOP{contract["oracle_top_n"]} Oracle -> '
                 f'TOP{contract["selected_n"]} LONG -> risque -> Winner')
+        if cfg.oracle_path_expected_value_enabled:
+            from .expected_value import train as train_expected_value
+            ev=train_expected_value(root,progress)
+            result.update(expected_value_models=3*len(ev['models']),
+                expected_value_years=[r['year'] for r in ev['models']],
+                expected_value_manifest_sha256=digest(root/'expected_value/manifest.json'),
+                expected_value_auto_rerank=False)
         if cfg.oracle_path_anti_sl_enabled:
             from .anti_sl import train as train_anti_sl
             head=train_anti_sl(cfg,root,progress)

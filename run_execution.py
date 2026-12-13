@@ -944,6 +944,9 @@ def run(
     run_plan_file: str | None = None,
     summary_path: str | None = None,
 ) -> dict[str, object]:
+    if mode == 'paper':
+        from service.paper_reset.guard import check_available
+        check_available(account_id)
     level = logging.DEBUG if debug else logging.INFO
     configure_root_logging(
         level=level,

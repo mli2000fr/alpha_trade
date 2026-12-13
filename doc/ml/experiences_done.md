@@ -9908,3 +9908,222 @@ Les protocoles gelés, contrôles et résultats annuels sont dans les sous-dossi
 Le témoin à budget fixe réduit utilise risque0,75 %, poids12 % et plafond0,6×. Les deux Vol20 utilisent60séances closes, sans régime ni liquidation forcée.
 Les actualisations trimestrielles réservent126séances à la calibration, après purge des labels H10. Le calibrateur pool est monotone, régularisé et pondéré par date.
 Les filtres AUC de calibration locale sont conservés au sein de chaque paire, afin d’isoler le changement de calibration. Ils ne mesurent pas l’AUC du nouveau score pool.
+
+## 10 décembre 2026 — B TOP10 : sorties H5/H15 et budget de baisses communes
+
+Terminé, exploratoire. Du 01/01/2021 au 01/10/2026, 4 000 USD continus, mêmes six modèles annuels causaux et signaux B29 gelés : TOP10 % Oracle → TOP10 LONG, score >0,50 et AUC de calibration ≥0,50. Entrée directe à l'ouverture J+1, position complète, SL5 %, sans TP/trailing/renforcement, sans GPT, régime ni B4. Risque 1,25 %, poids20 %, plafond d'achat1×, capacité margin2×, frais8bps par côté, financement6,5 % annuel. Prix corrigés et replis OHLC historiques inchangés.
+
+| Cas | Capital final | Rendement | DD maximal du replay | Positions gagnantes | Exposition moyenne / capital courant |
+|---|---:|---:|---:|---:|---:|
+| B témoin H10/open11 — identité vérifiée | 15 894,14 $ | +297,35 % | −40,99 % | 37,63 % | 87,63 % |
+| Moitié H5/open6, solde H15/open16 | 7 366,57 $ | +84,16 % | −38,23 % | 36,03 % | 86,61 % |
+| Budget volatilité classique20 %, H10 | 7 845,49 $ | +96,14 % | −28,03 % | 36,35 % | 49,58 % |
+| Budget de baisses communes, H10 | 4 864,68 $ | +21,62 % | −34,61 % | 37,02 % | 56,92 % |
+
+Sorties fractionnées : floor(quantité initiale/2) à open6, reste à open16 ; une action seule conserve open11. Stop initial conservé sur le solde. Les 2 395 lignes de sortie ne sont pas 2 395 positions indépendantes : 1 571 campagnes entièrement clôturées, gagnantes à36,03 %. Le taux de47,47 % mesuré par ligne de sortie est donc impropre à comparer au témoin.
+
+Baisses communes : matrice PSD non centrée E[min(r,0)min(r,0)ᵀ] sur60 séances closes antérieures ; seules les nouvelles quantités sont réduites, sans liquidation imposée. Seuil18,1513 % fixé avant replay par20 % × médiane du rapport risque baissier/volatilité d'un panier équipondéré sur390 fenêtres antérieures à2021, du18/06/2019 au31/12/2020. Aucune optimisation sur les résultats2021–2026 ; cette normalisation ne garantit pas une exposition réalisée identique.
+
+Conclusion : aucune des deux nouvelles variantes n'améliore le témoin. H5/H15 sacrifie beaucoup de rendement pour une faible réduction du DD. Le budget baissier fait moins bien que Vol20 classique sur rendement et DD, avec davantage d'exposition moyenne. Aucun profil promu, aucun réglage de production modifié. Contrôles comptables, prix et frais PASS pour les quatre cas ; courbe et transactions du témoin reproduites à l'identique. Réserves conservées : univers rétrospectif, intraday partiel, conversions simplifiées, périodes déjà examinées ; aucun nouveau holdout indépendant.
+
+Archives : `artifacts/research/us_b_two_experiments/20261210-v1` ; `protocol.json`, `models-provenance.json`, `comparison.csv`, `annual-comparison.csv`, `comparison.png`, validations et transactions par cas.
+
+## 10 décembre 2026 — B TOP10 : compteur net, plafond80 et pénalité courte après deux SL
+
+Trois protections testées séparément, sans combinaison ni ajustement après résultats. Même B29 annuel et signaux TOP10 % Oracle → TOP10 LONG ; score>0,50/AUCcal≥0,50 ; 4 000 USD continus du01/01/2021 au01/10/2026 ; entrée dailyJ+1, SL5/open11, sans GPT, TP/trailing/renforcement/régime/B4. Risque1,25 %, poids20 %, vingt positions, minimum50USD, plafond achats1× et capacité margin2× ; frais8bps/côté, financement natif. Contrôles de concentration natifs conservés : dix entrées/90jours calendaires, trois pertes consécutives→90jours. Production inchangée.
+
+| Cas | Capital final | Rendement | DD maximal du replay | Gagnants | Exposition moyenne / capital courant |
+|---|---:|---:|---:|---:|---:|
+| B témoin — identité exacte | 15 894,14 $ | +297,35 % | −40,99 % | 37,63 % | 87,63 % |
+| Compteur de pertes après frais | 9 705,44 $ | +142,64 % | −42,96 % | 36,73 % | 87,16 % |
+| Plafond nouvelles entrées80 % | 9 132,59 $ | +128,31 % | −42,42 % | 36,75 % | 71,62 % |
+| Deux SL/30séances→demi-taille10séances | 10 158,70 $ | +153,97 % | −45,36 % | 36,29 % | 86,52 % |
+
+Compteur net : seulement la convention des PnL FIFO du compteur de pertes passe des prix bruts aux prix après les frais réels8bps d'achat/vente. Pas d'affectation des dividendes ni du financement au compteur ; leur comptabilité dans le portefeuille reste native. Identifiants, quantités, chronologie et autres limites inchangés.54 vérifications de candidature diffèrent de la convention brute sur la trajectoire effectivement exécutée ; ce ne sont pas54trades exclus.
+
+Plafond80 : seul `risk_config.max_gross_exposure` passe de1 à0,8 pour approuver les nouveaux achats. Risque par entrée et poids maximal inchangés ; aucune liquidation forcée. L'appréciation des titres peut dépasser ce plafond après admission : ce n'est pas une garantie permanente de20 % de cash.
+
+Pénalité courte : deux STOP/STOP_GAP effectivement exécutés sur le même titre dans une fenêtre inclusive de30séances NYSE déclenchent floor(quantité native/2), dès disponibilité du deuxième stop et pendant les dix séances suivantes ; retour à la11e. Un nouveau stop qualifiant prolonge la pénalité. Les deux stops ne doivent pas nécessairement être consécutifs ; les autres contrôles natifs restent actifs.398 déclenchements,409 décisions approuvées en période de pénalité,253 quantités effectivement réduites. Pas de remplacement par le11e candidat, ni utilisation des stops futurs du témoin.
+
+Fenêtre diagnostique identique26/11/2024–08/04/2025, variations aux clôtures : B−39,40 %, compteur net−39,25 %, plafond80−27,66 %, pénalité courte−33,45 %. Les capitaux aux bornes diffèrent après les années antérieures. Le pire DD du plafond80 se déplace àfévrier2021–février2022. Son rendement2021 est−27,74 % contre−13,17 % pour B ; 2023+21,95 % contre+46,95 %. En2026 partiel, la pénalité courte ne gagne que+15,46 % contre+66,61 %. Réduire la baisse ciblée ne suffit pas à améliorer le risque/rendement global.
+
+**Décision : aucune des trois variantes retenue.** Six tests ciblés PASS ; témoin reproduit exactement sur transactions et courbe ; validations prix/frais/comptabilité PASS pour les quatre cas. Revue indépendante PASS : aucun changement de configuration supplémentaire, toutes les quantités de pénalité vérifiées, déclenchements liés aux stops propres au compte, disponibilité et échéances vérifiées. Optimisation du calcul limitée à un raccourci en mémoire avant la fenêtre native de vente à échéance ; aucune modification du moteur de production.
+
+**Essai résultats financiers non lancé :** la table`stock_earnings_calendar` contient21 482lignes, mais les versions actuelles des événements2021–2025 sont observées seulement àpartir du20/09/2026 ; aucune de ces versions n'est antérieure àl'événement. Aucun historique de prévisions datées ne permet de savoir quelles dates étaient annoncées avant les ordres. Les dates effectivement réalisées ne remplacent pas un calendrier connu àJ. L'inventaire SQL est strictement en lecture seule ; pas de substitution utilisant le futur et pas de résultat inventé pour ce quatrième mécanisme.
+
+Archives : `artifacts/research/us_b_targeted_protection/20261210-v1` ; protocole et clarification, `earnings-calendar-audit.json`, `comparison.csv`, `annual-comparison.csv`, `window-comparison.csv`, `comparison.png`, `independent-review.json` et journaux par cas. Limites conservées : univers rétrospectif, prix révisés, intraday partiel/repli OHLC, périodes déjà examinées ; aucun nouveau holdout indépendant ni modification de production.
+
+## 10 décembre 2026 — audit de l'écart B / B + C
+
+Analyse en lecture des replays existants `us_b_c_budget/20261130-v1`, sans nouvel entraînement, appel fournisseur ou replay. Les signaux et la configuration B sont inchangés ; C conserve son calendrier25/20 commun avec Q051. L'écart apparaît dès04/01/2021, pas à l'activation d'une protection en2025 : capital de clôture3910,16USD contre3922,10USD ce premier jour, puis7459,95USD contre3855,75USD àfin2023. C impose un budget25 % même en état normal, lequel concerne87,46 % des dates de décision ;81,09 % des vérifications dont la quantité est modifiée ont lieu en état normal.
+
+Sur4145 vérifications avec une quantité native positive dans le compte B+C :497 inchangées,837 réduites mais positives,2811 ramenées àzéro. Ce sont des vérifications de candidats, pas autant de trades qu'aurait nécessairement acheté B. Parmi les1419 campagnes clôturées par B,736 entrées n'existent pas au même instant dans B+C :281 gagnantes et455 perdantes, ensemble+6495,18USD de PnL aux quantités de B. Ce diagnostic ne constitue pas un ajout réalisable au capital de B+C. Le compte protégé prend aussi645 campagnes différentes, ensemble−500,09USD.
+
+Les683 campagnes communes ont exactement les mêmes prix d'entrée, prix et dates de sortie ;557 quantités sont plus faibles dans B+C,60 identiques et66 plus élevées. Leur différence de PnL est−3956,98USD, liée aux quantités sur ces parcours identiques. Décomposition exacte de l'écart final−11082,08USD : −6495,18USD de campagnes propres àB, −3956,98USD sur campagnes communes, −500,09USD sur campagnes propres àB+C, −129,83USD de solde lié aux positions ouvertes/frais/financement. Les règles ne se résument pas àmultiplier la même courbe par une exposition constante.
+
+Exemples directement tracés : STX10/06/2026 est ramené d'une quantité native1à0 par le budget25 % en état normal ; le trade de B rapporte+34,99 %. ZS08/09/2026 est ramené de5à0, risque courant prévu26,10 % déjàsupérieur aubudget25 % ; trade de B+26,62 %. STX19/05/2026 est acheté4actions par B contre1parB+C, mais cette dernière quantité n'est pas réduite par C àcette date : la trajectoire de capital et les autres contraintes ont déjàchangé (capitaux clôture18/05 :15656,82contre4695,95USD). Ne pas attribuer toutes les différences d'achat àun veto direct ce jour-là.
+
+Le DD de B+C va de4599,65USD le11/02/2021 à2511,16USD le09/04/2025 (−45,41 %) : longue absence de récupération, etnon simple choc d'avril2025. Encomparaison, le DD de B va denovembre2024 àavril2025 (−40,99 %). La volatilité historique60séances des candidats sélectionnés est trèsproche : moyenne annualisée64,31 % pourB et64,25 % pourQ051 ; l'écart n'est donc pas expliqué par une différence générale de volatilité individuelle. Les interactions de sélection/ordre d'admission/portefeuille et la capitalisation diffèrent ; aucune attribution exclusive àlacorrélation ni supériorité future n'est démontrée.
+
+Contrôles de rapprochement PASS. Archives de l'audit : `artifacts/research/us_b_c_gap_audit/20261210-v1` ; `audit.json`, `decision-reasons.csv`, `first-day-sizing.csv`, `baseline-opportunities.csv`, `largest-baseline-winners.csv`, `annual-returns.csv`, `capital-gap.csv`. Aucun changement de production.
+
+## 10 décembre 2026 — B : allocation commune des nouveaux achats, contre C séquentiel
+
+Terminé, hypothèse non retenue dans ce protocole. Trois comptes continus4 000USD,01/01/2021–01/10/2026, modèles B29 et mêmes candidatsTOP10 % Oracle→TOP10 LONG, score>0,50/AUCcal≥0,50. Entrée dailyJ+1,SL5/open11,sans TP/trailing/renforcement/GPT/B4. Risque1,25 %, poids20 %, vingt positions, minimum50USD, plafond achats1×/capacitémargin2×, frais8bps/côté et financement6,5 % natifs.
+
+| Cas | Capital final | Rendement | DD maximal du replay | Gagnants | Exposition moyenne / capital courant |
+|---|---:|---:|---:|---:|---:|
+| B témoin | 15 894,14 $ | +297,35 % | −40,99 % | 37,63 % | 87,63 % |
+| B + C séquentiel — identité exacte | 4 812,06 $ | +20,30 % | −45,41 % | 35,54 % | 62,28 % |
+| B + C allocation commune | 4 871,01 $ | +21,78 % | −36,81 % | 36,48 % | 61,73 % |
+
+Calendrier et cibles C25 % normal/20 % alerte identiques, covariance empirique sur60séances closes. Avant les achats, une passe native sans ordre calcule chaque proposition sur le même état du compte inchangé. Les slots disponibles restent attribués selon le rang LONG initial. Un seul coefficient entre0et1 réduit ensuite le panier entier, sous contraintes de covariance, capital disponible, exposition brute et réserve des frais des propositions complètes. Arrondi inférieur en actions entières, exclusion sous le minimum de50USD, contrôle du risque après arrondi, aucune redistribution du reliquat ni promotion du11e candidat. L'admission native est rejouée avec ces quantités comme plafonds ; les positions détenues ne sont ni liquidées ni redimensionnées.
+
+Le contrôle indépendant de mutation de la passe préparatoire s'exécute chaque jour. Les7tests ciblés passent : indépendance de l'ordre des candidats pour le solveur, absence d'utilisation de cours futurs, risque existant/capital, arrondis et absence de remplissage, données manquantes, simulation complète et désactivation identique. Un test dédié couvre l'arrondi supprimant un diversifiant àcorrélation négative : le risque du panier arrondi doit être revérifié.
+
+Les deux contrôles reproduisent exactement les courbes quotidiennes, transactions et événements archivés. Validation prix/comptabilité/frais PASS. Sur1443séances,2964propositions natives avant allocation,1892plans positifs et1892achats effectifs ; aucune réduction native supplémentaire n'a modifié ces quantités.1072plans nuls :7pour les slots,145coefficient nul,820arrondis àzéroaction et100sous le minimum notionnel. Ce sont des propositions sur la trajectoire propre, pas autant de trades perdants évités.
+
+La nouvelle allocation laisse absentes663entrées du témoin au même instant, contre736avec C séquentiel ;241gagnantes du témoin restent absentes, contre281. Les PnL aux quantités de B de ces ensembles absents sont+4204,12USD et+6495,18USD ; diagnostics non ajoutables au capital protégé. Le meilleur décompte d'occasions conservées ne suffit pas àrestaurer le rendement :2026partiel+11,61 %, contre+36,34 % pour C séquentiel et+66,61 % pour B. Variation aux clôtures26/11/2024–08/04/2025 : allocation commune−30,08 %, séquentiel−35,17 %, B−39,40 %.
+
+Conclusion : l'ordre séquentiel contribue àla sélection et au risque, mais le remplacer par un coefficient commun ne résout pas la dégradation économique de B avec ces budgets25/20. DD meilleur que C séquentiel, rendement presque identique et trèsinférieur àB ; réduction du DD de B trop faible au regard des gains sacrifiés. Les actions entières et le minimum d'achat restent contraignants avec4 000USD. Aucun nouveau seuil essayé après lecture des résultats, aucun profil promu ni changement de production. Années déjàexplorées, univers rétrospectif, prix ajustés, intraday partiel/repli OHLC : pas de nouveau holdout indépendant ni garantie de parité live.
+
+Archives : `artifacts/research/us_b_joint_allocation/20261210-v1` ; `protocol.json`, `comparison.csv`, `annual-comparison.csv`, `opportunity-comparison.csv`, `comparison.png` ; plans, décisions et validations par cas. Lanceur : `scripts/research/us_b_joint_allocation_20261210.py` ; mécanique isolée : `scripts/research/b_joint_allocation_20261210.py`.
+
+## 10 décembre 2026 — B : couverture SPY permanente partielle, bêta OLS ou Ridge
+
+Terminé, aucune variante retenue dans ce protocole. Ce test porte sur le portefeuille B29 TOP10 ; il est distinct de l'ancienne expérience E18 sur une stratégie momentum H120. Cinq comptes continus4 000USD,01/01/2021–01/10/2026, mêmes modèles annuels causaux et signaux B, TOP10 % Oracle→TOP10 LONG, score>0,50/AUCcal≥0,50. Entrée dailyJ+1 sans confirmation, position complète, SL5/open11, sans TP/trailing/renforcement/anti-SL/B4/régime. Risque LONG1,25 %, poids20 %, vingt positions, minimum50USD, plafond nouvelles admissions LONG1×, capacité brute totale margin2× partagée avec SPY. Aucun nouveau modèle directionnel entraîné.
+
+**Mesure commune : DD aux clôtures pour les cinq cas.** La base ne contient aucun intraday SPY qualifié ni distribution SPY dans les deux tables inspectées. Les vrais cours journaliers SPY sont disponibles dans les données figées de B ; ouverture et clôture uniquement, aucune trajectoire5m inventée. Entre les deux, l'observation d'ouverture est conservée. Les achats LONG ont lieu seulement à l'ouverture, les positions conservant leurs sorties natives5m ou repli OHLC qualifié. Ce manque de prix SPY intraday empêche de certifier un DD intraday commun ; les diagnostics5m mixtes sont conservés comme non qualifiés. B est identique sur sa courbe quotidienne et ses transactions : le−39,40 % ci-dessous est sa mesure aux clôtures, contre−40,99 % dans l'ancienne mesure du replay mixte.
+
+| Cas | Capital final valorisé | Rendement | DD maximal aux clôtures | Taux gagnant LONG | Exposition moyenne LONG / couverture, aux clôtures |
+|---|---:|---:|---:|---:|---:|
+| B témoin | 15 894,14 $ | +297,35 % | −39,40 % | 37,63 % | 84,67 % / 0 % |
+| B + couverture25 %, OLS | 10 942,16 $ | +173,55 % | −47,39 % | 37,51 % | 84,85 % / 31,27 % |
+| B + couverture25 %, Ridge | 9 118,94 $ | +127,97 % | −43,35 % | 36,90 % | 84,06 % / 26,77 % |
+| B + couverture50 %, OLS | 7 117,77 $ | +77,94 % | −47,41 % | 36,60 % | 84,35 % / 63,85 % |
+| B + couverture50 %, Ridge | 6 959,47 $ | +73,99 % | −47,22 % | 37,15 % | 84,57 % / 59,38 % |
+
+Le pourcentage25/50 représente une fraction de l'exposition au bêta, pas une fraction fixe du capital. Chaque ouverture, après les admissions natives LONG, vente à découvert d'un nombre entier de parts SPY égal à floor(max(somme quantité×cours observé×bêta,0)×fraction/cours SPY). Rééquilibrage une fois par séance, rachats FIFO ; une couverture peut donc subsister après un SL LONG intraday jusqu'à l'ouverture suivante. Aucun choix de régime ON/OFF et aucune liquidation LONG destinée à financer la couverture. Les quantités LONG évoluent néanmoins avec le capital réellement partagé et la marge disponible ; ce n'est pas une soustraction artificielle de rendement SPY à la courbe originale.
+
+Bêtas : rendements en cours seuls, covariance/variance sur60séances closes complètes jusqu'à J, jamais J+1. Ridge rétrécit vers un bêta1 avec alpha20 fixé avant simulation, régresseur SPY centré/standardisé et intercept non pénalisé ; formule vérifiée contre sklearn.Ridge. Pas de recherche des meilleurs coefficients sur les résultats2021–2026. Si un historique requis manque, échec explicite, sans remplacement par un bêta arbitraire.
+
+Comptabilité : frais8bps par opération sur LONG et couverture, financement LONG6,5 %/252 appliqué au cash diminué des produits d'entrée des shorts restants, produits SPY bloqués, aucun intérêt créditeur. Coût d'emprunt SPY supposé3 %/252, sans certification des disponibilités/locates ni des taux historiques.23distributions SPY2021Q1–2026Q3 sont figées avec date ex, date de paiement et montant USD, d'après [DividendHistory](https://dividendhistory.org/payout/SPY/) et rapprochement2021Q4–2026Q3 avec [Stock Analysis](https://stockanalysis.com/etf/spy/dividend/), pages consultées le10/12/2026. Dette reconnue à l'ex-date sur la quantité détenue la veille, débit cash à la date de paiement ; un rachat après l'ex-date n'efface pas cette dette. La distribution de septembre2026 payable après la fin du test reste bien déduite du capital valorisé.
+
+Les frais/emprunt/dividendes spécifiques à SPY atteignent respectivement274,85/367,18/149,90USD pour OLS25,178,52/254,56/106,21USD pour Ridge25,336,12/520,79/228,91USD pour OLS50 et331,61/521,78/230,62USD pour Ridge50. La couverture perd aussi sur le cours SPY, de−1395,78à−2816,19USD selon le cas. Exemple OLS25 : écart final àB−4951,98USD, rapproché exactement en−2654,60USD de résultat net de couverture et−2297,38USD de changement du livre LONG après ses propres frais/financement. Les arrondis, l'ordre d'admission et le capital disponible modifient les transactions ; ne pas attribuer toute la différence aux seuls frais SPY.
+
+La capacité brute2× limite95rééquilibrages OLS50 et29Ridge50. Elle est contrôlée aux admissions/rééquilibrages, sans liquidation forcée pour une dérive de cours : ratios bruts maximaux aux clôtures2,0296× et2,0216×. Les règles complètes de maintenance de marge, rappels de prêt et restrictions broker ne sont pas reproduites. Les statistiques de trades gagnants du tableau concernent uniquement les campagnes LONG, sans mélanger les rachats de couverture.
+
+Le diagnostic26/11/2024–08/04/2025 donne B−39,40 %, OLS25−42,20 %, Ridge25−27,37 %, OLS50−23,61 %, Ridge50−40,75 %. Le bénéfice éventuel dans cette fenêtre ne résout pas le DD global : OLS50 a déjà perdu47,41 % entre février et décembre2021, tandis qu'OLS25 subit47,39 % entre décembre2023 et avril2025. OLS25 améliore2022(+67,28 % contre+46,16 % pourB) mais dégrade2024(−17,65 % contre+12,13 %). Aucune supériorité stable de Ridge n'est observée.
+
+Sept tests ciblés PASS : absence de capital créé par la vente short, financement bloqué, FIFO, dividendes/échéance, emprunt, bêta causal/Ridge, actions entières/marge et échec sur bêta manquant. Validations des cinq cas PASS ; contrôle B strictement identique. Un second calcul indépendant relit les événements, les cours qualifiés et les droits à dividendes, reconstruit les7215soldes quotidiens et chaque cible de couverture : erreur absolue maximale1,33×10⁻¹⁰USD, tous les frais/intérêts/emprunts/dividendes rapprochés. Aucun appel réseau pendant les replays, aucune écriture SQL partagée, aucun appel GPT, aucun ordre broker ni changement de production. SHORT reste un adaptateur de recherche isolé.
+
+Conclusion : couverture permanente25/50 % non retenue pour B dans ces conditions. Chaque cas réduit le rendement et aggrave le DD maximal aux clôtures. Cela ne réfute pas toutes les autres fréquences ou formes de couverture ; aucune variante supplémentaire n'a été optimisée après observation. Limites conservées : univers rétrospectif, prix révisés/ajustés, couverture intraday LONG partielle, années déjà explorées, coûts d'emprunt supposés, absence de nouveau holdout indépendant et de parité complète avec le broker.
+
+Archives : `artifacts/research/us_b_spy_hedge/20261210-v1` ; protocole/scellés, `comparison.csv`, `annual-comparison.csv`, `capital-comparison.csv`, `comparison.png`, `window-comparison.csv`, `drawdown-episodes.csv`, `capital-gap-attribution.csv`, `independent-review.json`, journaux/transactions/reconstitutions par cas. Lanceur : `scripts/research/us_b_spy_hedge_20261210.py` ; comptabilité isolée : `scripts/research/b_spy_hedge_20261210.py` ; contrôle indépendant : `scripts/research/review_b_spy_hedge_20261210.py`.
+
+## 12 décembre 2026 — B, qualification LONG et maîtrise du drawdown
+
+[Rapport complet, courbes, règles et fichiers](../backtesting/us_b_qualification_20261212.md). Replays 2021–1er octobre 2026, 4 000 $ sans remise à zéro, modèles annuels avant GPT. Douze simulations, dix résultats après consolidation. Témoins B (+297,35 %, DD −40,99 %) et Q051 Vol20 + régime TOP10 (+162,74 %, DD −17,58 %) reproduits exactement. Couverture cinq minutes partielle. Aucune promotion en production.
+
+M1. Score brut +65,13 % et recalibrage monotone +90,40 %, avec DD respectifs de −50,39 % et −48,87 %. Qualification AUC indépendante +62,84 %, DD −17,29 %, exposition 24,53 %. Sur 10 448 propositions, 6 657 ont des scores constants dans le bloc de vérification. M2. Régression logistique commune B29 + rang Oracle, AUC quotidienne 0,532, taux gagnant des signaux 36,63 % contre 35,39 % pour B. Une fois le portefeuille rejoué, rendement −5,58 %, DD −38,35 %. Aucun gain robuste.
+
+R1. Répartition initiale B/protégé 25/75 +55,98 %, DD −27,20 %. 50/50 +143,95 %, DD −28,08 %. La réduction de capital et de places modifie fortement les achats. R2. Budget B 25 % sur les entrées +46,50 %, DD −41,78 %. Avec réduction des détenus au-dessus de 30 %, +48,56 %, DD −42,59 %. Deux déclenchements seulement.
+
+L1. Sur les quatre dates v12 arrivées à échéance, TOP5 GPT et TOP5 LONG obtiennent chacun 10 gagnants sur 20. Quarante signaux sur dix-huit titres distincts, fenêtres communes. Données insuffisantes pour conclure. Aucun appel GPT supplémentaire. [Archives](../../artifacts/research/us_b_qualification/20261212-v1/).
+
+## 12 décembre 2026 — Espérance nette après Oracle et B
+
+[Rapport et courbes](../backtesting/us_b_expected_value_20261212.md). Six millésimes annuels, trois modèles LightGBM par année pour la probabilité de réussite et les montants conditionnels gagnants et perdants. B29 et rang Oracle. Quatre replays de janvier 2021 au 1er octobre 2026, 4 000 $ et SL5/open11.
+
+Le seul reclassement des choix de B atteint +364,60 %, DD −38,60 %, réussite 36,02 % contre +297,35 %, DD −40,99 %, réussite 37,63 % pour B. Filtre supplémentaire espérance strictement positive +180,61 %, DD −38,09 %. Classement élargi aux candidats Oracle disponibles +278,05 %, DD −46,03 %. Les quantités sur 614 transactions communes expliquent 2 769 $ des 2 818 $ de gains clôturés supplémentaires du reclassement. DD annuel plus profond cinq périodes sur six. Couverture cinq minutes partielle. Recommandation de suivi séparé du seul reclassement, sans changement du batch.
+
+## 2026-12-12 — Sensibilité du reclassement de B au capital de départ
+
+[Rapport et courbes](../backtesting/us_b_ev_capital_20261212.md). Dix portefeuilles vérifiés sur les mêmes 1 443 séances, dont huit nouveaux replays. Le reclassement améliore rendement et DD maximal à 4 000, 8 000 et 10 000 $. À 6 000 $ le rendement est proche et le DD réduit. À 2 000 $ le rendement passe de +205,38 % à +178,32 % et le DD de −40,12 % à −44,24 %. Taux gagnant inférieur pour les cinq montants. Couverture intrajournalière partielle. Les différents capitaux partagent les mêmes données historiques. Conserver la sélection B et évaluer le reclassement séparément, sans changement de production.
+
+
+## 2026-12-12 — Variables Oracle et trajectoires pour B et le reclassement
+
+[Étude et résultats annuels](../backtesting/us_b_incremental_features_20261212.md). Sélection sur 2021–2023, réentraînements annuels et évaluation sur 2024–2026 partiel. Gain net moyen par signal du TOP10 B à +0,628 % contre +0,338 %, +0,507 % et +0,486 % avec les trajectoires de 20, 30 et 50 séances. Pour le reclassement, la fenêtre de 30 séances améliore le premier rang mais dégrade le TOP3 sur chacune des années. Aucun changement de production. Mesures sur signaux indépendamment du capital disponible.
+
+
+## 2026-12-12 — Profil C Q051 TOP10 et reclassement par espérance
+
+[Rapport, courbes et résultats annuels](../backtesting/us_c_ev_20261212.md). Sur 1 443 séances, le profil C témoin est reproduit à +200,71 %, DD −23,77 %. Reclassement permanent +66,70 %, DD −34,53 %. Avec exclusion des espérances négatives +66,17 %, DD −28,40 %. Reclassement seulement en alerte +191,44 %, DD −28,22 %. Aucune des variantes retenue pour C. Couverture intrajournalière partielle, aucune modification du batch.
+
+
+## 2026-12-12 — P1, rang Oracle à la clôture H5 et vente à l’ouverture H6
+
+[Six replays et attribution](../backtesting/us_oracle_exit_h5_20261212.md). Témoins B et C reproduits. Sortir hors TOP10 % ou TOP20 % aggrave le DD maximal sur les deux profils. Seul B hors TOP20 % gagne 116,29 $ de plus, DD −46,01 % contre −40,99 %. Les quatre variantes aggravent la perte entre fin novembre 2024 et début avril 2025. Règle non retenue. Aucune modification du batch.
+
+## 2026-12-12 — P2, plafond d’achat selon les baisses nocturnes
+
+[Rapport et comparaison](../backtesting/us_gap_size_20261212.md). Quatre nouveaux portefeuilles et deux témoins P1 vérifiés. Moyenne des trois pires baisses nocturnes sur 60 séances. Réduction individuelle peu convaincante. Sur B, le plafond commun aux candidats du jour atteint +309,70 %, DD −37,81 %, contre +297,35 %, DD −40,99 %. L’avance finale dépend de 2026. Les deux variantes dégradent C. Aucun changement de production.
+
+## 2026-12-13 — B2 et reclassement par espérance de gain
+
+[Rapport et courbes](../backtesting/us_b2_ev_20261212.md). Sur les mêmes 10 492 signaux et avec les mêmes plafonds journaliers, B2 reclassé obtient +306,67 %, DD −42,56 %, contre +309,70 %, DD −37,81 % pour B2 et +364,60 %, DD −38,60 % pour B reclassé. Combinaison écartée, aucun changement du batch.
+
+## 2026-12-13 — P3, espérance de gain et risque marginal du portefeuille B
+
+[Rapport et courbes](../backtesting/us_b_marginal_20261213.md). Cinq simulations vérifiées sur 1 443 séances et 10 492 signaux. T3, risque marginal baissier sur 60 séances, atteint +372,93 %, DD −34,36 %, taux gagnant 35,95 % contre +364,60 %, DD −38,60 %, 36,02 % pour T0. Du 26 novembre 2024 au 8 avril 2025, T3 perd 27,81 % contre 24,70 % pour T0. Les quatre variantes aggravent les pertes sur cette période. Gain lié aux quantités sur les opérations communes, robustesse à vérifier. Aucun changement de production.
+
+## 2026-12-13 — Robustesse de T3 au capital initial
+
+[Rapport et courbes](../backtesting/us_b_marginal_capital_20261213.md). Dix portefeuilles T0/T3 vérifiés. T3 améliore le rendement et le DD maximal à 2 000 $ et 4 000 $ uniquement. Rendement inférieur à 6 000, 8 000 et 10 000 $. La plus longue période sous le précédent sommet aux clôtures diminue de 107 à 198 séances aux cinq montants. T0 reste le témoin. Aucun changement du batch.
+
+## 2026-12-13 — T0 et T3, fractions, répartition proportionnelle et budget quotidien
+
+[Rapport et courbes](../backtesting/us_b_allocation_20261213.md). Trente simulations supplémentaires et dix témoins reproduits. Seules les fractions à 2 000 $ améliorent simultanément le rendement et le DD des deux profils. À 4 000 $, T3 fractionné atteint +377,86 %, DD −42,52 % contre +372,93 %, DD −34,36 %. Le budget quotidien de 10 % réduit le DD dans neuf cas sur dix et dégrade systématiquement le rendement. Aucun changement du batch.
+
+## 2026-12-13 — P4, comparaison à budget de volatilité commun
+
+[Rapport et courbes](../backtesting/us_p4_budget_20261213.md). Q051, B, B2, T0 et T3, avec et sans budget C de 25 % ou 20 %. 50 simulations, 15 contrôles reproduits. Avec budget, C sur Q051 présente le DD le plus faible aux cinq capitaux. À 4 000 $, C obtient +200,71 %, DD −23,77 %, contre +77,84 %, DD −33,57 % pour T3 protégé. Rendement de C très sensible au capital initial. Aucun changement du batch.
+
+## 2026-12-13 — P5, optimisation du drawdown conditionnel
+
+[Rapport et courbes](../backtesting/us_p5_cdar_20261213.md). 40 variantes et 20 contrôles sur T0 et T3. Aucune variante n’atteint simultanément +250 % de rendement cumulé et moins de 25 % de perte maximale. P5-D réduit le DD dans les dix cas mais réduit aussi systématiquement le rendement. T3 avec P5-B varie de +149,33 % à +565,39 % selon le capital. Aucun changement du batch.
+
+## 2026-12-13 — P2, comparaison des classements aux permutations aléatoires
+
+[Rapport et courbes](../backtesting/us_p2_random_ranks_20261213.md). 10 000 simulations à listes B inchangées. Parmi 1 000 tirages de l’ordre des achats, 27 atteignent le rendement médian de T0 sur les cinq capitaux et 39 celui de T3. En ne mélangeant que les espérances positives, ces nombres passent à 39 et 61. À 4 000 $, T3 gagne 35,95 % de ses trades contre 36,60 % pour la médiane des mélanges complets. Sensibilité importante au capital. Aucun changement du batch.
+
+## 2026-12-13 — P3, décision de maintien ou de sortie d’une position
+
+[Rapport et courbes](../backtesting/us_hold_exit_20261213.md). Six modèles annuels entraînés sur le TOP Oracle historique. Dix témoins T0 et T3 reproduits et vingt simulations de vente anticipée. À 4 000 $, le suivi quotidien de T3 augmente le taux gagnant de 35,95 % à 40,03 %, avec un rendement ramené de +372,93 % à +257,67 % et un DD dégradé de −34,36 % à −40,55 %. La décision à H5 sur T3 améliore simultanément rendement et DD pour un seul des cinq capitaux. Maintien des sorties témoins. Aucun changement de production.
+
+## 2026-12-13 — P4, modèle de risque de chute nocturne
+
+[Rapport et courbes](../backtesting/us_p4_overnight_20261213.md). Six modèles annuels. Sur 10 465 signaux d’achat évaluables, AUC 0,639 et 45 chutes de plus de 5 % détectées sur 168. Les 1 970 alertes comprennent aussi 69 hausses de plus de 5 %. Dix témoins reproduits et quarante variantes sur T0 et T3. Six améliorent simultanément rendement et drawdown, aucune à 4 000 $. Les quatre protections aggravent la perte de fin 2024 à début avril 2025 à 4 000 $. Règles écartées. Aucun changement de production.
+
+## 2026-12-13 — P6, Kelly sous contrainte de risque
+
+[Rapport et courbes](../backtesting/us_p6_kelly_20261213.md). 220 simulations dont 160 variantes Kelly. Cinq améliorent le rendement et le DD de leur témoin, aucune avec 4 000 $ au départ. Sur T3 ajusté avec contrainte de portefeuille, les 44 signaux sans score changent le résultat de +68,37 % et DD −34,50 % en mode strict à +144,12 % et DD −26,02 % en conservant la taille habituelle sur ces signaux. Aucune variante Kelly ne combine rendement de 250 % et DD limité à 25 %. Maintien des témoins, aucun changement de production.
+
+## 2026-12-13 — Calibration progressive des espérances après P6
+
+[Rapport et courbes](../backtesting/us_ev_online_20261213.md). Trois corrections utilisant uniquement les résultats arrivés à échéance sur les candidats B. C2 réduit le biais annuel absolu moyen de 1,022 à 0,612 point, mais l’amélioration de l’erreur quadratique par signal reste incertaine. Sur 120 variantes, six améliorent le rendement et le DD du témoin, aucune avec Kelly. Le cas T3 C2 à 6 000 $ et +376,61 % retombe à environ +247 % pour un dollar de plus ou de moins. Aucun changement de production.
+
+## 2026-12-13 — Stabilité face au capital initial, T0, T3 et C2
+
+[Rapport et comparaison](../backtesting/us_capital_stability_20261213.md). Sur 810 simulations et 72 contrôles complémentaires, T3 avec un portefeuille pilote limité à cinq positions réduit l’écart médian de rendement entre capitaux voisins de 73,89 à 3,67 points. Le rendement médian passe de +319,32 à +287,59 %, le pire DD de −45,87 à −35,46 %. La sensibilité aux frais et les pertes en phase baissière restent importantes. Aucune modification du pipeline.
+
+## 2026-12-13 — Référence T3 avec pilote à cinq positions et objectif DD inférieur à 30 %
+
+[Référence figée](../../scripts/research/references/t3_mirror5_v1.json) · [Rapport et courbes](../backtesting/us_t3_pilot_dd30_20261213.md). Les 45 témoins sont reproduits. Sur 970 configurations distinctes, la taille fixe de 80 % donne le meilleur rendement médian des variantes respectant le seuil aux frais initiaux sur les 45 capitaux, soit +210,69 % et un pire DD de −29,23 %. La taille de 70 % résiste le mieux aux frais élevés et aux creux simultanés parmi les trois réductions fixes soumises à ces contrôles, avec un pire DD simulé de −28,65 %. Référence conservée à taille entière, aucune modification du batch.
+
+## 2026-12-13 — Pilote T3, P1, dimensionnement selon le risque du titre
+
+[Rapport et courbes](../backtesting/us_t3_p1_risk_20261213.md). Sur 2 352 simulations, la variante complémentaire fondée sur le recul intraday des 20 séances précédentes, centrée sur 85 %, atteint +228,19 % de rendement médian et un pire DD de −29,06 % aux frais historiques sur 45 capitaux. À 0,18 % par côté, seuls 9 comptes sur 49 restent sous 30 % de DD. La combinaison des trois mesures à 75 % reste sous 30 % dans tous les tests de frais et de creux, avec un rendement initial médian de +186,92 %. Aucun changement du pilote de référence ni du pipeline quotidien.
+
+## 2026-12-13 — Pilote T3 et P1-A, P2, corrélation entre les positions
+
+[Rapport et courbes](../backtesting/us_t3_p2_corr_20261213.md). Sur 1 176 simulations et 270 contrôles à exposition voisine, aucune des trois règles de corrélation ne conserve 95 % du rendement médian de son témoin. La corrélation des baisses fait passer T3 de +287,59 % à +245,36 % et son pire DD de −35,46 % à −35,30 %. Sur P1-A elle aggrave le pire DD de −29,06 % à −29,57 %. Les trois règles sont écartées. Références et pipeline inchangés.
+
+## 2026-12-13 — Pilote T3 et P1-A, P3, allocation selon la confiance des modèles
+
+[Rapport et courbes](../backtesting/us_t3_p3_confidence_20261213.md). 1 617 simulations et 441 témoins historiques reproduits dans cette grille. Aucun des 360 couples à capital identique ne présente une amélioration simultanée du rendement et du DD face à T3 à 85 % ou P1-A. La combinaison LONG, AUC et espérance sur P1-A réduit le cumul médian de +228,19 % à +218,85 % et aggrave le pire DD de −29,06 % à −29,28 %. Pondérations écartées. Références et pipeline inchangés.
+
+## 2026-12-13 — Pilote T3, P1-A et P1-B, P4, horaires et coûts d’exécution
+
+[Rapport et courbes](../backtesting/us_t3_p4_execution_20261213.md). 3 330 simulations dont 135 témoins reproduits. Sur 948 signaux comparables à 4 000 $, avec 0,08 % de frais et 0,10 % de glissement par côté, P1-A passe de +123,22 % / DD −29,47 % à l’ouverture à +151,18 % / DD −25,47 % à 9 h 45. Avec 5 % d’achats manqués, les deux métriques s’améliorent ensemble dans 93 tirages sur 100. L’intervalle estimé du gain par signal inclut zéro. Couverture intraday partielle. Observation prospective proposée, sans modification du pipeline.
