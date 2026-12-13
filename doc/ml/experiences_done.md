@@ -10115,3 +10115,15 @@ Le seul reclassement des choix de B atteint +364,60 %, DD −38,60 %, réussite 
 ## 2026-12-13 — Pilote T3, P1, dimensionnement selon le risque du titre
 
 [Rapport et courbes](../backtesting/us_t3_p1_risk_20261213.md). Sur 2 352 simulations, la variante complémentaire fondée sur le recul intraday des 20 séances précédentes, centrée sur 85 %, atteint +228,19 % de rendement médian et un pire DD de −29,06 % aux frais historiques sur 45 capitaux. À 0,18 % par côté, seuls 9 comptes sur 49 restent sous 30 % de DD. La combinaison des trois mesures à 75 % reste sous 30 % dans tous les tests de frais et de creux, avec un rendement initial médian de +186,92 %. Aucun changement du pilote de référence ni du pipeline quotidien.
+
+## 2026-12-13 — Pilote T3 et P1-A, P2, corrélation entre les positions
+
+[Rapport et courbes](../backtesting/us_t3_p2_corr_20261213.md). Sur 1 176 simulations et 270 contrôles à exposition voisine, aucune des trois règles de corrélation ne conserve 95 % du rendement médian de son témoin. La corrélation des baisses fait passer T3 de +287,59 % à +245,36 % et son pire DD de −35,46 % à −35,30 %. Sur P1-A elle aggrave le pire DD de −29,06 % à −29,57 %. Les trois règles sont écartées. Références et pipeline inchangés.
+
+## 2026-12-13 — Pilote T3 et P1-A, P3, allocation selon la confiance des modèles
+
+[Rapport et courbes](../backtesting/us_t3_p3_confidence_20261213.md). 1 617 simulations et 441 témoins historiques reproduits dans cette grille. Aucun des 360 couples à capital identique ne présente une amélioration simultanée du rendement et du DD face à T3 à 85 % ou P1-A. La combinaison LONG, AUC et espérance sur P1-A réduit le cumul médian de +228,19 % à +218,85 % et aggrave le pire DD de −29,06 % à −29,28 %. Pondérations écartées. Références et pipeline inchangés.
+
+## 2026-12-13 — Pilote T3, P1-A et P1-B, P4, horaires et coûts d’exécution
+
+[Rapport et courbes](../backtesting/us_t3_p4_execution_20261213.md). 3 330 simulations dont 135 témoins reproduits. Sur 948 signaux comparables à 4 000 $, avec 0,08 % de frais et 0,10 % de glissement par côté, P1-A passe de +123,22 % / DD −29,47 % à l’ouverture à +151,18 % / DD −25,47 % à 9 h 45. Avec 5 % d’achats manqués, les deux métriques s’améliorent ensemble dans 93 tirages sur 100. L’intervalle estimé du gain par signal inclut zéro. Couverture intraday partielle. Observation prospective proposée, sans modification du pipeline.
