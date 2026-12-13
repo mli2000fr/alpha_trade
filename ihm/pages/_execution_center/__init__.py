@@ -42,6 +42,7 @@ from typing import Any, SupportsFloat, SupportsIndex, SupportsInt, cast
 import streamlit as st
 
 from common.universe_files import default_universe_file_source_or
+from ihm.services.pipeline_ml_defaults import default_ml_training_dates
 from ihm.services.pipeline_runner import (
     PAGE_SENTIMENT_DEFAULTS,
     DEFAULT_PIPELINE_CAPITAL_PRESET_KEY,
@@ -195,8 +196,6 @@ from ihm.services.pipeline_runner import (
     DEFAULT_ML_CATBOOST_OD_TYPE,
     DEFAULT_ML_CATBOOST_OD_WAIT,
     DEFAULT_ML_CATBOOST_LOSS_FUNCTION,
-    DEFAULT_ML_TRAINING_START_DATE,
-    DEFAULT_ML_TRAINING_END_DATE,
     DEFAULT_ML_LOG_LEVEL,
     DEFAULT_ML_MAX_ACTION_RATE,
     DEFAULT_ML_MAX_EPOCHS,
@@ -3386,6 +3385,7 @@ def _build_launch_options() -> tuple[PipelineLaunchOptions, bool]:
             else:
                 st.info("Aucun GPU CUDA détecté dans l'environnement de l'IHM : le mode `auto` retombera sur CPU.")
 
+        default_start, default_end = default_ml_training_dates()
         ml_scope_col1, ml_scope_col2 = st.columns(2)
         with ml_scope_col1:
             ml_training_start_date = cast(
@@ -3393,12 +3393,12 @@ def _build_launch_options() -> tuple[PipelineLaunchOptions, bool]:
                 st.date_input(
                     "Date de début du training ML",
                     value=_coerce_session_date(
-                        st.session_state.get("pipeline_ml_training_start_date", DEFAULT_ML_TRAINING_START_DATE),
-                        default=date(2018, 1, 1),
+                        st.session_state.get("pipeline_ml_training_start_date"),
+                        default=default_start,
                     ),
                     key="pipeline_ml_training_start_date",
                     format="YYYY-MM-DD",
-                    help="Date minimale des barres daily transmises au backend Model Factory. Le défaut `2018-01-01` permet de cadrer le training sur l'historique récent utile.",
+                    help="Par défaut, le 1er janvier de l’année en cours moins sept ans.",
                 ),
             )
         with ml_scope_col2:
@@ -3407,12 +3407,12 @@ def _build_launch_options() -> tuple[PipelineLaunchOptions, bool]:
                 st.date_input(
                     "Date de fin du training ML",
                     value=_coerce_session_date(
-                        st.session_state.get("pipeline_ml_training_end_date", DEFAULT_ML_TRAINING_END_DATE),
-                        default=date.today(),
+                        st.session_state.get("pipeline_ml_training_end_date"),
+                        default=default_end,
                     ),
                     key="pipeline_ml_training_end_date",
                     format="YYYY-MM-DD",
-                    help="Date maximale incluse pour borner le training ML ciblé et les prédictions historiques ML Predict.",
+                    help="Par défaut, le même jour du mois précédent ou son dernier jour si le mois est plus court.",
                 ),
             )
 

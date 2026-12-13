@@ -1,0 +1,15 @@
+{
+  "artifacts/research/us_t3_p4_execution/20261213-v1/account4000.csv": "ffc716b8ec5196b0072ef6fe23fd12a9f3267ecf9d4c8ff6d8da3466375634df",
+  "artifacts/research/us_t3_p4_execution/20261213-v1/T3/base/4000/daily.parquet": "67bbe7ded5c40961947f7ae550b2f533ca293e64df244e707907e00d39434b9b",
+  "artifacts/research/us_t3_p4_execution/20261213-v1/P1A/base/4000/daily.parquet": "7acc0ca38472ed0a166ee6d464888de02b5b8e7c56e3a01c0c0bf05ab19a6252",
+  "artifacts/research/us_t3_p4_execution/20261213-v1/P1B/base/4000/daily.parquet": "d5664c0d3bafb72febc74b301d4fa7cc6a5acbaa851a6f95490493fbf0ebd590",
+  "artifacts/research/us_b_allocation/20261213-v1/cache.json": "18798a0864673fca666d9cfd0508e3571637bd9425615798e4078d33bbed3499",
+  "artifacts/research/us_b_expected_value/20261212-v1/2021/done.json": "7398eaf5b5d162c6b7d4022d3d7f087c700a5a9c4d75e014500d18643b495a64",
+  "artifacts/research/us_b_expected_value/20261212-v1/2022/done.json": "d6067b36712cddbecd6f3eb90d60557cebe11910c834eab42f36d5a21ebe722c",
+  "artifacts/research/us_b_expected_value/20261212-v1/2023/done.json": "bce33d4d47a1c32323ebe879103e2f159940999da98e5d3203313e8087775e71",
+  "artifacts/research/us_b_expected_value/20261212-v1/2024/done.json": "e262f0e168572ef2ece2606518bb1486d63c5ccc4a03aea0a5d1c7fb6426b8a6",
+  "artifacts/research/us_b_expected_value/20261212-v1/2025/done.json": "412452f603ea0d63980d3619fc7108b0a448df0ffc9a08da1772db2e47c34ba6",
+  "artifacts/research/us_b_expected_value/20261212-v1/2026/done.json": "adb32cb3839d3625b56d51b9436bb5d4c02bdafca1582b742c5197f5348152b0",
+  "artifacts/research/us_q051_price_repair/20261129-v1/inputs/signals-B.parquet": "b402a1bc15ddfb25d61e53ba67492a4295ef5aeae484e2793cd478cb43a4e8ee",
+  "doc/ml/oracle_split_quarantine_20260930.csv": "ba993f773e12a619b7b5cab823953cb8ce055a64d815efbb902bccb177828fb9"
+}

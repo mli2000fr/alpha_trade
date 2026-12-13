@@ -69,12 +69,12 @@ def selected_config(root, batch):
     info = model_info(root, batch)
     cfg = yaml.safe_load((Path(root)/'config.yaml').read_text(encoding='utf-8')) or {}
     pipeline = cfg.get('us_pipeline') or {}
-    for name in ('q051_vol20_regime', 'b_anti_sl_reference'):
+    for name in ('q051_vol20_regime', 'b_anti_sl_reference', 't3', 'p1_a', 'p1_b'):
         policy = pipeline.get(name) or {}
         if policy.get('enabled'):
             if info['horizon'] != 10 or not info['directional']:
                 raise ValueError('Le parcours quotidien actif exige Oracle H10 + modèles LONG par titre')
-            if name == 'b_anti_sl_reference' and info['feature_mode'] != 'compact_volatility':
+            if name != 'q051_vol20_regime' and info['feature_mode'] != 'compact_volatility':
                 raise ValueError('Le parcours B actif exige les variables compact_volatility')
             if name == 'b_anti_sl_reference' and policy.get('apply_anti_sl', True) and not info['anti_sl']:
                 raise ValueError('Le filtre anti-SL actif exige un modèle anti-SL dans le batch choisi')
@@ -93,6 +93,12 @@ def file_included(relative, batch):
     """Prune generated trees before walking, especially intraday raw archives."""
     p = relative.parts
     if not p:
+        return True
+    # Only the small split reference and the current B pilot's pinned EV weights, not the research tree.
+    pilot_files = [('doc','ml','oracle_split_quarantine_20260930.csv')]
+    if batch == 'model-factory-20261118172104-2f6a31':
+        pilot_files.append(('artifacts','research','us_b_expected_value','20261212-v1','2026','models.joblib'))
+    if any(p == item[:len(p)] for item in pilot_files):
         return True
     if p[0] in ('doc', 'docs', 'tests', 'notebooks', 'outputs', 'output', 'log', 'logs',
                 'data', 'datasets', 'node_modules', 'work'):

@@ -37,13 +37,11 @@ def render_volatility_features(enabled):
 def render_anti_sl_features(bundle,feature_mode,horizon):
     eligible=bool(bundle and feature_mode=='compact_volatility' and horizon==10)
     key='pipeline_ml_path_anti_sl'
-    eligibility_key=key+'_default_on_eligible'
-    if not eligible:
-        st.session_state[key]=False
-    elif st.session_state.get(eligibility_key) is not True:
-        st.session_state[key]=True
-    st.session_state[eligibility_key]=eligible
-    active=st.checkbox('Ajouter le filtre anti-SL — trajectoire dix séances',value=eligible,key=key,disabled=not eligible,
+    preference=key+'_preference'
+    def remember():
+        st.session_state[preference]=st.session_state[key]
+    st.session_state[key]=eligible and st.session_state.get(preference,False)
+    active=st.checkbox('Ajouter le filtre anti-SL — trajectoire dix séances',key=key,disabled=not eligible,on_change=remember,
         help='Bundle H10/B29 : entraîne une tête commune à 44 variables pour le risque de SL durant la première séance. '
              'Le veto est appliqué automatiquement après le TOP LONG si le batch contient cette tête, sans remplacement.')
     if active and eligible:

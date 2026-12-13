@@ -141,7 +141,7 @@ def test_oof_gate_rejects_future_fold_before_fitting(trained_head,tmp_path):
     with pytest.raises(ValueError,match='in-sample'):a.oof_pool(root,json.loads((root/'protocol.json').read_text()))
 
 
-def test_ui_flag_default_on_optout_and_command_validation():
+def test_ui_flag_default_off_optin_and_command_validation():
     from streamlit.testing.v1 import AppTest
     def app():
         import streamlit as st
@@ -154,18 +154,25 @@ def test_ui_flag_default_on_optout_and_command_validation():
             ml_oracle_horizon=horizon,ml_training_start_date='2016-01-01',ml_training_end_date='2023-12-31')
         st.session_state['command']=build_pipeline_command('ml_train',options)
     at=AppTest.from_function(app).run(timeout=30)
+    assert not at.exception and not at.checkbox(key='pipeline_ml_path_anti_sl').value
+    assert '--oracle-path-anti-sl' not in at.session_state['command']
+    at.selectbox(key='test_horizon').select(20).run(timeout=30)
+    at.selectbox(key='test_horizon').select(10).run(timeout=30)
+    assert not at.checkbox(key='pipeline_ml_path_anti_sl').value
+    at.checkbox(key='pipeline_ml_path_anti_sl').check().run(timeout=30)
     assert not at.exception and at.checkbox(key='pipeline_ml_path_anti_sl').value
     assert not at.exception and '--oracle-path-anti-sl' in at.session_state['command']
     from modelFactory.cli import build_arg_parser
     assert build_arg_parser().parse_args(at.session_state['command'][4:]).oracle_path_anti_sl
-    at.checkbox(key='pipeline_ml_path_anti_sl').uncheck().run(timeout=30)
-    assert not at.exception and '--oracle-path-anti-sl' not in at.session_state['command']
     at.selectbox(key='test_horizon').select(20).run(timeout=30)
     assert not at.exception and at.checkbox(key='pipeline_ml_path_anti_sl').disabled
     assert not at.checkbox(key='pipeline_ml_path_anti_sl').value
+    assert '--oracle-path-anti-sl' not in at.session_state['command']
     at.selectbox(key='test_horizon').select(10).run(timeout=30)
     assert not at.exception and at.checkbox(key='pipeline_ml_path_anti_sl').value
     assert '--oracle-path-anti-sl' in at.session_state['command']
+    at.checkbox(key='pipeline_ml_path_anti_sl').uncheck().run(timeout=30)
+    assert not at.exception and '--oracle-path-anti-sl' not in at.session_state['command']
     from modelFactory.config import TrainingConfig
     with pytest.raises(ValueError,match='B29'):TrainingConfig(oracle_path_anti_sl_enabled=True)
 

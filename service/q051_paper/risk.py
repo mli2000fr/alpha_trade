@@ -59,6 +59,14 @@ def quantity(*, symbol, price, proposed, context, risk_budget=None, full_quantit
     native = min(math.floor(proposed), full,
                  math.floor(max(context['available_buying_power'], 0)/(price*(1+fee))),
                  math.floor(context['equity']*.2/price))
+    pilot = reference().get('pilot')
+    if pilot:
+        weight = context.get('pilot_weight')
+        if type(weight) not in (int,float) or not 0 < weight <= pilot['weight']:
+            return dict(quantity=0,reason='PILOT_WEIGHT_MISSING_OR_INVALID')
+        if len(context['positions'])+len(context['pending_entries']) >= pilot['positions']:
+            return dict(quantity=0,reason='PILOT_POSITION_LIMIT')
+        native = min(native,math.floor(weight*context['equity']/price+1e-10))
     checker = RiskCheckerImpl(cfg, state=book, sector_map=sectors,
                               circuit_breaker=NoDrawdownController())
     native = int(checker.check_position_size(symbol, native, price, side='buy')) if native > 0 else 0
@@ -71,7 +79,8 @@ def quantity(*, symbol, price, proposed, context, risk_budget=None, full_quantit
         price=price, equity=context['equity'], proposed=native, target=vol['target'], lookback=vol['lookback'])
         if vol.get('enabled', True) else dict(quantity=native, reason='B_REFERENCE_NATIVE_SIZING'))
     final = int(checker.check_position_size(symbol, decision['quantity'], price, side='buy')) if decision['quantity'] else 0
-    return dict(quantity=final, reason=decision['reason'], covariance=decision,
+    reason = 'PILOT_'+pilot['sizing'] if pilot and final else decision['reason']
+    return dict(quantity=final, reason=reason, covariance=decision,
                 risk_budget=budget, config_hash=cfg.fingerprint)
 
 
@@ -199,7 +208,12 @@ class NativeQ051Risk:
         from execution_engine.winner_live_risk import concentration_allowed
         validate_frozen(state['paper_strategy_profile'])
         require_paper(state['account_id'], state['broker_mode'])
-        if (not settings()['enabled'] or kind != 'ENTRY' or state['lots']
+        current = settings()
+        from common.q051_paper import PILOT_IDS
+        if ((current.get('profile_id') in PILOT_IDS.values() or state['paper_strategy_profile'].get('pilot'))
+                and current.get('profile_id') != state['paper_strategy_profile']['profile_id']):
+            raise ValueError('Changement de profil pilote avant admission')
+        if (not current['enabled'] or kind != 'ENTRY' or state['lots']
                 or self.config.resolved_account_id != state['account_id']
                 or self.config.broker_mode != 'paper' or not entry_window(state, now)):
             raise ValueError('Q051 : admission désactivée, mauvais compte ou ouverture J+1 manquée')
@@ -225,6 +239,13 @@ class NativeQ051Risk:
         cfg = risk_config(context['equity'])
         context['concentration_allowed'] = concentration_allowed(fills, cfg, state['symbol'], signal, kind)
         price = float(state['target']['entry_price'])
+        if state['paper_strategy_profile'].get('pilot'):
+            # Step 11 already applied P1. Recheck the approved weight and integer quantity, never scale twice.
+            weight = float(state['target']['target_weight'])
+            if not math.isfinite(weight) or not 0<weight<=.20:
+                raise ValueError('Poids du pilote manquant ou hors limite')
+            # SQL may round target_weight. The approved integer quantity remains a hard cap.
+            context['pilot_weight'] = min(.20,weight+1e-6)
         decision = quantity(symbol=state['symbol'], price=price, proposed=proposed, context=context,
                             risk_budget=state['risk_budget'], full_quantity=state['full_quantity'])
         decision_time = aware(self.clock())

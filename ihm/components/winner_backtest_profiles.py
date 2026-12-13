@@ -44,7 +44,11 @@ Q051_WIDGETS = {
     'bt_wr_gross': 1., 'bt_wr_controller_enabled': False, 'bt_wr_close': False,
 }
 
+PILOT_PROFILES = {'p1_a':'P1-A', 'p1_b':'P1-B', 't3':'T3'}
 PROFILE_LABELS = {
+    'p1_a': 'P1-A — Recul intraday',
+    'p1_b': 'P1-B — Trois risques',
+    't3': 'T3 — Portefeuille pilote',
     'q051_b_anti_sl': 'B + anti-SL témoin (défaut)',
     'q051_top10': 'Q051 témoin, TOP10',
     'q051_b': 'Q051 — B seul, volatilité inhabituelle per-symbol, TOP10',
@@ -56,6 +60,12 @@ PROFILE_LABELS = {
     'reference': 'Ancien test de référence',
 }
 PROFILE_DESCRIPTIONS = {
+    't3': 'T3 classe les titres selon le gain net espéré et le risque baissier ajouté au portefeuille. '
+          'Le compte suit 100 % des poids du pilote, sous réserve des quantités entières et du capital disponible.',
+    'p1_a': 'P1-A reprend les achats du pilote T3. Plus le recul entre ouverture et plus bas est marqué '
+            'sur les 20 dernières séances, plus la taille est réduite, de 100 % à 70 % du poids pilote.',
+    'p1_b': 'P1-B reprend les achats du pilote T3. La taille varie entre 50 % et 100 % selon les baisses '
+            'sur 20 séances, les écarts baissiers nocturnes sur 60 séances et le recul intraday sur 20 séances.',
     'q051_b_anti_sl': (
         'B + anti-SL témoin : TOP10 % Oracle H10 → TOP10 LONG per-symbol B, score > 0,50 '
         'et AUC de calibration ≥ 0,50, puis veto anti-SL automatique sans remplacement. '
@@ -137,6 +147,10 @@ PROFILE_DESCRIPTIONS = {
 }
 
 PROFILE_WIDGETS = {
+    **{key: {**Q051_WIDGETS, 'bt_wp_pilot_ev': True, 'bt_wp_pilot_t3': True,
+             'bt_wp_pilot_enabled': True, 'bt_wp_pilot_capital': 100000.,
+             'bt_wp_pilot_positions': 5, 'bt_wp_pilot_weight': 20.,
+             'bt_wp_pilot_sizing': mode} for key,mode in PILOT_PROFILES.items()},
     'q088': Q088_WIDGETS,
     'q051': Q051_WIDGETS,
     'q051_top10': Q051_WIDGETS,

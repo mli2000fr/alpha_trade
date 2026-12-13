@@ -52,6 +52,11 @@ show_reference_comparison()
                for c in app.checkbox)
     # A user may display a low-credibility archive without changing defaults.
     # Their explicit choice is retained on subsequent reruns.
+    from ihm.components.winner_profile_comparison import PILOT_LABELS
+    for label in PILOT_LABELS.values():
+        app.checkbox(key=curve_checkbox_key(label)).check()
+    app.run(timeout=30)
+    assert set(PILOT_LABELS.values())<=set(traces(app)) and traces(app)==traces(app,'y2')
     extra='Q051 témoin TOP10 — plafond, attente deux séances'
     app.checkbox(key=curve_checkbox_key(extra)).check()
     app.checkbox(key=curve_checkbox_key('SPY')).uncheck().run(timeout=30)
@@ -120,6 +125,7 @@ def test_corrected_publication_loads_whole_set_and_rejects_pilot_or_changed_repo
     monkeypatch.setattr(comparison,'standalone_vol20_spec',lambda:None)
     monkeypatch.setattr(comparison,'standalone_c_spec',lambda:None)
     monkeypatch.setattr(comparison,'expected_value_archive',lambda:None)
+    monkeypatch.setattr(comparison,'pilot_archive',lambda:{})
     table,curves,_=comparison.comparison_data()
     assert len(curves.columns)==9 and len(table)==9
     assert table['Qualification des prix'].eq('Rejoué — prix contrôlés').sum()==8

@@ -84,6 +84,10 @@ def render(*, db_config, active_runs):
         current = settings()
         selection, winner = p['selection'], p['winner']
         st.markdown(f'**{p["reference"]}** · modèle `{opts.ml_predict_batch_id}`')
+        if p.get('pilot'):
+            st.write('B → espérance de gain net → risque marginal T3 → pilote commun de 100 000 $. '
+                     '5 positions maximum, 20 % maximum par titre. '
+                     f'Dimensionnement {p["pilot"]["sizing"]}. GPT, si activé, intervient ensuite.')
         st.write(f'TOP {selection["oracle_fraction"]:.0%} Oracle → jusqu’à {selection["long_top_n"]} LONG par titre ; '
                  f'score > {selection["min_long_probability"]:.2f}, AUC ≥ {selection["min_long_auc"]:.2f}. '
                  f'Anti-SL {"activé" if selection.get("apply_anti_sl", True) else "désactivé"}.')

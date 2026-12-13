@@ -1,0 +1,264 @@
+"""Shared virtual pilot for PAPER. A journal entry freezes J, never a broker order."""
+from copy import deepcopy
+from datetime import date, datetime, timedelta, UTC
+import hashlib
+import json
+import logging
+import math
+import os
+from pathlib import Path
+import tempfile
+
+import numpy as np
+import pandas as pd
+from sqlalchemy import bindparam, text
+
+from backtesting.winner_data import daily_bars
+from backtesting.winner_pilot_book import Book, PilotSettings, priority, sizes
+from backtesting.winner_pilot_data import Prices, STEP, checked
+from backtesting.winner_pilot_sql import daily_tape, model_files, rescore
+from backtesting.winner_campaign_replay import SqlIntradaySource
+from common.market_calendar import get_market_calendar
+from common.q051_paper import reference
+
+LOG = logging.getLogger(__name__)
+
+
+def fingerprint(data):
+    return hashlib.sha256(json.dumps(data,sort_keys=True,allow_nan=False).encode()).hexdigest()
+
+
+def weights_file(root,batch,day):
+    files = model_files(root,batch)
+    if day.year not in files:
+        raise ValueError(f'Pilote T3 : aucun reclassement causal pour les signaux {day.year} de {batch}')
+    path,sha = files[day.year]
+    checked(path,sha)
+    return sha
+
+
+def read_record(path):
+    record = json.loads(path.read_bytes())
+    if (record['sha256']!=fingerprint(record['data']) or path.stem!=record['data']['day']
+            or record['data']['version']!=1):
+        raise ValueError(f'Journal du pilote incohérent pour {path.name}')
+    return record
+
+
+def publish(path,data):
+    # Publish atomically without replacing a competing selection. No lock is kept over a run.
+    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as stream:
+        tmp = Path(stream.name)
+        stream.write(json.dumps(dict(data=data,sha256=fingerprint(data)),allow_nan=False).encode())
+        stream.flush()
+        os.fsync(stream.fileno())
+    try:
+        try:
+            if os.name=='nt':
+                os.rename(tmp,path)  # Windows refuses to overwrite an existing destination.
+            else:
+                os.link(tmp,path)
+        except FileExistsError:
+            if read_record(path)['sha256']!=fingerprint(data):
+                raise ValueError('Pilote déjà figé avec une autre décision pour cette séance')
+    finally:
+        tmp.unlink(missing_ok=True)
+    return read_record(path)
+
+
+def restore(state=None):
+    book = Book('pilot',PilotSettings(sizing='T3'),100000.,.0008,.065)
+    if state:
+        book.nav,book.cash,book.held = state['nav'],state['cash'],deepcopy(state['held'])
+        book.claims = [(date.fromisoformat(d),v) for d,v in state['claims']]
+        book.count = type(book.count).from_dict(state['count'])
+        book.loss = type(book.loss).from_dict(state['loss'])
+    return book
+
+
+def snapshot(book):
+    return dict(nav=float(book.nav),cash=float(book.cash),held=deepcopy(book.held),
+                claims=[[str(d),float(v)] for d,v in book.claims],
+                count=book.count.to_dict(),loss=book.loss.to_dict())
+
+
+def dividends(conn,day,held):
+    if not held:
+        return []
+    query = text('SELECT symbol,ca_type,amount_per_share,currency,payable_date FROM corporate_actions_events '
+                 'WHERE ex_date=:day AND symbol IN :symbols').bindparams(bindparam('symbols',expanding=True))
+    out = []
+    for r in conn.execute(query,dict(day=day,symbols=list(held))).mappings():
+        amount = float(r['amount_per_share'] or 0)
+        if (r['ca_type'] not in ('cash_dividend','special_dividend') or r['currency']!='USD'
+                or not math.isfinite(amount) or amount<=0 or not r['payable_date']
+                or pd.Timestamp(r['payable_date']).date()<day):
+            raise ValueError(f'Opération sur titres non qualifiée dans le pilote le {day}')
+        out.append((r['symbol'],amount,pd.Timestamp(r['payable_date']).date()))
+    return out
+
+
+def advance(conn,previous,sessions,prices,high):
+    """Settle only completed sessions. Missing launches never create synthetic buy signals."""
+    book = restore(previous['state'] if previous else None)
+    if not previous:
+        return book,0,[],[]
+    index = previous['index']
+    history = list(previous['history'])
+    trace = []
+    source = SqlIntradaySource(conn,discard_unqualified=True,allow_daily_fallback=True)
+    for step,session in enumerate(sessions):
+        day = session.session_date
+        index += 1
+        orders = previous['targets'] if step==0 else []
+        if step==0 and str(day)!=previous['entry']:
+            raise ValueError('Rupture du calendrier du pilote')
+        symbols = sorted(set(book.held)|{o['symbol'] for o in orders})
+        if not symbols and not book.claims:
+            continue
+        i = prices.dates.get_loc(pd.Timestamp(day))
+        n = int((session.close_at_utc-session.open_at_utc)/STEP)
+        data = daily_tape(source,prices,high,session,i,symbols)
+        px = {s:float(prices.open[i,prices.cols[s]]) for s in symbols}
+        for s in symbols:
+            prior = prices.close[i-1,prices.cols[s]]
+            if not np.isfinite(prior) or prior<=0 or abs(px[s]/prior-1)>.45:
+                raise ValueError(f'Discontinuité du cours à qualifier le {day} pour {s}')
+        bought = book.settle(day,index,px,{s:v[1] for s,v in data.items()},n,
+            dividends(conn,day,book.held),{o['symbol']:o['weight'] for o in orders})
+        history.extend([str(day),o['raw']] for o in orders if o['symbol'] in bought)
+        trace.append(dict(date=str(day),bought=list(bought),daily_fallback=[s for s,v in data.items() if v[0]]))
+    return book,index,history,trace
+
+
+def forecast(book,index,prices,entry,scored,history):
+    """Estimate the next open with J closes. P1 never changes the pilot itself."""
+    names = scored.sort_values('rank').symbol.tolist()
+    ev = dict(zip(names,scored.sort_values('rank').ev))
+    weights,returns,px,raw = {},{},{},{}
+    for s in sorted(set(names)|set(book.held)):
+        k = prices.cols[s]
+        values = prices.ret[-60:,k]
+        if len(values)!=60 or not np.isfinite(values).all() or np.max(np.abs(values))>.45:
+            raise ValueError(f'Pilote : contrôler les 60 rendements de {s}')
+        returns[s] = values
+        px[s] = float(prices.close[-1,k])
+        if s in book.held:
+            weights[s] = px[s]*book.held[s]['qty']/book.nav
+        if s in ev:
+            raw[s] = prices.risk(len(prices.dates),s)
+    ordered = priority(names,ev,returns,weights)
+    indicative = {s:np.array([[v,v,v]]) for s,v in px.items()}
+    buys = deepcopy(book).settle(entry,index+1,px,indicative,1,[],dict.fromkeys(ordered,.2))
+    past = [v for _,v in history]
+    targets = [dict(symbol=s,weight=float(min(.20,w)),raw=list(raw[s]),coeff=sizes(raw[s],past),
+                    close=px[s]) for s,w in buys.items()]
+    return dict(ranking=ordered,expected_value=ev,targets=targets)
+
+
+def prepare(engine,folder,ranked,root,batch,day,now=None):
+    """One common pre-GPT journal per J for T3, P1-A, P1-B and all PAPER accounts."""
+    base = folder.parent/'pilot-v1'
+    base.mkdir(exist_ok=True)
+    path = base/f'{day}.json'
+    latest = max(base.glob('????-??-??.json'),default=None)
+    previous = read_record(latest) if latest else None
+    if latest and latest>path:
+        raise ValueError('Le pilote ne peut pas reculer dans le temps')
+    prior = previous['data'] if previous else None
+    start = date.fromisoformat(prior['day']) if prior else day
+    cal = get_market_calendar('US_EQ',allow_us_weekday_fallback=False)
+    grid = [s for s in cal.sessions(min(day-timedelta(days=415),start-timedelta(days=14)),day+timedelta(days=15))
+            if s.is_open]
+    days = [s.session_date for s in grid]
+    i = days.index(day)
+    entry = grid[i+1]
+    def guard():
+        stamp = now or datetime.now(UTC)
+        if not grid[i].close_at_utc<stamp<entry.open_at_utc:
+            raise ValueError('Pilote : décision requise après clôture J et avant ouverture J+1')
+    guard()
+    candidates = ranked.loc[ranked.selected,['date','symbol','rank','long_probability','oracle_rank']].copy()
+    candidates.rename(columns={'date':'trade_date'},inplace=True)
+    candidates.trade_date = pd.to_datetime(candidates.trade_date)
+    if (len(candidates)>10 or candidates.symbol.duplicated().any()
+            or not candidates.trade_date.dt.date.eq(day).all()):
+        raise ValueError('Sélection B incohérente pour le pilote')
+    contract = dict(batch=batch,ev_sha256=weights_file(root,batch,day),
+                    protocol_sha256=hashlib.sha256((root/'protocol.json').read_bytes()).hexdigest(),
+                    candidates=candidates.sort_values('rank').to_json(orient='records',double_precision=15))
+    if path==latest:
+        if prior['inputs']!=contract:
+            raise ValueError('Pilote déjà figé avec un autre batch ou classement B')
+        return previous
+    symbols = set(candidates.symbol)
+    if prior:
+        symbols.update(prior['state']['held'])
+        symbols.update(o['symbol'] for o in prior['targets'])
+    with engine.connect() as conn:
+        bars = daily_bars(conn,sorted(symbols) or ['SPY'],days[0],day)
+        daily = {k:bars.pivot(index='date',columns='symbol',values=k).astype(float).reindex(
+            index=pd.DatetimeIndex(days[:i+1]),columns=sorted(symbols)) for k in ('open','low','high','close')}
+        prices = Prices(daily)
+        book,index,history,trace = advance(conn,prior,grid[days.index(start)+1:i+1],prices,daily['high'].values)
+    history = [[d,v] for d,v in history if str(days[i-251])<=d<=str(day)]
+    excluded = {}
+    for symbol in candidates.symbol:
+        if symbol in book.held:
+            continue
+        r = prices.ret[-60:,prices.cols[symbol]]
+        if not np.isfinite(r).all() or len(r)!=60:
+            excluded[symbol] = 'PILOT_HISTORY_INCOMPLETE'
+        elif np.max(np.abs(r))>.45:
+            excluded[symbol] = 'PILOT_PRICE_DISCONTINUITY'
+    if excluded:
+        LOG.warning('Candidats exclus du pilote sans remplacement le %s : %s',day,excluded)
+        candidates = candidates.loc[~candidates.symbol.isin(excluded)].copy()
+    if not candidates.empty:
+        candidates = rescore(engine,root,batch,candidates,{},None)
+        if weights_file(root,batch,day)!=contract['ev_sha256']:
+            raise ValueError('Modèle d’espérance modifié en cours de calcul')
+    else:
+        candidates['ev'] = np.nan
+    decision = forecast(book,index,prices,entry.session_date,candidates,history)
+    data = dict(version=1,day=str(day),entry=str(entry.session_date),inputs=contract,
+                parent=previous['sha256'] if previous else None,index=index,state=snapshot(book),
+                history=history,settlements=trace,excluded=excluded,**decision)
+    guard()
+    return publish(path,data)
+
+
+def apply(frame,record,mode):
+    result = frame.copy()
+    targets = record['data']['targets']
+    order = {row['symbol']:i for i,row in enumerate(targets,1)}
+    result['b_rank'] = result['rank']
+    result['selected_before_pilot'] = result.selected
+    if not set(order)<=set(result.loc[result.selected,'symbol']):
+        raise ValueError('Le pilote ne peut pas ajouter un titre hors sélection')
+    result['selected'] = result.symbol.isin(order)
+    result['rank'] = result.symbol.map(order)
+    result['pilot_weight'] = result.symbol.map({t['symbol']:t['weight']*t['coeff'][mode] for t in targets})
+    result.loc[result.selected_before_pilot & ~result.selected,'reason'] = 'PILOT_NOT_SELECTED'
+    for symbol,reason in record['data']['excluded'].items():
+        result.loc[result.symbol.eq(symbol),'reason'] = reason
+    LOG.info('%s : %d candidats B qualifiés, %d achats proposés par le pilote, %d positions à la clôture',
+             mode,len(record['data']['ranking']),len(order),len(record['data']['state']['held']))
+    return result
+
+
+def validate(folder,report,frame):
+    day = date.fromisoformat(report['trade_date'])
+    record = read_record(folder.parent/'pilot-v1'/f'{day}.json')
+    data = record['data']
+    mode = reference()['pilot']['sizing']
+    if (report.get('pilot_sha256')!=record['sha256'] or data['inputs']['batch']!=report['batch_id']
+            or data['inputs']['protocol_sha256']!=report['protocol_sha256']):
+        raise ValueError('Pilote différent de la sélection de l’étape 10')
+    allowed = {t['symbol']:t['weight']*t['coeff'][mode] for t in data['targets']}
+    selected = frame[frame.selected]
+    if (len(allowed)>5 or not set(selected.symbol)<=set(allowed)
+            or not set(report['selected'])<=set(allowed)
+            or any(not 0<allowed[r.symbol]<=.2 or r.pilot_weight!=allowed[r.symbol] for r in selected.itertuples())):
+        raise ValueError('Sélection ou poids du pilote incohérent')
+    return allowed

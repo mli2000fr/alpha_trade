@@ -1,0 +1,116 @@
+"""Read-only input adapters for the pilot. Archived prices, never archived trades."""
+from collections import defaultdict
+from datetime import date
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+RESEARCH = Path('artifacts/research')
+CACHE = RESEARCH/'us_b_allocation/20261213-v1'
+DATA = RESEARCH/'us_q051_price_repair/20261129-v1/inputs'
+EV = RESEARCH/'us_b_expected_value/20261212-v1'
+STUDY = RESEARCH/'us_t3_p4_execution/20261213-v1'
+SPLITS = Path('doc/ml/oracle_split_quarantine_20260930.csv')
+HASHES = json.loads(Path(__file__).with_name('winner_pilot_hashes.json').read_bytes())
+STEP = pd.Timedelta(minutes=5)
+
+
+def checked(path, expected=None):
+    with path.open('rb') as stream:
+        actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+    if actual != (expected or HASHES[path.as_posix()]):
+        raise ValueError(f'Empreinte invalide pour {path}')
+    return path
+
+
+def archived_scores(use_ev):
+    b = pd.read_parquet(checked(DATA/'signals-B.parquet'))
+    b = b[['trade_date','symbol','rank','long_probability','oracle_rank']].copy()
+    if not use_ev:
+        return b.assign(ev=np.nan)
+    frames = []
+    for year in range(2021, 2027):
+        source = EV/str(year)
+        info = json.loads(checked(source/'done.json').read_bytes())
+        if not (info['known'] < info['check_start'] and info['check_known'] < info['test_start']):
+            raise ValueError(f'Chronologie de l’espérance invalide pour {year}')
+        f = pd.read_parquet(checked(source/'scores.parquet', info['scores']))
+        f = f.loc[f.keep_B]
+        if not np.allclose(f.ev, f.prob*f.gain-(1-f.prob)*f.loss):
+            raise ValueError('Espérance archivée incohérente')
+        frames.append(f[['date','symbol','ev']])
+    ev = pd.concat(frames).rename(columns={'date':'trade_date'})
+    key = ['trade_date','symbol']
+    s = pd.read_parquet(EV/'RERANK.parquet')
+    merged = s[key+['rank','entry_year']].merge(ev,on=key,how='left',validate='one_to_one')
+    merged = merged.merge(b.drop(columns='rank'),on=key,validate='one_to_one')
+    if (len(merged)!=len(b) or len(merged)!=10492 or merged.ev.count()!=10448 or
+            not merged.ev.isna().eq(merged.trade_date.dt.year!=merged.entry_year).all()):
+        raise ValueError('Couverture du reclassement historique incohérente')
+    return merged
+
+
+class Prices:
+    def __init__(self, daily):
+        close = daily['close']
+        if (not close.index.is_unique or not close.index.is_monotonic_increasing or
+                any(not f.index.equals(close.index) or not f.columns.equals(close.columns) for f in daily.values())):
+            raise ValueError('Matrices de cours non alignées')
+        self.dates = close.index
+        self.cols = {s:i for i,s in enumerate(close.columns)}
+        self.ret = close.pct_change(fill_method=None).to_numpy()
+        self.close = close.to_numpy()
+        self.open = daily['open'].to_numpy()
+        self.low = daily['low'].to_numpy()
+        self.split = np.ones_like(self.close)
+        for r in pd.read_csv(checked(SPLITS)).drop_duplicates(['symbol','event_ex_date']).itertuples():
+            d = pd.Timestamp(r.event_ex_date)
+            if d in self.dates and r.symbol in self.cols:
+                i, k = self.dates.get_loc(d), self.cols[r.symbol]
+                if i and abs(self.open[i,k]/self.close[i-1,k]*r.split_ratio-1)<.15:
+                    self.split[i,k] = r.split_ratio
+
+    def risk(self, i, symbol):
+        if i < 61:
+            raise ValueError('Il faut 61 séances terminées avant l’achat')
+        k = self.cols[symbol]
+        o,l,c,f = [x[i-61:i,k] for x in (self.open,self.low,self.close,self.split)]
+        if (not np.isfinite([o,l,c,f]).all() or np.min([o,l,c,f])<=0 or (l>o).any()):
+            raise ValueError(f'Historique P1 incomplet pour {symbol} avant {self.dates[i].date()}')
+        def downside(a):
+            return float(np.mean(np.clip(a,-.2,0.)**2)**.5)
+        risks = (downside((c[1:]/c[:-1]*f[1:]-1)[-20:]), downside(o[1:]/c[:-1]*f[1:]-1),
+                 downside((l/o-1)[-20:]))
+        return risks[-1],float(np.mean(risks))
+
+
+def archive(args, config):
+    if args.start_date < date(2021,1,1) or args.end_date > date(2026,10,1):
+        raise ValueError('Archives disponibles du 01/01/2021 au 01/10/2026 inclus')
+    for key, sha in json.loads(checked(CACHE/'cache.json').read_bytes()).items():
+        path = Path(key.replace(chr(92),'/'))
+        if path.suffix in ('.npy','.parquet'):
+            checked(path, sha)
+    prices = Prices({k:pd.read_parquet(DATA/(k+'.parquet')) for k in ('open','low','close')})
+    scores = archived_scores(config.expected_value)
+    paths = defaultdict(dict)
+    tape = np.load(CACHE/'series.npy',allow_pickle=False,mmap_mode='r')
+    offset = 0
+    for j,s,fb,n in pd.read_parquet(CACHE/'index.parquet').itertuples(index=False,name=None):
+        paths[j][s] = (fb,tape[offset:offset+n])
+        offset += n
+    if offset != len(tape):
+        raise ValueError('Index intraday incomplet')
+    div = defaultdict(list)
+    for t in pd.read_parquet(DATA/'actions.parquet').itertuples():
+        div[pd.Timestamp(t.ex_date).date()].append((t.symbol,t.amount_per_share,pd.Timestamp(t.payable_date).date()))
+    clock = pd.read_parquet(RESEARCH/'us_b_marginal/20261213-v1/T0/curve.parquet',columns=['timestamp'])
+    sessions = []
+    for j,(day,r) in enumerate(clock.groupby(clock.timestamp.dt.date)):
+        if args.start_date <= day <= args.end_date:
+            sessions.append((day,prices.dates.get_loc(pd.Timestamp(day)),r.timestamp.iloc[0]-STEP,
+                             len(r),paths[j],div[day]))
+    return prices, scores, sessions

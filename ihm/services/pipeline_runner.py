@@ -10,7 +10,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -141,8 +141,7 @@ from ihm.services.pipeline_ml_defaults import (
     DEFAULT_ML_TERNARY_THRESHOLD_SHORT,
     DEFAULT_ML_TERNARY_THRESHOLD_LONG,
     DEFAULT_ML_TERNARY_TOP2_MARGIN,
-    DEFAULT_ML_TRAINING_END_DATE,
-    DEFAULT_ML_TRAINING_START_DATE,
+    default_ml_training_dates,
     DEFAULT_ML_WALKFORWARD,
     DEFAULT_ML_WATCHDOG_TIMEOUT_SECONDS,
     DEFAULT_ML_WF_MAX_SPLITS,
@@ -492,8 +491,8 @@ class PipelineLaunchOptions:
     ml_batch_size: int = DEFAULT_ML_BATCH_SIZE
     ml_hidden_size: int = DEFAULT_ML_HIDDEN_SIZE
     ml_mode: MLMode = DEFAULT_ML_MODE
-    ml_training_start_date: str = DEFAULT_ML_TRAINING_START_DATE
-    ml_training_end_date: str = DEFAULT_ML_TRAINING_END_DATE
+    ml_training_start_date: str = field(default_factory=lambda: default_ml_training_dates()[0].isoformat())
+    ml_training_end_date: str = field(default_factory=lambda: default_ml_training_dates()[1].isoformat())
     ml_train_symbol_source: MLTrainSymbolSource = DEFAULT_ML_TRAIN_SYMBOL_SOURCE
     ml_train_start_symbol: str | None = None
     ml_comment: str | None = None

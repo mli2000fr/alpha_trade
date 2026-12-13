@@ -168,6 +168,10 @@ def render_winner_backtest():
     policy = load_winner_pyramiding_config()
     profile=initialize_reference_profile()
     profile=render_profile_selector(profile)
+    from ihm.components.winner_backtest_profiles import PILOT_PROFILES
+    if profile in PILOT_PROFILES:
+        from ihm.components.winner_pilot import render_pilot
+        return render_pilot(MODEL_ROOT)
     reference_defaults=profile=='reference'
     st.caption('Simulation isolée : base en lecture seule, rapports et caches dans son dossier. '
                'Les nouveaux runs peuvent fonctionner en parallèle du pipeline. Les anciens runs gardent leur verrou initial.')

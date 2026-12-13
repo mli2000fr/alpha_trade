@@ -26,6 +26,7 @@ C_LABEL='C — Vol25/20, bascule corrigée — TOP10'
 C_GUIDE=PROJECT/'doc/backtesting/q051_budget_module_20261130.md'
 EV_STUDY=PROJECT/'artifacts/research/us_b_ev_capital/20261212-v1'
 EV_LABEL='B + reclassement par espérance de gain — TOP10'
+PILOT_LABELS={'T3':'T3 — Portefeuille pilote','P1A':'P1-A — Recul intraday','P1B':'P1-B — Trois risques'}
 EV_GUIDE=PROJECT/'doc/backtesting/us_b_ev_capital_20261212.md'
 GUIDE=PROJECT/'doc/backtesting/guide_reconstruction_comparaison_q051.md'
 GUIDE_ANNEX_FILES=('contrats_et_configurations.json','modeles_annuels.csv',
@@ -37,11 +38,19 @@ CURVE_LABELS=('Q051 témoin — TOP5','Volatilité 20 % + régime — TOP5',
               'B + anti-SL témoin — TOP10',
               'Q051 témoin TOP10 — plafond, attente deux séances','SPY')
 CREDIBILITY_ORDER=(CURVE_LABELS[8],VOL20_ONLY_LABEL,CURVE_LABELS[2],CURVE_LABELS[1],C_LABEL,CURVE_LABELS[0],
-                   CURVE_LABELS[5],CURVE_LABELS[3],EV_LABEL,CURVE_LABELS[6],CURVE_LABELS[4],CURVE_LABELS[7])
+                   CURVE_LABELS[5],CURVE_LABELS[3],EV_LABEL,*PILOT_LABELS.values(),
+                   CURVE_LABELS[6],CURVE_LABELS[4],CURVE_LABELS[7])
 DISPLAY_LABELS={CURVE_LABELS[1]:'Vol20 + régime — TOP5',CURVE_LABELS[2]:'Vol20 + régime — TOP10'}
 # Qualitative validation priorities, not estimated probabilities or fitted scores.
 # Core data/execution limitations apply to all ML strategies, including the top five.
 PROFILE_ASSESSMENTS={
+    **{label:dict(credibility='Reproduction contrôlée des 1 443 clôtures historiques',
+           feasibility='Suivi du pilote virtuel et achats en titres entiers',
+           reliability='À confirmer sur de nouvelles séances. Couverture intraday partielle',
+           reason={'T3':'Reclassement du TOP10 B avec le risque marginal baissier et un pilote de cinq positions.',
+                   'P1A':'Même pilote T3, réduction des tailles selon le recul intraday sur 20 séances.',
+                   'P1B':'Même pilote T3, trois mesures de baisse sur 20 et 60 séances.'}[key])
+       for key,label in PILOT_LABELS.items()},
     EV_LABEL:dict(credibility='Prix et trésorerie contrôlés sur cinq capitaux de départ',
         feasibility='Trois modèles supplémentaires par année pour trier les achats',
         reliability='À confirmer. Très sensible au capital initial et aux quantités entières',
@@ -217,6 +226,26 @@ def expected_value_archive():
                        closed_lot_trades=row.n,win_pct=row.win_pct)
 
 
+def pilot_archive():
+    from backtesting.winner_pilot_data import STUDY as pilot_root, checked
+    if not (PROJECT/pilot_root/'account4000.csv').is_file():
+        return {}
+    rows=pd.read_csv(checked(pilot_root/'account4000.csv'))
+    rows=rows[(rows['case']=='base') & (rows.initial==4000) & (rows.random_id==-1)]
+    curves={}
+    for key,label in PILOT_LABELS.items():
+        row,=rows[rows.profile==key].itertuples()
+        daily=pd.read_parquet(checked(pilot_root/key/'base/4000/daily.parquet'))
+        equity=daily.set_index(pd.to_datetime(daily.date))['equity'].astype(float)
+        if (len(equity)!=1443 or not (equity>0).all() or
+                abs(100*(equity.iloc[-1]/4000-1)-row.return_pct)>1e-6 or
+                abs(closing_drawdowns(equity).min()-row.close_dd_pct)>1e-6):
+            raise ValueError(f'Courbe incompatible avec le bilan de {label}')
+        curves[label]=(equity,dict(final_equity=row.final,return_pct=row.return_pct,
+                       max_drawdown_pct=row.dd_pct,closed_lot_trades=row.n,win_pct=row.win_pct))
+    return curves
+
+
 def comparison_data():
     read=lambda p:json.loads(p.read_text(encoding='utf-8'))
     corrected=corrected_comparison_specs()
@@ -246,6 +275,10 @@ def comparison_data():
     if ev is not None:
         specifications.append((EV_LABEL,EV_STUDY,None))
         metadata[EV_LABEL]=dict(reserve='Sensibilité au capital initial et couverture intraday partielle')
+    pilots=pilot_archive()
+    for label in pilots:
+        specifications.append((label,PROJECT,None))
+        metadata[label]=dict(reserve='Pilote fractionnaire, compte entier, repli OHLC et 44 signaux sans espérance')
     rows=[];curves=[]
     for label,folder,validation in specifications:
         if validation is not None and read(validation).get('status') not in ('PASS','ARITHMETIC_CHECKS_PASS_RESEARCH_ONLY'):
@@ -272,6 +305,8 @@ def comparison_data():
                 raise ValueError(f'Contrôles du plafond d’entrée absents ou invalides : {label}')
         if label==EV_LABEL:
             equity,r=ev
+        elif label in pilots:
+            equity,r=pilots[label]
         else:
             r=read(folder/'report.json')
             equity=pd.read_csv(folder/'equity-daily.csv',index_col=0,parse_dates=True).iloc[:,0].astype(float)
@@ -340,6 +375,7 @@ def comparison_figure(curves, selected=None):
     palette[VOL20_ONLY_LABEL]='#df3c92'
     palette[C_LABEL]='#16704c'
     palette[EV_LABEL]='#5625bc'
+    palette.update(dict(zip(PILOT_LABELS.values(),['#315779','#a04100','#099eac'])))
     labels=credibility_labels(list(curves) if selected is None else selected)
     drawdowns=closing_drawdowns(curves.loc[:,labels])
     for label in labels:
@@ -478,6 +514,10 @@ def show_reference_comparison():
     if EV_LABEL in table['Courbe'].values and EV_GUIDE.is_file():
         st.download_button('B + espérance de gain — méthode et résultats (.md)',EV_GUIDE.read_bytes(),
             file_name=EV_GUIDE.name,mime='text/markdown',key='bt_winner_ev_guide',on_click='ignore')
+    pilot_doc=PROJECT/'doc/backtesting/P1-A_P1-B.md'
+    if PILOT_LABELS['T3'] in table['Courbe'].values and pilot_doc.is_file():
+        st.download_button('T3, P1-A et P1-B — règles du portefeuille pilote (.md)',pilot_doc.read_bytes(),
+            file_name=pilot_doc.name,mime='text/markdown',key='bt_pilot_guide',on_click='ignore')
     render_reconstruction_guide()
     selected=render_curve_selection(table)
     if selected:

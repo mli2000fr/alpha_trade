@@ -5,6 +5,18 @@ et faciliter la maintenance des paramètres ML.
 """
 from __future__ import annotations
 
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+
+def default_ml_training_dates(today: date | None = None) -> tuple[date, date]:
+    """Dates de T1 recalculées à chaque initialisation, y compris si l'IHM reste ouverte."""
+    today = today or datetime.now(ZoneInfo("Europe/Paris")).date()
+    previous_month_end = today.replace(day=1) - timedelta(days=1)
+    end = previous_month_end.replace(day=min(today.day, previous_month_end.day))
+    return date(today.year - 7, 1, 1), end
+
+
 # ---------------------------------------------------------------------------
 # ML train — cible swing cash + walk-forward
 # ---------------------------------------------------------------------------
@@ -82,8 +94,6 @@ DEFAULT_ML_HIDDEN_SIZE = 128
 DEFAULT_ML_ARTIFACTS_DIR = "artifacts/models"
 DEFAULT_ML_BENCHMARK_SYMBOL = "SPY"
 DEFAULT_ML_DEFAULT_CHAMPION = "lstm_attention"
-DEFAULT_ML_TRAINING_START_DATE = "2016-01-01"
-DEFAULT_ML_TRAINING_END_DATE = "2023-12-31"
 DEFAULT_ML_INCLUDE_SCREENER_SCORES = False
 DEFAULT_ML_INCLUDE_SENTIMENT = False          # Sentiment news — horizon court, non adapté au swing J+10
 DEFAULT_ML_INCLUDE_SHORT_SCORE = True

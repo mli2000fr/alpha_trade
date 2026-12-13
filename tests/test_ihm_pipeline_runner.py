@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+from datetime import date
 
 import pytest
 
@@ -1094,6 +1095,19 @@ def test_build_subprocess_env_propagates_db_config_and_pythonpath() -> None:
 
 
 
+@pytest.mark.parametrize("today,start,end", [
+    ("2026-12-13", "2019-01-01", "2026-11-13"),
+    ("2027-01-01", "2020-01-01", "2026-12-01"),
+    ("2026-03-31", "2019-01-01", "2026-02-28"),
+    ("2024-03-31", "2017-01-01", "2024-02-29"),
+    ("2026-05-31", "2019-01-01", "2026-04-30"),
+])
+def test_ml_training_calendar_defaults(today, start, end):
+    assert pipeline_runner.default_ml_training_dates(date.fromisoformat(today)) == (
+        date.fromisoformat(start), date.fromisoformat(end)
+    )
+
+
 def test_build_pipeline_command_ml_steps() -> None:
     options = PipelineLaunchOptions(ml_accelerator="gpu")
 
@@ -1106,7 +1120,9 @@ def test_build_pipeline_command_ml_steps() -> None:
     assert train_cmd[train_cmd.index("--accelerator") + 1] == "gpu"
     # Le builder émet toujours --ml-mode (défaut rebuild-all)
     assert train_cmd[train_cmd.index("--ml-mode") + 1] == "rebuild-all"
-    assert train_cmd[train_cmd.index("--training-start-date") + 1] == pipeline_runner.DEFAULT_ML_TRAINING_START_DATE
+    start, end = pipeline_runner.default_ml_training_dates()
+    assert train_cmd[train_cmd.index("--training-start-date") + 1] == start.isoformat()
+    assert train_cmd[train_cmd.index("--training-end-date") + 1] == end.isoformat()
     assert train_cmd[train_cmd.index("--symbol-source") + 1] == default_universe_file_source_or("tradable-universe")
     assert train_cmd[train_cmd.index("--wf-min-train-size") + 1] == "504"
     assert train_cmd[train_cmd.index("--wf-val-size") + 1] == "126"
