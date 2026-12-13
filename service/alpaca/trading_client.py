@@ -47,6 +47,9 @@ class AlpacaTradingClient:
             "APCA-API-KEY-ID": api_key,
             "APCA-API-SECRET-KEY": secret_key,
         })
+        if broker_mode == "paper":
+            from service.paper_reset.guard import check_identity
+            check_identity(account_id, self.get_account)
 
     # ------------------------------------------------------------------
     # Transport

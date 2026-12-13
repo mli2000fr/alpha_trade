@@ -20,12 +20,10 @@ from backtesting.winner_pilot_sql import daily_tape, model_files, rescore
 from backtesting.winner_campaign_replay import SqlIntradaySource
 from common.market_calendar import get_market_calendar
 from common.q051_paper import reference
+from common.virtual_portfolios import DEFAULT_CAPITAL, journal
+from .pilot_journal import fingerprint, read_record
 
 LOG = logging.getLogger(__name__)
-
-
-def fingerprint(data):
-    return hashlib.sha256(json.dumps(data,sort_keys=True,allow_nan=False).encode()).hexdigest()
 
 
 def weights_file(root,batch,day):
@@ -35,14 +33,6 @@ def weights_file(root,batch,day):
     path,sha = files[day.year]
     checked(path,sha)
     return sha
-
-
-def read_record(path):
-    record = json.loads(path.read_bytes())
-    if (record['sha256']!=fingerprint(record['data']) or path.stem!=record['data']['day']
-            or record['data']['version']!=1):
-        raise ValueError(f'Journal du pilote incohérent pour {path.name}')
-    return record
 
 
 def publish(path,data):
@@ -66,8 +56,15 @@ def publish(path,data):
     return read_record(path)
 
 
-def restore(state=None):
-    book = Book('pilot',PilotSettings(sizing='T3'),100000.,.0008,.065)
+def restore(state=None, *, witness=False, simulation=None, capital=DEFAULT_CAPITAL):
+    if witness:
+        cfg = PilotSettings(expected_value=False, t3=False, pilot=False, sizing='T3',
+                            positions=reference()['risk']['max_positions'])
+        book = Book('B',cfg,capital,.0008,.065)
+    elif simulation:
+        book = Book(simulation,PilotSettings(sizing=simulation),capital,.0008,.065)
+    else:
+        book = Book('pilot',PilotSettings(sizing='T3'),100000.,.0008,.065)
     if state:
         book.nav,book.cash,book.held = state['nav'],state['cash'],deepcopy(state['held'])
         book.claims = [(date.fromisoformat(d),v) for d,v in state['claims']]
@@ -98,13 +95,14 @@ def dividends(conn,day,held):
     return out
 
 
-def advance(conn,previous,sessions,prices,high):
+def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,capital=DEFAULT_CAPITAL):
     """Settle only completed sessions. Missing launches never create synthetic buy signals."""
-    book = restore(previous['state'] if previous else None)
+    book = restore(previous['state'] if previous else None,witness=witness,
+                   simulation=simulation,capital=capital)
     if not previous:
         return book,0,[],[]
     index = previous['index']
-    history = list(previous['history'])
+    history = [] if witness or simulation else list(previous['history'])
     trace = []
     source = SqlIntradaySource(conn,discard_unqualified=True,allow_daily_fallback=True)
     for step,session in enumerate(sessions):
@@ -125,8 +123,10 @@ def advance(conn,previous,sessions,prices,high):
             if not np.isfinite(prior) or prior<=0 or abs(px[s]/prior-1)>.45:
                 raise ValueError(f'Discontinuité du cours à qualifier le {day} pour {s}')
         bought = book.settle(day,index,px,{s:v[1] for s,v in data.items()},n,
-            dividends(conn,day,book.held),{o['symbol']:o['weight'] for o in orders})
-        history.extend([str(day),o['raw']] for o in orders if o['symbol'] in bought)
+            dividends(conn,day,book.held),{o['symbol']:o['weight'] for o in orders},
+            share_caps={o['symbol']:o['shares'] for o in orders} if witness else None)
+        if not witness and not simulation:
+            history.extend([str(day),o['raw']] for o in orders if o['symbol'] in bought)
         trace.append(dict(date=str(day),bought=list(bought),daily_fallback=[s for s,v in data.items() if v[0]]))
     return book,index,history,trace
 
@@ -156,9 +156,23 @@ def forecast(book,index,prices,entry,scored,history):
     return dict(ranking=ordered,expected_value=ev,targets=targets)
 
 
-def prepare(engine,folder,ranked,root,batch,day,now=None):
-    """One common pre-GPT journal per J for T3, P1-A, P1-B and all PAPER accounts."""
-    base = folder.parent/'pilot-v1'
+def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None,
+            simulation=None,capital=DEFAULT_CAPITAL,signals=None,shadow_source=False):
+    """Freeze a signal pilot or settle an independent account at the next open."""
+    witness = witness_eligible is not None
+    if witness and reference()['profile_id'] != 'q051_b_witness_v1':
+        raise ValueError('Le témoin virtuel exige le profil B sans anti-SL')
+    if simulation:
+        if witness or shadow_source or simulation not in ('T3','P1-A','P1-B'):
+            raise ValueError('Profil virtuel invalide')
+        source = signals['data']
+        if (signals['sha256'] != fingerprint(source) or source['day'] != str(day)
+                or source['inputs']['batch'] != batch):
+            raise ValueError('Décision source incompatible avec le portefeuille virtuel')
+    if witness or simulation:
+        base = journal(folder.parent, 'B' if witness else simulation, capital)
+    else:
+        base = folder.parent/('virtual-signals-v1' if shadow_source else 'pilot-v1')
     base.mkdir(exist_ok=True)
     path = base/f'{day}.json'
     latest = max(base.glob('????-??-??.json'),default=None)
@@ -184,9 +198,18 @@ def prepare(engine,folder,ranked,root,batch,day,now=None):
     if (len(candidates)>10 or candidates.symbol.duplicated().any()
             or not candidates.trade_date.dt.date.eq(day).all()):
         raise ValueError('Sélection B incohérente pour le pilote')
-    contract = dict(batch=batch,ev_sha256=weights_file(root,batch,day),
+    contract = dict(batch=batch,ev_sha256=(None if witness else
+                    source['inputs']['ev_sha256'] if simulation else weights_file(root,batch,day)),
                     protocol_sha256=hashlib.sha256((root/'protocol.json').read_bytes()).hexdigest(),
                     candidates=candidates.sort_values('rank').to_json(orient='records',double_precision=15))
+    if witness:
+        contract.update(profile_sha256=reference()['sha256'],
+                        eligible=sorted(set(candidates.symbol) & set(witness_eligible)))
+    if simulation:
+        if (source['entry'] != str(entry.session_date)
+                or any(contract[k] != source['inputs'][k] for k in contract)):
+            raise ValueError('Classement source incompatible avec le portefeuille virtuel')
+        contract.update(mode=simulation,capital=capital,source_sha256=signals['sha256'])
     if path==latest:
         if prior['inputs']!=contract:
             raise ValueError('Pilote déjà figé avec un autre batch ou classement B')
@@ -200,7 +223,22 @@ def prepare(engine,folder,ranked,root,batch,day,now=None):
         daily = {k:bars.pivot(index='date',columns='symbol',values=k).astype(float).reindex(
             index=pd.DatetimeIndex(days[:i+1]),columns=sorted(symbols)) for k in ('open','low','high','close')}
         prices = Prices(daily)
-        book,index,history,trace = advance(conn,prior,grid[days.index(start)+1:i+1],prices,daily['high'].values)
+        book,index,history,trace = advance(conn,prior,grid[days.index(start)+1:i+1],prices,daily['high'].values,
+                                          witness=witness,simulation=simulation,capital=capital)
+    if witness or simulation:
+        if witness:
+            from .virtual_b import proposals
+            decision = proposals(book, prices, candidates, contract['eligible'], day)
+        else:
+            # One frozen signal book, independent cash, lots, risk history and fills.
+            targets = [dict(symbol=t['symbol'], close=t['close'], coefficient=t['coeff'][simulation],
+                            weight=t['weight'] * t['coeff'][simulation]) for t in source['targets']]
+            decision = dict(ranking=source['ranking'],targets=targets,excluded=source['excluded'])
+        data = dict(version=1,day=str(day),entry=str(entry.session_date),inputs=contract,
+                    parent=previous['sha256'] if previous else None,index=index,state=snapshot(book),
+                    settlements=trace,transactions=book.orders,**decision)
+        guard()
+        return publish(path,data)
     history = [[d,v] for d,v in history if str(days[i-251])<=d<=str(day)]
     excluded = {}
     for symbol in candidates.symbol:

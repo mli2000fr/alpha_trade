@@ -74,7 +74,7 @@ class Book:
         self.count = SymbolTradeTracker(10,90)
         self.loss = ConsecutiveLossTracker(3,90)
 
-    def settle(self, day, i, prices, tape, n, dividends, targets):
+    def settle(self, day, i, prices, tape, n, dividends, targets, *, share_caps=None):
         """targets is an ordered map frozen before using any intraday high/low."""
         for s,amount,pay in dividends:
             if s in self.held:
@@ -128,6 +128,9 @@ class Book:
             if limit<minimum or not isfinite(p) or p<=0:
                 continue
             qty = limit/p if self.pilot else floor(limit/p)
+            if share_caps is not None:
+                # The virtual B account cannot exceed the whole shares approved on J.
+                qty = min(qty, share_caps[s])
             value = qty*p
             if value+1e-9<minimum:
                 continue

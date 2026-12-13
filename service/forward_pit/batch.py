@@ -2542,6 +2542,9 @@ def execute(batch_name: str, *, dry_run: bool = False, config_path: str | None =
             ipo_backfill_dates: tuple[str, str] | None = None,
             us_pipeline_recovery_date: str | None = None,
             us_pipeline_llm_filter: bool | None = None) -> tuple[str, Outcome]:
+    if batch_name in ('us_pipeline', 'us_watcher_services') and not dry_run:
+        from service.paper_reset.guard import check_available
+        check_available()
     config = load_batch_config(config_path); cfg = config.get(batch_name)
     if not isinstance(cfg, dict): raise KeyError(f"Section {batch_name} absente de batch.yaml")
     if us_pipeline_llm_filter is not None:

@@ -1406,6 +1406,9 @@ def _print_summary(entries: list[PortfolioEntry], run_id: str, trade_date: date)
 def main(args: list[str] | None = None) -> None:
     args = build_arg_parser().parse_args(args)
     run_mode = RiskRunMode(args.run_mode)
+    if args.run_mode == 'paper':
+        from service.paper_reset.guard import check_available
+        check_available(getattr(args, 'account', None))
     if run_mode is RiskRunMode.SHADOW:
         args.dry_run = True
     configure_root_logging(

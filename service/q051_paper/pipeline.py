@@ -118,6 +118,12 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm
     if reference().get('pilot'):
         from .pilot import prepare, apply as apply_pilot
         pilot_record = prepare(engine,folder,ranked,root,batch,day)
+    if protocol.get('directional_contract', {}).get('feature_mode') == 'compact_volatility':
+        from .virtual_b import observe
+        observe(engine, folder, ranked, root, batch, day, coverage['eligible'], signals=pilot_record,
+                rerank=None if pilot_record else
+                lambda: rank_selection(verified.copy(), root, len(protocol['universe']))[0])
+    if pilot_record is not None:
         ranked = apply_pilot(ranked,pilot_record,reference()['pilot']['sizing'])
     llm_receipt = None
     if llm_filter_enabled:
@@ -425,6 +431,8 @@ def main():
 
 
 def run_stage(args):
+    from service.paper_reset.guard import check_available
+    check_available(args.account)
     logging.basicConfig(level=logging.INFO)
     require_paper(args.account)
     if getattr(args,'llm_filter',False) and args.stage != 'predict':

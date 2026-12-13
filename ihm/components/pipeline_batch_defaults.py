@@ -88,6 +88,14 @@ def render(*, db_config, active_runs):
             st.write('B → espérance de gain net → risque marginal T3 → pilote commun de 100 000 $. '
                      '5 positions maximum, 20 % maximum par titre. '
                      f'Dimensionnement {p["pilot"]["sizing"]}. GPT, si activé, intervient ensuite.')
+        from common.virtual_portfolios import settings as virtual_settings
+        try:
+            active = virtual_settings().enabled
+            if active:
+                st.caption(f"Suivi virtuel demandé pour {', '.join(active)} avec un modèle B compatible. "
+                           "Courbes dans Comptes Alpaca, sans GPT ni ordre Alpaca.")
+        except ValueError as exc:
+            st.warning(f"Suivi virtuel indisponible · {exc}")
         st.write(f'TOP {selection["oracle_fraction"]:.0%} Oracle → jusqu’à {selection["long_top_n"]} LONG par titre ; '
                  f'score > {selection["min_long_probability"]:.2f}, AUC ≥ {selection["min_long_auc"]:.2f}. '
                  f'Anti-SL {"activé" if selection.get("apply_anti_sl", True) else "désactivé"}.')
