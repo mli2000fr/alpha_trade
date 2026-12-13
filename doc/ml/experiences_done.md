@@ -10045,3 +10045,73 @@ Le seul reclassement des choix de B atteint +364,60 %, DD −38,60 %, réussite 
 ## 2026-12-12 — Variables Oracle et trajectoires pour B et le reclassement
 
 [Étude et résultats annuels](../backtesting/us_b_incremental_features_20261212.md). Sélection sur 2021–2023, réentraînements annuels et évaluation sur 2024–2026 partiel. Gain net moyen par signal du TOP10 B à +0,628 % contre +0,338 %, +0,507 % et +0,486 % avec les trajectoires de 20, 30 et 50 séances. Pour le reclassement, la fenêtre de 30 séances améliore le premier rang mais dégrade le TOP3 sur chacune des années. Aucun changement de production. Mesures sur signaux indépendamment du capital disponible.
+
+
+## 2026-12-12 — Profil C Q051 TOP10 et reclassement par espérance
+
+[Rapport, courbes et résultats annuels](../backtesting/us_c_ev_20261212.md). Sur 1 443 séances, le profil C témoin est reproduit à +200,71 %, DD −23,77 %. Reclassement permanent +66,70 %, DD −34,53 %. Avec exclusion des espérances négatives +66,17 %, DD −28,40 %. Reclassement seulement en alerte +191,44 %, DD −28,22 %. Aucune des variantes retenue pour C. Couverture intrajournalière partielle, aucune modification du batch.
+
+
+## 2026-12-12 — P1, rang Oracle à la clôture H5 et vente à l’ouverture H6
+
+[Six replays et attribution](../backtesting/us_oracle_exit_h5_20261212.md). Témoins B et C reproduits. Sortir hors TOP10 % ou TOP20 % aggrave le DD maximal sur les deux profils. Seul B hors TOP20 % gagne 116,29 $ de plus, DD −46,01 % contre −40,99 %. Les quatre variantes aggravent la perte entre fin novembre 2024 et début avril 2025. Règle non retenue. Aucune modification du batch.
+
+## 2026-12-12 — P2, plafond d’achat selon les baisses nocturnes
+
+[Rapport et comparaison](../backtesting/us_gap_size_20261212.md). Quatre nouveaux portefeuilles et deux témoins P1 vérifiés. Moyenne des trois pires baisses nocturnes sur 60 séances. Réduction individuelle peu convaincante. Sur B, le plafond commun aux candidats du jour atteint +309,70 %, DD −37,81 %, contre +297,35 %, DD −40,99 %. L’avance finale dépend de 2026. Les deux variantes dégradent C. Aucun changement de production.
+
+## 2026-12-13 — B2 et reclassement par espérance de gain
+
+[Rapport et courbes](../backtesting/us_b2_ev_20261212.md). Sur les mêmes 10 492 signaux et avec les mêmes plafonds journaliers, B2 reclassé obtient +306,67 %, DD −42,56 %, contre +309,70 %, DD −37,81 % pour B2 et +364,60 %, DD −38,60 % pour B reclassé. Combinaison écartée, aucun changement du batch.
+
+## 2026-12-13 — P3, espérance de gain et risque marginal du portefeuille B
+
+[Rapport et courbes](../backtesting/us_b_marginal_20261213.md). Cinq simulations vérifiées sur 1 443 séances et 10 492 signaux. T3, risque marginal baissier sur 60 séances, atteint +372,93 %, DD −34,36 %, taux gagnant 35,95 % contre +364,60 %, DD −38,60 %, 36,02 % pour T0. Du 26 novembre 2024 au 8 avril 2025, T3 perd 27,81 % contre 24,70 % pour T0. Les quatre variantes aggravent les pertes sur cette période. Gain lié aux quantités sur les opérations communes, robustesse à vérifier. Aucun changement de production.
+
+## 2026-12-13 — Robustesse de T3 au capital initial
+
+[Rapport et courbes](../backtesting/us_b_marginal_capital_20261213.md). Dix portefeuilles T0/T3 vérifiés. T3 améliore le rendement et le DD maximal à 2 000 $ et 4 000 $ uniquement. Rendement inférieur à 6 000, 8 000 et 10 000 $. La plus longue période sous le précédent sommet aux clôtures diminue de 107 à 198 séances aux cinq montants. T0 reste le témoin. Aucun changement du batch.
+
+## 2026-12-13 — T0 et T3, fractions, répartition proportionnelle et budget quotidien
+
+[Rapport et courbes](../backtesting/us_b_allocation_20261213.md). Trente simulations supplémentaires et dix témoins reproduits. Seules les fractions à 2 000 $ améliorent simultanément le rendement et le DD des deux profils. À 4 000 $, T3 fractionné atteint +377,86 %, DD −42,52 % contre +372,93 %, DD −34,36 %. Le budget quotidien de 10 % réduit le DD dans neuf cas sur dix et dégrade systématiquement le rendement. Aucun changement du batch.
+
+## 2026-12-13 — P4, comparaison à budget de volatilité commun
+
+[Rapport et courbes](../backtesting/us_p4_budget_20261213.md). Q051, B, B2, T0 et T3, avec et sans budget C de 25 % ou 20 %. 50 simulations, 15 contrôles reproduits. Avec budget, C sur Q051 présente le DD le plus faible aux cinq capitaux. À 4 000 $, C obtient +200,71 %, DD −23,77 %, contre +77,84 %, DD −33,57 % pour T3 protégé. Rendement de C très sensible au capital initial. Aucun changement du batch.
+
+## 2026-12-13 — P5, optimisation du drawdown conditionnel
+
+[Rapport et courbes](../backtesting/us_p5_cdar_20261213.md). 40 variantes et 20 contrôles sur T0 et T3. Aucune variante n’atteint simultanément +250 % de rendement cumulé et moins de 25 % de perte maximale. P5-D réduit le DD dans les dix cas mais réduit aussi systématiquement le rendement. T3 avec P5-B varie de +149,33 % à +565,39 % selon le capital. Aucun changement du batch.
+
+## 2026-12-13 — P2, comparaison des classements aux permutations aléatoires
+
+[Rapport et courbes](../backtesting/us_p2_random_ranks_20261213.md). 10 000 simulations à listes B inchangées. Parmi 1 000 tirages de l’ordre des achats, 27 atteignent le rendement médian de T0 sur les cinq capitaux et 39 celui de T3. En ne mélangeant que les espérances positives, ces nombres passent à 39 et 61. À 4 000 $, T3 gagne 35,95 % de ses trades contre 36,60 % pour la médiane des mélanges complets. Sensibilité importante au capital. Aucun changement du batch.
+
+## 2026-12-13 — P3, décision de maintien ou de sortie d’une position
+
+[Rapport et courbes](../backtesting/us_hold_exit_20261213.md). Six modèles annuels entraînés sur le TOP Oracle historique. Dix témoins T0 et T3 reproduits et vingt simulations de vente anticipée. À 4 000 $, le suivi quotidien de T3 augmente le taux gagnant de 35,95 % à 40,03 %, avec un rendement ramené de +372,93 % à +257,67 % et un DD dégradé de −34,36 % à −40,55 %. La décision à H5 sur T3 améliore simultanément rendement et DD pour un seul des cinq capitaux. Maintien des sorties témoins. Aucun changement de production.
+
+## 2026-12-13 — P4, modèle de risque de chute nocturne
+
+[Rapport et courbes](../backtesting/us_p4_overnight_20261213.md). Six modèles annuels. Sur 10 465 signaux d’achat évaluables, AUC 0,639 et 45 chutes de plus de 5 % détectées sur 168. Les 1 970 alertes comprennent aussi 69 hausses de plus de 5 %. Dix témoins reproduits et quarante variantes sur T0 et T3. Six améliorent simultanément rendement et drawdown, aucune à 4 000 $. Les quatre protections aggravent la perte de fin 2024 à début avril 2025 à 4 000 $. Règles écartées. Aucun changement de production.
+
+## 2026-12-13 — P6, Kelly sous contrainte de risque
+
+[Rapport et courbes](../backtesting/us_p6_kelly_20261213.md). 220 simulations dont 160 variantes Kelly. Cinq améliorent le rendement et le DD de leur témoin, aucune avec 4 000 $ au départ. Sur T3 ajusté avec contrainte de portefeuille, les 44 signaux sans score changent le résultat de +68,37 % et DD −34,50 % en mode strict à +144,12 % et DD −26,02 % en conservant la taille habituelle sur ces signaux. Aucune variante Kelly ne combine rendement de 250 % et DD limité à 25 %. Maintien des témoins, aucun changement de production.
+
+## 2026-12-13 — Calibration progressive des espérances après P6
+
+[Rapport et courbes](../backtesting/us_ev_online_20261213.md). Trois corrections utilisant uniquement les résultats arrivés à échéance sur les candidats B. C2 réduit le biais annuel absolu moyen de 1,022 à 0,612 point, mais l’amélioration de l’erreur quadratique par signal reste incertaine. Sur 120 variantes, six améliorent le rendement et le DD du témoin, aucune avec Kelly. Le cas T3 C2 à 6 000 $ et +376,61 % retombe à environ +247 % pour un dollar de plus ou de moins. Aucun changement de production.
+
+## 2026-12-13 — Stabilité face au capital initial, T0, T3 et C2
+
+[Rapport et comparaison](../backtesting/us_capital_stability_20261213.md). Sur 810 simulations et 72 contrôles complémentaires, T3 avec un portefeuille pilote limité à cinq positions réduit l’écart médian de rendement entre capitaux voisins de 73,89 à 3,67 points. Le rendement médian passe de +319,32 à +287,59 %, le pire DD de −45,87 à −35,46 %. La sensibilité aux frais et les pertes en phase baissière restent importantes. Aucune modification du pipeline.
+
+## 2026-12-13 — Référence T3 avec pilote à cinq positions et objectif DD inférieur à 30 %
+
+[Référence figée](../../scripts/research/references/t3_mirror5_v1.json) · [Rapport et courbes](../backtesting/us_t3_pilot_dd30_20261213.md). Les 45 témoins sont reproduits. Sur 970 configurations distinctes, la taille fixe de 80 % donne le meilleur rendement médian des variantes respectant le seuil aux frais initiaux sur les 45 capitaux, soit +210,69 % et un pire DD de −29,23 %. La taille de 70 % résiste le mieux aux frais élevés et aux creux simultanés parmi les trois réductions fixes soumises à ces contrôles, avec un pire DD simulé de −28,65 %. Référence conservée à taille entière, aucune modification du batch.
+
+## 2026-12-13 — Pilote T3, P1, dimensionnement selon le risque du titre
+
+[Rapport et courbes](../backtesting/us_t3_p1_risk_20261213.md). Sur 2 352 simulations, la variante complémentaire fondée sur le recul intraday des 20 séances précédentes, centrée sur 85 %, atteint +228,19 % de rendement médian et un pire DD de −29,06 % aux frais historiques sur 45 capitaux. À 0,18 % par côté, seuls 9 comptes sur 49 restent sous 30 % de DD. La combinaison des trois mesures à 75 % reste sous 30 % dans tous les tests de frais et de creux, avec un rendement initial médian de +186,92 %. Aucun changement du pilote de référence ni du pipeline quotidien.
