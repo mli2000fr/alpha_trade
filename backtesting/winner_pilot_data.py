@@ -13,6 +13,8 @@ CACHE = RESEARCH/'us_b_allocation/20261213-v1'
 DATA = RESEARCH/'us_q051_price_repair/20261129-v1/inputs'
 EV = RESEARCH/'us_b_expected_value/20261212-v1'
 STUDY = RESEARCH/'us_t3_p4_execution/20261213-v1'
+P2_SIGNALS = RESEARCH/'us_p2_joint/20261213-v1/uncalibrated-order/signals.parquet'
+P2_HASH = 'bacf87aef77dae747650225a50833dc20b4072bda18837406fb0c4b9067a735e'
 SPLITS = Path('doc/ml/oracle_split_quarantine_20260930.csv')
 HASHES = json.loads(Path(__file__).with_name('winner_pilot_hashes.json').read_bytes())
 STEP = pd.Timedelta(minutes=5)
@@ -96,6 +98,15 @@ def archive(args, config):
             checked(path, sha)
     prices = Prices({k:pd.read_parquet(DATA/(k+'.parquet')) for k in ('open','low','close')})
     scores = archived_scores(config.expected_value)
+    if config.sizing == 'P2':
+        raw = pd.read_parquet(checked(P2_SIGNALS, P2_HASH)).rename(columns={'date':'trade_date'})
+        fields = ['early','win','tail','score']
+        raw = raw[['trade_date','symbol',*fields]].rename(columns={s:'p2_'+s for s in fields})
+        scores = scores.merge(raw, on=['trade_date','symbol'], how='left', validate='one_to_one')
+        if (len(raw)!=len(scores) or not scores.p2_score.between(-1,1).all()
+                or not scores.p2_early.isna().eq(scores.ev.isna()).all()
+                or not scores.loc[scores.ev.isna(),'p2_score'].eq(0).all()):
+            raise ValueError('Signaux P2 incompatibles avec les archives B')
     paths = defaultdict(dict)
     tape = np.load(CACHE/'series.npy',allow_pickle=False,mmap_mode='r')
     offset = 0

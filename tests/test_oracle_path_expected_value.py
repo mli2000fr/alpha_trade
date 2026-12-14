@@ -60,7 +60,8 @@ def test_net_matches_research_with_gap_and_maturity():
     assert 'net' not in d.labels(bars, days, d.Settings())
 
 
-def test_train_real_b_then_ev_and_resume(tmp_path):
+@pytest.mark.parametrize('with_p2',[False,True])
+def test_train_real_b_then_ev_and_resume(tmp_path,with_p2):
     from tests.test_oracle_path_volatility_b import market
     _, bars, bench = market()
     folder = tmp_path/'chunks/0000'
@@ -74,6 +75,10 @@ def test_train_real_b_then_ev_and_resume(tmp_path):
         directional_contract=asdict(d.Settings(feature_mode='compact_volatility')),
         training_config=dict(oracle_path_expected_value_enabled=True, oracle_path_directional_enabled=True))
     protocol['expected_value_contract'] = ev.contract_for(protocol)
+    if with_p2:
+        from modelFactory.oracle_path import p2
+        protocol['training_config']['oracle_path_p2_enabled']=True
+        protocol['p2_contract']=p2.contract_for(protocol)
     atomic_json(tmp_path/'protocol.json', protocol)
     fold = tmp_path/'folds/fixture'
     fold.mkdir(parents=True)
@@ -87,6 +92,7 @@ def test_train_real_b_then_ev_and_resume(tmp_path):
     quiet = lambda *args: None
     d.train(cfg, None, tmp_path, quiet, benchmark=bench[bench.date.lt('2024-01-01')], years=[2024])
     panel = pd.read_parquet(tmp_path/'expected_value/training-panel.parquet')
+    assert ('early' in panel)==with_p2
     assert panel.groupby('symbol').oracle_rank.first().to_dict()=={'AA':1,'BB':2,'CC':3}
     fit, check = ev.split(panel, 2024)
     assert fit.available.max() < check.date.min() and check.date.nunique()==126
@@ -99,6 +105,37 @@ def test_train_real_b_then_ev_and_resume(tmp_path):
     assert all(m.n_features_in_==30 for m in models.values())
     scored = ev.score(models, check)
     np.testing.assert_allclose(scored.ev, scored.prob*scored.gain-(1-scored.prob)*scored.loss)
+    if with_p2:
+        from service.q051_paper import virtual_p2
+        from datetime import date
+        manifest=p2.train(tmp_path,quiet)
+        assert p2.train(tmp_path,quiet)==manifest
+        p2_row,=manifest['models']
+        assert set(p2_row['metrics'])=={'win','early','tail'}
+        atomic_json(tmp_path/'report.json',dict(status='completed',p2_virtual_only=True,
+                    p2_manifest_sha256=digest(tmp_path/'p2/manifest.json')))
+        day=date(2024,1,3)
+        path,sha=virtual_p2.resolve_model(tmp_path,day)
+        assert path==tmp_path/'p2/2024.json' and sha==digest(path)
+        frozen=check.tail(1).copy().assign(trade_date=pd.Timestamp(day))
+        observed=virtual_p2.predict(frozen,day,weights=(path,sha))[frozen.symbol.iloc[0]]
+        assert observed['score']==0 and observed['win']==pytest.approx(scored.prob.iloc[-1])
+        from modelFactory.oracle_path import p2_predictions
+        from backtesting.winner_pilot_sql import p2_replay_scores
+        from sqlalchemy import create_engine
+        assert p2_predictions.years_available(tmp_path)=={2024}
+        slate=frozen[['symbol','trade_date',*ev.INPUTS]].assign(long_probability=.78)
+        outputs=p2_predictions.score(tmp_path,slate)
+        with create_engine('sqlite://').begin() as conn:
+            p2_predictions.write(conn,'batch',[day],outputs)
+            metadata={}
+            replay=p2_replay_scores(conn,tmp_path,'batch',slate,metadata)
+            assert metadata['p2_stored']==1 and replay.iloc[0].p2_win==observed['win']
+        with pytest.raises(ValueError,match='Aucun modèle P2'):
+            virtual_p2.resolve_model(tmp_path,date(2026,1,2))
+        path.write_text('{}')
+        with pytest.raises(ValueError,match='Poids'):
+            virtual_p2.resolve_model(tmp_path,day)
     weights.write_bytes(b'changed')
     with pytest.raises(ValueError, match='Poids'):
         ev.load_manifest(tmp_path)

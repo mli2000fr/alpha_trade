@@ -47,7 +47,7 @@ def proposals(book, prices, candidates, eligible, day):
 
 
 def observe(engine, folder, ranked, root, batch, day, eligible, *, signals=None, rerank=None):
-    """Observe four local portfolios without changing the PAPER selection or validation."""
+    """Observe local portfolios without changing the PAPER selection or validation."""
     try:
         cfg = settings(load_config())
         if not cfg.enabled:
@@ -58,7 +58,18 @@ def observe(engine, folder, ranked, root, batch, day, eligible, *, signals=None,
             if 'B' in cfg.enabled:
                 _record(prepare, engine, folder, slate, root, batch, day, 'B',
                         capital=cfg.capital, witness_eligible=eligible)
-            modes = [mode for mode in cfg.enabled if mode != 'B']
+            if 'P2' in cfg.enabled:
+                # P2 changes priorities before the five slots are filled. Never reuse
+                # the PAPER book or the T3/P1 targets for this simulation.
+                try:
+                    p2 = prepare(engine, folder, slate.copy(), root, batch, day,
+                                 shadow_source=True, p2_source=True)
+                    _record(prepare, engine, folder, slate, root, batch, day, 'P2',
+                            capital=cfg.capital, simulation='P2', signals=p2)
+                except Exception:
+                    LOG.warning('P2 brut virtuel indisponible le %s. Les autres portefeuilles continuent.',
+                                day, exc_info=True)
+            modes = [mode for mode in cfg.enabled if mode not in ('B', 'P2')]
             if modes and signals is None:
                 signals = prepare(engine, folder, slate.copy(), root, batch, day, shadow_source=True)
             for mode in modes:

@@ -11,6 +11,7 @@ import pandas as pd
 from backtesting.winner_campaign_replay import atomic_json, metrics, export_annual, export_ui_report
 from backtesting.winner_pilot_book import ARCHIVE, PilotSettings, Book, priority, sizes
 from backtesting.winner_pilot_data import STEP, archive
+from service.q051_paper import virtual_p2
 
 LOG = logging.getLogger(__name__)
 
@@ -29,7 +30,10 @@ def order_by_risk(config, prices, i, slate, book):
     weights = {s:prices.close[i-1,prices.cols[s]]*lot['qty']/book.nav for s,lot in book.held.items()}
     if not all(len(v)==60 and np.isfinite(v).all() for v in returns.values()):
         return names, 'NO_T3_HISTORY'
-    return priority(names, dict(zip(names,slate.ev)), returns, weights, config.weight), ''
+    ranked = priority(names, dict(zip(names,slate.ev)), returns, weights, config.weight)
+    if config.sizing == 'P2':
+        ranked = virtual_p2.order(ranked, {r.symbol: {'score': r.p2_score} for r in slate.itertuples()})
+    return ranked, ''
 
 
 def simulate(args, output, config, prices, scores, sessions):
@@ -46,6 +50,8 @@ def simulate(args, output, config, prices, scores, sessions):
     for j,(day,i,stamp,n,data,div) in enumerate(sessions):
         signal = prices.dates[i-1]
         slate = slates.get(signal,scores.iloc[:0])
+        if config.sizing == 'P2':
+            joint = dict(zip(slate.symbol, slate.p2_score, strict=True))
         ranked, reason = order_by_risk(config,prices,i,slate,pilot or book)
         openings[str(day)] = stamp
         required = set(ranked)|set(book.held)|(set(pilot.held) if pilot else set())
@@ -68,7 +74,9 @@ def simulate(args, output, config, prices, scores, sessions):
             earlier = [v for k,v in history]
             for s in targets:
                 raw = prices.risk(i,s)
-                coefficients[s] = sizes(raw,earlier)[config.sizing]
+                factors = sizes(raw,earlier)
+                coefficients[s] = (virtual_p2.coefficient(factors['P1-A'],joint[s])
+                                   if config.sizing=='P2' else factors[config.sizing])
                 history.append((j,raw))
         offset = len(book.orders)
         bought = book.settle(*inputs,{s:w*coefficients[s] for s,w in targets.items()})
@@ -140,6 +148,9 @@ def run_pilot(args,output,started):
         margin_interest_annual=args.margin_interest_annual,cost_per_leg_bps=args.cost_per_leg_bps or 8.)
     if args.oracle_batch_id==ARCHIVE:
         protocol.update(oracle_top_n=179,source='ARCHIVED_B_ANNUAL',universe_size=1790)
+        if config.sizing=='P2':
+            from backtesting.winner_pilot_data import P2_HASH
+            protocol.update(p2_source='ARCHIVED_RAW',p2_signals_sha256=P2_HASH)
         data = archive(args,config)
         result = simulate(args,output,config,*data)
     else:

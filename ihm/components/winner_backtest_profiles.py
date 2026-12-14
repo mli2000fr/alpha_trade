@@ -44,8 +44,9 @@ Q051_WIDGETS = {
     'bt_wr_gross': 1., 'bt_wr_controller_enabled': False, 'bt_wr_close': False,
 }
 
-PILOT_PROFILES = {'p1_a':'P1-A', 'p1_b':'P1-B', 't3':'T3'}
+PILOT_PROFILES = {'p1_a':'P1-A', 'p1_b':'P1-B', 't3':'T3', 'p2':'P2'}
 PROFILE_LABELS = {
+    'p2': 'P2 brut — Reclassement et taille des positions',
     'p1_a': 'P1-A — Recul intraday',
     'p1_b': 'P1-B — Trois risques',
     't3': 'T3 — Portefeuille pilote',
@@ -60,6 +61,8 @@ PROFILE_LABELS = {
     'reference': 'Ancien test de référence',
 }
 PROFILE_DESCRIPTIONS = {
+    'p2': 'P2 brut combine à parts égales les rangs T3 et P2 sur les candidats B. Le pilote retient '
+          'jusqu’à cinq positions. Le score P2 module les montants P1-A de ±20 % dans la limite du poids pilote.',
     't3': 'T3 classe les titres selon le gain net espéré et le risque baissier ajouté au portefeuille. '
           'Le compte suit 100 % des poids du pilote, sous réserve des quantités entières et du capital disponible.',
     'p1_a': 'P1-A reprend les achats du pilote T3. Plus le recul entre ouverture et plus bas est marqué '

@@ -12,7 +12,7 @@ from backtesting.winner_pilot_book import ARCHIVE, PilotSettings, RESEARCH_BATCH
 from ihm.services.backtesting_runner import BacktestRunOptions, build_backtesting_command
 
 
-def sources(root, ev):
+def sources(root, ev, *, p2=False):
     choices = {ARCHIVE: ('Étude 2021–2026 • modèles annuels B et scores archivés',1790)}
     for path in sorted(root.glob('*/oracle_path/report.json'),reverse=True):
         try:
@@ -30,6 +30,13 @@ def sources(root, ev):
                     suffix = 'espérance de recherche 2026 uniquement'
                 else:
                     continue
+            if p2:
+                if p.get('p2_contract'):
+                    if not r.get('p2_virtual_only') or not (path.parent/'p2/manifest.json').is_file():
+                        continue
+                    suffix = 'P2 du batch · ' + ', '.join(map(str, r['p2_years']))
+                else:
+                    suffix += ' · P2 externe 2026–2027'
             choices[batch] = (f'{batch} • {suffix}',len(p['universe']))
         except (OSError,ValueError,TypeError,KeyError):
             continue
@@ -56,19 +63,26 @@ def render_pilot(root):
         modes = {'P1-A':'P1-A — Recul intraday (70 à 100 %)', 'P1-B':'P1-B — Trois risques (50 à 100 %)',
                  'T3':'Taille intégrale (100 %)'}
         if pilot:
+            if t3:
+                modes['P2'] = 'P2 brut — Reclassement et modulation de P1-A'
             st.session_state.setdefault('bt_wp_pilot_sizing',st.session_state.get('bt_wp_last_size','P1-A'))
+            if st.session_state['bt_wp_pilot_sizing'] not in modes:
+                st.session_state['bt_wp_pilot_sizing'] = 'P1-A'
             sizing = st.selectbox('Gestion de la taille des positions',list(modes),
                                   format_func=modes.get,key='bt_wp_pilot_sizing')
             st.session_state['bt_wp_last_size'] = sizing
             st.caption('Le pilote accepte les fractions. Le compte simulé suit ses achats en titres entiers. '
                        'Les deux respectent le même plafond de positions et de poids à l’entrée.')
-            if sizing!='T3':
+            if sizing=='P2':
+                st.caption('P2 combine ses rangs et ceux de T3 à parts égales. Il module la taille P1-A de ±20 % '
+                           'dès le premier achat, sans dépasser le poids du pilote. P1-A démarre à 75 %.')
+            elif sizing!='T3':
                 st.caption('Taille initiale de 75 % tant que les 252 séances précédentes comptent moins de 60 achats du pilote.')
         else:
             sizing = 'T3'
             st.caption('Le compte simulé achète directement en titres entiers, sans réduction P1.')
     settings = PilotSettings(ev,t3,pilot,capital,positions,weight/100,sizing)
-    choices = sources(root,ev)
+    choices = sources(root,ev,p2=sizing=='P2')
     batch = st.selectbox('Source des prédictions',list(choices),format_func=lambda x:choices[x][0],
                          key='bt_pilot_source')
     archived = batch==ARCHIVE
@@ -76,8 +90,8 @@ def render_pilot(root):
     if archived:
         st.caption('Les ordres sont recalculés à partir des signaux et prix archivés. '
                    'Aux changements d’année sans espérance disponible, le rang B est conservé.')
-        from backtesting.winner_pilot_data import CACHE
-        if not (CACHE/'cache.json').is_file():
+        from backtesting.winner_pilot_data import CACHE, P2_SIGNALS
+        if not (CACHE/'cache.json').is_file() or (sizing=='P2' and not P2_SIGNALS.is_file()):
             st.error('Les données de l’étude ne sont pas installées sur ce PC. Choisir un batch B compatible.')
             st.stop()
     else:
@@ -86,6 +100,9 @@ def render_pilot(root):
             min_value=1.,max_value=100.,value=float(100*prediction_coverage_ratio()),key='bt_wp_pilot_coverage')/100
         st.caption('Prédictions Oracle et B déjà enregistrées requises dès la séance précédant la première entrée. '
                    'Le modèle d’espérance est évalué sur les données du signal si le reclassement est coché.')
+        if sizing=='P2':
+            st.caption('Les scores P2 sont vérifiés sur les mêmes candidats B. Chaque année de signal '
+                       'nécessite ses propres modèles P2 et d’espérance, y compris pour la première entrée.')
     research = batch==RESEARCH_BATCH and ev
     if research:
         st.warning('Ce batch ne contient pas de modèle d’espérance. Cette source utilise les poids de recherche '

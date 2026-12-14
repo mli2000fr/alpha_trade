@@ -6,7 +6,7 @@ from risk_management.concentration import SymbolTradeTracker, ConsecutiveLossTra
 
 ARCHIVE = 'annual-b-2021-2026'
 RESEARCH_BATCH = 'model-factory-20261118172104-2f6a31'
-PROFILES = ('T3','P1-A','P1-B')
+PROFILES = ('T3','P1-A','P1-B','P2')
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,8 @@ class PilotSettings:
             raise ValueError('Options de classement ou pilote non booléennes')
         if self.t3 and not self.expected_value:
             raise ValueError('Le classement T3 requiert le modèle d’espérance de gain')
+        if self.sizing == 'P2' and not (self.expected_value and self.t3 and self.pilot):
+            raise ValueError('P2 brut requiert le reclassement par espérance, T3 et le portefeuille pilote')
         if self.sizing not in PROFILES or (not self.pilot and self.sizing != 'T3'):
             raise ValueError('Dimensionnement incompatible avec le portefeuille pilote')
         if type(self.positions) is not int or not 1 <= self.positions <= 50:

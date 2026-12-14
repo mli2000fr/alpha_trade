@@ -57,7 +57,7 @@ def test_profiles_and_command(tmp_path,monkeypatch):
     at.session_state['bt_wp_pilot_ev']=True
     at.run(timeout=30)
     assert not at.exception
-    for name,sizing in [('t3','T3'),('p1_b','P1-B'),('p1_a','P1-A')]:
+    for name,sizing in [('t3','T3'),('p1_b','P1-B'),('p2','P2'),('p1_a','P1-A')]:
         at.selectbox(key='bt_winner_profile_choice').select(name).run(timeout=30)
         assert not at.exception
         o = at.session_state['options']

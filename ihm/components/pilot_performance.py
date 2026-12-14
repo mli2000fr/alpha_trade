@@ -1,4 +1,4 @@
-"""Virtual B, T3 and P1 portfolios, independent of Alpaca's account history."""
+"""Virtual B, T3, P1 and P2 portfolios, independent of Alpaca's account history."""
 from datetime import date
 
 import plotly.graph_objects as go
@@ -10,7 +10,8 @@ from ihm.services.pilot_performance import load_pilot_history, load_b_history, l
 
 T3 = "Pilote T3"
 B = "B témoin sans GPT"
-LABELS = {"T3": T3, "B": B, "P1-A": "P1-A", "P1-B": "P1-B"}
+P2 = "P2 brut"
+LABELS = {"T3": T3, "B": B, "P1-A": "P1-A", "P1-B": "P1-B", "P2": P2}
 
 
 def _money(amount):
@@ -33,13 +34,14 @@ def _series(history, dollars):
     return x, returns, dd
 
 
-def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=None):
-    baseline = next(x for x in (history, witness, p1_a, p1_b) if x is not None)
+def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=None, p2=None):
+    baseline = next(x for x in (history, witness, p1_a, p1_b, p2) if x is not None)
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[.65, .35],
                         vertical_spacing=.09)
     label = "Capital ($)" if dollars else "Rendement cumulé (%)"
     for frame, name, color in [(history, T3, "#0d9488"), (witness, B, "#2563eb"),
-                               (p1_a, "P1-A", "#d97706"), (p1_b, "P1-B", "#9333ea")]:
+                               (p1_a, "P1-A", "#d97706"), (p1_b, "P1-B", "#9333ea"),
+                               (p2, P2, "#e11d48")]:
         if frame is None:
             continue
         x, returns, dd = _series(frame, dollars)
@@ -61,7 +63,7 @@ def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=
 
 def render_pilot_performance():
     with st.container(border=True):
-        st.subheader("Portefeuilles virtuels · B, T3, P1-A et P1-B")
+        st.subheader("Portefeuilles virtuels · B, T3, P1-A, P1-B et P2 brut")
         try:
             cfg = settings()
         except ValueError as exc:
@@ -70,7 +72,9 @@ def render_pilot_performance():
         st.caption("Simulations sans GPT, anti-SL ni ordre Alpaca. B utilise le TOP10 LONG. "
                    "T3, P1-A et P1-B partagent les mêmes signaux et dimensionnent leurs achats séparément. "
                    "Les courbes P1-A et P1-B peuvent se superposer pendant les 60 premiers achats du pilote.")
-        st.caption("Suivi activé pour " + (", ".join(cfg.enabled) or "aucun profil") +
+        st.caption("P2 brut reclasse les candidats B avant les cinq places disponibles et ajuste les montants "
+                   "de P1-A selon le risque de stop précoce et le potentiel de gain. Son pilote est indépendant.")
+        st.caption("Suivi activé pour " + (", ".join(LABELS[m] for m in cfg.enabled) or "aucun profil") +
                    " · config.yaml → us_pipeline.virtual_portfolios")
         books = {}
         for mode, name in LABELS.items():
@@ -85,6 +89,8 @@ def render_pilot_performance():
                 continue
             if not frame.empty:
                 books[name] = (frame, latest)
+            elif mode == "P2" and mode in cfg.enabled:
+                st.caption("P2 brut activé · en attente de la première sélection de l’étape 10.")
         if not books:
             st.info("Aucune clôture enregistrée pour ce capital. " +
                     (f"L’étape 10 fixera le point de départ à {_money(cfg.capital)} par profil actif."
@@ -99,6 +105,7 @@ def render_pilot_performance():
                                         witness=books[B][0] if B in books else None,
                                         p1_a=books["P1-A"][0] if "P1-A" in books else None,
                                         p1_b=books["P1-B"][0] if "P1-B" in books else None,
+                                        p2=books[P2][0] if P2 in books else None,
                                         dollars=view == "Capital ($)")
             st.plotly_chart(figure, key="paper_pilot_chart", use_container_width=True)
         for mode, name in LABELS.items():
@@ -159,6 +166,13 @@ def _render_history(frame, latest, *, mode):
                        "Les propositions n’entrent pas dans le capital de la clôture précédente.")
         else:
             st.caption("Aucun nouvel achat proposé.")
+        if mode == "P2" and latest.get("p2_scores"):
+            st.write("**Classement P2 brut avant allocation**")
+            st.dataframe([{"Rang combiné": i, "Titre": s, "Score P2": round(latest["p2_scores"][s]["score"], 4),
+                           "Proposé": any(t["symbol"] == s for t in latest["targets"])}
+                          for i, s in enumerate(latest["ranking"], 1)], hide_index=True)
+            st.caption("Le score P2 varie de −1 à +1 parmi les candidats du jour. "
+                       "Le rang combiné tient aussi compte de la priorité T3.")
         if frame.attrs.get("transactions"):
             st.write("**Transactions virtuelles**")
             st.dataframe([{"Date": t["day"], "Titre": t["symbol"],

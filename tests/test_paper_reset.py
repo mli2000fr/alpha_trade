@@ -111,6 +111,8 @@ def test_mixed_files_and_rollback(isolated, tmp_path):
         "q051_paper/q051-" + "a" * 32 + "/risk.json",
         "q051_paper/pilot-v1/day.json",
         "q051_paper/p1-b-virtual-v1-400000c/day.json",
+        "q051_paper/p2-signals-v1/day.json",
+        "q051_paper/p2-virtual-v1/day.json",
         "daily_reconciliation/reco_1_default.json",
         "protection_states/run.json",
         "risk_decision_audit/2026-11-17_run.json",
@@ -124,7 +126,7 @@ def test_mixed_files_and_rollback(isolated, tmp_path):
     planned, _ = files.plan(root, {"run"}, False)
     assert len(planned) == 4
     planned, _ = files.plan(root, {"run"}, True)
-    assert len(planned) == 6
+    assert len(planned) == 8
     index = root / "ihm_pipeline_runs/history_index.json"
     index.parent.mkdir()
     entries = {
@@ -137,8 +139,8 @@ def test_mixed_files_and_rollback(isolated, tmp_path):
     q.dest.mkdir()
     q.archive(planned, set())
     assert set(json.loads(index.read_bytes())) == {"y", "z"}
-    assert all(not (root / name).exists() for name in paths[:6])
-    assert all((root / name).exists() for name in paths[6:])
+    assert all(not (root / name).exists() for name in paths[:8])
+    assert all((root / name).exists() for name in paths[8:])
     q.rollback()
     assert json.loads(index.read_bytes()) == entries and all((root / name).exists() for name in paths)
     with pytest.raises(op.Blocked):

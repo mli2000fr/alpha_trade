@@ -62,7 +62,9 @@ def restore(state=None, *, witness=False, simulation=None, capital=DEFAULT_CAPIT
                             positions=reference()['risk']['max_positions'])
         book = Book('B',cfg,capital,.0008,.065)
     elif simulation:
-        book = Book(simulation,PilotSettings(sizing=simulation),capital,.0008,.065)
+        # P2 uses the P1-A mirror mechanics. Its source already adjusted the weights.
+        sizing = 'P1-A' if simulation == 'P2' else simulation
+        book = Book(simulation,PilotSettings(sizing=sizing),capital,.0008,.065)
     else:
         book = Book('pilot',PilotSettings(sizing='T3'),100000.,.0008,.065)
     if state:
@@ -131,7 +133,7 @@ def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,c
     return book,index,history,trace
 
 
-def forecast(book,index,prices,entry,scored,history):
+def forecast(book,index,prices,entry,scored,history,*,p2_scores=None):
     """Estimate the next open with J closes. P1 never changes the pilot itself."""
     names = scored.sort_values('rank').symbol.tolist()
     ev = dict(zip(names,scored.sort_values('rank').ev))
@@ -148,6 +150,9 @@ def forecast(book,index,prices,entry,scored,history):
         if s in ev:
             raw[s] = prices.risk(len(prices.dates),s)
     ordered = priority(names,ev,returns,weights)
+    if p2_scores is not None:
+        from .virtual_p2 import order
+        ordered = order(ordered, p2_scores)
     indicative = {s:np.array([[v,v,v]]) for s,v in px.items()}
     buys = deepcopy(book).settle(entry,index+1,px,indicative,1,[],dict.fromkeys(ordered,.2))
     past = [v for _,v in history]
@@ -157,20 +162,25 @@ def forecast(book,index,prices,entry,scored,history):
 
 
 def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None,
-            simulation=None,capital=DEFAULT_CAPITAL,signals=None,shadow_source=False):
+            simulation=None,capital=DEFAULT_CAPITAL,signals=None,shadow_source=False,p2_source=False):
     """Freeze a signal pilot or settle an independent account at the next open."""
     witness = witness_eligible is not None
+    if p2_source and (not shadow_source or witness or simulation):
+        raise ValueError('Le pilote P2 est exclusivement virtuel')
     if witness and reference()['profile_id'] != 'q051_b_witness_v1':
         raise ValueError('Le témoin virtuel exige le profil B sans anti-SL')
     if simulation:
-        if witness or shadow_source or simulation not in ('T3','P1-A','P1-B'):
+        if witness or shadow_source or simulation not in ('T3','P1-A','P1-B','P2'):
             raise ValueError('Profil virtuel invalide')
         source = signals['data']
-        if (signals['sha256'] != fingerprint(source) or source['day'] != str(day)
+        if (('p2_sha256' in source['inputs']) != (simulation == 'P2')
+                or signals['sha256'] != fingerprint(source) or source['day'] != str(day)
                 or source['inputs']['batch'] != batch):
             raise ValueError('Décision source incompatible avec le portefeuille virtuel')
     if witness or simulation:
         base = journal(folder.parent, 'B' if witness else simulation, capital)
+    elif p2_source:
+        base = folder.parent/'p2-signals-v1'
     else:
         base = folder.parent/('virtual-signals-v1' if shadow_source else 'pilot-v1')
     base.mkdir(exist_ok=True)
@@ -202,6 +212,10 @@ def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None
                     source['inputs']['ev_sha256'] if simulation else weights_file(root,batch,day)),
                     protocol_sha256=hashlib.sha256((root/'protocol.json').read_bytes()).hexdigest(),
                     candidates=candidates.sort_values('rank').to_json(orient='records',double_precision=15))
+    if p2_source or simulation == 'P2':
+        from . import virtual_p2
+        p2_weights = virtual_p2.resolve_model(root,day)
+        contract.update(p2_sha256=p2_weights[1])
     if witness:
         contract.update(profile_sha256=reference()['sha256'],
                         eligible=sorted(set(candidates.symbol) & set(witness_eligible)))
@@ -234,6 +248,8 @@ def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None
             targets = [dict(symbol=t['symbol'], close=t['close'], coefficient=t['coeff'][simulation],
                             weight=t['weight'] * t['coeff'][simulation]) for t in source['targets']]
             decision = dict(ranking=source['ranking'],targets=targets,excluded=source['excluded'])
+            if simulation == 'P2':
+                decision['p2_scores'] = source['p2_scores']
         data = dict(version=1,day=str(day),entry=str(entry.session_date),inputs=contract,
                     parent=previous['sha256'] if previous else None,index=index,state=snapshot(book),
                     settlements=trace,transactions=book.orders,**decision)
@@ -253,12 +269,16 @@ def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None
         LOG.warning('Candidats exclus du pilote sans remplacement le %s : %s',day,excluded)
         candidates = candidates.loc[~candidates.symbol.isin(excluded)].copy()
     if not candidates.empty:
-        candidates = rescore(engine,root,batch,candidates,{},None)
+        candidates = rescore(engine,root,batch,candidates,{},None,
+                             **({'return_inputs': True} if p2_source else {}))
         if weights_file(root,batch,day)!=contract['ev_sha256']:
             raise ValueError('Modèle d’espérance modifié en cours de calcul')
     else:
         candidates['ev'] = np.nan
-    decision = forecast(book,index,prices,entry.session_date,candidates,history)
+    p2_scores = virtual_p2.predict(candidates,day,weights=p2_weights) if p2_source else None
+    decision = forecast(book,index,prices,entry.session_date,candidates,history,p2_scores=p2_scores)
+    if p2_source:
+        virtual_p2.adjust(decision,p2_scores)
     data = dict(version=1,day=str(day),entry=str(entry.session_date),inputs=contract,
                 parent=previous['sha256'] if previous else None,index=index,state=snapshot(book),
                 history=history,settlements=trace,excluded=excluded,**decision)
@@ -267,6 +287,8 @@ def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None
 
 
 def apply(frame,record,mode):
+    if 'p2_sha256' in record['data'].get('inputs', {}):
+        raise ValueError('P2 brut est réservé au portefeuille virtuel')
     result = frame.copy()
     targets = record['data']['targets']
     order = {row['symbol']:i for i,row in enumerate(targets,1)}

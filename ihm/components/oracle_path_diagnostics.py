@@ -142,6 +142,10 @@ def render_model(view,sql):
         st.info(f'Bundle parcours : {report.get("directional_models",0)} modèles annuels LONG/SHORT par titre. '
                 f'Sélection enregistrée : TOP{contract["oracle_top_n"]} Oracle → TOP{contract["selected_n"]} LONG → risque → Winner. '
                 'Les métriques ci-dessous concernent l’amplitude Oracle, pas la rentabilité des branches par titre.')
+    if report.get('p2_models'):
+        years=', '.join(map(str,report['p2_years']))
+        st.info(f"P2 brut · {report['p2_models']} modèles entraînés pour {years}. "
+                "Stop précoce, gain net et gain net supérieur à 20 %. Portefeuille virtuel uniquement.")
     if report.get('expected_value_models'):
         years=', '.join(map(str,report['expected_value_years']))
         st.info(f"Reclassement par espérance de gain — {report['expected_value_models']} modèles entraînés "

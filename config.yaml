@@ -86,7 +86,7 @@ us_pipeline:
     confirmation_code: "1234"  # À personnaliser. Confirmation locale dans la page Batch.
     account_ids: [default, test1, test2]
     backup_before_reset: true  # La réinitialisation exige une sauvegarde.
-    reset_virtual_pilot: true  # Pilote de décision et simulations B, T3, P1-A, P1-B.
+    reset_virtual_pilot: true  # Pilote de décision et simulations B, T3, P1-A, P1-B, P2 brut.
   # Simulations locales indépendantes à l'étape 10, sans GPT ni envoi d'ordre Alpaca.
   # Chaque capital initial a ses propres historiques. Le pilote de décision PAPER reste inchangé.
   virtual_portfolios:
@@ -95,6 +95,7 @@ us_pipeline:
     t3_enabled: true
     p1_a_enabled: true
     p1_b_enabled: true
+    p2_enabled: true        # P2 brut, classement et montants, pilote séparé, simulation uniquement
   gpt_require_qualified_evidence_for_manual_selection: false  # false = choix humain autorisé malgré preuves partielles ; validité, identité, expiration et risque maintenus.
   # Ancien profil PAPER : TOP10% Oracle H10 -> TOP5 LONG, score>0.50/AUC>=0.50,
   # SL5/open11, budget covariance 60 séances vol20 + SPY>0.98*SMA200.

@@ -27,7 +27,7 @@ def model_files(root, batch):
     raise ValueError('Ce batch ne contient pas le reclassement par espérance de gain')
 
 
-def rescore(engine, root, batch, selected, protocol, output):
+def rescore(engine, root, batch, selected, protocol, output, *, return_inputs=False):
     import joblib
     from modelFactory.oracle_path.expected_value import INPUTS, score
     from modelFactory.oracle_path.labels import load_bars
@@ -65,7 +65,35 @@ def rescore(engine, root, batch, selected, protocol, output):
         x.loc[group.index,'ev'] = score(models,group).ev
     x = x.sort_values(['trade_date','ev','oracle_rank','symbol'],ascending=[True,False,True,True])
     x['rank'] = x.groupby('trade_date').cumcount()+1
+    if return_inputs:
+        return x[list(dict.fromkeys([*selected.columns,'ev',*INPUTS]))]
     return x[[*selected.columns,'ev']]
+
+
+def p2_replay_scores(conn,root,batch,slate,protocol):
+    """Reuse complete saved days. Older forecasts may predate P2 storage."""
+    from modelFactory.oracle_path import p2_predictions as p2
+    fields = [*p2.FIELDS,'p2_sha256']
+    if slate.empty:
+        return slate.reindex(columns=[*slate.columns,*fields])
+    saved = p2.read(conn,batch,slate.trade_date.unique())
+    stored = slate.trade_date.isin(saved.trade_date)
+    if not saved.empty:
+        p2.verify(root,slate.loc[stored],saved)
+    # The EV pass already reconstructed B29 at signal time. Check lineage and
+    # numeric equality so a changed market history cannot silently mix sources.
+    calculated = p2.score(root,slate)
+    if not saved.empty:
+        a = saved.set_index(p2.KEYS)
+        b = calculated.set_index(p2.KEYS).loc[a.index]
+        if not np.allclose(a[p2.FIELDS],b[p2.FIELDS],rtol=0,atol=1.e-12):
+            raise ValueError('Les scores P2 diffèrent des variables B actuelles. Vérifier les cours et relancer ML Predict.')
+    new = calculated.loc[~calculated.trade_date.isin(saved.trade_date)]
+    scores = pd.concat([saved,new],ignore_index=True) if len(saved) and len(new) else (saved if len(saved) else new)
+    protocol.update(p2_stored=len(saved),p2_recomputed=len(new),
+                    p2_models={str(d.year):sha for d,sha in zip(scores.trade_date,scores.p2_sha256,strict=True)})
+    LOG.info('P2 brut · %d scores archivés vérifiés, %d calculés en lecture seule',len(saved),len(new))
+    return slate.merge(scores[[*p2.KEYS,*fields]],on=p2.KEYS,validate='1:1')
 
 
 def daily_tape(source, prices, high, session, i, symbols):
@@ -128,16 +156,22 @@ def simulate_batch(args,output,config,protocol,simulate):
                             expected_days=signal_days,top_n=top,horizon=10,universe_size=len(universe),
                             min_coverage=args.min_oracle_coverage)
             ranked = attach_calibration_auc(read_predictions(engine,root,oracle,batch),root)
-            settings = PerSymbolSelection(oracle_top_n=top,long_top_n=10,min_long_probability=.5,min_long_auc=.5)
+            settings = PerSymbolSelection(oracle_top_n=top,long_top_n=min(10,top),min_long_probability=.5,min_long_auc=.5)
             ranked = select_per_symbol(ranked,settings,apply_anti_sl=False)
             ranked.to_csv(output/'per-symbol-ranking.csv',index=False)
             selected = ranked.loc[ranked.selected,['date','symbol','rank','long_probability','oracle_rank']].copy()
             selected.rename(columns={'date':'trade_date'},inplace=True)
             selected.trade_date = pd.to_datetime(selected.trade_date)
+            p2 = config.sizing == 'P2'
+            original = list(selected.columns)
             if config.expected_value and not selected.empty:
-                selected = rescore(engine,root,batch,selected,protocol,output)
+                selected = rescore(engine,root,batch,selected,protocol,output,return_inputs=p2)
             else:
                 selected['ev'] = np.nan
+            if p2:
+                from modelFactory.oracle_path.p2_predictions import FIELDS
+                selected = p2_replay_scores(conn,root,batch,selected,protocol)
+                selected = selected[[*original,'ev',*FIELDS,'p2_sha256']]
             symbols = sorted(set(selected.symbol)) or ['SPY']
             bars = daily_bars(conn,symbols,days[0].date(),days[-1].date())
             daily = {k:bars.pivot(index='date',columns='symbol',values=k).astype(float).reindex(
