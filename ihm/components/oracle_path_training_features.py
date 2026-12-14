@@ -22,6 +22,27 @@ def render_expected_value(bundle, feature_mode, horizon):
     return bool(eligible and active)
 
 
+def render_p2(expected_value):
+    key = 'pipeline_ml_path_p2'
+    preference = key + '_preference'
+
+    def remember():
+        st.session_state[preference] = st.session_state[key]
+
+    st.session_state[key] = expected_value and st.session_state.get(preference, False)
+    active = st.checkbox('Entraîner les modèles supplémentaires P2 brut', key=key,
+        disabled=not expected_value, on_change=remember,
+        help='Trois modèles communs aux titres, par année, sur les 29 variables B et le rang Oracle. '
+             'Le portefeuille virtuel P2 utilise ces modèles lorsque ce batch est sélectionné.')
+    if not expected_value:
+        st.caption('Pour activer P2, choisir Oracle H10, le bundle per-symbol B et le reclassement par espérance de gain.')
+    elif active:
+        st.caption('P2 estime le risque de toucher le SL pendant les deux premières séances, '
+                   'la probabilité de gain net et celle d’un gain net supérieur à 20 %. '
+                   'Le profil PAPER P2 brut + P4 peut utiliser ces modèles. L’entraînement seul ne l’active pas.')
+    return bool(expected_value and active)
+
+
 def render_volatility_features(enabled):
     active=st.checkbox('Volatilité inhabituelle — per-symbol (B)',value=True,
         key='pipeline_ml_path_directional_volatility',disabled=not enabled,

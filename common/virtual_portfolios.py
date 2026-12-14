@@ -5,7 +5,10 @@ from pathlib import Path
 
 from common.config_loader import load_config
 
-MODES = {'b': 'B', 't3': 'T3', 'p1_a': 'P1-A', 'p1_b': 'P1-B'}
+MODES = {'b': 'B', 't3': 'T3', 'p1_a': 'P1-A', 'p1_b': 'P1-B', 'p2': 'P2', 'p4': 'P4',
+         'p1_a_p3_b': 'P1-A-P3B', 'p2_p4': 'P2-P4'}
+P2_MODES = ('P2', 'P2-P4')
+P4_MODES = ('P4', 'P2-P4')
 DEFAULT_CAPITAL = 100000.
 
 

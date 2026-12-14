@@ -11,6 +11,7 @@ import pandas as pd
 from backtesting.winner_campaign_replay import atomic_json, metrics, export_annual, export_ui_report
 from backtesting.winner_pilot_book import ARCHIVE, PilotSettings, Book, priority, sizes
 from backtesting.winner_pilot_data import STEP, archive
+from service.q051_paper import virtual_p2
 
 LOG = logging.getLogger(__name__)
 
@@ -29,7 +30,10 @@ def order_by_risk(config, prices, i, slate, book):
     weights = {s:prices.close[i-1,prices.cols[s]]*lot['qty']/book.nav for s,lot in book.held.items()}
     if not all(len(v)==60 and np.isfinite(v).all() for v in returns.values()):
         return names, 'NO_T3_HISTORY'
-    return priority(names, dict(zip(names,slate.ev)), returns, weights, config.weight), ''
+    ranked = priority(names, dict(zip(names,slate.ev)), returns, weights, config.weight)
+    if config.uses_p2:
+        ranked = virtual_p2.order(ranked, {r.symbol: {'score': r.p2_score} for r in slate.itertuples()})
+    return ranked, ''
 
 
 def simulate(args, output, config, prices, scores, sessions):
@@ -42,10 +46,17 @@ def simulate(args, output, config, prices, scores, sessions):
     slates = dict(tuple(scores.sort_values(['trade_date','rank']).groupby('trade_date')))
     history, decisions, gaps, events, trades, marks = [], [], [], [], [], []
     daily, openings = {}, {}
+    audit = []
     pilot_nav = []
+    p4_history, p4_details = {}, {}
     for j,(day,i,stamp,n,data,div) in enumerate(sessions):
         signal = prices.dates[i-1]
         slate = slates.get(signal,scores.iloc[:0])
+        if config.uses_p2:
+            joint = dict(zip(slate.symbol, slate.p2_score, strict=True))
+        if config.uses_p4:
+            from common.p4_signal_decay import evaluate
+            p4_history, p4_details = evaluate(slate,p4_history,j,signal.date(),args.oracle_batch_id)
         ranked, reason = order_by_risk(config,prices,i,slate,pilot or book)
         openings[str(day)] = stamp
         required = set(ranked)|set(book.held)|(set(pilot.held) if pilot else set())
@@ -56,7 +67,8 @@ def simulate(args, output, config, prices, scores, sessions):
         tape = {s:data[s][1] for s in required}
         px = {s:float(x[0,0]) for s,x in tape.items()}
         px.update({s:float(prices.open[i,prices.cols[s]]) for s in ranked})
-        prior = set(book.held)|(set(pilot.held) if pilot else set())
+        account_prior = set(book.held)
+        prior = account_prior|(set(pilot.held) if pilot else set())
         inputs = day,j,px,tape,n,div
         targets = dict.fromkeys(ranked,config.weight)
         if pilot:
@@ -68,16 +80,29 @@ def simulate(args, output, config, prices, scores, sessions):
             earlier = [v for k,v in history]
             for s in targets:
                 raw = prices.risk(i,s)
-                coefficients[s] = sizes(raw,earlier)[config.sizing]
+                factors = sizes(raw,earlier)
+                base = 'P1-A' if config.uses_p2 or config.uses_p4 else config.sizing
+                coeff = factors[base]
+                if config.uses_p2:
+                    coeff = virtual_p2.coefficient(coeff, joint[s])
+                if config.uses_p4:
+                    coeff *= p4_details[s]['p4_factor']
+                coefficients[s] = coeff
                 history.append((j,raw))
         offset = len(book.orders)
         bought = book.settle(*inputs,{s:w*coefficients[s] for s,w in targets.items()})
         for s in sorted(prior|set(bought)|(set(targets) if pilot else set())):
-            if data[s][0]:
-                gaps.append(dict(date=str(day),symbol=s,reason='DAILY_OHLC_FALLBACK'))
+            row = data[s]
+            method = getattr(row,'method','DAILY_OHLC_FALLBACK' if row[0] else 'FULL')
+            audit.append(dict(date=str(day),symbol=s,account=s in account_prior or s in bought,
+                              method=method,expected=n,observed=getattr(row,'observed',n if not row[0] else 0),
+                              scale=getattr(row,'scale',1.)))
+            if row[0]:
+                gaps.append(dict(date=str(day),symbol=s,reason=method))
         for rank,s in enumerate(ranked,1):
             decisions.append(dict(trade_date=signal,entry_date=day,symbol=s,priority=rank,
-                fallback=reason,target=targets.get(s),coefficient=coefficients.get(s),weight=bought.get(s)))
+                fallback=reason,target=targets.get(s),coefficient=coefficients.get(s),weight=bought.get(s),
+                **p4_details.get(s,{})))
         for order in book.orders[offset:]:
             q,p = order['qty'],order['price']
             t = stamp + pd.Timedelta(minutes=order['minute'])
@@ -100,11 +125,14 @@ def simulate(args, output, config, prices, scores, sessions):
             LOG.info('Portefeuille %s — %d/%d séances, %s',config.sizing,j+1,len(sessions),day)
             atomic_json(output/'progress.json',dict(status='RUNNING',phase='SIMULATION',
                         completed=j+1,total=len(sessions),date=str(day)))
+    pd.DataFrame(audit,columns=['date','symbol','account','method','expected','observed','scale']).to_csv(
+        output/'intraday-quality.csv',index=False)
     if pilot:
         pd.DataFrame(pilot_nav).to_csv(output/'pilot-daily.csv',index=False)
         pd.DataFrame(pilot.orders).to_csv(output/'pilot-orders.csv',index=False)
     details = pd.DataFrame(decisions,columns=['trade_date','entry_date','symbol','priority','fallback',
-                                            'target','coefficient','weight'])
+                                            'target','coefficient','weight']+(
+        ['p4_previous_date','p4_previous_long','p4_previous_rank','p4_factor'] if config.uses_p4 else []))
     details.merge(scores,on=['trade_date','symbol'],how='left',validate='one_to_one').to_csv(
         output/'pilot-decisions.csv',index=False)
     closed = pd.DataFrame(trades) if trades else pd.DataFrame(columns=['symbol','pnl','exit_date','holding_days'])
@@ -138,8 +166,14 @@ def run_pilot(args,output,started):
         pilot=asdict(config),oracle_fraction=.10,horizon=10,top_long=10,min_long_probability=.5,
         min_long_auc=.5,anti_sl=False,stop_loss_pct=.05,daily_entry=True,drawdown_controller_enabled=False,
         margin_interest_annual=args.margin_interest_annual,cost_per_leg_bps=args.cost_per_leg_bps or 8.)
+    if config.uses_p4:
+        from common.p4_signal_decay import WINDOW, REDUCTION
+        protocol.update(p4=dict(base='P2' if config.uses_p2 else 'P1-A',window_sessions=WINDOW,reduced_factor=REDUCTION))
     if args.oracle_batch_id==ARCHIVE:
         protocol.update(oracle_top_n=179,source='ARCHIVED_B_ANNUAL',universe_size=1790)
+        if config.uses_p2:
+            from backtesting.winner_pilot_data import P2_HASH
+            protocol.update(p2_source='ARCHIVED_RAW',p2_signals_sha256=P2_HASH)
         data = archive(args,config)
         result = simulate(args,output,config,*data)
     else:
@@ -156,10 +190,13 @@ def run_pilot(args,output,started):
         output/'daily-protection-fallback.csv',index=False)
     report.update(elapsed_seconds=time.monotonic()-started,limitations=[
         'Simulation exploratoire. Exécution à l’ouverture, frais modélisés, sans carnet historique.',
-        'Les séances intraday incomplètes utilisent les OHLC journaliers. Le drawdown intraday peut être sous-estimé.',
+        'Séries partielles utilisables dès 90 % de couverture et au plus 15 min consécutives absentes. '
+        'Dernier prix connu entre les observations, contrôle du plus bas journalier à la clôture. '
+        'Sinon repli journalier. Les heures de stop et le drawdown intraday restent approximatifs.',
         'Compte et pilote réinitialisés au début de la plage. Historique de dimensionnement vide au démarrage.'])
     export_ui_report(result,report,protocol,output,args.initial_equity)
     report['artifacts']['pilot_decisions_csv'] = str(output/'pilot-decisions.csv')
+    report['artifacts']['intraday_quality_csv'] = str(output/'intraday-quality.csv')
     report['artifacts']['daily_protection_fallback_csv'] = str(output/'daily-protection-fallback.csv')
     if config.pilot:
         report['artifacts'].update(pilot_daily_csv=str(output/'pilot-daily.csv'),

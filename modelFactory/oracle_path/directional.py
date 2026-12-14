@@ -153,7 +153,7 @@ def panels(bars,benchmark,calendar,*,feature_mode='compact'):
     return f.loc[eligible].copy()
 
 
-def labels(bars,calendar,contract,breaks=(),*,include_net=False):
+def labels(bars,calendar,contract,breaks=(),*,include_net=False,include_early=False):
     """Net outcome after SL or open(H+1), fully mature and identity/source qualified.
 
     SHORT excludes borrow/dividend/locate costs and is archived, never traded.
@@ -161,7 +161,9 @@ def labels(bars,calendar,contract,breaks=(),*,include_net=False):
     """
     a=bars.set_index('date').reindex(calendar)
     k=contract.horizon_sessions
-    if len(a)<k+2:return pd.DataFrame(columns=['date','available','long','short']+(['net'] if include_net else []))
+    if len(a)<k+2:
+        return pd.DataFrame(columns=['date','available','long','short']+
+                            (['net'] if include_net else [])+(['early'] if include_early else []))
     raw=a[['open','high','low','close','adj_close','volume','is_filled']].apply(pd.to_numeric,errors='coerce')
     factor=raw.adj_close.fillna(raw.close)/raw.close
     p=raw[['open','high','low','close']].multiply(factor,axis=0)
@@ -195,6 +197,9 @@ def labels(bars,calendar,contract,breaks=(),*,include_net=False):
         exit_price=np.where(hit.any(axis=1),stopped,o[:,k+1])
         net=(exit_price*(1-fee)-entry*(1+fee)) if side=='long' else (entry*(1-fee)-exit_price*(1+fee))
         out[side]=np.where(valid,(net>0).astype(float),np.nan)
+        if include_early and side=='long':
+            # Same adjusted prices, continuity checks and open11 maturity as the net label.
+            out['early']=np.where(valid,hit[:,:2].any(axis=1).astype(float),np.nan)
         if include_net and side=='long':
             with np.errstate(divide='ignore',invalid='ignore'):
                 out['net']=np.where(valid,net/(entry*(1+fee)),np.nan)
@@ -254,6 +259,7 @@ def train(cfg,engine,root,progress,*,oracle_features=None,benchmark=None,years=N
     feature_groups=(oracle_features.groupby('symbol',sort=False).indices if oracle_features is not None else {})
     files=sorted((root/'chunks').glob('*/bars.parquet'))
     ev_pool=None
+    with_p2=bool(protocol.get('p2_contract'))
     if protocol.get('expected_value_contract'):
         from .expected_value import ranked_pool
         ev_pool=ranked_pool(root,protocol)
@@ -269,13 +275,15 @@ def train(cfg,engine,root,progress,*,oracle_features=None,benchmark=None,years=N
                 else oracle_features.iloc[:0]) if oracle_features is not None else None
             f=(oracle_panels(g,calendar,symbol_features,columns) if contract.feature_mode=='oracle'
                 else panels(g,bench,calendar,feature_mode=contract.feature_mode))
-            outcomes=labels(g,calendar,contract,registry.get(symbol,()),include_net=ev_pool is not None)
+            outcomes=labels(g,calendar,contract,registry.get(symbol,()),include_net=ev_pool is not None,
+                            include_early=with_p2)
             panel=f.merge(outcomes,on='date',validate='one_to_one')
             if ev_pool is not None and symbol in ev_pool:
                 # Collect before per-symbol selection, including stocks with no qualified LONG model.
                 examples=panel[panel.net.notna()].merge(ev_pool[symbol],on=['date','symbol'],validate='one_to_one')
                 if not examples.empty:
-                    ev_parts.append(examples[['date','symbol',*columns,'oracle_rank','available','net']])
+                    ev_parts.append(examples[['date','symbol',*columns,'oracle_rank','available','net',
+                                              *(['early'] if with_p2 else [])]])
             for year in range(start.year+2,end.year+2):
                 # Deployment candidates do not rebuild unused historical heads.
                 # Their history is in the frozen baseline; predictions before
@@ -417,7 +425,7 @@ def rank(scores,probabilities,contract):
     return a
 
 
-def infer(engine,root,scores,*,oracle_features=None,bar_frame=None):
+def infer(engine,root,scores,*,oracle_features=None,bar_frame=None,p2_inputs=None):
     import joblib
     from .labels import load_bars
     from modelFactory.data_loader import load_benchmark_bars
@@ -460,6 +468,9 @@ def infer(engine,root,scores,*,oracle_features=None,bar_frame=None):
                 history=anti_sl.path_features(f,calendar)
                 anti_features.append(history[history.date.between(first,last)])
             f=f[f.date.between(first,last)].set_index('date')
+            if p2_inputs is not None and not f.empty:
+                # Preserve raw B29 inputs before the per-symbol clipping transformation.
+                p2_inputs.append(f.reset_index()[['date','symbol',*columns]])
             for row in scores[scores.symbol.eq(symbol)].itertuples():
                 item=dict(date=row.date,symbol=symbol,long_probability=None,short_probability=None,long_model_sha256=None,short_model_sha256=None)
                 for side in ['long','short']:

@@ -97,6 +97,11 @@ def format_report(report):
             + ', '.join(map(str,report['expected_value_years'])) + '.',
             'Chaque année dispose de trois modèles communs aux titres du TOP 10 % Oracle hors échantillon.',
             'Le manifeste expected_value/manifest.json détaille leurs diagnostics. Aucun reclassement automatique.'])
+    if report.get('p2_models'):
+        lines.extend(['', '## P2 brut · simulation et profil PAPER P2 brut + P4', '',
+            f"{report['p2_models']} modèles pour les années " + ', '.join(map(str,report['p2_years'])) + '.',
+            'SL durant les deux premières séances, gain net positif et gain net supérieur à 20 %.',
+            'Les diagnostics par année figurent dans p2/manifest.json.'])
     if report.get('anti_sl_auto_filter'):
         lines.extend(['', '## Anti-SL automatique après le classement LONG', '',
             f"{report['anti_sl_models']} têtes annuelles ; {report['anti_sl_skipped']} années sans tête qualifiée.",
@@ -359,6 +364,8 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
     registry = load_security_discontinuities()
     backend=resolve_backend(cfg.oracle_path_backend,enable_catboost=cfg.baseline.enable_catboost)
     training_config=asdict(cfg)
+    if not cfg.oracle_path_p2_enabled:
+        training_config.pop('oracle_path_p2_enabled',None)
     if not cfg.oracle_path_expected_value_enabled:
         training_config.pop('oracle_path_expected_value_enabled',None)
     if not cfg.oracle_path_refresh:
@@ -401,6 +408,9 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
     if cfg.oracle_path_expected_value_enabled:
         from .expected_value import contract_for
         protocol['expected_value_contract']=contract_for(protocol)
+    if cfg.oracle_path_p2_enabled:
+        from .p2 import contract_for as p2_contract
+        protocol['p2_contract']=p2_contract(protocol, paper=True)
     if cfg.oracle_path_anti_sl_enabled:
         from .anti_sl import Contract
         if protocol['directional_contract']['stop_loss_pct']!=Contract().stop_loss_pct:
@@ -505,6 +515,11 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
                 expected_value_years=[r['year'] for r in ev['models']],
                 expected_value_manifest_sha256=digest(root/'expected_value/manifest.json'),
                 expected_value_auto_rerank=False)
+        if cfg.oracle_path_p2_enabled:
+            from .p2 import train as train_p2
+            p2=train_p2(root,progress)
+            result.update(p2_models=3*len(p2['models']), p2_years=[r['year'] for r in p2['models']],
+                p2_manifest_sha256=digest(root/'p2/manifest.json'),p2_virtual_only=protocol['p2_contract']['virtual_only'])
         if cfg.oracle_path_anti_sl_enabled:
             from .anti_sl import train as train_anti_sl
             head=train_anti_sl(cfg,root,progress)

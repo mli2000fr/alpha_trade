@@ -234,8 +234,8 @@ def test_amplitude_only_external_routes_refuse_anti_head_before_sql(monkeypatch)
 
 
 @pytest.mark.parametrize('active',[False,True])
-@pytest.mark.parametrize('with_ev',[False,True])
-def test_outer_training_publishes_optional_head_only_after_directional(tmp_path,monkeypatch,active,with_ev):
+@pytest.mark.parametrize('with_ev,with_p2',[(False,False),(True,False),(True,True)])
+def test_outer_training_publishes_optional_head_only_after_directional(tmp_path,monkeypatch,active,with_ev,with_p2):
     from dataclasses import replace
     from tests.test_oracle_path import config,bars
     from modelFactory.oracle_path import train as trainer,directional as d
@@ -245,6 +245,7 @@ def test_outer_training_publishes_optional_head_only_after_directional(tmp_path,
         directional=dict(enabled=True, oracle_top_n=20, selected_n=5))))
     cfg=replace(config(tmp_path/'batch'),oracle_horizon=10,oracle_path_directional_enabled=True,
         oracle_path_expected_value_enabled=with_ev,
+        oracle_path_p2_enabled=with_p2,
         oracle_path_directional_feature_mode='compact_volatility',oracle_path_anti_sl_enabled=active)
     symbols=[f'S{i:02}' for i in range(20)]
     pieces=[]
@@ -274,10 +275,22 @@ def test_outer_training_publishes_optional_head_only_after_directional(tmp_path,
         atomic_json(root/'expected_value/manifest.json',dict(status='COMPLETED'))
         return dict(models=[dict(year=2021)])
     monkeypatch.setattr('modelFactory.oracle_path.expected_value.train',expected_value)
+    def p2_models(root,progress):
+        order.append('p2')
+        assert (root/'expected_value/manifest.json').is_file() and not (root/'report.json').exists()
+        atomic_json(root/'p2/manifest.json',dict(status='COMPLETED'))
+        return dict(models=[dict(year=2021)])
+    monkeypatch.setattr('modelFactory.oracle_path.p2.train',p2_models)
     monkeypatch.setattr(d,'train',directions);monkeypatch.setattr(a,'train',head)
     report=trainer.train_oracle_path(cfg,object(),'batch',symbols)
     root=Path(cfg.artifacts_dir)/'oracle_path';protocol=json.loads((root/'protocol.json').read_text())
-    assert order==['directional']+(['ev'] if with_ev else [])+(['anti_sl'] if active else [])
+    assert order==['directional']+(['ev'] if with_ev else [])+(['p2'] if with_p2 else [])+(['anti_sl'] if active else [])
+    if with_p2:
+        assert report['p2_models']==3 and not report['p2_virtual_only'] and report['p2_years']==[2021]
+        assert protocol['p2_contract']['paper_profile']=='q051_p2_p4_v1'
+        assert report['p2_manifest_sha256']==digest(root/'p2/manifest.json')
+    else:
+        assert 'p2_contract' not in protocol and 'oracle_path_p2_enabled' not in protocol['training_config']
     if with_ev:
         assert report['expected_value_models']==3 and report['expected_value_auto_rerank'] is False
         assert report['expected_value_manifest_sha256']==digest(root/'expected_value/manifest.json')

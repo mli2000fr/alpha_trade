@@ -12,7 +12,7 @@ from backtesting.winner_pilot_book import ARCHIVE, PilotSettings, RESEARCH_BATCH
 from ihm.services.backtesting_runner import BacktestRunOptions, build_backtesting_command
 
 
-def sources(root, ev):
+def sources(root, ev, *, p2=False):
     choices = {ARCHIVE: ('Étude 2021–2026 • modèles annuels B et scores archivés',1790)}
     for path in sorted(root.glob('*/oracle_path/report.json'),reverse=True):
         try:
@@ -30,10 +30,39 @@ def sources(root, ev):
                     suffix = 'espérance de recherche 2026 uniquement'
                 else:
                     continue
+            if p2:
+                if p.get('p2_contract'):
+                    if (type(r.get('p2_virtual_only')) is not bool
+                            or r['p2_virtual_only'] != p['p2_contract']['virtual_only']
+                            or not (path.parent/'p2/manifest.json').is_file()):
+                        continue
+                    suffix = 'P2 du batch · ' + ', '.join(map(str, r['p2_years']))
+                else:
+                    suffix += ' · P2 externe 2026–2027'
             choices[batch] = (f'{batch} • {suffix}',len(p['universe']))
         except (OSError,ValueError,TypeError,KeyError):
             continue
     return choices
+
+
+def p2_default_dates(root, batch, today):
+    """Start at the second NYSE session so the first signal has a model in the same year."""
+    from modelFactory.oracle.build_labels import nyse_sessions
+    from service.q051_paper.virtual_p2 import HASHES
+
+    folder = root/batch/'oracle_path'
+    report = json.loads((folder/'report.json').read_bytes())
+    years = set(report.get('p2_years', HASHES))
+    if batch == RESEARCH_BATCH:
+        years &= {2026}
+    else:
+        ev = json.loads((folder/'expected_value/manifest.json').read_bytes())
+        years &= {m['year'] for m in ev['models']}
+    if not years:
+        raise ValueError('Aucune année commune aux modèles P2 et d’espérance.')
+    year = max((y for y in years if y <= today.year),default=min(years))
+    first = nyse_sessions(date(year,1,1),date(year,1,15))
+    return first[1].date(), min(today,date(year,12,31))
 
 
 def render_pilot(root):
@@ -56,19 +85,40 @@ def render_pilot(root):
         modes = {'P1-A':'P1-A — Recul intraday (70 à 100 %)', 'P1-B':'P1-B — Trois risques (50 à 100 %)',
                  'T3':'Taille intégrale (100 %)'}
         if pilot:
+            if t3:
+                modes['P2'] = 'P2 brut — Reclassement et modulation de P1-A'
             st.session_state.setdefault('bt_wp_pilot_sizing',st.session_state.get('bt_wp_last_size','P1-A'))
+            if st.session_state['bt_wp_pilot_sizing'] not in modes:
+                st.session_state['bt_wp_pilot_sizing'] = 'P1-A'
             sizing = st.selectbox('Gestion de la taille des positions',list(modes),
                                   format_func=modes.get,key='bt_wp_pilot_sizing')
             st.session_state['bt_wp_last_size'] = sizing
+            if sizing in ('P1-A','P2') and t3 and st.checkbox(
+                    'P4 — Réduire de moitié les nouveaux achats en cas de dégradation individuelle',
+                    key='bt_wp_pilot_decay',
+                    help='Comparer avec la dernière sélection B du titre dans les cinq séances précédentes. '
+                         'Réduction uniquement si le score LONG baisse et le rang Oracle recule avec les mêmes modèles. '
+                         'Le suivi commence au premier signal du backtest.'):
+                sizing = 'P2-P4' if sizing=='P2' else 'P4'
             st.caption('Le pilote accepte les fractions. Le compte simulé suit ses achats en titres entiers. '
                        'Les deux respectent le même plafond de positions et de poids à l’entrée.')
-            if sizing!='T3':
+            if sizing in ('P2','P2-P4'):
+                st.caption('P2 combine ses rangs et ceux de T3 à parts égales. Il module la taille P1-A de ±20 % '
+                           'dès le premier achat, sans dépasser le poids du pilote. P1-A démarre à 75 %.')
+                if sizing=='P2-P4':
+                    st.caption('P4 intervient après le calcul du montant P2 brut. Seuls les nouveaux achats sont concernés.')
+            elif sizing!='T3':
                 st.caption('Taille initiale de 75 % tant que les 252 séances précédentes comptent moins de 60 achats du pilote.')
         else:
             sizing = 'T3'
             st.caption('Le compte simulé achète directement en titres entiers, sans réduction P1.')
     settings = PilotSettings(ev,t3,pilot,capital,positions,weight/100,sizing)
-    choices = sources(root,ev)
+    profile = st.session_state.get('bt_winner_profile_choice')
+    if profile in ('p4','p2_p4') and not settings.uses_p4:
+        st.caption('Réduction P4 désactivée pour ce backtest.')
+    if profile in ('p2','p2_p4') and not settings.uses_p2:
+        st.warning('P2 est inactif avec ces réglages. Pour le rétablir, cliquez sur « Réappliquer le profil choisi ».')
+    choices = sources(root,ev,p2=settings.uses_p2)
     batch = st.selectbox('Source des prédictions',list(choices),format_func=lambda x:choices[x][0],
                          key='bt_pilot_source')
     archived = batch==ARCHIVE
@@ -76,8 +126,8 @@ def render_pilot(root):
     if archived:
         st.caption('Les ordres sont recalculés à partir des signaux et prix archivés. '
                    'Aux changements d’année sans espérance disponible, le rang B est conservé.')
-        from backtesting.winner_pilot_data import CACHE
-        if not (CACHE/'cache.json').is_file():
+        from backtesting.winner_pilot_data import CACHE, P2_SIGNALS
+        if not (CACHE/'cache.json').is_file() or (settings.uses_p2 and not P2_SIGNALS.is_file()):
             st.error('Les données de l’étude ne sont pas installées sur ce PC. Choisir un batch B compatible.')
             st.stop()
     else:
@@ -86,15 +136,24 @@ def render_pilot(root):
             min_value=1.,max_value=100.,value=float(100*prediction_coverage_ratio()),key='bt_wp_pilot_coverage')/100
         st.caption('Prédictions Oracle et B déjà enregistrées requises dès la séance précédant la première entrée. '
                    'Le modèle d’espérance est évalué sur les données du signal si le reclassement est coché.')
+        if settings.uses_p2:
+            st.caption('Les scores P2 sont vérifiés sur les mêmes candidats B. Chaque année de signal '
+                       'nécessite ses propres modèles P2 et d’espérance, y compris pour la première entrée.')
     research = batch==RESEARCH_BATCH and ev
     if research:
         st.warning('Ce batch ne contient pas de modèle d’espérance. Cette source utilise les poids de recherche '
                    '2026 de P5 et exige des signaux datés de 2026.')
+    default_start = date(2021 if archived else 2026,1,1)
+    default_end = date(2026,10,1) if archived else date.today()
+    if settings.uses_p2 and not archived:
+        try:
+            default_start,default_end = p2_default_dates(root,batch,date.today())
+        except (OSError,ValueError,KeyError,RuntimeError,IndexError) as exc:
+            st.error(f'Plage de prédiction P2 indisponible. {exc}')
+            st.stop()
     left,right = st.columns(2)
-    start = left.date_input('Début du backtest',value=date(2021 if archived else 2026,1,1),
-                            key=f'bt_pilot_start_{batch}')
-    end = right.date_input('Fin du backtest',value=date(2026,10,1) if archived else date.today(),
-                           key=f'bt_pilot_end_{batch}')
+    start = left.date_input('Début du backtest',value=default_start,key=f'bt_pilot_start_{batch}')
+    end = right.date_input('Fin du backtest',value=default_end,key=f'bt_pilot_end_{batch}')
     equity = left.number_input('Capital initial du compte simulé ($)',min_value=50.,step=100.,key='bt_winner_equity')
     cost = right.number_input('Frais par achat ou vente (points de base)',min_value=.01,max_value=1000.,
                               step=1.,key='bt_winner_costs')
