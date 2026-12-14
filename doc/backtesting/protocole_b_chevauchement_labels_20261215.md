@@ -1,6 +1,7 @@
 # Protocole : chevauchement des labels dans l'entraînement LONG par titre (B29)
 
-Préparé le **15 décembre 2026**, **non lancé**. Dossier prévu : `artifacts/research/us_b_overlap_training/20261215-v1`.
+Préparé puis exécuté le **15 décembre 2026**. Étape 1 terminée : **aucune variante admise, essai arrêté** (résultats en fin de document).
+Dossier : `artifacts/research/us_b_overlap_training/20261215-v1`. Script : `scripts/research/us_b_overlap_training_20261215.py`.
 Aucun changement du batch, de `config.yaml` ni des modèles servis.
 
 ## Constat qui motive l'essai
@@ -98,3 +99,35 @@ N10 entraîne dix sous-modèles par titre : compter trois à cinq heures au tota
 Attente a priori modeste : l'AUC directionnelle du profil est proche de 0,53 et les formulations précédentes (modèle
 commun, recalibrage, actualisation trimestrielle) n'ont pas amélioré le témoin. L'essai vise surtout à établir si le
 surapprentissage par chevauchement dégrade le classement, ce qu'aucune campagne antérieure n'a isolé.
+
+## Résultat de l'étape 1
+
+Exécution : 431 tâches, 3 089 couples titre/année, six workers, environ vingt minutes. Témoin : 182 863 probabilités
+identiques aux archives B (écart maximal 0) et sélection identique aux 10 492 signaux archivés. Aucune abstention.
+10 054 signaux du témoin évalués ; les autres, émis dans les dernières séances de chaque année, n'ont pas de label échu
+dans le lot annuel.
+
+| Mesure | CONTROL | N10 | LEAF200 | ABSNET |
+|---|---:|---:|---:|---:|
+| Signaux sélectionnés | 10 054 | 8 634 | 9 474 | 9 901 |
+| Gain net moyen par signal | +0,336 % | +0,287 % | +0,195 % | +0,287 % |
+| Écart au témoin |  | −0,049 | −0,141 | −0,049 |
+| Borne basse à 98,3 % |  | −0,348 | −0,406 | −0,285 |
+| Années favorables sur six |  | 3 | 3 | 2 |
+| Gagnants | 35,46 % | 34,99 % | 34,34 % | 35,01 % |
+| Corrélation de rang sur le pool | 0,0027 | 0,0031 | 0,0013 | 0,0030 |
+| Signaux communs avec le témoin |  | 4 782 | 5 628 | 5 740 |
+| Gain net, 26/11/2024–07/04/2025 | −2,52 % | −2,38 % | −2,60 % | −2,60 % |
+| Critères 1 / 2 / 3 / 4 |  | non / non / oui / oui | non / non / oui / non | non / non / oui / oui |
+
+Aucune variante ne satisfait les critères 1 et 2 : **`NO_GO`**, étape 2 et confirmation hors période non ouvertes.
+
+Lecture. Corriger le chevauchement ne change pas le résultat moyen, alors qu'il change près de la moitié des titres
+retenus. La corrélation de rang reste nulle dans les quatre cas : le classement des candidats par les modèles par titre
+est essentiellement du bruit, quel que soit le réglage de l'entraînement. Le gain net mesuré ici (+0,34 %) diffère de
+celui du diagnostic du 14 décembre (+0,62 %) car le label du harnais applique les ouvertures en gap sous le stop.
+
+Précisions d'exécution, fixées avant lecture des résultats : cohorte commune reprise des couples B archivés, le lot
+d'origine écartant aussi les couples dont la calibration T0 ou A était constante ; N10 exigeait au moins cinq phases
+contenant les deux classes, condition toujours remplie ; le contrôle des empreintes de code du lot d'origine est
+remplacé par l'identité exacte du témoin.
