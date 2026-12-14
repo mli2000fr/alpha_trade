@@ -84,7 +84,10 @@ class Progress:
         low,high=ranges.get(phase,(self.state['percent'],self.state['percent']))
         fraction=0.
         if self.state.get('total'):
-            fraction=min(1.,self.state.get('completed',0)/self.state['total'])
+            done=self.state.get('completed',0)
+            if phase=='DATABASE_REPLACEMENT' and self.state.get('total_bytes'):
+                done+=min(.99,self.state.get('processed_bytes',0)/self.state['total_bytes'])
+            fraction=min(1.,done/self.state['total'])
         elif self.state.get('total_bytes'):
             fraction=min(1.,self.state.get('processed_bytes',0)/self.state['total_bytes'])
         elif self.state.get('files_total'):
@@ -147,5 +150,9 @@ class ConsoleProgress(Progress):
             label=self.state.get('label',LABELS[self.state['phase']])
             context=self.state.get('database') or self.state.get('package')
             count=self.state.get('processed_bytes')
+            if self.state['phase']=='DATABASE_REPLACEMENT':
+                context=(context or '')+' — '+self.state.get('item','')
+                if self.state.get('total_bytes') and count is not None:
+                    context+=f" · {count/self.state['total_bytes']:.1%} du flux"
             print(f"[{self.state['percent']:.0f} %] {label}"+(f' — {context}' if context else '')+(f' — {count:,} octets' if count is not None else ''),flush=True)
             self.console_phase=self.state['phase'];self.console_time=now

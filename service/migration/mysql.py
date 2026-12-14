@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 
 import pymysql
 import yaml
@@ -156,19 +157,38 @@ class MySQL:
         if db not in DATABASES:raise ValueError('Base hors périmètre')
         with self.connect(db) as conn,conn.cursor() as cur:cur.execute(f'DROP DATABASE IF EXISTS {identifier(db)}')
     def load(self,db,source,check=lambda:None):
+        self._load(db,source,check,bulk=False)
+    def load_full_dump(self,db,source,check=lambda:None):
+        self._load(db,source,check,bulk=True)
+    def _load(self,db,source,check,*,bulk):
+        from .bulk_sql import pump
         args,env=self.args(db,self.mysql_tool)
         with tempfile.TemporaryFile() as errors:
             proc=subprocess.Popen(args+[db],stdin=subprocess.PIPE,stdout=errors,stderr=errors,env=env)
             try:
                 with gzip.GzipFile(fileobj=source,mode='rb') as raw:
                     transferred=0
-                    while block:=raw.read(1024*1024):
-                        check();proc.stdin.write(block);transferred+=len(block)
-                        emit(getattr(self,'on_progress',None),processed_bytes=transferred,unit='octets SQL')
+                    started=time.monotonic()
+                    def report(consumed):
+                        nonlocal transferred
+                        transferred+=consumed
+                        rate=transferred/(1024**2*max(.001,time.monotonic()-started))
+                        emit(getattr(self,'on_progress',None),processed_bytes=transferred,unit='octets SQL',
+                             item=f'Flux SQL transmis à MySQL · {rate:.1f} Mio/s en moyenne')
+                    if bulk:
+                        pump(raw,proc.stdin,check,report)
+                    else:
+                        while block:=raw.read(1024*1024):
+                            check();proc.stdin.write(block);report(len(block))
+                    check()
                 proc.stdin.close()
                 if proc.wait()!=0:raise RuntimeError(f'Import MySQL {db} échoué (code {proc.returncode})')
             except BaseException:
                 proc.kill();proc.wait();raise
+            finally:
+                if not proc.stdin.closed:
+                    try:proc.stdin.close()
+                    except OSError:pass
     def load_events_disabled(self,db,definitions):
         with self.connect(db) as conn,conn.cursor() as cur:
             cur.execute('USE '+identifier(db))
@@ -177,9 +197,10 @@ class MySQL:
                 if n!=1:raise ValueError('Définition événement MySQL non normalisable')
                 cur.execute(sql)
     def validate(self,db,expected):
-        current=self.inspect(db)
+        # Online exports intentionally omit row counts. Never scan billions
+        # of rows only to discard the result. Retain every supplied check.
+        current=self.inspect(db,count_rows=any('rows' in t for t in expected['tables']))
         actual=current['tables']
-        if not any('rows' in t for t in expected['tables']):actual=[{k:v for k,v in t.items() if k!='rows'} for t in actual]
         if (actual!=expected['tables'] or current['objects']!=expected['objects']):
             raise ValueError(f'Comptages ou schéma incompatibles après import : {db}')
         if [(e['name']) for e in current['event_definitions']] != [(e['name']) for e in expected.get('event_definitions',[])]:

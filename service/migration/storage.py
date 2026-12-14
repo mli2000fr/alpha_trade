@@ -176,7 +176,7 @@ class DecryptReader(io.RawIOBase):
             size=struct.unpack('>I',self.exact(4))[0]
             if not 16<=size<=BLOCK+16:raise ValueError('Taille de bloc invalide')
             nonce=self.exact(12)
-            try:self.buffer=self.aes.decrypt(nonce,self.exact(size),self.header+self.label+struct.pack('>Q',self.index))
+            try:self.buffer=memoryview(self.aes.decrypt(nonce,self.exact(size),self.header+self.label+struct.pack('>Q',self.index)))
             except Exception as exc:raise ValueError('Package altéré ou mot de passe incorrect') from exc
             self.index+=1
             if not self.buffer:
@@ -202,7 +202,7 @@ def decrypted_input(folder,package,password):
         if path.stat().st_size!=part['size'] or sha_file(path)!=part['sha256']:
             raise ValueError('Package manquant ou empreinte incorrecte')
     source=io.BufferedReader(PartsReader(folder,package['parts']))
-    clear=io.BufferedReader(DecryptReader(source,password,package['label']))
+    clear=io.BufferedReader(DecryptReader(source,password,package['label']),buffer_size=BLOCK)
     try:
         yield clear
         # Consumers such as tar/gzip can stop at their own EOF. Still require

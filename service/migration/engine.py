@@ -274,7 +274,7 @@ def export(root,output,password,db,*,quiet=inventory.quiescent,cancel=None,versi
         raise
 
 
-def verify(folder,password,*,cancel=None,_in_progress=False,on_progress=None,files_only=False):
+def verify(folder,password,*,cancel=None,_in_progress=False,on_progress=None,files_only=False,sql_sizes=None):
     emit(on_progress,'VERIFYING')
     folder=Path(folder).resolve();payload=open_manifest(folder/'manifest.json',password)
     if not _in_progress:
@@ -318,6 +318,7 @@ def verify(folder,password,*,cancel=None,_in_progress=False,on_progress=None,fil
             elif package['kind']=='sql':
                 with gzip.GzipFile(fileobj=stream,mode='rb') as raw:
                     while chunk:=raw.read(BLOCK):check_cancel(cancel);counted(len(chunk))
+                if sql_sizes is not None:sql_sizes[package['database']]=processed
             elif package['kind']=='json':json.load(stream)
             else:raise ValueError('Type de package inconnu')
     return payload
@@ -469,18 +470,24 @@ def inspect_restore(folder,target,password,db,*,quiet=inventory.quiescent,on_pro
     return plan
 
 
-def sql_restore(folder,payload,runtime,password,db,check,on_progress=None):
+def sql_restore(folder,payload,runtime,password,db,check,on_progress=None,*,sql_sizes=None):
     databases=payload_scope(payload)
+    load=db.load
+    if payload.get('backup_profile',FULL)==FULL:
+        load=getattr(db,'load_full_dump',load)
     for name in databases:
         emit(on_progress,'DATABASE_REPLACEMENT',database=name,item='Préparation du schéma',completed=0,total=len(databases))
         db.recreate(name,runtime['databases'][name])
     for package in payload['packages']:
         if package['kind']!='sql':continue
-        emit(on_progress,'DATABASE_REPLACEMENT',database=package['database'],completed=databases.index(package['database']),total=len(databases),processed_bytes=0)
+        emit(on_progress,'DATABASE_REPLACEMENT',database=package['database'],completed=databases.index(package['database']),
+             total=len(databases),processed_bytes=0,total_bytes=(sql_sizes or {}).get(package['database']),
+             item='Vérification des fichiers SQL')
         check()
         with decrypted_input(safe_path(folder,package['folder']),package,password) as stream:
-            db.load(package['database'],stream,check)
-        emit(on_progress,completed=databases.index(package['database'])+1,checkpoint=True)
+            load(package['database'],stream,check)
+        emit(on_progress,completed=databases.index(package['database'])+1,total_bytes=None,
+             item='Import MySQL terminé',checkpoint=True)
     for index,name in enumerate(databases):
         check()
         emit(on_progress,'DATABASE_VALIDATION',database=name,completed=index,total=len(databases))
@@ -576,7 +583,8 @@ def restore(folder,target,password,db,report_dir,*,approved_plan,quiet=inventory
         skip_python_version_check=skip_python_version_check)
     if plan['fingerprint']!=approved_plan:raise ValueError('Plan de restauration changé : refaire la prévisualisation')
     if plan['active_processes']:raise ValueError('Fermer les processus du projet cible avant restauration')
-    verify(folder,password,cancel=cancel,on_progress=on_progress)
+    sql_sizes={}
+    verify(folder,password,cancel=cancel,on_progress=on_progress,sql_sizes=sql_sizes)
     # The target can change during the package scan; reject that change too.
     plan=inspect_restore(folder,target,password,db,quiet=quiet,on_progress=on_progress,verify_packages=False,
         preserve_existing_venv=preserve_existing_venv,
@@ -642,7 +650,7 @@ def restore(folder,target,password,db,report_dir,*,approved_plan,quiet=inventory
                 atomic_json(preimage/'recovery.json',seal_manifest(dict(protocol=PROTOCOL,recovery=recovery),password))
             if quiet(target,allow_ui=False):raise ValueError('Une tâche cible est apparue avant remplacement')
             progress('DATABASE_REPLACEMENT');check();database_started=True
-            sql_restore(folder,payload,runtime,password,db,check,on_progress)
+            sql_restore(folder,payload,runtime,password,db,check,on_progress,sql_sizes=sql_sizes)
             check()
             checkpoint=dict(protocol=PROTOCOL,phase='DATABASE_VALIDATED',backup_id=payload['id'],
                 backup_folder=str(folder),target=str(target),report_dir=str(reports),
