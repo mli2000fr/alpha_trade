@@ -88,6 +88,9 @@ def render(*, db_config, active_runs):
             st.write('B → espérance de gain net → risque marginal T3 → pilote commun de 100 000 $. '
                      '5 positions maximum, 20 % maximum par titre. '
                      f'Dimensionnement {p["pilot"]["sizing"]}. GPT, si activé, intervient ensuite.')
+            if p['pilot']['sizing'] == 'P2-P4':
+                status = 'activée' if current['mixed_protection_enabled'] else 'désactivée'
+                st.caption(f'Protection mixte PAPER 10/5/6/75 {status} · allègement de 50 % des perdantes.')
         from common.virtual_portfolios import settings as virtual_settings
         try:
             active = virtual_settings().enabled

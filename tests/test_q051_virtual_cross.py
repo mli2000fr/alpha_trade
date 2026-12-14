@@ -8,7 +8,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from common.q051_paper import PILOT_IDS, profile_scope
-from common.virtual_portfolios import journal, settings
+from common.virtual_portfolios import MIXED, journal, settings
 from ihm.components import pilot_performance as ui
 from ihm.services.pilot_performance import load_pilot_history
 from service.q051_paper import pilot, virtual_b, virtual_p2, virtual_p3b
@@ -85,6 +85,12 @@ def test_three_sessions_with_both_combinations(tmp_path, monkeypatch, with_p2, p
             source = pilot.read_record(tmp_path/"p3b-signals-v1"/file)
             one = pilot.read_record(journal(tmp_path, "P1-A-P3B", 4000)/file)
             two = pilot.read_record(journal(tmp_path, "P2-P4", 4000)/file)
+            mixed = pilot.read_record(journal(tmp_path, MIXED, 4000)/file)
+            assert mixed["data"]["targets"] == two["data"]["targets"]
+            assert len(mixed["data"]["state"]["mixed"]["closes"]) == d-6
+            assert "mixed" not in two["data"]["state"]
+            with pytest.raises(ValueError, match="réservé"):
+                pilot.apply(slate, mixed, "P2-P4")
             assert one["data"]["inputs"]["source_sha256"] == source["sha256"]
             assert two["data"]["inputs"]["source_sha256"] == pilot.read_record(tmp_path/"p2-signals-v1"/file)["sha256"]
             with pytest.raises(ValueError, match="réservé"):
@@ -136,6 +142,56 @@ def test_three_sessions_with_both_combinations(tmp_path, monkeypatch, with_p2, p
     ).run(timeout=30)
     assert not app.exception
     traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
-    assert [t["name"] for t in traces][-4:] == [ui.P1A_P3B]*2 + [ui.P2_P4]*2
+    assert [t["name"] for t in traces][-6:] == [ui.P1A_P3B]*2 + [ui.P2_P4]*2 + [ui.MIXED_LABEL]*2
     assert len(app.get("download_button")) == len(settings(cfg).enabled)
+    flags.update(p2_p4_mixed_enabled=False)
+    assert MIXED not in settings(cfg).enabled and "P2-P4" in settings(cfg).enabled
+
+
+def test_mixed_signal_round_trip_and_lot_accounting():
+    import numpy as np
+
+    book = pilot.restore(simulation=MIXED, capital=10000)
+    def settle(i, price, targets):
+        book.settle(date(2026, 12, 1+i), i, {"A":price}, {"A":np.full((1,3),price)}, 1, [], targets)
+
+    settle(0, 100., {"A":.15})
+    book.mixed.closes = [[10000., 100.]]*10
+    book.mixed.stops = [True]*6 + [False]*4
+    settle(1, 98., {})
+    book.mixed.observe(book, 105., {"A":98.})
+    assert book.mixed.factor == .75 and book.mixed.pending == {"A":-7}
+    book = pilot.restore(json.loads(json.dumps(pilot.snapshot(book))), simulation=MIXED, capital=10000)
+    settle(2, 97., {})
+    assert book.held["A"]["qty"] == 8 and book.held["A"]["stop"] == 95.
+    book.mixed.observe(book, 106., {"A":97.})
+    settle(3, 98., {})
+    assert book.held["A"]["qty"] == 8
+    book.mixed.observe(book, 100., {"A":98.})
+    settle(4, 99., {})
+    assert book.held["A"]["qty"] == 15 and book.mixed.factor == 1.
+    settle(10, 101., {})
+    assert [o["reason"] for o in book.orders] == ["MIXED_TRIM","MIXED_RESTORE","HORIZON_OPEN"]
+    assert book.closed == 1 and book.orders[-1]["pnl"] == pytest.approx(book.nav-10000)
+    assert book.nav == pytest.approx(10001 - .0008*(1500+679+693+1515))
+
+
+def test_mixed_boundary_and_gap_priority():
+    import numpy as np
+
+    book = pilot.restore(simulation=MIXED, capital=10000)
+    book.settle(date(2026,12,1),0,{"A":100.},{"A":np.full((1,3),100.)},1,[],{"A":.15})
+    book.mixed.closes = [[10000., 100.]]*10
+    book.mixed.stops = [True]*6 + [False]*3
+    book.nav = 9900.
+    book.mixed.observe(book, 104., {"A":99.})
+    assert not book.mixed.active
+    book.mixed.stops.append(False)
+    book.mixed.observe(book, 104., {"A":99.})
+    assert book.mixed.pending == {"A":-7}
+    book.settle(date(2026,12,2),1,{"A":94.},{"A":np.full((1,3),94.)},1,[],{})
+    assert book.orders[-1]["reason"] == "STOP_GAP" and len(book.orders) == 2
+    assert not book.mixed.pending and not book.held
+    with pytest.raises(ValueError,match="SPY"):
+        book.mixed.observe(book, float("nan"), {})
 

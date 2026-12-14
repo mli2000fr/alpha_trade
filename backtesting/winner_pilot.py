@@ -49,6 +49,9 @@ def simulate(args, output, config, prices, scores, sessions):
     audit = []
     pilot_nav = []
     p4_history, p4_details = {}, {}
+    if book.mixed:
+        spy = prices.cols['SPY']
+        book.mixed.observe(book, prices.open[sessions[0][1], spy], {})
     for j,(day,i,stamp,n,data,div) in enumerate(sessions):
         signal = prices.dates[i-1]
         slate = slates.get(signal,scores.iloc[:0])
@@ -89,8 +92,15 @@ def simulate(args, output, config, prices, scores, sessions):
                     coeff *= p4_details[s]['p4_factor']
                 coefficients[s] = coeff
                 history.append((j,raw))
+        mixed_details = {}
+        if book.mixed:
+            for s in coefficients:
+                coefficients[s] *= book.mixed.factor
+            mixed_details = dict(mixed_active=book.mixed.active, mixed_stops=sum(book.mixed.stops))
         offset = len(book.orders)
         bought = book.settle(*inputs,{s:w*coefficients[s] for s,w in targets.items()})
+        if book.mixed:
+            book.mixed.observe(book, prices.close[i, spy], {s:tape[s][-1,2] for s in book.held})
         for s in sorted(prior|set(bought)|(set(targets) if pilot else set())):
             row = data[s]
             method = getattr(row,'method','DAILY_OHLC_FALLBACK' if row[0] else 'FULL')
@@ -102,20 +112,23 @@ def simulate(args, output, config, prices, scores, sessions):
         for rank,s in enumerate(ranked,1):
             decisions.append(dict(trade_date=signal,entry_date=day,symbol=s,priority=rank,
                 fallback=reason,target=targets.get(s),coefficient=coefficients.get(s),weight=bought.get(s),
-                **p4_details.get(s,{})))
+                **p4_details.get(s,{}), **mixed_details))
         for order in book.orders[offset:]:
             q,p = order['qty'],order['price']
             t = stamp + pd.Timedelta(minutes=order['minute'])
             s = order['symbol']
             events.append(dict(time=t,symbol=s,event=order['side'].upper()+'_FILL',quantity=q,price=p,
                                costs=q*p*fee,reason=order['reason']))
-            if order['side']=='sell':
+            if order['side']=='sell' and order['reason']!='MIXED_TRIM':
                 entry = openings[order['entry']]
                 ep = order['entry_price']
-                trades.append(dict(symbol=s,quantity=q,entry_date=entry,exit_date=t,entry_price=ep,exit_price=p,
-                    pnl=order['pnl'],return_pct=order['pnl']/(q*ep),holding_days=(t-entry).total_seconds()/86400,
+                initial_qty = order.get('initial_qty', q)
+                trades.append(dict(symbol=s,quantity=initial_qty,entry_date=entry,exit_date=t,entry_price=ep,exit_price=p,
+                    pnl=order['pnl'],return_pct=order['pnl']/(initial_qty*ep),holding_days=(t-entry).total_seconds()/86400,
                     exit_reason=order['reason'],is_day_trade=t.date()==entry.date(),side='buy',
-                    entry_fees=q*ep*fee,exit_fees=q*p*fee,dividends=order['dividend']))
+                    entry_fees=initial_qty*ep*fee,exit_fees=q*p*fee,dividends=order['dividend']))
+                if book.mixed:
+                    trades[-1].update(adjustment_fees=order.get('adjustment_fees', 0.), exit_quantity=q)
         if book.last_interest:
             events.append(dict(time=stamp+n*STEP,event='FINANCING',costs=book.last_interest))
         daily[pd.Timestamp(day)] = book.nav
@@ -132,7 +145,8 @@ def simulate(args, output, config, prices, scores, sessions):
         pd.DataFrame(pilot.orders).to_csv(output/'pilot-orders.csv',index=False)
     details = pd.DataFrame(decisions,columns=['trade_date','entry_date','symbol','priority','fallback',
                                             'target','coefficient','weight']+(
-        ['p4_previous_date','p4_previous_long','p4_previous_rank','p4_factor'] if config.uses_p4 else []))
+        ['p4_previous_date','p4_previous_long','p4_previous_rank','p4_factor'] if config.uses_p4 else [])
+        + (['mixed_active','mixed_stops'] if book.mixed else []))
     details.merge(scores,on=['trade_date','symbol'],how='left',validate='one_to_one').to_csv(
         output/'pilot-decisions.csv',index=False)
     closed = pd.DataFrame(trades) if trades else pd.DataFrame(columns=['symbol','pnl','exit_date','holding_days'])

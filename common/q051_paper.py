@@ -94,6 +94,9 @@ def settings(raw=None):
     if type(new.get('apply_anti_sl', True)) is not bool:
         raise ValueError('us_pipeline.b_anti_sl_reference.apply_anti_sl : booléen requis')
     value = profiles[key]
+    mixed = profiles['p2_p4'].get('mixed_protection_enabled', True)
+    if type(mixed) is not bool:
+        raise ValueError('us_pipeline.p2_p4.mixed_protection_enabled : booléen requis')
     profile_id = PILOT_IDS.get(key,PROFILE_ID)
     if key=='b_anti_sl_reference':
         profile_id = 'q051_b_anti_sl_witness_v1' if new.get('apply_anti_sl',True) else 'q051_b_witness_v1'
@@ -108,7 +111,8 @@ def settings(raw=None):
         raise ValueError('us_pipeline : exit_time_in_force doit être day ou opg')
     return dict(enabled=value.get('enabled', False), model_batch_id=value.get('model_batch_id'),
                 artifacts_dir=value.get('artifacts_dir', 'artifacts/models'), profile_id=profile_id,
-                entry_time_in_force=tif,exit_time_in_force=exit_validity)
+                entry_time_in_force=tif,exit_time_in_force=exit_validity,
+                mixed_protection_enabled=key=='p2_p4' and mixed)
 
 
 def require_paper(account_id, mode='paper'):

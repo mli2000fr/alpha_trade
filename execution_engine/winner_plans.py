@@ -53,6 +53,7 @@ def require_current_watcher_code(process):
     dependencies.append(root.parent/'common'/'winner_delayed.py')
     dependencies.append(root.parent/'service'/'alpaca'/'clientAlpaca.py')
     dependencies.extend([root.parent/'common'/'q051_paper.py',
+        root.parent/'service'/'q051_paper'/'mixed_orders.py',
         root.parent/'service'/'q051_paper'/'risk.py', root.parent/'risk_management'/'portfolio_volatility.py'])
     dependencies.append(root.parent/'config'/'strategies'/'q051_vol20_regime_reference.json')
     if process.create_time() < max(path.stat().st_mtime for path in dependencies):

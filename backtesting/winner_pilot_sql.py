@@ -177,7 +177,7 @@ def simulate_batch(args,output,config,protocol,simulate):
                 from modelFactory.oracle_path.p2_predictions import FIELDS
                 selected = p2_replay_scores(conn,root,batch,selected,protocol)
                 selected = selected[[*original,'ev',*FIELDS,'p2_sha256']]
-            symbols = sorted(set(selected.symbol)) or ['SPY']
+            symbols = sorted(set(selected.symbol) | ({'SPY'} if config.mixed_protection else set())) or ['SPY']
             bars = daily_bars(conn,symbols,days[0].date(),days[-1].date())
             daily = {k:bars.pivot(index='date',columns='symbol',values=k).astype(float).reindex(
                 index=days,columns=symbols) for k in ('open','low','close','high')}

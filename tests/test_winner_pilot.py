@@ -10,7 +10,8 @@ from backtesting.winner_pilot_book import Book, PilotSettings, priority, sizes, 
 
 def test_pilot_settings_and_causality():
     for bad in [dict(t3=True,expected_value=False),dict(pilot=False,sizing='P1-B'),
-                dict(weight=.01),dict(positions=0),dict(capital=float('inf')),dict(pilot=1)]:
+                dict(weight=.01),dict(positions=0),dict(capital=float('inf')),dict(pilot=1),
+                dict(mixed_protection=True),dict(sizing='P2-P4',mixed_protection=1)]:
         with pytest.raises(ValueError):
             PilotSettings(**bad)
     assert sizes([.2,.1],[])['P1-A']==.75
@@ -42,6 +43,13 @@ def test_profiles_and_command(tmp_path,monkeypatch):
     from backtesting.winner_campaign_replay import build_parser,run
     from ihm.components import winner_backtest as ui
     monkeypatch.setattr(ui,'MODEL_ROOT',tmp_path)
+    from backtesting import winner_pilot_data as inputs
+    if not (inputs.CACHE/'cache.json').is_file():
+        (tmp_path/'cache.json').write_text('{}')
+        monkeypatch.setattr(inputs, 'CACHE', tmp_path)
+    if not inputs.P2_SIGNALS.is_file():
+        (tmp_path/'signals.parquet').touch()
+        monkeypatch.setattr(inputs, 'P2_SIGNALS', tmp_path/'signals.parquet')
 
     def app():
         import streamlit as st
@@ -63,17 +71,20 @@ def test_profiles_and_command(tmp_path,monkeypatch):
         o = at.session_state['options']
         assert o.oracle_batch_id==ARCHIVE and o.equity==4000.
         assert o.winner_pilot_settings==dict(expected_value=True,t3=True,pilot=True,
-            positions=5,capital=100000.,weight=.2,sizing=sizing)
+            positions=5,capital=100000.,weight=.2,sizing=sizing,mixed_protection=name=='p2_p4')
         argv = build_backtesting_command('run',o)
         parsed = build_parser().parse_args(argv[4:])
         assert json.loads(parsed.pilot_settings_json)==o.winner_pilot_settings
         assert parsed.daily_entry and not parsed.drawdown_controller and parsed.top_n==179
         if name=='p2_p4':
+            at.checkbox(key='bt_wp_pilot_mixed').uncheck().run()
+            assert not at.session_state['options'].winner_pilot_settings['mixed_protection']
             assert at.checkbox(key='bt_wp_pilot_decay').value
             at.checkbox(key='bt_wp_pilot_decay').uncheck().run()
             assert at.session_state['options'].winner_pilot_settings['sizing']=='P2'
             at.button(key='bt_winner_profile_reload').click().run()
             assert at.session_state['options'].winner_pilot_settings['sizing']=='P2-P4'
+            assert at.session_state['options'].winner_pilot_settings['mixed_protection']
         if name=='p4':
             assert at.checkbox(key='bt_wp_pilot_decay').value
             at.checkbox(key='bt_wp_pilot_decay').uncheck().run()

@@ -126,6 +126,10 @@ class WinnerCampaignRuntime:
             # Still reconcile fills, attach protections and honor deadlines,
             # without fabricating market evidence or a new risk decision.
             return
+        if self.state.get('mixed_plan', {}).get('change') and self.state['broker_mode'] == 'paper':
+            from service.q051_paper.mixed_orders import adjust
+            adjust(self)
+            return
         from common.winner_pyramiding import held_market_data_required
         if self.state['lots'] and not held_market_data_required(self.state):
             # Reconciliation, missing protections and due-open exits above
@@ -228,7 +232,10 @@ class WinnerCampaignRuntime:
                 continue  # 404 after a crash is NOT authorization to send again.
             self.broker.persist(self.state, intent, raw)
             operation['broker_id'] = raw['id']
-            if operation['action'] in ('ENTRY', 'ADD'):
+            if operation['action'] == 'MIXED_RELEASE':
+                from service.q051_paper.mixed_orders import reconcile_release
+                reconcile_release(self, operation, raw)
+            elif operation['action'] in ('ENTRY', 'ADD', 'MIXED_RESTORE'):
                 self.book_buy(intent, operation, raw)
             elif operation['action'] == 'PROTECT':
                 lot = self.state['lots'][operation['lot_index']]
@@ -260,11 +267,14 @@ class WinnerCampaignRuntime:
                 elif raw.get('status') in TERMINAL:
                     operation['status'] = 'MANUAL_REVIEW'
                     raise ValueError('Emergency rearm rejected; held position needs immediate operator action')
-            elif operation['action'] in ('EXIT','STOP_EXIT'):
+            elif operation['action'] in ('EXIT','STOP_EXIT','MIXED_TRIM'):
+                before = operation['booked_quantity']
                 self.book_sell(operation, raw)
+                if operation['action'] == 'MIXED_TRIM':
+                    self.state['mixed_sold'] = self.state.get('mixed_sold', 0) + operation['booked_quantity'] - before
                 if operation['action']=='STOP_EXIT' and raw.get('status') in TERMINAL-{'filled'}:
                     self.state['manual_review']='Protective exit terminated without full fill; reconciliation required'
-            if operation['action'] in ('ENTRY', 'ADD', 'EXIT','STOP_EXIT'):
+            if operation['action'] in ('ENTRY', 'ADD', 'EXIT','STOP_EXIT','MIXED_TRIM','MIXED_RESTORE'):
                 operation['status'] = 'DONE' if raw.get('status') in TERMINAL else 'SUBMITTED'
             if (operation['action']=='ENTRY' and raw.get('status') in TERMINAL
                     and float(raw.get('filled_qty') or 0)==0 and not self.state['lots']):
@@ -337,8 +347,16 @@ class WinnerCampaignRuntime:
             self.emergency_stop(intent, delta, price, int(quantity))
             raise
         fragment = client_key(intent.intent_id+'-fill-'+str(int(quantity)))
-        add_fill(self.state, parent_id=fragment, quantity=delta, price=price, filled_at=stamp,
-            is_add=operation['action'] == 'ADD', initial_fragment=parent['booked_quantity'] > 0)
+        if operation['action'] == 'MIXED_RESTORE':
+            if delta > self.state['mixed_sold']:
+                raise ValueError('Rachat supérieur à l’allègement confirmé')
+            self.state['mixed_sold'] -= delta
+            self.state['lots'].append(dict(parent_id=fragment, quantity=delta, remaining=delta,
+                entry=price, peak=price, stop=operation['original_stop'], tp=None, filled_at=stamp.isoformat(),
+                stop_order_id=None, tp_order_id=None, entry_kind='MIXED_RESTORE'))
+        else:
+            add_fill(self.state, parent_id=fragment, quantity=delta, price=price, filled_at=stamp,
+                is_add=operation['action'] == 'ADD', initial_fragment=parent['booked_quantity'] > 0)
         lot = self.state['lots'][-1]
         lot.update(parent_intent_id=intent.intent_id, sell_seen={}, last_bar_end=None)
         parent.update(booked_quantity=int(quantity), booked_notional=quantity*average)
@@ -365,6 +383,8 @@ class WinnerCampaignRuntime:
         self.save()
 
     def protect(self):
+        if any(o['action'] == 'MIXED_TRIM' for o in self.pending()):
+            return  # Released slices may already have sold. Never reserve them twice.
         if self.state.get('manual_review'):
             raise ValueError(self.state['manual_review'])
         from execution_engine.winner_protection_recovery import finish_partial_buys,exit_breached_unprotected,rejection_detail
