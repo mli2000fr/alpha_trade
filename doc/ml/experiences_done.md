@@ -10127,3 +10127,136 @@ Le seul reclassement des choix de B atteint +364,60 %, DD −38,60 %, réussite 
 ## 2026-12-13 — Pilote T3, P1-A et P1-B, P4, horaires et coûts d’exécution
 
 [Rapport et courbes](../backtesting/us_t3_p4_execution_20261213.md). 3 330 simulations dont 135 témoins reproduits. Sur 948 signaux comparables à 4 000 $, avec 0,08 % de frais et 0,10 % de glissement par côté, P1-A passe de +123,22 % / DD −29,47 % à l’ouverture à +151,18 % / DD −25,47 % à 9 h 45. Avec 5 % d’achats manqués, les deux métriques s’améliorent ensemble dans 93 tirages sur 100. L’intervalle estimé du gain par signal inclut zéro. Couverture intraday partielle. Observation prospective proposée, sans modification du pipeline.
+
+## 2026-12-14 — P2 brut + P4 : reclassement MAX (effet « loterie »)
+
+Terminé, **NO_GO**. Hypothèse tirée de Bali, Cakici et Whitelaw (2011) : les titres à forte hausse journalière récente rapportent moins ensuite. MAX = plus forte hausse journalière des 21 séances closes jusqu'à J. Diagnostic préalable sur les 1 032 trades du témoin, terciles par année : gagnants 41,45 % / 40,35 % / 34,78 % et gain net moyen +1,67 % / +1,18 % / +0,21 % du tercile bas au tercile haut, écart 1,50 point, IC95 par dates [0,10 ; 2,91], tercile bas meilleur six années sur six. Six variables regardées, période déjà explorée.
+
+Replay du 01/01/2021 au 01/10/2026, mêmes signaux B29, pilote T3 à cinq positions, P2 brut + P4, SL5/open11. Quatre règles figées avant simulation, appliquées après le classement du pilote : tiers supérieur des candidats du jour, ou MAX supérieur au quantile 2/3 des candidats des 252 séances précédentes (neutre sous 200 valeurs) ; titres placés en fin de classement ou exclus, avec remplacement par les candidats suivants. 3 031 et 3 663 candidats marqués sur 10 492. 100 simulations : cinq capitaux, frais 8 et 18 pb, avec et sans protection mixte. Témoins reproduits exactement.
+
+| Cas, 4 000 $, 8 pb, sans mixte | Rendement | DD aux clôtures | DD crise 2025 | Gagnants |
+|---|---:|---:|---:|---:|
+| Témoin P2 brut + P4 | +288,45 % | −21,87 % | −21,87 % | 38,86 % |
+| MAX en fin de classement, tiers du jour | +168,80 % | −28,29 % | −28,29 % | 37,97 % |
+| MAX exclu, tiers du jour | +164,85 % | −28,61 % | −28,61 % | 37,62 % |
+| MAX en fin de classement, seuil 252 séances | +78,71 % | −30,69 % | −30,69 % | 36,77 % |
+| MAX exclu, seuil 252 séances | +76,77 % | −23,61 % | −23,61 % | 37,54 % |
+
+Aucune des 80 variantes ne dépasse le rendement de son témoin ; écart médian de −85 à −160 points selon la règle. Le taux gagnant baisse dans tous les cas : les remplaçants font moins bien que les titres écartés. L'écart descriptif sur les trades exécutés ne se transforme pas en règle de sélection. Aucun autre seuil essayé après lecture, aucun changement du batch. Univers rétrospectif, couverture cinq minutes partielle, pas de nouveau holdout.
+
+Archives : `artifacts/research/us_p2p4_max_gz/20261214-v1` ; `max_replay.py`, `simulations_max.csv`, `courbes_max.parquet`, `diagnostic_loterie.csv`.
+
+## 2026-12-14 — P2 brut + P4 : exposition continue selon le drawdown (Grossman-Zhou)
+
+Terminé, **aucune variante retenue ; compromis DD/rendement mesuré**. Règle de Grossman et Zhou (1993) : exposition proportionnelle à la marge restante avant la perte maximale tolérée D. Après la clôture J, dd = 1 − capital / sommet des clôtures ; les nouveaux achats de J+1 sont multipliés par clip(m × (1 − dd / D), plancher, 1). Positions détenues, SL5 et H11 inchangés, aucune vente forcée. Sept règles figées avant simulation : D 20 % ou 30 %, m 1 ou 2 (taille entière jusqu'à dd = D/2), sommet historique ou glissant sur 252 séances, plancher 25 %. Même témoin et mêmes dix configurations que l'essai MAX, avec et sans mixte : 160 simulations, témoins reproduits exactement.
+
+| Cas, 4 000 $, 8 pb, sans mixte | Rendement | DD aux clôtures | DD crise 2025 | Rebond avril–juin 2025 | Exposition moyenne |
+|---|---:|---:|---:|---:|---:|
+| Témoin P2 brut + P4 | +288,45 % | −21,87 % | −21,87 % | +32,40 % | 70,14 % |
+| D30, m2 | +249,70 % | −21,28 % | −21,28 % | +26,29 % | 68,65 % |
+| D30, sommet 252 séances | +166,57 % | −19,32 % | −17,44 % | +17,40 % | 53,50 % |
+| D20, m2, sommet 252 séances | +159,98 % | −22,19 % | −17,58 % | +16,16 % | 56,32 % |
+| D30 | +135,90 % | −19,96 % | −17,19 % | +17,53 % | 50,80 % |
+| D20 | +109,56 % | −16,24 % | −14,17 % | +13,63 % | 41,55 % |
+| D20, m2 | +99,37 % | −18,83 % | −17,09 % | +18,07 % | 48,18 % |
+
+Sur les dix configurations sans mixte, D20, D30 et D30/252 réduisent le DD global et celui de 2025 dans dix cas sur dix, mais aucune des 140 variantes n'améliore le rendement, et le rapport rendement/DD n'est meilleur que dans quatre cas sur 140. D20 ramène le pire DD de −28,61 % à −17,53 % pour un rendement médian de +89,21 % contre +208,88 %. D30 passe sous le DD de crise de SPY dividendes réinvestis (−18,76 %) dans huit cas sur dix, avec un rendement supérieur à celui de SPY (+119,77 %) seulement aux frais de 8 pb. Le plancher 25 % n'est jamais atteint avec D30 (facteur minimal 0,33) : résultats identiques. D20/m2 à 18 pb finit entre −8 % et −6 % : l'exposition reste bloquée près de zéro après la baisse, défaut connu du sommet historique. La plus longue période sous le sommet passe de 374 séances à 435–709 à 4 000 $ et 8 pb. Avec la protection mixte, mêmes conclusions.
+
+Conclusion : la réduction du drawdown s'obtient par une baisse d'exposition plus coûteuse que proportionnelle, et le rebond de 2025 est amputé de moitié. Réduction limitée aux nouveaux achats ; l'allègement continu des positions détenues n'est pas testé. Aucun seuil ajusté après lecture, aucun changement du batch. Mêmes limites que ci-dessus.
+
+Archives : `artifacts/research/us_p2p4_max_gz/20261214-v1` ; `gz_replay.py`, `simulations_gz.csv`, `courbes_gz.parquet`.
+## 2026-12-14 — P2 brut + P4 : drawdown de début 2025 et protection mixte
+
+Terminé, **protection mixte 10/5/6/75 avec allègement de 50 % des perdantes intégrée** au backtest, au portefeuille virtuel `P2-P4-MIXED` et aux ordres PAPER (PR #2, options activées par défaut, jamais en LIVE). Entrée rédigée après les deux essais ci-dessus mais antérieure dans la journée.
+
+Diagnostic. Du 27/11/2024 au 25/02/2025, SPY −0,77 %, action médiane des 1 175 titres archivés −7,93 %, portefeuille −13,88 %. Treize rachats dans les dix séances suivant un stop pèsent 39,6 % de la perte ; industrie et énergie 66,7 %. En février 2025, douze achats sur treize finissent sur stop. La perte précède la baisse de SPY : largeur de marché et qualité des signaux dégradées. SPY utilisé en cours seuls (+103,56 %, DD −25,36 %, crise −19,00 %) ; dividendes réinvestis +119,77 %, DD −24,50 %, crise −18,76 %.
+
+Campagnes, 01/01/2021–01/10/2026, cinq capitaux et frais de 8 ou 18 pb, témoin reproduit. 90 simulations : largeur de marché MM50, fréquence des stops, limitation des rachats après stop et leur combinaison détruisent le rendement ou déplacent le DD vers 2022. 820 simulations : fréquence des stops seule et mixte avec la sous-performance face à SPY. 300 simulations : adaptation temporaire des positions détenues, dont 80 de sensibilité aux frais.
+
+| Cas, 4 000 $, 8 pb | Rendement | DD aux clôtures | DD intraday | DD crise 2025 | Rebond avril–juin 2025 |
+|---|---:|---:|---:|---:|---:|
+| Témoin P2 brut + P4 | +288,45 % | −21,87 % | −23,87 % | −21,87 % | +32,40 % |
+| Mixte 10/5/6/75, achats seuls | +277,17 % | −21,74 % | −23,25 % | −21,39 % | — |
+| **Mixte 10/5/6/75 + vente de 50 % des perdantes** | **+279,02 %** | **−21,09 %** | **−22,61 %** | **−20,60 %** | **+32,32 %** |
+| SPY 40/3/50 + vente de 50 % des perdantes | +252,23 % | −19,37 % | −20,31 % | −18,73 % | +32,33 % |
+
+Règle retenue : après la clôture, rendement du compte négatif sur dix séances, retard d'au moins cinq points sur SPY et au moins six stops parmi les dix dernières sorties ; nouveaux achats à 75 %, vente unique de la moitié des lignes perdantes à l'activation, rachat tenté à la désactivation. Elle améliore les trois DD dans dix configurations sur dix, pour un coût médian de 11,90 points de rendement. La variante SPY 40/3/50 perd son avantage sur SPY dès 5 pb de frais supplémentaires. Les dix configurations partagent les mêmes données : risque de surapprentissage, validation prospective en portefeuille virtuel et PAPER.
+
+Archives : `artifacts/research/us_p2p4_mixed_protection/20261214-v1` ; scripts, `simulations90.csv`, `simulations820.csv`, `positions220.csv`, `bilan_positions.csv`, `couts_positions.csv`, `attribution.csv`.
+
+## 2026-12-14 — P2 brut + P4 : évitement des publications de résultats estimées
+
+Terminé, **NO_GO pour l'évitement**. Le calendrier `stock_earnings_calendar` ne couvre que 58 des 293 titres tradés avant 2026. Contournement : historique public EDGAR des 8-K item 2.02, 10 535 publications depuis juin 2019 pour 343 des 412 titres candidats. Date estimée à la clôture J avec les seuls dépôts antérieurs ou égaux à J : quatrième publication précédente + 364 jours, sinon dernière + 91 jours ; publications à moins de 30 jours fusionnées. Candidat marqué si la date estimée tombe entre J − 30 jours et l'entrée + 17 jours.
+
+Qualité de l'estimation sur 10 492 candidats : 15,0 % marqués, 85,1 % des publications réelles détectées, 77,1 % des marquages confirmés, erreur d'au plus sept jours dans 88,3 % des cas. Sur les 1 032 trades du témoin, les 143 marqués ont plus de stops sur gap (12,59 % contre 7,09 %) mais un gain net moyen supérieur (+2,05 % contre +0,85 %, écart 1,20 point, IC95 par dates [−0,81 ; 3,25]) : cohérent avec la prime d'annonce de Frazzini et Lamont (2007), non significatif ici.
+
+Quatre règles figées avant simulation, plus deux bornes non causales utilisant les dates réelles. 140 simulations, mêmes dix configurations, avec et sans mixte ; témoins reproduits exactement.
+
+| Cas, 4 000 $, 8 pb, sans mixte | Rendement | DD aux clôtures | DD crise 2025 | Gagnants |
+|---|---:|---:|---:|---:|
+| Témoin P2 brut + P4 | +288,45 % | −21,87 % | −21,87 % | 38,86 % |
+| Demi-taille sur les marqués | +206,53 % | −20,67 % | −20,67 % | 38,77 % |
+| Marqués exclus, avec remplacement | +186,69 % | −26,45 % | −21,87 % | 37,84 % |
+| Marqués en fin de classement | +172,03 % | −25,03 % | −24,76 % | 37,78 % |
+| Marqués non achetés, sans remplacement | +169,89 % | −19,67 % | −19,26 % | 39,36 % |
+| Dates réelles, exclus avec remplacement (non causal) | +157,07 % | −30,08 % | −20,37 % | 38,20 % |
+| Dates réelles, non achetés (non causal) | +138,79 % | −20,07 % | −19,02 % | 39,12 % |
+
+Aucune des 120 variantes ne dépasse le rendement de son témoin ; écart médian de −46 à −114 points. Demi-taille et non-achat réduisent le DD dans dix cas sur dix par simple baisse d'exposition (59,85 % contre 70,14 %). Même une connaissance parfaite des dates dégrade le résultat : un calendrier PIT payant ne se justifie pas pour cet usage. Le biais inverse, favoriser les publications proches, n'est pas testé. Aucun seuil ajusté après lecture, aucune écriture SQL, aucun changement du batch. Titres sans 8-K 2.02 (déposants étrangers, 13 sans identifiant) jamais marqués ; univers rétrospectif, couverture cinq minutes partielle.
+
+Archives : `artifacts/research/us_p2p4_earnings_dates/20261214-v1` ; `filings.csv`, `earnings_fetch.py`, `earnings_replay.py`, `simulations_resultats.csv`, `courbes_resultats.parquet`.
+## 2026-12-14 — P2 brut + P4 : priorité ou taille majorée près des publications de résultats
+
+Terminé, **aucune variante retenue**. Hypothèse inverse de l'essai précédent, formulée après lecture de son diagnostic : prime d'annonce de Frazzini et Lamont (2007). Même marquage causal par date estimée, 1 571 candidats sur 10 492 et 143 achats du témoin. Trois règles figées avant simulation : candidats marqués placés en tête du classement du pilote ; achats marqués multipliés par 1,25 ou 1,5 sur le compte, dans la limite du poids de 20 % et des liquidités. Une borne non causale avec les dates réelles. 100 simulations, mêmes dix configurations, avec et sans mixte ; témoins reproduits exactement.
+
+| Cas, 4 000 $, 8 pb, sans mixte | Rendement | DD aux clôtures | DD crise 2025 | Gagnants | Exposition moyenne |
+|---|---:|---:|---:|---:|---:|
+| Témoin P2 brut + P4 | +288,45 % | −21,87 % | −21,87 % | 38,86 % | 70,14 % |
+| Marqués en tête | +224,60 % | −30,45 % | −30,45 % | 36,77 % | 69,51 % |
+| Marqués en tête, dates réelles (non causal) | +82,91 % | −35,15 % | −35,15 % | 35,37 % | 68,70 % |
+| Taille × 1,25 sur les marqués | +315,50 % | −23,14 % | −23,14 % | 38,86 % | 71,53 % |
+| Taille × 1,5 sur les marqués | +313,48 % | −23,60 % | −23,60 % | 38,86 % | 71,94 % |
+
+Classement en tête : rendement et DD dégradés dans vingt cas sur vingt, y compris avec les dates réelles. Comme pour MAX, modifier l'ordre d'achat remplace de bons candidats par de moins bons. Taille majorée : rendement supérieur dans vingt cas sur vingt, de +11 à +45 points, mais DD de crise 2025 aggravé dans vingt cas sur vingt et DD global amélioré dans au plus deux cas sur dix. Le passage de 1,25 à 1,5 change peu : les plafonds de poids et de liquidités limitent la majoration.
+
+Placebo à 4 000 $ et 8 pb : même majoration de 1,25 appliquée à 300 tirages aléatoires d'achats au même taux de 13,76 %. Rendement médian +297,65 %, DD médian −22,97 %, 214 tirages au-dessus du témoin ; 22 tirages sur 300 font au moins aussi bien que la majoration près des publications. L'essentiel du gain vient donc du surcroît d'exposition ; la part propre aux publications, environ 18 points au-dessus de la médiane des tirages, n'est pas significative au seuil de 5 %.
+
+Conclusion : pas de règle retenue ; l'hypothèse reste ouverte pour un suivi prospectif mais va à l'encontre de l'objectif de réduction du DD. Aucun seuil ajusté après lecture, aucune écriture SQL, aucun changement du batch. Mêmes limites que l'essai précédent.
+
+Archives : `artifacts/research/us_p2p4_earnings_dates/20261214-v1` ; `earnings_favor.py`, `earnings_placebo.py`, `simulations_resultats_favor.csv`, `courbes_resultats_favor.parquet`, `placebo_resultats_x125.csv`.
+## 2026-12-14 — P2 brut + P4 : Sharpe déflaté après les essais multiples
+
+Terminé, **avantage non significatif une fois corrigé du nombre d'essais**. Méthode de Bailey et López de Prado (2014), sans nouveau replay. 510 courbes `equity-daily.csv` archivées, dont 183 couvrent toute la période 2021–1er octobre 2026 ; 154 courbes de cette session à 4 000 $ et 8 pb. 281 courbes distinctes après retrait des reproductions identiques. Rendements quotidiens aux clôtures, taux sans risque nul.
+
+Sharpe annualisé des 281 essais : médiane 0,89, 5e–95e centiles 0,18–1,07, maximum 2,64. Corrélation moyenne entre essais 0,668, soit environ 94 essais indépendants équivalents. Témoin P2 brut + P4 : Sharpe 1,07, seizième sur 281, asymétrie 0,48, kurtosis 6,13 ; SPY cours seuls 0,85. Sharpe par année : −0,02 / 1,01 / 2,24 / 1,66 / 1,24 / 0,18 de 2021 à 2026 partiel. La protection mixte donne les mêmes valeurs à 0,01 près.
+
+| Question | Probabilité |
+|---|---:|
+| Sharpe réel supérieur à zéro, sans correction | 99,5 % |
+| Sharpe réel supérieur à celui de SPY | 71,0 % |
+| Sharpe déflaté, 94 essais indépendants (seuil 0,85) | 70,6 % |
+| Sharpe déflaté, 281 essais (seuil 0,98) | 59,5 % |
+| Sharpe déflaté, 1 000 essais (seuil 1,10) | 47,1 % |
+| Sharpe déflaté, 10 000 essais (seuil 1,31) | 28,4 % |
+
+Aucun cas n'atteint le seuil usuel de 95 %. Le nombre réel d'essais est sous-estimé : le registre cite plusieurs milliers de simulations dont les courbes ne sont pas archivées. Durée minimale d'un suivi prospectif pour confirmer un Sharpe positif à 95 % : environ 575 séances si le Sharpe réel égale l'observé, 2 327 s'il n'en vaut que la moitié. Conclusion : la supériorité de P2 brut + P4 sur SPY reste une hypothèse ; seules les séances nouvelles du portefeuille virtuel et du PAPER peuvent la confirmer. Aucun changement du batch.
+
+Archives : `artifacts/research/us_p2p4_sharpe_vol/20261214-v1` ; `sharpe_deflate.py`, `sharpe_deflate.csv`, `sharpe_essais.csv`.
+
+## 2026-12-14 — P2 brut + P4 : taille selon la volatilité réalisée du compte
+
+Terminé, **NO_GO**. Règle de Barroso et Santa-Clara (2015), distincte des budgets Vol20 fondés sur la covariance des titres : après la clôture J, volatilité annualisée des rendements quotidiens du compte sur la fenêtre close ; nouveaux achats de J+1 multipliés par min(1, cible / volatilité), neutre tant que la fenêtre est incomplète. Positions détenues inchangées. Six règles figées avant simulation : fenêtre 126 séances et cibles 15 %, 20 %, 25 % ; fenêtres 63 et 21 séances à 20 % ; semi-volatilité des baisses sur 126 séances à 20 %. 140 simulations, mêmes dix configurations, avec et sans mixte ; témoins reproduits exactement. Volatilité réalisée du témoin 25,32 %.
+
+| Cas, 4 000 $, 8 pb, sans mixte | Rendement | DD aux clôtures | DD crise 2025 | Volatilité | Sharpe | Exposition moyenne |
+|---|---:|---:|---:|---:|---:|---:|
+| Témoin P2 brut + P4 | +288,45 % | −21,87 % | −21,87 % | 25,32 % | 1,06 | 70,14 % |
+| 126 séances, cible 25 % | +264,57 % | −22,21 % | −22,21 % | 24,36 % | 1,05 | 68,27 % |
+| Baisses 126 séances, cible 20 % | +226,73 % | −22,16 % | −22,16 % | 23,25 % | 1,01 | 65,63 % |
+| 126 séances, cible 20 % | +216,34 % | −22,12 % | −22,12 % | 22,51 % | 1,01 | 63,05 % |
+| 63 séances, cible 20 % | +212,03 % | −22,44 % | −22,44 % | 22,35 % | 1,00 | 62,51 % |
+| 21 séances, cible 20 % | +204,87 % | −22,26 % | −22,26 % | 22,60 % | 0,97 | 62,56 % |
+| 126 séances, cible 15 % | +185,57 % | −19,48 % | −19,48 % | 19,85 % | 1,02 | 54,96 % |
+
+Une seule des 120 variantes dépasse le rendement de son témoin. Le Sharpe médian reste entre 0,84 et 0,92 contre 0,92 : la volatilité baisse comme le rendement, sans gain d'efficacité. Seule la cible 15 % réduit le DD dans dix cas sur dix, pour 56 à 68 points de rendement médian. La volatilité récente du compte n'annonce pas ses pertes, contrairement aux stratégies momentum long-short étudiées par les auteurs. Aucun seuil ajusté après lecture, aucun changement du batch. Univers rétrospectif, couverture cinq minutes partielle.
+
+Archives : `artifacts/research/us_p2p4_sharpe_vol/20261214-v1` ; `vol_replay.py`, `simulations_vol.csv`, `courbes_vol.parquet`.
