@@ -57,7 +57,7 @@ def test_profiles_and_command(tmp_path,monkeypatch):
     at.session_state['bt_wp_pilot_ev']=True
     at.run(timeout=30)
     assert not at.exception
-    for name,sizing in [('t3','T3'),('p1_b','P1-B'),('p2','P2'),('p4','P4'),('p1_a','P1-A')]:
+    for name,sizing in [('t3','T3'),('p1_b','P1-B'),('p2','P2'),('p2_p4','P2-P4'),('p4','P4'),('p1_a','P1-A')]:
         at.selectbox(key='bt_winner_profile_choice').select(name).run(timeout=30)
         assert not at.exception
         o = at.session_state['options']
@@ -68,6 +68,12 @@ def test_profiles_and_command(tmp_path,monkeypatch):
         parsed = build_parser().parse_args(argv[4:])
         assert json.loads(parsed.pilot_settings_json)==o.winner_pilot_settings
         assert parsed.daily_entry and not parsed.drawdown_controller and parsed.top_n==179
+        if name=='p2_p4':
+            assert at.checkbox(key='bt_wp_pilot_decay').value
+            at.checkbox(key='bt_wp_pilot_decay').uncheck().run()
+            assert at.session_state['options'].winner_pilot_settings['sizing']=='P2'
+            at.button(key='bt_winner_profile_reload').click().run()
+            assert at.session_state['options'].winner_pilot_settings['sizing']=='P2-P4'
         if name=='p4':
             assert at.checkbox(key='bt_wp_pilot_decay').value
             at.checkbox(key='bt_wp_pilot_decay').uncheck().run()

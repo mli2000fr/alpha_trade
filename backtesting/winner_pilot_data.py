@@ -90,16 +90,74 @@ class Prices:
         return risks[-1],float(np.mean(risks))
 
 
+# Same immutable SIP sources as the original B allocation cache. Never amend it.
+_TAPES = (
+    'us_winner_continuous_q051_q088/20261108-v2/inputs/base/intraday',
+    'us_winner_continuous_q051_q088/20261108-v2/inputs/extra-intraday',
+    'us_winner_vol20_extensions/20261109-v1/inputs/intraday',
+    'us_q051_feature_groups/20261116-lot1/inputs/intraday',
+)
+
+
+def _raw_groups(day, symbols, hashes):
+    import io
+    from pyarrow import parquet
+    lookup = {s:s for s in symbols}
+    # Preserve the frozen tape's identity rules.
+    if day >= date(2026,5,7) and 'CUK' in lookup:
+        lookup['CUK'] = 'CCL'
+    if day >= date(2026,9,17):
+        lookup.pop('TOELY', None)
+    groups = {}
+    for folder in _TAPES:
+        path = RESEARCH/folder/(str(day)+'.parquet')
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != hashes.get(path.as_posix()):
+            raise ValueError(f'Empreinte intraday invalide pour {path}')
+        table = parquet.read_table(io.BytesIO(raw))
+        if not len(table):
+            continue
+        import pyarrow as pa
+        import pyarrow.compute as pc
+        wanted = pc.is_in(table['symbol'], value_set=pa.array(sorted(set(lookup.values())), type=pa.string()))
+        part = table.filter(wanted).to_pandas()
+        for symbol, g in part.groupby('symbol', observed=True):
+            if symbol in groups:
+                raise ValueError(f'Doublon intraday pour {symbol} le {day}')
+            groups[symbol] = g
+    return {s:groups[k] for s,k in lookup.items() if k in groups}
+
+
+def _archive_day(paths, hashes, prices, high, i, start, n, symbols):
+    from backtesting.winner_pilot_intraday import qualify
+    result = {s:paths[s] for s in symbols if s in paths}
+    needed = [s for s,(fallback,_) in result.items() if fallback]
+    if needed:
+        groups = _raw_groups(prices.dates[i].date(), needed, hashes)
+        times = pd.date_range(start, periods=n, freq=STEP)
+        for s in needed:
+            k = prices.cols[s]
+            daily = (prices.open[i,k],prices.low[i,k],high[i,k],prices.close[i,k])
+            result[s] = qualify(groups.get(s), times, daily)
+    return result
+
+
 def archive(args, config):
+    from functools import partial
     if args.start_date < date(2021,1,1) or args.end_date > date(2026,10,1):
         raise ValueError('Archives disponibles du 01/01/2021 au 01/10/2026 inclus')
     for key, sha in json.loads(checked(CACHE/'cache.json').read_bytes()).items():
         path = Path(key.replace(chr(92),'/'))
-        if path.suffix in ('.npy','.parquet'):
+        if path.suffix in ('.npy','.parquet') or path.name == 'tapes.json':
             checked(path, sha)
+    hashes = {k.replace(chr(92),'/'): v for k,v in json.loads((DATA.parent/'tapes.json').read_bytes()).items()}
+    high = pd.read_parquet(DATA/'high.parquet')
     prices = Prices({k:pd.read_parquet(DATA/(k+'.parquet')) for k in ('open','low','close')})
-    scores = archived_scores(config.expected_value,decay=config.sizing=='P4')
-    if config.sizing == 'P2':
+    if not high.index.equals(prices.dates) or list(high.columns)!=list(prices.cols):
+        raise ValueError('Matrice des plus hauts non alignée')
+    highs = high.to_numpy()
+    scores = archived_scores(config.expected_value,decay=config.uses_p4)
+    if config.uses_p2:
         raw = pd.read_parquet(checked(P2_SIGNALS, P2_HASH)).rename(columns={'date':'trade_date'})
         fields = ['early','win','tail','score']
         raw = raw[['trade_date','symbol',*fields]].rename(columns={s:'p2_'+s for s in fields})
@@ -123,6 +181,8 @@ def archive(args, config):
     sessions = []
     for j,(day,r) in enumerate(clock.groupby(clock.timestamp.dt.date)):
         if args.start_date <= day <= args.end_date:
-            sessions.append((day,prices.dates.get_loc(pd.Timestamp(day)),r.timestamp.iloc[0]-STEP,
-                             len(r),paths[j],div[day]))
+            i = prices.dates.get_loc(pd.Timestamp(day))
+            start = r.timestamp.iloc[0]-STEP
+            reader = partial(_archive_day,paths[j],hashes,prices,highs,i,start,len(r))
+            sessions.append((day,i,start,len(r),reader,div[day]))
     return prices, scores, sessions

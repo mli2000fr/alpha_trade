@@ -1,4 +1,4 @@
-"""Virtual B, T3, P1 and P2 portfolios, independent of Alpaca's account history."""
+"""Virtual portfolios, independent of Alpaca's account history."""
 from datetime import date
 
 import plotly.graph_objects as go
@@ -12,7 +12,10 @@ T3 = "Pilote T3"
 B = "B témoin sans GPT"
 P2 = "P2 brut"
 P4 = "P1-A + dégradation individuelle (P4)"
-LABELS = {"T3": T3, "B": B, "P1-A": "P1-A", "P1-B": "P1-B", "P2": P2, "P4": P4}
+P1A_P3B = "P1-A + P3-B"
+P2_P4 = "P2 brut + P4"
+LABELS = {"T3": T3, "B": B, "P1-A": "P1-A", "P1-B": "P1-B", "P2": P2, "P4": P4,
+          "P1-A-P3B": P1A_P3B, "P2-P4": P2_P4}
 
 
 def _money(amount):
@@ -35,14 +38,16 @@ def _series(history, dollars):
     return x, returns, dd
 
 
-def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=None, p2=None, p4=None):
-    baseline = next(x for x in (history, witness, p1_a, p1_b, p2, p4) if x is not None)
+def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=None, p2=None, p4=None,
+                       p1_a_p3_b=None, p2_p4=None):
+    baseline = next(x for x in (history, witness, p1_a, p1_b, p2, p4, p1_a_p3_b, p2_p4) if x is not None)
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[.65, .35],
                         vertical_spacing=.09)
     label = "Capital ($)" if dollars else "Rendement cumulé (%)"
     for frame, name, color in [(history, T3, "#0d9488"), (witness, B, "#2563eb"),
                                (p1_a, "P1-A", "#d97706"), (p1_b, "P1-B", "#9333ea"),
-                               (p2, P2, "#e11d48"), (p4, P4, "#0874a3")]:
+                               (p2, P2, "#e11d48"), (p4, P4, "#0874a3"),
+                               (p1_a_p3_b, P1A_P3B, "#7050bf"), (p2_p4, P2_P4, "#448304")]:
         if frame is None:
             continue
         x, returns, dd = _series(frame, dollars)
@@ -64,7 +69,7 @@ def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=
 
 def render_pilot_performance():
     with st.container(border=True):
-        st.subheader("Portefeuilles virtuels · B, T3, P1-A, P1-B, P2 brut et P4")
+        st.subheader("Portefeuilles virtuels")
         try:
             cfg = settings()
         except ValueError as exc:
@@ -77,6 +82,8 @@ def render_pilot_performance():
                    "de P1-A selon le risque de stop précoce et le potentiel de gain. Son pilote est indépendant.")
         st.caption("P4 reprend les cibles de P1-A. Il divise le montant du nouvel achat par deux si le score LONG "
                    "et le rang Oracle reculent depuis la dernière apparition du titre dans le TOP10 B sur cinq séances.")
+        st.caption("P1-A + P3-B réduit la priorité des gains espérés quand la durée perdante estimée augmente. "
+                   "P2 brut + P4 applique la réduction de moitié après le calcul du montant P2 brut.")
         st.caption("Suivi activé pour " + (", ".join(LABELS[m] for m in cfg.enabled) or "aucun profil") +
                    " · config.yaml → us_pipeline.virtual_portfolios")
         books = {}
@@ -92,7 +99,7 @@ def render_pilot_performance():
                 continue
             if not frame.empty:
                 books[name] = (frame, latest)
-            elif mode in ("P2","P4") and mode in cfg.enabled:
+            elif mode in cfg.enabled:
                 st.caption(f"{name} activé · en attente de la première sélection de l’étape 10.")
         if not books:
             st.info("Aucune clôture enregistrée pour ce capital. " +
@@ -110,6 +117,8 @@ def render_pilot_performance():
                                         p1_b=books["P1-B"][0] if "P1-B" in books else None,
                                         p2=books[P2][0] if P2 in books else None,
                                         p4=books[P4][0] if P4 in books else None,
+                                        p1_a_p3_b=books[P1A_P3B][0] if P1A_P3B in books else None,
+                                        p2_p4=books[P2_P4][0] if P2_P4 in books else None,
                                         dollars=view == "Capital ($)")
             st.plotly_chart(figure, key="paper_pilot_chart", use_container_width=True)
         for mode, name in LABELS.items():
@@ -158,13 +167,13 @@ def _render_history(frame, latest, *, mode):
                            "Clôture ($)": t["close"], "Montant indicatif ($)": t["close"]*t["shares"]}
                           for t in latest["targets"]], hide_index=True)
             st.caption("Achats simulés à l’ouverture suivante, en actions entières et sous réserve du capital disponible.")
-        elif latest["targets"] and mode=="P4":
+        elif latest["targets"] and mode in ("P4", "P2-P4"):
             st.dataframe([{"Titre": t["symbol"], "Signal précédent": t["p4_previous_date"],
                            "LONG précédent": t["p4_previous_long"], "LONG actuel": t["long_probability"],
                            "Rang précédent": t["p4_previous_rank"], "Rang actuel": t["oracle_rank"],
                            "Demi-achat": t["p4_factor"] == .5, "Poids cible (%)": round(100*t["weight"],3)}
                           for t in latest["targets"]], hide_index=True)
-            st.caption("Sans signal comparable sur cinq séances, le montant P1-A est conservé.")
+            st.caption("Sans signal comparable sur cinq séances, le montant initial est conservé.")
         elif latest["targets"] and "coefficient" in latest["targets"][0]:
             st.dataframe([{"Titre": t["symbol"], "Coefficient": t["coefficient"],
                            "Poids cible (%)": round(100*t["weight"], 3)}
@@ -177,7 +186,15 @@ def _render_history(frame, latest, *, mode):
                        "Les propositions n’entrent pas dans le capital de la clôture précédente.")
         else:
             st.caption("Aucun nouvel achat proposé.")
-        if mode == "P2" and latest.get("p2_scores"):
+        if mode == "P1-A-P3B" and latest.get("p3b_scores"):
+            st.write("**Classement après prise en compte de la durée perdante et du risque T3**")
+            st.dataframe([{"Rang": i, "Titre": s, "Séances perdantes estimées": round(v["lost"], 2),
+                           "Espérance (%)": round(100*v["raw_ev"], 3),
+                           "Score ajusté (×100)": round(100*v["adjusted_ev"], 3),
+                           "Proposé": any(t["symbol"] == s for t in latest["targets"])}
+                          for i, s in enumerate(latest["ranking"], 1)
+                          for v in [latest["p3b_scores"][s]]], hide_index=True)
+        if mode in ("P2", "P2-P4") and latest.get("p2_scores"):
             st.write("**Classement P2 brut avant allocation**")
             st.dataframe([{"Rang combiné": i, "Titre": s, "Score P2": round(latest["p2_scores"][s]["score"], 4),
                            "Proposé": any(t["symbol"] == s for t in latest["targets"])}

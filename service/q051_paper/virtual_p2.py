@@ -1,4 +1,4 @@
-"""Forward-only P2 brut. Pure scoring for the isolated virtual book, no order routing."""
+"""P2 brut scoring shared by research, virtual books and the dedicated PAPER profile."""
 
 import hashlib
 import json
@@ -32,6 +32,21 @@ def resolve_model(root, day):
 
         return published_model(root, day.year)
     return ROOT / f"{day.year}.json", model_id(day)
+
+
+def paper_model(root, batch, day):
+    """Only this pre-P2 B29 batch is paired with the externally frozen heads."""
+    protocol = json.loads((root / "protocol.json").read_bytes())
+    if protocol.get("batch_id") != batch:
+        raise ValueError("P2 PAPER : identité du batch incohérente")
+    if "p2_contract" in protocol:
+        if protocol["p2_contract"].get("paper_profile") != "q051_p2_p4_v1":
+            raise ValueError("Modèle P2 réservé aux simulations")
+    elif batch != "model-factory-20261213163023-2320eb":
+        raise ValueError("P2 PAPER : entraîner les modèles P2 dans le batch sélectionné")
+    weights = resolve_model(root, day)
+    predict(pd.DataFrame(), day, weights=weights)
+    return weights
 
 
 def predict(frame, day, *, weights=None):

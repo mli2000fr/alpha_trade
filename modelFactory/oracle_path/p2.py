@@ -1,4 +1,4 @@
-"""Three annual P2 classifiers for the independent virtual book."""
+"""Three annual P2 classifiers for virtual books and the optional P2 + P4 PAPER profile."""
 
 import json
 from pathlib import Path
@@ -12,13 +12,13 @@ from .train import atomic_json, digest
 HEADS = ("early", "win", "tail")
 
 
-def contract_for(protocol):
+def contract_for(protocol, *, paper=False):
     if not protocol["training_config"].get("oracle_path_expected_value_enabled") or protocol.get(
         "expected_value_contract"
     ) != ev.contract_for(protocol):
         raise ValueError("P2 brut requiert le reclassement par espérance de gain H10/B29.")
     return {
-        "version": 1,
+        "version": 2 if paper else 1,
         "features": ev.INPUTS,
         "options": ev.OPTIONS,
         "heads": list(HEADS),
@@ -26,14 +26,15 @@ def contract_for(protocol):
         "net_thresholds": [0.0, 0.20],
         "holdout_sessions": ev.HOLDOUT,
         "calibration": "none",
-        "virtual_only": True,
+        "virtual_only": not paper,
+        **({"paper_profile": "q051_p2_p4_v1"} if paper else {}),
     }
 
 
 def _context(root):
     protocol = json.loads((root / "protocol.json").read_bytes())
     if not protocol["training_config"].get("oracle_path_p2_enabled") or protocol.get("p2_contract") != contract_for(
-        protocol
+        protocol, paper=protocol.get("p2_contract", {}).get("version") == 2
     ):
         raise ValueError("Contrat P2 brut absent ou incompatible")
     parent = ev.load_manifest(root)
@@ -156,13 +157,13 @@ def load_manifest(root):
 
 
 def published_model(root, year):
-    """Only the virtual observer depends on the optional P2 artifact."""
+    """Validate the publication against its original use scope."""
     root = Path(root)
     report = json.loads((root / "report.json").read_bytes())
     manifest = load_manifest(root)
     if (
         report.get("status") != "completed"
-        or not report.get("p2_virtual_only")
+        or report.get("p2_virtual_only") is not manifest["contract"]["virtual_only"]
         or report.get("p2_manifest_sha256") != digest(root / "p2/manifest.json")
     ):
         raise ValueError("Manifeste P2 différent du rapport publié")

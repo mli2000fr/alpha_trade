@@ -32,7 +32,9 @@ def sources(root, ev, *, p2=False):
                     continue
             if p2:
                 if p.get('p2_contract'):
-                    if not r.get('p2_virtual_only') or not (path.parent/'p2/manifest.json').is_file():
+                    if (type(r.get('p2_virtual_only')) is not bool
+                            or r['p2_virtual_only'] != p['p2_contract']['virtual_only']
+                            or not (path.parent/'p2/manifest.json').is_file()):
                         continue
                     suffix = 'P2 du batch · ' + ', '.join(map(str, r['p2_years']))
                 else:
@@ -91,29 +93,32 @@ def render_pilot(root):
             sizing = st.selectbox('Gestion de la taille des positions',list(modes),
                                   format_func=modes.get,key='bt_wp_pilot_sizing')
             st.session_state['bt_wp_last_size'] = sizing
-            if sizing=='P1-A' and t3 and st.checkbox(
+            if sizing in ('P1-A','P2') and t3 and st.checkbox(
                     'P4 — Réduire de moitié les nouveaux achats en cas de dégradation individuelle',
                     key='bt_wp_pilot_decay',
                     help='Comparer avec la dernière sélection B du titre dans les cinq séances précédentes. '
                          'Réduction uniquement si le score LONG baisse et le rang Oracle recule avec les mêmes modèles. '
                          'Le suivi commence au premier signal du backtest.'):
-                sizing = 'P4'
+                sizing = 'P2-P4' if sizing=='P2' else 'P4'
             st.caption('Le pilote accepte les fractions. Le compte simulé suit ses achats en titres entiers. '
                        'Les deux respectent le même plafond de positions et de poids à l’entrée.')
-            if sizing=='P2':
+            if sizing in ('P2','P2-P4'):
                 st.caption('P2 combine ses rangs et ceux de T3 à parts égales. Il module la taille P1-A de ±20 % '
                            'dès le premier achat, sans dépasser le poids du pilote. P1-A démarre à 75 %.')
+                if sizing=='P2-P4':
+                    st.caption('P4 intervient après le calcul du montant P2 brut. Seuls les nouveaux achats sont concernés.')
             elif sizing!='T3':
                 st.caption('Taille initiale de 75 % tant que les 252 séances précédentes comptent moins de 60 achats du pilote.')
         else:
             sizing = 'T3'
             st.caption('Le compte simulé achète directement en titres entiers, sans réduction P1.')
-    if st.session_state.get('bt_winner_profile_choice')=='p4' and sizing!='P4':
-        st.caption('Réduction P4 désactivée pour ce backtest.')
-    if st.session_state.get('bt_winner_profile_choice')=='p2' and sizing!='P2':
-        st.warning('P2 est inactif avec ces réglages. Pour le rétablir, cliquez sur « Réappliquer le profil choisi ».')
     settings = PilotSettings(ev,t3,pilot,capital,positions,weight/100,sizing)
-    choices = sources(root,ev,p2=sizing=='P2')
+    profile = st.session_state.get('bt_winner_profile_choice')
+    if profile in ('p4','p2_p4') and not settings.uses_p4:
+        st.caption('Réduction P4 désactivée pour ce backtest.')
+    if profile in ('p2','p2_p4') and not settings.uses_p2:
+        st.warning('P2 est inactif avec ces réglages. Pour le rétablir, cliquez sur « Réappliquer le profil choisi ».')
+    choices = sources(root,ev,p2=settings.uses_p2)
     batch = st.selectbox('Source des prédictions',list(choices),format_func=lambda x:choices[x][0],
                          key='bt_pilot_source')
     archived = batch==ARCHIVE
@@ -122,7 +127,7 @@ def render_pilot(root):
         st.caption('Les ordres sont recalculés à partir des signaux et prix archivés. '
                    'Aux changements d’année sans espérance disponible, le rang B est conservé.')
         from backtesting.winner_pilot_data import CACHE, P2_SIGNALS
-        if not (CACHE/'cache.json').is_file() or (sizing=='P2' and not P2_SIGNALS.is_file()):
+        if not (CACHE/'cache.json').is_file() or (settings.uses_p2 and not P2_SIGNALS.is_file()):
             st.error('Les données de l’étude ne sont pas installées sur ce PC. Choisir un batch B compatible.')
             st.stop()
     else:
@@ -131,7 +136,7 @@ def render_pilot(root):
             min_value=1.,max_value=100.,value=float(100*prediction_coverage_ratio()),key='bt_wp_pilot_coverage')/100
         st.caption('Prédictions Oracle et B déjà enregistrées requises dès la séance précédant la première entrée. '
                    'Le modèle d’espérance est évalué sur les données du signal si le reclassement est coché.')
-        if sizing=='P2':
+        if settings.uses_p2:
             st.caption('Les scores P2 sont vérifiés sur les mêmes candidats B. Chaque année de signal '
                        'nécessite ses propres modèles P2 et d’espérance, y compris pour la première entrée.')
     research = batch==RESEARCH_BATCH and ev
@@ -140,7 +145,7 @@ def render_pilot(root):
                    '2026 de P5 et exige des signaux datés de 2026.')
     default_start = date(2021 if archived else 2026,1,1)
     default_end = date(2026,10,1) if archived else date.today()
-    if sizing=='P2' and not archived:
+    if settings.uses_p2 and not archived:
         try:
             default_start,default_end = p2_default_dates(root,batch,date.today())
         except (OSError,ValueError,KeyError,RuntimeError,IndexError) as exc:

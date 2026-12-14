@@ -86,7 +86,7 @@ us_pipeline:
     confirmation_code: "1234"  # À personnaliser. Confirmation locale dans la page Batch.
     account_ids: [default, test1, test2]
     backup_before_reset: true  # La réinitialisation exige une sauvegarde.
-    reset_virtual_pilot: true  # Pilote de décision et simulations B, T3, P1-A, P1-B, P2 brut, P4.
+    reset_virtual_pilot: true  # Pilotes de décision et huit portefeuilles virtuels.
   # Simulations locales indépendantes à l'étape 10, sans GPT ni envoi d'ordre Alpaca.
   # Chaque capital initial a ses propres historiques. Le pilote de décision PAPER reste inchangé.
   virtual_portfolios:
@@ -97,6 +97,8 @@ us_pipeline:
     p1_b_enabled: true
     p2_enabled: true        # P2 brut, classement et montants, pilote séparé, simulation uniquement
     p4_enabled: true        # P1-A + dégradation individuelle, demi-achat si LONG et rang Oracle reculent sur 5 séances
+    p1_a_p3_b_enabled: true # P1-A + P3-B, pénalité de durée perdante avant T3
+    p2_p4_enabled: true     # P2 brut + P4, demi-achat après calcul du montant P2
   gpt_require_qualified_evidence_for_manual_selection: false  # false = choix humain autorisé malgré preuves partielles ; validité, identité, expiration et risque maintenus.
   # Ancien profil PAPER : TOP10% Oracle H10 -> TOP5 LONG, score>0.50/AUC>=0.50,
   # SL5/open11, budget covariance 60 séances vol20 + SPY>0.98*SMA200.
@@ -129,7 +131,7 @@ us_pipeline:
     entry_time_in_force: day
     exit_time_in_force: day
   p1_a:
-    enabled: true  # 70 à 100 % selon le recul intraday sur 20 séances
+    enabled: false  # 70 à 100 % selon le recul intraday sur 20 séances
     model_batch_id: model-factory-20261213163023-2320eb
     artifacts_dir: artifacts/models
     entry_time_in_force: day
@@ -140,10 +142,18 @@ us_pipeline:
     artifacts_dir: artifacts/models
     entry_time_in_force: day
     exit_time_in_force: day
-  # P1-A + dégradation individuelle. Désactiver p1_a avant d'activer p4.
+  # P1-A + dégradation individuelle. Un seul profil PAPER à la fois.
   # Demi-poids si le score LONG baisse et le rang Oracle recule sur 5 séances.
   p4:
     enabled: false
+    model_batch_id: model-factory-20261213163023-2320eb
+    artifacts_dir: artifacts/models
+    entry_time_in_force: day
+    exit_time_in_force: day
+  # P2 brut + P4 — reclassement T3/P2 puis modulation P2 et demi-poids P4.
+  # Poids P2 externes vérifiés pour ce batch B29 (2026 et 2027).
+  p2_p4:
+    enabled: true
     model_batch_id: model-factory-20261213163023-2320eb
     artifacts_dir: artifacts/models
     entry_time_in_force: day

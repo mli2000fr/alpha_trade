@@ -4,7 +4,7 @@ import math
 
 from common.config_loader import load_config
 from common.q051_paper import profile_scope, reference
-from common.virtual_portfolios import settings
+from common.virtual_portfolios import P2_MODES, settings
 from .risk import quantity
 
 LOG = logging.getLogger(__name__)
@@ -58,19 +58,24 @@ def observe(engine, folder, ranked, root, batch, day, eligible, *, signals=None,
             if 'B' in cfg.enabled:
                 _record(prepare, engine, folder, slate, root, batch, day, 'B',
                         capital=cfg.capital, witness_eligible=eligible)
-            if 'P2' in cfg.enabled:
-                # P2 changes priorities before the five slots are filled. Never reuse
-                # the PAPER book or the T3/P1 targets for this simulation.
+            # Only the signal book is shared within a family. Each follower has its own ledger.
+            for family, options in [(P2_MODES, dict(p2_source=True)), (('P1-A-P3B',), dict(p3b_source=True))]:
+                active = [mode for mode in family if mode in cfg.enabled]
+                if not active:
+                    continue
                 try:
-                    p2 = prepare(engine, folder, slate.copy(), root, batch, day,
-                                 shadow_source=True, p2_source=True)
-                    _record(prepare, engine, folder, slate, root, batch, day, 'P2',
-                            capital=cfg.capital, simulation='P2', signals=p2)
+                    source = prepare(engine, folder, slate.copy(), root, batch, day, shadow_source=True, **options)
                 except Exception:
-                    LOG.warning('P2 brut virtuel indisponible le %s. Les autres portefeuilles continuent.',
-                                day, exc_info=True)
-            modes = [mode for mode in cfg.enabled if mode not in ('B', 'P2')]
-            if modes and signals is None:
+                    label = 'P2 brut' if family == P2_MODES else 'P1-A + P3-B'
+                    LOG.warning('%s virtuel indisponible le %s. Les autres portefeuilles continuent.',
+                                label, day, exc_info=True)
+                    continue
+                for mode in active:
+                    _record(prepare, engine, folder, slate, root, batch, day, mode,
+                            capital=cfg.capital, simulation=mode, signals=source)
+            modes = [mode for mode in cfg.enabled if mode not in ('B', *P2_MODES, 'P1-A-P3B')]
+            # The combined PAPER pilot has a different ranking. T3/P1/P4 keep their own T3 source.
+            if modes and (signals is None or 'p2_sha256' in signals['data']['inputs']):
                 signals = prepare(engine, folder, slate.copy(), root, batch, day, shadow_source=True)
             for mode in modes:
                 _record(prepare, engine, folder, slate, root, batch, day, mode,

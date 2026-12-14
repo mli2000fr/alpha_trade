@@ -21,10 +21,13 @@ def enabled(protocol):
         return True
     if not protocol.get("expected_value_contract"):
         return False
-    from common.virtual_portfolios import settings
+    from common.virtual_portfolios import P2_MODES, settings
+    from common.q051_paper import reference
 
+    if reference().get("pilot", {}).get("sizing") == "P2-P4":
+        return True
     try:
-        return "P2" in settings().enabled
+        return not set(P2_MODES).isdisjoint(settings().enabled)
     except (OSError, ValueError, TypeError):
         logging.getLogger(__name__).warning("Configuration virtuelle P2 indisponible.", exc_info=True)
         return False

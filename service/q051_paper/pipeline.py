@@ -71,6 +71,9 @@ def contract(batch, artifacts_dir, day):
     if reference().get('pilot'):
         from .pilot import weights_file
         weights_file(root,batch,day)
+        if reference()['pilot']['sizing']=='P2-P4':
+            from .virtual_p2 import paper_model
+            paper_model(root,batch,day)
     return root, protocol
 
 
@@ -145,6 +148,8 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm
         directional_manifest_sha256=digest(root/'directional/manifest.json'),
         selection_sha256=digest(folder/'selection.parquet'))
     if pilot_record is not None:
+        if reference()['pilot']['sizing']=='P2-P4':
+            report['p2_sha256'] = pilot_record['data']['inputs']['p2_sha256']
         report.update(pilot_sha256=pilot_record['sha256'],
                       pilot_ranking=pilot_record['data']['ranking'],
                       pilot_excluded=pilot_record['data']['excluded'],
@@ -192,6 +197,10 @@ def qualified(run_id, *, batch, day, artifacts_dir, engine=None, require_human=T
     validate(coverage, protocol['universe'], [day], now=timestamp(coverage['observed_at']))
     if reference().get('pilot'):
         from .pilot import validate as validate_pilot
+        if reference()['pilot']['sizing']=='P2-P4':
+            from .virtual_p2 import paper_model
+            if report.get('p2_sha256') != paper_model(root,batch,day)[1]:
+                raise ValueError('Modèle P2 différent de la sélection de l’étape 10')
         validate_pilot(folder,report,pd.read_parquet(folder/'selection.parquet'))
     if report.get('llm_filter'):
         if engine is None:raise ValueError('Moteur US requis pour revalider les preuves LLM archivées')

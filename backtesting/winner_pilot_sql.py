@@ -96,7 +96,7 @@ def p2_replay_scores(conn,root,batch,slate,protocol):
     return slate.merge(scores[[*p2.KEYS,*fields]],on=p2.KEYS,validate='1:1')
 
 
-def daily_tape(source, prices, high, session, i, symbols):
+def daily_tape(source, prices, high, session, i, symbols, *, repair_replay=False):
     frame = source(session.session_date,symbols)
     groups = {} if frame.empty else dict(tuple(frame.groupby('symbol')))
     times = pd.date_range(session.open_at_utc,session.close_at_utc,freq=STEP,inclusive='left')
@@ -107,6 +107,10 @@ def daily_tape(source, prices, high, session, i, symbols):
         if not (np.isfinite([op,lo,hi,cl]).all() and 0<lo<=min(op,cl)<=max(op,cl)<=hi):
             raise ValueError(f'Cours journaliers invalides pour {symbol} le {session.session_date}')
         g = groups.get(symbol)
+        if repair_replay:
+            from backtesting.winner_pilot_intraday import qualify
+            result[symbol] = qualify(g,times,(op,lo,hi,cl))
+            continue
         if g is not None and pd.DatetimeIndex(pd.to_datetime(g.timestamp,utc=True)).equals(times):
             x = g[['open','low','high','close','volume']].to_numpy(dtype=float)
             o,l,h,c,_ = x.T
@@ -159,11 +163,11 @@ def simulate_batch(args,output,config,protocol,simulate):
             settings = PerSymbolSelection(oracle_top_n=top,long_top_n=min(10,top),min_long_probability=.5,min_long_auc=.5)
             ranked = select_per_symbol(ranked,settings,apply_anti_sl=False)
             ranked.to_csv(output/'per-symbol-ranking.csv',index=False)
-            identity = ['fold_start','long_model_sha256'] if config.sizing=='P4' else []
+            identity = ['fold_start','long_model_sha256'] if config.uses_p4 else []
             selected = ranked.loc[ranked.selected,['date','symbol','rank','long_probability','oracle_rank',*identity]].copy()
             selected.rename(columns={'date':'trade_date'},inplace=True)
             selected.trade_date = pd.to_datetime(selected.trade_date)
-            p2 = config.sizing == 'P2'
+            p2 = config.uses_p2
             original = list(selected.columns)
             if config.expected_value and not selected.empty:
                 selected = rescore(engine,root,batch,selected,protocol,output,return_inputs=p2)
@@ -195,7 +199,7 @@ def simulate_batch(args,output,config,protocol,simulate):
             source = SqlIntradaySource(conn,discard_unqualified=True,allow_daily_fallback=True)
             sessions = []
             for i,session in enumerate(grid[first:],first):
-                reader = partial(daily_tape,source,prices,daily['high'].values,session,i)
+                reader = partial(daily_tape,source,prices,daily['high'].values,session,i,repair_replay=True)
                 n = int((session.close_at_utc-session.open_at_utc)/STEP)
                 sessions.append((session.session_date,i,pd.Timestamp(session.open_at_utc),n,reader,div[session.session_date]))
             result = simulate(args,output,config,prices,selected,sessions)

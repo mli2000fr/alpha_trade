@@ -39,7 +39,7 @@ def render_p2(expected_value):
     elif active:
         st.caption('P2 estime le risque de toucher le SL pendant les deux premières séances, '
                    'la probabilité de gain net et celle d’un gain net supérieur à 20 %. '
-                   'Utilisation virtuelle uniquement, sans changement des ordres PAPER.')
+                   'Le profil PAPER P2 brut + P4 peut utiliser ces modèles. L’entraînement seul ne l’active pas.')
     return bool(expected_value and active)
 
 

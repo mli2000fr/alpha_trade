@@ -286,7 +286,8 @@ def test_outer_training_publishes_optional_head_only_after_directional(tmp_path,
     root=Path(cfg.artifacts_dir)/'oracle_path';protocol=json.loads((root/'protocol.json').read_text())
     assert order==['directional']+(['ev'] if with_ev else [])+(['p2'] if with_p2 else [])+(['anti_sl'] if active else [])
     if with_p2:
-        assert report['p2_models']==3 and report['p2_virtual_only'] and report['p2_years']==[2021]
+        assert report['p2_models']==3 and not report['p2_virtual_only'] and report['p2_years']==[2021]
+        assert protocol['p2_contract']['paper_profile']=='q051_p2_p4_v1'
         assert report['p2_manifest_sha256']==digest(root/'p2/manifest.json')
     else:
         assert 'p2_contract' not in protocol and 'oracle_path_p2_enabled' not in protocol['training_config']

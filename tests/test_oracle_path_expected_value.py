@@ -60,8 +60,8 @@ def test_net_matches_research_with_gap_and_maturity():
     assert 'net' not in d.labels(bars, days, d.Settings())
 
 
-@pytest.mark.parametrize('with_p2',[False,True])
-def test_train_real_b_then_ev_and_resume(tmp_path,with_p2):
+@pytest.mark.parametrize('with_p2,paper',[(False,False),(True,False),(True,True)])
+def test_train_real_b_then_ev_and_resume(tmp_path,with_p2,paper):
     from tests.test_oracle_path_volatility_b import market
     _, bars, bench = market()
     folder = tmp_path/'chunks/0000'
@@ -78,7 +78,8 @@ def test_train_real_b_then_ev_and_resume(tmp_path,with_p2):
     if with_p2:
         from modelFactory.oracle_path import p2
         protocol['training_config']['oracle_path_p2_enabled']=True
-        protocol['p2_contract']=p2.contract_for(protocol)
+        protocol['batch_id']='batch'
+        protocol['p2_contract']=p2.contract_for(protocol,paper=paper)
     atomic_json(tmp_path/'protocol.json', protocol)
     fold = tmp_path/'folds/fixture'
     fold.mkdir(parents=True)
@@ -112,11 +113,16 @@ def test_train_real_b_then_ev_and_resume(tmp_path,with_p2):
         assert p2.train(tmp_path,quiet)==manifest
         p2_row,=manifest['models']
         assert set(p2_row['metrics'])=={'win','early','tail'}
-        atomic_json(tmp_path/'report.json',dict(status='completed',p2_virtual_only=True,
+        atomic_json(tmp_path/'report.json',dict(status='completed',p2_virtual_only=not paper,
                     p2_manifest_sha256=digest(tmp_path/'p2/manifest.json')))
         day=date(2024,1,3)
         path,sha=virtual_p2.resolve_model(tmp_path,day)
         assert path==tmp_path/'p2/2024.json' and sha==digest(path)
+        if paper:
+            assert virtual_p2.paper_model(tmp_path,'batch',day)==(path,sha)
+        else:
+            with pytest.raises(ValueError,match='réservé'):
+                virtual_p2.paper_model(tmp_path,'batch',day)
         frozen=check.tail(1).copy().assign(trade_date=pd.Timestamp(day))
         observed=virtual_p2.predict(frozen,day,weights=(path,sha))[frozen.symbol.iloc[0]]
         assert observed['score']==0 and observed['win']==pytest.approx(scored.prob.iloc[-1])
