@@ -10260,3 +10260,25 @@ Terminé, **NO_GO**. Règle de Barroso et Santa-Clara (2015), distincte des budg
 Une seule des 120 variantes dépasse le rendement de son témoin. Le Sharpe médian reste entre 0,84 et 0,92 contre 0,92 : la volatilité baisse comme le rendement, sans gain d'efficacité. Seule la cible 15 % réduit le DD dans dix cas sur dix, pour 56 à 68 points de rendement médian. La volatilité récente du compte n'annonce pas ses pertes, contrairement aux stratégies momentum long-short étudiées par les auteurs. Aucun seuil ajusté après lecture, aucun changement du batch. Univers rétrospectif, couverture cinq minutes partielle.
 
 Archives : `artifacts/research/us_p2p4_sharpe_vol/20261214-v1` ; `vol_replay.py`, `simulations_vol.csv`, `courbes_vol.parquet`.
+## 2026-12-14 — B29 : diagnostic de l'Oracle et des modèles LONG par titre au niveau des signaux
+
+Terminé, **diagnostic sans replay ni entraînement**. 10 392 candidats `signals-B` évalués sur 1 419 dates, 2021–septembre 2026, comparés aux 1 175 titres archivés aux mêmes dates. Mesure commune approchée en cours journaliers : entrée open J+1, SL5 si le plus bas de J+1 à J+10 touche −5 %, sinon sortie open J+11, frais 16 pb. Ce n'est pas le replay cinq minutes ni un résultat de portefeuille.
+
+| Mesure | Candidats B | Ensemble des titres |
+|---|---:|---:|
+| Amplitude absolue moyenne sur dix séances | 8,80 % | 6,23 % |
+| Sorties sur stop | 58,68 % | 45,11 % |
+| Gagnants | 35,95 % | 41,71 % |
+| Gain net moyen par signal | +0,62 % | +0,20 % |
+
+Oracle : l'amplitude croît avec le score (8,03 % à 10,15 % du quartile bas au quartile haut) mais le taux gagnant décroît de 41,11 % à 29,45 % et le gain net de +0,86 % à +0,15 %. Les candidats gagnent moins souvent qu'un titre quelconque, un jour sur trois seulement mieux que l'ensemble ; l'avantage vient de l'asymétrie des gains.
+
+Modèles LONG par titre, 605 modèles pour 410 titres, onze signaux par titre en médiane. Probabilité annoncée 0,56 / 0,64 / 0,74 / 0,84 par tranche, hausses brutes réalisées 52,54 % / 55,15 % / 56,76 % / 56,00 % ; corrélation de rang quotidienne avec le résultat 0,00. AUC de calibration 0,50–0,55 / 0,55–0,60 / 0,60–0,70 / plus de 0,70 : gagnants 37,93 % / 37,32 % / 34,76 % / 31,15 %, relation inverse compatible avec un surapprentissage. Le taux gagnant passé d'un titre, calculé sur ses seuls signaux échus, n'annonce pas le suivant (35,35 % à 40,68 % selon la tranche, sans ordre).
+
+Baisse de début 2025, 886 signaux du 26/11/2024 au 07/04/2025 : gagnants 22,69 % contre 28,78 % pour l'ensemble, stops 72,91 % contre 58,21 %, gain net −1,90 % contre −1,61 %. Janvier 2025 : 26,77 % contre 46,83 % ; février : 11,70 % contre 20,79 %. Probabilité moyenne inchangée, 0,64 à 0,70 : aucune alerte des modèles.
+
+Ancienneté des modèles. Avec les modèles annuels, le premier trimestre est le plus faible : écart de gain net face à l'ensemble −0,01 point, contre +0,37, +0,58 et +0,50 ensuite. Les signaux `QUARTER_LOCAL` du 5 décembre, âge médian 46 jours contre 169, donnent le même profil : −0,31, +0,91, +0,47, +0,25. L'ensemble des titres est lui-même au plus bas au premier trimestre (−0,13 %, 39,23 % de gagnants). La faiblesse relève donc du calendrier, surtout 2021 et 2025, et non de l'âge du modèle ; au total les deux jeux sont équivalents (+0,62 % et 35,93 % contre +0,57 % et 35,07 %). **Décaler la date de réentraînement annuel n'est pas justifié ; protocole non ouvert.** Six premiers trimestres seulement : pas de règle saisonnière proposée.
+
+Pistes restantes côté modèles, non testées : pondération des exemples d'entraînement selon le chevauchement des fenêtres de dix séances ; objectif et suivi fondés sur le gain moyen par signal plutôt que sur le taux gagnant. Aucun changement du batch.
+
+Archives : `artifacts/research/us_b_model_diagnostic/20261214-v1` ; `diagnostic_modeles.py`, `diagnostic_modeles.parquet`, `diagnostic_age_modele.py`.
