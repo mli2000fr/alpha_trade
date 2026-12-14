@@ -201,6 +201,9 @@ def render_selection(view):
             continue
     with st.expander('10. ML Predict — sélection du parcours quotidien', expanded=True):
         path,record=_render_archived_prediction(matches,opts)
+        if record:
+            from ihm.components.oracle_path_directional_review import render_daily_p2
+            render_daily_p2(ARTIFACTS, record)
     from ihm.components.pipeline_batch_results import render_account_stages
     render_account_stages(view,path,record)
 

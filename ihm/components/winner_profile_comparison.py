@@ -26,7 +26,10 @@ C_LABEL='C — Vol25/20, bascule corrigée — TOP10'
 C_GUIDE=PROJECT/'doc/backtesting/q051_budget_module_20261130.md'
 EV_STUDY=PROJECT/'artifacts/research/us_b_ev_capital/20261212-v1'
 EV_LABEL='B + reclassement par espérance de gain — TOP10'
-PILOT_LABELS={'T3':'T3 — Portefeuille pilote','P1A':'P1-A — Recul intraday','P1B':'P1-B — Trois risques'}
+PILOT_LABELS={'T3':'T3 — Portefeuille pilote','P1A':'P1-A — Recul intraday','P1B':'P1-B — Trois risques',
+              'P2':'P2 brut — Reclassement et taille des positions',
+              'P4':'P1-A + dégradation individuelle (P4)',
+              'P1A_P3B':'P1-A + P3-B', 'P2_P4':'P2 brut + P4'}
 EV_GUIDE=PROJECT/'doc/backtesting/us_b_ev_capital_20261212.md'
 GUIDE=PROJECT/'doc/backtesting/guide_reconstruction_comparaison_q051.md'
 GUIDE_ANNEX_FILES=('contrats_et_configurations.json','modeles_annuels.csv',
@@ -49,7 +52,11 @@ PROFILE_ASSESSMENTS={
            reliability='À confirmer sur de nouvelles séances. Couverture intraday partielle',
            reason={'T3':'Reclassement du TOP10 B avec le risque marginal baissier et un pilote de cinq positions.',
                    'P1A':'Même pilote T3, réduction des tailles selon le recul intraday sur 20 séances.',
-                   'P1B':'Même pilote T3, trois mesures de baisse sur 20 et 60 séances.'}[key])
+                   'P1B':'Même pilote T3, trois mesures de baisse sur 20 et 60 séances.',
+                   'P2':'Trois scores bruts modifient le rang T3 et la taille P1-A. Résultat sensible aux frais.',
+                   'P1A_P3B':'Avant T3, la durée perdante estimée réduit les espérances positives. Taille P1-A.',
+                   'P2_P4':'Rang et taille P2 brut, puis demi-achat en cas de dégradation individuelle du signal.',
+                   'P4':'P1-A réduit de moitié un nouvel achat si le score LONG et le rang Oracle reculent sur cinq séances.'}[key])
        for key,label in PILOT_LABELS.items()},
     EV_LABEL:dict(credibility='Prix et trésorerie contrôlés sur cinq capitaux de départ',
         feasibility='Trois modèles supplémentaires par année pour trier les achats',
@@ -234,8 +241,41 @@ def pilot_archive():
     rows=rows[(rows['case']=='base') & (rows.initial==4000) & (rows.random_id==-1)]
     curves={}
     for key,label in PILOT_LABELS.items():
-        row,=rows[rows.profile==key].itertuples()
-        daily=pd.read_parquet(checked(pilot_root/key/'base/4000/daily.parquet'))
+        if key in ('P1A_P3B','P2_P4'):
+            folder=PROJECT/'artifacts/research/us_pilot_cross/20261214-v1'
+            if not (folder/'results.csv').is_file() or not (folder/'curves.csv').is_file():
+                continue
+            name='P1A+P3B' if key=='P1A_P3B' else 'P1A+rank+size+P4'
+            results=pd.read_csv(checked(folder/'results.csv',
+                'be3f3b5a7595317e0ace2c153e76868612b15efdeb0b511164e792ae24cc1e92')).rename(columns={
+                    'ret':'return_pct','dd':'dd_pct','close_dd':'close_dd_pct','win':'win_pct','closed':'n'})
+            row,=results.loc[(results.name==name)&(results.initial==4000)&(results.cost=='8bp')].itertuples()
+            daily=pd.read_csv(checked(folder/'curves.csv',
+                '83571cad64db462de7990370cc9bda91af115baf3646b18ccef39cb68ac1be0d'),
+                usecols=['date',name]).rename(columns={name:'equity'})
+        elif key=='P4':
+            folder=PROJECT/'artifacts/research/us_p4_signal_decay/20261214-v1'
+            if not (folder/'results.csv').is_file() or not (folder/'curves.csv').is_file():
+                continue
+            results=pd.read_csv(checked(folder/'results.csv',
+                '09fc81b001e51e18a8d6303dbbb85ae783061785ea57cc774d88eae2dc899b2c'))
+            row,=results.query("profile=='P1A' and initial==4000 and fee_bp==8 and rule=='stock'").itertuples()
+            daily=pd.read_csv(checked(folder/'curves.csv',
+                'b13cfd857559ae749db29777a062e6975d1edcd4d2e8ac0d134722ae7452d337'),
+                usecols=['date','P1A_stock']).rename(columns={'P1A_stock':'equity'})
+        elif key=='P2':
+            from backtesting.winner_pilot_data import P2_SIGNALS
+            folder=P2_SIGNALS.parent
+            if not (folder/'results.csv').is_file() or not (folder/'both/daily.parquet').is_file():
+                continue
+            results=pd.read_csv(checked(folder/'results.csv',
+                '94a8fc02710540c306dda2ed270eb8a6d408b7b38d754f21fa0531cf4b713dec'))
+            row,=results.query("initial==4000 and fee_bp==8 and rule=='both'").itertuples()
+            daily=pd.read_parquet(checked(folder/'both/daily.parquet',
+                'cbc2557430987006c6c9addb9797a3bb10ffbdf430d116cd5c97348d68e014b8'))
+        else:
+            row,=rows[rows.profile==key].itertuples()
+            daily=pd.read_parquet(checked(pilot_root/key/'base/4000/daily.parquet'))
         equity=daily.set_index(pd.to_datetime(daily.date))['equity'].astype(float)
         if (len(equity)!=1443 or not (equity>0).all() or
                 abs(100*(equity.iloc[-1]/4000-1)-row.return_pct)>1e-6 or
@@ -349,11 +389,11 @@ def reference_comparison():
     return table,models
 
 
-def default_curve_labels(table, count=5):
-    """Documented credibility preference, independent of historical returns."""
+def default_curve_labels(table):
+    """The eight forward portfolios, limited to qualified archives on this PC."""
     available=table.set_index('Courbe')
-    return [label for label in CREDIBILITY_ORDER if label in available.index
-            and available.loc[label].get('Qualification des prix')!='À corriger'][:count]
+    return [label for label in (CURVE_LABELS[5],*PILOT_LABELS.values()) if label in available.index
+            and available.loc[label].get('Qualification des prix')!='À corriger']
 
 
 def curve_checkbox_key(label):
@@ -375,7 +415,7 @@ def comparison_figure(curves, selected=None):
     palette[VOL20_ONLY_LABEL]='#df3c92'
     palette[C_LABEL]='#16704c'
     palette[EV_LABEL]='#5625bc'
-    palette.update(dict(zip(PILOT_LABELS.values(),['#315779','#a04100','#099eac'])))
+    palette.update(dict(zip(PILOT_LABELS.values(),['#315779','#a04100','#099eac','#e11d48','#0874a3','#7050bf','#448304'])))
     labels=credibility_labels(list(curves) if selected is None else selected)
     drawdowns=closing_drawdowns(curves.loc[:,labels])
     for label in labels:
@@ -404,26 +444,16 @@ def _reset_curve_selection(labels, defaults):
 def render_curve_selection(table):
     ordered=credibility_table(table)
     defaults=default_curve_labels(table)
-    revision=('20261130-modulated-c-v6' if C_LABEL in table['Courbe'].values else
-              '20261129-three-criteria-v5' if VOL20_ONLY_LABEL in table['Courbe'].values else
-              '20261129-ordered-corrected-v3' if table['Qualification des prix'].eq('Rejoué — prix contrôlés').any()
-              else '20261129-ordered-v3')
+    revision='20261214-eight-virtual-profiles'
     if st.session_state.get('bt_winner_credibility_selection_version')!=revision:
-        # Adding C keeps explicit choices made in the existing comparison.
-        # A fresh session still selects the first five validation priorities.
-        migrating_c=(revision=='20261130-modulated-c-v6'
-            and st.session_state.get('bt_winner_credibility_selection_version')=='20261129-three-criteria-v5')
-        if not migrating_c:
-            for label in ordered['Courbe']:st.session_state.pop(curve_checkbox_key(label),None)
+        for label in ordered['Courbe']:
+            st.session_state.pop(curve_checkbox_key(label),None)
         st.session_state['bt_winner_credibility_selection_version']=revision
     st.markdown('**Variantes à afficher**')
-    st.caption('Liste, tableau et légendes suivent une priorité globale de validation : crédibilité des données et du test, '
-               'faisabilité opérationnelle, puis fiabilité encore à confirmer. La simplicité et les réserves passent avant '
-               'le rendement ; le risque historique départage les variantes comparables. '
-               'Ce classement qualitatif n’est ni une probabilité de gain ni une validation live. '
-               'Les cinq premières références admissibles sont cochées. '
-               'Vos choix sont conservés pendant la session ; cela ne modifie pas le profil du backtest.')
-    st.button('Recocher les cinq références les plus crédibles',key='bt_winner_compare_top5',
+    st.caption('La liste reste triée par priorité de validation. Les huit portefeuilles virtuels sont '
+               'présélectionnés lorsque leurs archives sont disponibles. SPY reste disponible à la demande. '
+               'Vos choix sont conservés pendant la session et ne modifient pas le profil du backtest.')
+    st.button('Recocher les profils par défaut',key='bt_winner_compare_defaults',
         on_click=_reset_curve_selection,args=(ordered['Courbe'].tolist(),defaults))
     selected=[]
     with st.container(height=440,border=True):
@@ -518,6 +548,18 @@ def show_reference_comparison():
     if PILOT_LABELS['T3'] in table['Courbe'].values and pilot_doc.is_file():
         st.download_button('T3, P1-A et P1-B — règles du portefeuille pilote (.md)',pilot_doc.read_bytes(),
             file_name=pilot_doc.name,mime='text/markdown',key='bt_pilot_guide',on_click='ignore')
+    p2_doc=PROJECT/'doc/backtesting/us_p2_joint_20261214.md'
+    if PILOT_LABELS['P2'] in table['Courbe'].values and p2_doc.is_file():
+        st.download_button('P2 brut — méthode et résultats (.md)',p2_doc.read_bytes(),
+            file_name=p2_doc.name,mime='text/markdown',key='bt_p2_guide',on_click='ignore')
+    p4_doc=PROJECT/'doc/backtesting/us_p4_signal_decay_20261214.md'
+    if PILOT_LABELS['P4'] in table['Courbe'].values and p4_doc.is_file():
+        st.download_button('P1-A + dégradation individuelle — méthode et résultats (.md)',p4_doc.read_bytes(),
+            file_name=p4_doc.name,mime='text/markdown',key='bt_p4_guide',on_click='ignore')
+    cross_doc=PROJECT/'doc/backtesting/us_pilot_cross_20261214.md'
+    if PILOT_LABELS['P2_P4'] in table['Courbe'].values and cross_doc.is_file():
+        st.download_button('Combinaisons P1-A + P3-B et P2 brut + P4 (.md)',cross_doc.read_bytes(),
+            file_name=cross_doc.name,mime='text/markdown',key='bt_pilot_cross_guide',on_click='ignore')
     render_reconstruction_guide()
     selected=render_curve_selection(table)
     if selected:

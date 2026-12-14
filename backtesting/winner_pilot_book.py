@@ -6,7 +6,7 @@ from risk_management.concentration import SymbolTradeTracker, ConsecutiveLossTra
 
 ARCHIVE = 'annual-b-2021-2026'
 RESEARCH_BATCH = 'model-factory-20261118172104-2f6a31'
-PROFILES = ('T3','P1-A','P1-B')
+PROFILES = ('T3','P1-A','P1-B','P2','P4','P2-P4')
 
 
 @dataclass(frozen=True)
@@ -19,11 +19,23 @@ class PilotSettings:
     weight: float = .20
     sizing: str = 'P1-A'
 
+    @property
+    def uses_p2(self):
+        return self.sizing in ('P2','P2-P4')
+
+    @property
+    def uses_p4(self):
+        return self.sizing in ('P4','P2-P4')
+
     def __post_init__(self):
         if any(type(x) is not bool for x in (self.expected_value, self.t3, self.pilot)):
             raise ValueError('Options de classement ou pilote non booléennes')
         if self.t3 and not self.expected_value:
             raise ValueError('Le classement T3 requiert le modèle d’espérance de gain')
+        if self.uses_p4 and not (self.expected_value and self.t3 and self.pilot):
+            raise ValueError('P4 requiert le reclassement par espérance, T3 et le portefeuille pilote P1-A')
+        if self.uses_p2 and not (self.expected_value and self.t3 and self.pilot):
+            raise ValueError('P2 brut requiert le reclassement par espérance, T3 et le portefeuille pilote')
         if self.sizing not in PROFILES or (not self.pilot and self.sizing != 'T3'):
             raise ValueError('Dimensionnement incompatible avec le portefeuille pilote')
         if type(self.positions) is not int or not 1 <= self.positions <= 50:

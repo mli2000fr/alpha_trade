@@ -24,9 +24,10 @@ def test_expected_value_archive_matches_paired_replay():
     assert len(comparison_figure(curves,[EV_LABEL]).data)==2
 
 
-def test_popup_defaults_credible_five_and_checkbox_choices_persist():
+def test_popup_defaults_eight_portfolios_and_checkbox_choices_persist():
     table,_,_=comparison_data();defaults=default_curve_labels(table)
-    assert len(defaults)==5 and defaults[0]=='SPY'
+    from ihm.components.winner_profile_comparison import PILOT_LABELS, CURVE_LABELS
+    assert defaults==[CURVE_LABELS[5],*PILOT_LABELS.values()] and len(defaults)==8
     assert 'Q051 témoin TOP10 — plafond, attente deux séances' not in defaults
     app=AppTest.from_string('''
 from ihm.components.winner_profile_comparison import show_reference_comparison
@@ -41,22 +42,19 @@ show_reference_comparison()
     assert traces(app)==defaults
     assert traces(app,'y2')==defaults
     assert app.dataframe[0].value['Courbe'].tolist()==[display_curve_label(label) for label in defaults]
-    assert app.dataframe[0].value['Priorité de validation'].tolist()==[1,2,3,4,5]
+    assert app.dataframe[0].value['Priorité de validation'].tolist()==[CREDIBILITY_ORDER.index(label)+1 for label in defaults]
     assert [checkbox.key for checkbox in app.checkbox]==[curve_checkbox_key(label) for label in CREDIBILITY_ORDER]
     assert app.checkbox[2].label.startswith('3. Vol20 + régime — TOP10')
     assert any('Vol20 seul, sans régime — TOP10' in checkbox.label for checkbox in app.checkbox)
     assert not any('Régime SPY seul' in checkbox.label for checkbox in app.checkbox)
-    assert VOL20_ONLY_LABEL in traces(app)
-    assert C_LABEL in traces(app) and C_LABEL in traces(app,'y2')
+    assert VOL20_ONLY_LABEL not in traces(app) and C_LABEL not in traces(app)
     assert any('C — Vol25/20' in c.label and '+200,71 %' in c.label and '−23,77' in c.label.replace('-','−')
                for c in app.checkbox)
     # A user may display a low-credibility archive without changing defaults.
     # Their explicit choice is retained on subsequent reruns.
-    from ihm.components.winner_profile_comparison import PILOT_LABELS
-    for label in PILOT_LABELS.values():
-        app.checkbox(key=curve_checkbox_key(label)).check()
+    app.checkbox(key=curve_checkbox_key('SPY')).check()
     app.run(timeout=30)
-    assert set(PILOT_LABELS.values())<=set(traces(app)) and traces(app)==traces(app,'y2')
+    assert traces(app)==['SPY',*defaults] and traces(app)==traces(app,'y2')
     extra='Q051 témoin TOP10 — plafond, attente deux séances'
     app.checkbox(key=curve_checkbox_key(extra)).check()
     app.checkbox(key=curve_checkbox_key('SPY')).uncheck().run(timeout=30)
@@ -65,28 +63,34 @@ show_reference_comparison()
     assert traces(app,'y2')==traces(app)
     app.run(timeout=30)
     assert extra in traces(app) and 'SPY' not in traces(app)
-    # Empty is a deliberate choice, not a request to silently reselect five.
+    # Empty is a deliberate choice, not a request to silently reselect profiles.
     for checkbox in app.checkbox:checkbox.uncheck()
     app.run(timeout=30)
     assert not app.exception and not app.get('plotly_chart')
     assert any('Cochez au moins une variante' in message.value for message in app.info)
-    app.button(key='bt_winner_compare_top5').click().run(timeout=30)
+    app.button(key='bt_winner_compare_defaults').click().run(timeout=30)
     assert not app.exception and traces(app)==defaults
     assert traces(app,'y2')==defaults
+    assert not any(b.key=='bt_winner_compare_p4' for b in app.button)
+    for label,ret,dd in [('P1-A + P3-B',289.01,-29.70),('P2 brut + P4',288.55,-23.88)]:
+        row=app.dataframe[0].value.set_index('Courbe').loc[label]
+        assert row['Rendement (%)']==ret and row['DD intraday (%)']==dd
+    row=app.dataframe[0].value.set_index('Courbe').loc[PILOT_LABELS['P4']]
+    assert row['Rendement (%)']==232.44 and row['DD intraday (%)']==-24.26
+    assert row['Capital final ($)']==13297.56
 
 
 def test_credibility_defaults_do_not_follow_returns_or_known_bad_prices():
     from ihm.components.winner_profile_comparison import CURVE_LABELS
     table=pd.DataFrame({'Courbe':CURVE_LABELS,'Rendement (%)':range(9),
         'Qualification des prix':['Rejoué — prix contrôlés']*9})
-    expected=['SPY','Volatilité 20 % + régime — TOP10','Volatilité 20 % + régime — TOP5',
-        'Q051 témoin — TOP5','B seul — 29 variables, TOP10']
+    expected=[CURVE_LABELS[5]]
     assert default_curve_labels(table)==expected
     table['Rendement (%)']=list(reversed(range(9)))
     assert default_curve_labels(table)==expected
-    table.loc[table.Courbe.eq(expected[2]),'Qualification des prix']='À corriger'
+    table.loc[table.Courbe.eq(expected[0]),'Qualification des prix']='À corriger'
     actual=default_curve_labels(table)
-    assert expected[2] not in actual and len(actual)==5
+    assert actual==[]
 
 
 def test_corrected_publication_rejects_partial_set(tmp_path,monkeypatch):
@@ -129,9 +133,7 @@ def test_corrected_publication_loads_whole_set_and_rejects_pilot_or_changed_repo
     table,curves,_=comparison.comparison_data()
     assert len(curves.columns)==9 and len(table)==9
     assert table['Qualification des prix'].eq('Rejoué — prix contrôlés').sum()==8
-    assert comparison.default_curve_labels(table)==[
-        'SPY','Volatilité 20 % + régime — TOP10','Volatilité 20 % + régime — TOP5',
-        'Q051 témoin — TOP5','B seul — 29 variables, TOP10']
+    assert comparison.default_curve_labels(table)==['B seul — 29 variables, TOP10']
     (tmp_path/'case0.json').write_text(json.dumps(dict(status='PASS',realized_price_scales=True,pilot=True)))
     with pytest.raises(ValueError,match='non qualifiés'):comparison.corrected_comparison_specs()
     (tmp_path/'case0.json').write_text(json.dumps(dict(status='PASS',realized_price_scales=True,pilot=False)))
@@ -198,9 +200,7 @@ def test_three_criteria_are_explicit_and_future_reliability_is_not_claimed():
     for field in ['Crédibilité du test','Faisabilité opérationnelle','Fiabilité','Pourquoi ce rang']:
         assert assessment[field].str.len().gt(10).all()
     assert assessment.iloc[1:]['Fiabilité'].str.startswith('À confirmer').all()
-    assert default_curve_labels(table)==[
-        'SPY',VOL20_ONLY_LABEL,'Volatilité 20 % + régime — TOP10',
-        'Volatilité 20 % + régime — TOP5',C_LABEL]
+    assert len(default_curve_labels(table))==8 and 'SPY' not in default_curve_labels(table)
 
 
 def test_c_is_the_exact_completed_modulated_result():
@@ -229,8 +229,7 @@ def test_c_publication_rejects_wrong_case_or_target(tmp_path,monkeypatch):
             comparison.standalone_c_spec()
 
 
-def test_adding_c_preserves_previous_explicit_checkbox_choices():
-    # Existing sessions retain their deliberate SPY/extra choices as C appears.
+def test_old_checkbox_defaults_migrate_once_to_the_eight_portfolios():
     extra='Q051 témoin TOP10 — plafond, attente deux séances'
     code=f'''
 import streamlit as st
@@ -245,5 +244,8 @@ render_curve_selection(comparison_data()[0])
     app=AppTest.from_string(code).run(timeout=30)
     assert not app.exception
     assert not app.checkbox(key=curve_checkbox_key('SPY')).value
+    assert not app.checkbox(key=curve_checkbox_key(extra)).value
+    assert not app.checkbox(key=curve_checkbox_key(C_LABEL)).value
+    assert sum(c.value for c in app.checkbox)==8
+    app.checkbox(key=curve_checkbox_key(extra)).check().run(timeout=30)
     assert app.checkbox(key=curve_checkbox_key(extra)).value
-    assert app.checkbox(key=curve_checkbox_key(C_LABEL)).value

@@ -419,6 +419,7 @@ class PipelineLaunchOptions:
     ml_oracle_path_directional_feature_mode: str = 'compact'
     ml_oracle_path_anti_sl_enabled: bool = False
     ml_oracle_path_expected_value_enabled: bool = False
+    ml_oracle_path_p2_enabled: bool = False
     ml_oracle_path_backend: str | None = None  # explicite IHM ; None conserve les anciens flags.
     ml_oracle_barrier_model_only: bool = False  # modèle TP avant SL, recherche
     ml_oracle_barrier_tp_pct: float | None = None  # None = config.yaml
@@ -2456,6 +2457,8 @@ def build_pipeline_command(step_key: str, options: PipelineLaunchOptions) -> lis
 
     if step_key == "ml_train":
         from modelFactory.oracle_path.backend import resolve_backend
+        if options.ml_oracle_path_p2_enabled and not options.ml_oracle_path_expected_value_enabled:
+            raise ValueError('P2 brut requiert le reclassement par espérance de gain.')
         if options.ml_oracle_path_expected_value_enabled and not (options.ml_oracle_path_model_only
                 and options.ml_oracle_path_directional_enabled and options.ml_oracle_horizon==10
                 and options.ml_oracle_path_directional_feature_mode=='compact_volatility'):
@@ -2641,6 +2644,7 @@ def build_pipeline_command(step_key: str, options: PipelineLaunchOptions) -> lis
                 if mode!='compact':command.extend(['--oracle-path-directional-features',mode])
             if options.ml_oracle_path_anti_sl_enabled:command.append('--oracle-path-anti-sl')
             if options.ml_oracle_path_expected_value_enabled:command.append('--oracle-path-expected-value')
+            if options.ml_oracle_path_p2_enabled:command.append('--oracle-path-p2')
             if options.ml_oracle_path_backend is not None:
                 command.extend(['--oracle-path-backend',path_backend])
             if options.ml_standalone_oracle_feature_profile != "dynamic":

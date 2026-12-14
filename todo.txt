@@ -1,4 +1,112 @@
-/F:/projets/doc/ml/TODO_reprise_selecteur_configurations_winner_20261021.md  reprise
+1. Ce que je viens de découvrir sur P1-A
+J’ai analysé les 1 060 transactions clôturées du backtest 2021–2026, avec 4 000 $ de départ, rendement de +231,50 % et DD maximal de −27,33 %.
+Résultat des transactions	Nombre	Gain ou perte cumulé
+Perdantes	668	−37 430 $
+Entre 0 et +10 %	222	+12 471 $
+Entre +10 et +20 %	115	+18 353 $
+Entre +20 et +50 %	54	+15 369 $
+Supérieur à +50 %	1	+323 $
 
 
-F:/projets/doc/ml/fmz_pistes_a_tester.md
+Deux observations importantes ressortent.
+- 283 transactions touchent leur SL pendant les deux premières séances, représentant 15 974 $ de pertes, soit 42,7 % des pertes cumulées.
+- 55 transactions seulement génèrent 33,7 % des gains cumulés des transactions gagnantes.
+Notre difficulté consiste donc à éviter les pertes précoces tout en conservant ces rares grands gagnants.
+2. Les nouvelles pistes que je recommande
+P1 — Modèle de distribution des rendements ⭐⭐⭐⭐⭐
+Actuellement, notre modèle de reclassement estime l'espérance de gain net.
+
+Je propose de tester une autre approche mathématique, la régression quantile, qui permet d'estimer plusieurs niveaux de rendement possibles pour chaque titre.
+
+Exemple fictif, avant application du SL.
+Titre	Scénario défavorable (10 %)	Médiane	Scénario favorable (90 %)
+A	−12 %	+2 %	+14 %
+B	−6 %	+3 %	+28 %
+C	−15 %	−2 %	+35 %
+
+
+B devient particulièrement intéressant pour son rapport entre potentiel haussier et risque baissier.
+
+Nous pourrions entraîner des modèles LightGBM avec des objectifs quantiles, puis comparer leur classement au reclassement actuel.
+
+Cette approche s'appuie notamment sur les travaux de Meinshausen — Quantile Regression Forests.
+P2 — Modèle conjoint anti-SL et grands gagnants ⭐⭐⭐⭐⭐
+Notre ancien anti-SL cherchait principalement à identifier les pertes rapides. Je propose désormais trois prédictions simultanées.
+Prédiction	Objectif
+Probabilité de SL sous deux séances	Détecter les entrées dangereuses
+Probabilité de terminer gagnant à open11 avec SL5	Mesurer la réussite
+Probabilité de gagner plus de 20 % avec SL5	Préserver les grands gagnants
+
+
+Un titre présentant un risque élevé de SL pourrait rester intéressant si son potentiel de gain exceptionnel est également important.
+
+On testerait un reclassement et une modulation des quantités, sans exclusion systématique.
+
+C'est ma piste préférée compte tenu des 283 pertes précoces constatées.
+P3 — Optimiser le rendement par durée d'immobilisation ⭐⭐⭐⭐
+Le portefeuille pilote possède seulement cinq places simultanées.
+
+J'ai constaté qu'il détenait cinq positions à la clôture pendant 840 des 1 443 séances, soit 58,2 % du temps.
+
+Une position mobilise donc potentiellement une place qui pourrait être utilisée par une meilleure opportunité.
+
+Exemple fictif.
+Titre	Espérance de gain	Durée estimée	Gain espéré par séance
+A	+6 %	10 séances	+0,60 %
+B	+4 %	4 séances	+1,00 %
+C	+5 %	8 séances	+0,63 %
+
+
+Il faudrait entraîner un modèle de durée de détention, puis mesurer l'intérêt d'intégrer cette durée au classement, en tenant compte des frais et de la disponibilité de nouvelles opportunités.
+
+Les recherches sur la durée de validité des signaux et les coûts de transaction vont dans cette direction. Gârleanu et Pedersen — Dynamic Trading with Predictable Returns and Transaction Costs.
+P4 — Mesurer la dégradation des signaux Oracle ⭐⭐⭐⭐
+Un titre classé dans le TOP10 % Oracle depuis plusieurs séances peut avoir déjà réalisé une partie de son potentiel.
+
+Je propose d'étudier les variables suivantes.
+- Nombre de séances consécutives dans le TOP10 % Oracle.
+- Évolution du classement Oracle sur cinq séances.
+- Évolution du score LONG per-symbol.
+- Hausse déjà réalisée depuis la première sélection.
+- Évolution de l'espérance de gain nette.
+Cela permettrait de distinguer un potentiel nouvellement détecté d'un mouvement déjà bien avancé.
+
+Ces variables sont particulièrement intéressantes car elles proviennent de nos propres modèles.
+P5 — Modéliser les coûts réels d'exécution par titre ⭐⭐⭐⭐⭐
+C'est probablement la piste la plus importante pour le passage en conditions réelles.
+
+Les anciens tests P1-A montrent une sensibilité considérable aux frais.
+Frais par côté	Rendement médian	Pire DD max
+0,08 %	+228,19 %	−29,06 %
+0,09 %	+217,50 %	−29,39 %
+0,18 %	+134,75 %	−32,57 %
+
+
+Nous pourrions estimer le coût d'exécution propre à chaque titre à partir de sa liquidité, de sa volatilité, de ses volumes et des écarts de prix observables.
+
+Les transactions PAPER permettraient également de commencer à mesurer ces écarts, avec les réserves propres à la simulation Alpaca.
+
+AQR a publié des recherches fondées sur ses transactions institutionnelles concernant cette problématique. Trading Costs of Asset Pricing Anomalies.
+3. Mon classement des prochaines expériences
+Priorité	Expérience	Nouvel entraînement	Données disponibles
+1	P2 — Anti-SL et grands gagnants	Oui	Oui
+2	P1 — Régression quantile	Oui	Oui
+3	P4 — Dégradation des signaux	Facultatif	À vérifier
+4	P5 — Coûts d'exécution individualisés	Facultatif	Partiellement
+5	P3 — Durée d'immobilisation	Oui	Oui
+
+
+4. Mon conseil pour la suite
+Je conserverais P1-A comme référence expérimentale, avec achat dès l'ouverture, conformément à ton choix.
+
+Je fixerais avant les tests les objectifs suivants.
+Indicateur	Référence P1-A	Objectif
+Rendement cumulé	+231,50 %	> +250 %
+DD maximal	−27,33 %	< 27 % de perte
+Taux gagnant	36,98 %	> 40 %
+Résistance aux frais élevés	Insuffisante	DD inférieur à 30 %
+
+
+Ces objectifs restent expérimentaux. Après autant de backtests sur 2021–2026, le risque de surapprentissage historique est important. La validation prospective déjà programmée sera essentielle.
+
+Je commencerais par P2, le modèle conjoint anti-SL et grands gagnants, en conservant Oracle, per-symbol, le reclassement par espérance et la gestion P1-A existants. Nous pourrons ainsi mesurer précisément sa contribution supplémentaire.

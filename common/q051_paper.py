@@ -15,7 +15,7 @@ from contextvars import ContextVar
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE_ID = 'q051_vol20_regime_v1'
 REFERENCE = ROOT / 'config/strategies/q051_vol20_regime_reference.json'
-PILOT_MODES = {'t3': 'T3', 'p1_a': 'P1-A', 'p1_b': 'P1-B'}
+PILOT_MODES = {'t3': 'T3', 'p1_a': 'P1-A', 'p1_b': 'P1-B', 'p4': 'P4', 'p2_p4': 'P2-P4'}
 PILOT_IDS = {key: f'q051_{key}_v1' for key in PILOT_MODES}
 PROFILE_FILES = {
     **{pid: ROOT / 'config/strategies/q051_b_reference.json' for pid in PILOT_IDS.values()},
@@ -55,6 +55,13 @@ def reference(profile_id=None):
         result.update(profile_id=profile_id, reference=f'{mode} — pilote T3, 5 positions maximum',
                       pilot=dict(sizing=mode, capital=100000., positions=5, weight=.20,
                                  expected_value=True, t3=True, pilot=True))
+        if mode in ('P4', 'P2-P4'):
+            from common.p4_signal_decay import WINDOW, REDUCTION
+            result['reference'] = 'P4 — P1-A + dégradation individuelle, pilote T3, 5 positions maximum'
+            result['pilot'].update(p4_window=WINDOW, p4_reduction=REDUCTION)
+            if mode == 'P2-P4':
+                result['reference'] = 'P2 brut + P4 — pilote T3 et P2, 5 positions maximum'
+                result['pilot'].update(p2_rank_share=.5, p2_size_modulation=.2)
         result['risk'].update(max_positions=5, max_long_positions=5)
         result['reference_risk_sha256'] = hashlib.sha256(
             json.dumps(result['risk'],sort_keys=True).encode()).hexdigest()

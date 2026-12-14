@@ -268,7 +268,7 @@ def _paper_reset_preview() -> None:
                "Si le nettoyage échoue après l’arrêt des watchers, vérifiez leur état dans l’étape 12.bis.")
     with st.form("paper_reset_confirm", clear_on_submit=True):
         st.checkbox("Sauvegarde obligatoire avant nettoyage", value=True, disabled=True)
-        virtual = st.checkbox("Réinitialiser le pilote et les portefeuilles virtuels B, T3, P1-A et P1-B",
+        virtual = st.checkbox("Réinitialiser le pilote et tous les portefeuilles virtuels, y compris P1-A + P3-B et P2 brut + P4",
                               value=default_virtual)
         code = st.text_input("Code de confirmation", type="password", autocomplete="off")
         confirm = st.checkbox("Je confirme la réinitialisation des données locales des trois comptes PAPER.")
