@@ -28,9 +28,10 @@ def checked(path, expected=None):
     return path
 
 
-def archived_scores(use_ev):
+def archived_scores(use_ev, *, decay=False):
     b = pd.read_parquet(checked(DATA/'signals-B.parquet'))
-    b = b[['trade_date','symbol','rank','long_probability','oracle_rank']].copy()
+    identity = ['fold_start','long_model_sha256','oracle_batch_id'] if decay else []
+    b = b[['trade_date','symbol','rank','long_probability','oracle_rank',*identity]].copy()
     if not use_ev:
         return b.assign(ev=np.nan)
     frames = []
@@ -97,7 +98,7 @@ def archive(args, config):
         if path.suffix in ('.npy','.parquet'):
             checked(path, sha)
     prices = Prices({k:pd.read_parquet(DATA/(k+'.parquet')) for k in ('open','low','close')})
-    scores = archived_scores(config.expected_value)
+    scores = archived_scores(config.expected_value,decay=config.sizing=='P4')
     if config.sizing == 'P2':
         raw = pd.read_parquet(checked(P2_SIGNALS, P2_HASH)).rename(columns={'date':'trade_date'})
         fields = ['early','win','tail','score']

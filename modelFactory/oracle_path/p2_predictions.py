@@ -2,7 +2,7 @@
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from math import ceil
 
 import numpy as np
@@ -93,7 +93,7 @@ def write(conn, batch, days, forecasts):
     t = table()
     t.create(conn, checkfirst=True)
     dates = sorted({pd.Timestamp(d).date() for d in days})
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    now = datetime.now(UTC).replace(tzinfo=None)
     records = forecasts[COLUMNS].to_dict("records")
     for r in records:
         r.update(batch_id=batch, trade_date=pd.Timestamp(r["trade_date"]).date(), updated_at=now)
@@ -113,7 +113,7 @@ def read(conn, batch, dates):
     stmt = select(t).where(
         t.c.batch_id == batch,
         t.c.trade_date.in_(days),
-        t.c.updated_at <= datetime.now(timezone.utc).replace(tzinfo=None),
+        t.c.updated_at <= datetime.now(UTC).replace(tzinfo=None),
     )
     frame = pd.read_sql(stmt, conn)
     frame["trade_date"] = pd.to_datetime(frame.trade_date)

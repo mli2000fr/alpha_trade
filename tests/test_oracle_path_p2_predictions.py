@@ -126,7 +126,7 @@ def test_hist_predict_automatically_publishes_virtual_scores(sample, monkeypatch
     (root / "feature_profile.json").write_text(json.dumps(profile))
     x = pd.DataFrame({"x": range(20)})
     model = lgb.train(
-        dict(objective="binary", verbosity=-1, num_threads=1, min_data_in_leaf=2),
+        {"objective": "binary", "verbosity": -1, "num_threads": 1, "min_data_in_leaf": 2},
         lgb.Dataset(x, label=(x.x > 9).astype(int)),
         num_boost_round=2,
     )
@@ -164,20 +164,35 @@ def test_daily_review_is_separate_and_linked_to_batch(tmp_path, monkeypatch):
 
     folder = tmp_path / "p2-signals-v1"
     folder.mkdir()
-    data = dict(
-        day="2026-03-02",
-        version=1,
-        inputs=dict(batch="a", protocol_sha256="hash"),
-        ranking=["B", "A"],
-        targets=[dict(symbol="B")],
-        p2_scores={s: dict(early=0.3, win=0.5, tail=0.1, score=0) for s in ("A", "B")},
-    )
-    (folder / "2026-03-02.json").write_text(json.dumps(dict(data=data, sha256=fingerprint(data))))
+    data = {
+        "day": "2026-03-02",
+        "version": 1,
+        "inputs": {"batch": "a", "protocol_sha256": "hash"},
+        "ranking": ["B", "A"],
+        "targets": [{"symbol": "B"}],
+        "p2_scores": {s: {"early": 0.3, "win": 0.5, "tail": 0.1, "score": 0} for s in ("A", "B")},
+    }
+    (folder / "2026-03-02.json").write_text(json.dumps({"data": data, "sha256": fingerprint(data)}))
     shown = []
     monkeypatch.setattr(review.st, "dataframe", lambda frame, **kw: shown.append(frame))
-    record = dict(batch_id="other", trade_date=data["day"], protocol_sha256="hash")
+    record = {"batch_id": "other", "trade_date": data["day"], "protocol_sha256": "hash"}
     review.render_daily_p2(tmp_path, record)
     assert not shown
     review.render_daily_p2(tmp_path, dict(record, batch_id="a"))
     assert shown[0]["Titre"].tolist() == ["B", "A"]
     assert shown[0]["Cible virtuelle"].tolist() == [True, False]
+
+
+def test_batch_dates_keep_first_signal_inside_trained_year(tmp_path):
+    from datetime import date
+
+    from ihm.components.winner_pilot import p2_default_dates
+
+    folder = tmp_path / "batch/oracle_path"
+    (folder / "expected_value").mkdir(parents=True)
+    (folder / "report.json").write_text(json.dumps({"p2_years": [2026, 2027]}))
+    (folder / "expected_value/manifest.json").write_text(json.dumps({"models": [{"year": 2026}]}))
+    assert p2_default_dates(tmp_path, "batch", date(2027, 3, 5)) == (date(2026, 1, 5), date(2026, 12, 31))
+    (folder / "report.json").write_text(json.dumps({"p2_years": [2025]}))
+    with pytest.raises(ValueError, match="Aucune année commune"):
+        p2_default_dates(tmp_path, "batch", date(2027, 3, 5))

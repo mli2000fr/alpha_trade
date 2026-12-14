@@ -159,7 +159,8 @@ def simulate_batch(args,output,config,protocol,simulate):
             settings = PerSymbolSelection(oracle_top_n=top,long_top_n=min(10,top),min_long_probability=.5,min_long_auc=.5)
             ranked = select_per_symbol(ranked,settings,apply_anti_sl=False)
             ranked.to_csv(output/'per-symbol-ranking.csv',index=False)
-            selected = ranked.loc[ranked.selected,['date','symbol','rank','long_probability','oracle_rank']].copy()
+            identity = ['fold_start','long_model_sha256'] if config.sizing=='P4' else []
+            selected = ranked.loc[ranked.selected,['date','symbol','rank','long_probability','oracle_rank',*identity]].copy()
             selected.rename(columns={'date':'trade_date'},inplace=True)
             selected.trade_date = pd.to_datetime(selected.trade_date)
             p2 = config.sizing == 'P2'

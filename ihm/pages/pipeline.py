@@ -2189,6 +2189,9 @@ def render() -> None:
         if strategy.get('pilot'):
             st.caption('Pilote virtuel commun aux comptes PAPER. Reclassement par espérance puis risque T3, '
                        '5 positions maximum et plafond de 20 % par titre avant validation GPT éventuelle.')
+            if strategy['pilot']['sizing'] == 'P4':
+                st.caption('P4 divise le poids P1-A du nouvel achat par deux si le score LONG et le rang Oracle '
+                           'se dégradent depuis la dernière sélection B du titre dans les cinq séances précédentes.')
         st.info(f'Batch us_pipeline : {strategy["reference"]} activé en PAPER — '
                 f'TOP10 % Oracle H10 → jusqu’à {strategy["selection"]["long_top_n"]} LONG per-symbol, SL5 %, sortie open11. '
                 f'Anti-SL : {"activé" if strategy["selection"].get("apply_anti_sl", True) else "désactivé"}. '

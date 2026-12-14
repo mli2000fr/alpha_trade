@@ -27,7 +27,8 @@ C_GUIDE=PROJECT/'doc/backtesting/q051_budget_module_20261130.md'
 EV_STUDY=PROJECT/'artifacts/research/us_b_ev_capital/20261212-v1'
 EV_LABEL='B + reclassement par espérance de gain — TOP10'
 PILOT_LABELS={'T3':'T3 — Portefeuille pilote','P1A':'P1-A — Recul intraday','P1B':'P1-B — Trois risques',
-              'P2':'P2 brut — Reclassement et taille des positions'}
+              'P2':'P2 brut — Reclassement et taille des positions',
+              'P4':'P1-A + dégradation individuelle (P4)'}
 EV_GUIDE=PROJECT/'doc/backtesting/us_b_ev_capital_20261212.md'
 GUIDE=PROJECT/'doc/backtesting/guide_reconstruction_comparaison_q051.md'
 GUIDE_ANNEX_FILES=('contrats_et_configurations.json','modeles_annuels.csv',
@@ -51,7 +52,8 @@ PROFILE_ASSESSMENTS={
            reason={'T3':'Reclassement du TOP10 B avec le risque marginal baissier et un pilote de cinq positions.',
                    'P1A':'Même pilote T3, réduction des tailles selon le recul intraday sur 20 séances.',
                    'P1B':'Même pilote T3, trois mesures de baisse sur 20 et 60 séances.',
-                   'P2':'Trois scores bruts modifient le rang T3 et la taille P1-A. Résultat sensible aux frais.'}[key])
+                   'P2':'Trois scores bruts modifient le rang T3 et la taille P1-A. Résultat sensible aux frais.',
+                   'P4':'P1-A réduit de moitié un nouvel achat si le score LONG et le rang Oracle reculent sur cinq séances.'}[key])
        for key,label in PILOT_LABELS.items()},
     EV_LABEL:dict(credibility='Prix et trésorerie contrôlés sur cinq capitaux de départ',
         feasibility='Trois modèles supplémentaires par année pour trier les achats',
@@ -236,7 +238,17 @@ def pilot_archive():
     rows=rows[(rows['case']=='base') & (rows.initial==4000) & (rows.random_id==-1)]
     curves={}
     for key,label in PILOT_LABELS.items():
-        if key=='P2':
+        if key=='P4':
+            folder=PROJECT/'artifacts/research/us_p4_signal_decay/20261214-v1'
+            if not (folder/'results.csv').is_file() or not (folder/'curves.csv').is_file():
+                continue
+            results=pd.read_csv(checked(folder/'results.csv',
+                '09fc81b001e51e18a8d6303dbbb85ae783061785ea57cc774d88eae2dc899b2c'))
+            row,=results.query("profile=='P1A' and initial==4000 and fee_bp==8 and rule=='stock'").itertuples()
+            daily=pd.read_csv(checked(folder/'curves.csv',
+                'b13cfd857559ae749db29777a062e6975d1edcd4d2e8ac0d134722ae7452d337'),
+                usecols=['date','P1A_stock']).rename(columns={'P1A_stock':'equity'})
+        elif key=='P2':
             from backtesting.winner_pilot_data import P2_SIGNALS
             folder=P2_SIGNALS.parent
             if not (folder/'results.csv').is_file() or not (folder/'both/daily.parquet').is_file():
@@ -388,7 +400,7 @@ def comparison_figure(curves, selected=None):
     palette[VOL20_ONLY_LABEL]='#df3c92'
     palette[C_LABEL]='#16704c'
     palette[EV_LABEL]='#5625bc'
-    palette.update(dict(zip(PILOT_LABELS.values(),['#315779','#a04100','#099eac','#e11d48'])))
+    palette.update(dict(zip(PILOT_LABELS.values(),['#315779','#a04100','#099eac','#e11d48','#0874a3'])))
     labels=credibility_labels(list(curves) if selected is None else selected)
     drawdowns=closing_drawdowns(curves.loc[:,labels])
     for label in labels:
@@ -438,6 +450,11 @@ def render_curve_selection(table):
                'Vos choix sont conservés pendant la session ; cela ne modifie pas le profil du backtest.')
     st.button('Recocher les cinq références les plus crédibles',key='bt_winner_compare_top5',
         on_click=_reset_curve_selection,args=(ordered['Courbe'].tolist(),defaults))
+    decay_comparison = ['SPY', PILOT_LABELS['P1A'], PILOT_LABELS['P4']]
+    if set(decay_comparison).issubset(ordered['Courbe']):
+        st.button('Comparer P1-A, P4 et SPY', key='bt_winner_compare_p4',
+            help='Afficher uniquement P1-A, sa variante avec dégradation individuelle et SPY.',
+            on_click=_reset_curve_selection, args=(ordered['Courbe'].tolist(), decay_comparison))
     selected=[]
     with st.container(height=440,border=True):
         for row in ordered.to_dict('records'):
@@ -535,6 +552,10 @@ def show_reference_comparison():
     if PILOT_LABELS['P2'] in table['Courbe'].values and p2_doc.is_file():
         st.download_button('P2 brut — méthode et résultats (.md)',p2_doc.read_bytes(),
             file_name=p2_doc.name,mime='text/markdown',key='bt_p2_guide',on_click='ignore')
+    p4_doc=PROJECT/'doc/backtesting/us_p4_signal_decay_20261214.md'
+    if PILOT_LABELS['P4'] in table['Courbe'].values and p4_doc.is_file():
+        st.download_button('P1-A + dégradation individuelle — méthode et résultats (.md)',p4_doc.read_bytes(),
+            file_name=p4_doc.name,mime='text/markdown',key='bt_p4_guide',on_click='ignore')
     render_reconstruction_guide()
     selected=render_curve_selection(table)
     if selected:

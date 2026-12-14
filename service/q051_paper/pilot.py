@@ -62,8 +62,8 @@ def restore(state=None, *, witness=False, simulation=None, capital=DEFAULT_CAPIT
                             positions=reference()['risk']['max_positions'])
         book = Book('B',cfg,capital,.0008,.065)
     elif simulation:
-        # P2 uses the P1-A mirror mechanics. Its source already adjusted the weights.
-        sizing = 'P1-A' if simulation == 'P2' else simulation
+        # P2 and P4 settle the adjusted weights frozen at the previous close.
+        sizing = 'P1-A' if simulation in ('P2','P4') else simulation
         book = Book(simulation,PilotSettings(sizing=sizing),capital,.0008,.065)
     else:
         book = Book('pilot',PilotSettings(sizing='T3'),100000.,.0008,.065)
@@ -161,16 +161,35 @@ def forecast(book,index,prices,entry,scored,history,*,p2_scores=None):
     return dict(ranking=ordered,expected_value=ev,targets=targets)
 
 
+def _apply_decay(decision, slate, prior, index, day, batch, *, paper):
+    """Keep the T3 book untouched. Only the account following its targets is scaled."""
+    from common.p4_signal_decay import evaluate
+    previous = prior['p4_history'] if prior and 'p4_window' in prior['inputs'] else {}
+    memory, checks = evaluate(slate, previous, index, day, batch)
+    decision['p4_history'] = memory
+    for target in decision['targets']:
+        s = target['symbol']
+        check = checks[s]
+        target.update(check, long_probability=memory[s]['score'], oracle_rank=memory[s]['rank'])
+        if paper:
+            target['coeff']['P4'] = target['coeff']['P1-A'] * check['p4_factor']
+        else:
+            target['coefficient'] *= check['p4_factor']
+            target['weight'] *= check['p4_factor']
+
+
 def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None,
             simulation=None,capital=DEFAULT_CAPITAL,signals=None,shadow_source=False,p2_source=False):
     """Freeze a signal pilot or settle an independent account at the next open."""
     witness = witness_eligible is not None
+    paper_p4 = (not (witness or simulation or shadow_source)
+                and reference().get('pilot', {}).get('sizing') == 'P4')
     if p2_source and (not shadow_source or witness or simulation):
         raise ValueError('Le pilote P2 est exclusivement virtuel')
     if witness and reference()['profile_id'] != 'q051_b_witness_v1':
         raise ValueError('Le témoin virtuel exige le profil B sans anti-SL')
     if simulation:
-        if witness or shadow_source or simulation not in ('T3','P1-A','P1-B','P2'):
+        if witness or shadow_source or simulation not in ('T3','P1-A','P1-B','P2','P4'):
             raise ValueError('Profil virtuel invalide')
         source = signals['data']
         if (('p2_sha256' in source['inputs']) != (simulation == 'P2')
@@ -224,6 +243,15 @@ def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None
                 or any(contract[k] != source['inputs'][k] for k in contract)):
             raise ValueError('Classement source incompatible avec le portefeuille virtuel')
         contract.update(mode=simulation,capital=capital,source_sha256=signals['sha256'])
+    if paper_p4 or simulation == 'P4':
+        from common.p4_signal_decay import WINDOW, REDUCTION
+        slate = ranked.loc[ranked.selected].sort_values('rank')
+        if not {'fold_start','long_model_sha256'} <= set(slate.columns):
+            raise ValueError('P4 : identité Oracle ou modèle LONG absente')
+        contract.update(p4_window=WINDOW,p4_reduction=REDUCTION,
+            p4_models=[[t.symbol,str(t.fold_start)[:10],str(t.long_model_sha256)] for t in slate.itertuples()])
+        if paper_p4:
+            contract['paper_profile'] = reference()['profile_id']
     if path==latest:
         if prior['inputs']!=contract:
             raise ValueError('Pilote déjà figé avec un autre batch ou classement B')
@@ -245,11 +273,14 @@ def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None
             decision = proposals(book, prices, candidates, contract['eligible'], day)
         else:
             # One frozen signal book, independent cash, lots, risk history and fills.
-            targets = [dict(symbol=t['symbol'], close=t['close'], coefficient=t['coeff'][simulation],
-                            weight=t['weight'] * t['coeff'][simulation]) for t in source['targets']]
+            sizing = 'P1-A' if simulation == 'P4' else simulation
+            targets = [dict(symbol=t['symbol'], close=t['close'], coefficient=t['coeff'][sizing],
+                            weight=t['weight'] * t['coeff'][sizing]) for t in source['targets']]
             decision = dict(ranking=source['ranking'],targets=targets,excluded=source['excluded'])
             if simulation == 'P2':
                 decision['p2_scores'] = source['p2_scores']
+            elif simulation == 'P4':
+                _apply_decay(decision, slate, prior, index, day, batch, paper=False)
         data = dict(version=1,day=str(day),entry=str(entry.session_date),inputs=contract,
                     parent=previous['sha256'] if previous else None,index=index,state=snapshot(book),
                     settlements=trace,transactions=book.orders,**decision)
@@ -279,6 +310,8 @@ def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None
     decision = forecast(book,index,prices,entry.session_date,candidates,history,p2_scores=p2_scores)
     if p2_source:
         virtual_p2.adjust(decision,p2_scores)
+    if paper_p4:
+        _apply_decay(decision, slate, prior, index, day, batch, paper=True)
     data = dict(version=1,day=str(day),entry=str(entry.session_date),inputs=contract,
                 parent=previous['sha256'] if previous else None,index=index,state=snapshot(book),
                 history=history,settlements=trace,excluded=excluded,**decision)
@@ -286,9 +319,28 @@ def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None
     return publish(path,data)
 
 
-def apply(frame,record,mode):
-    if 'p2_sha256' in record['data'].get('inputs', {}):
+def _paper_weights(data, mode):
+    inputs = data.get('inputs', {})
+    if inputs.get('mode') == 'P4':
+        raise ValueError('Journal P4 de simulation réservé au portefeuille virtuel')
+    if 'p2_sha256' in inputs:
         raise ValueError('P2 brut est réservé au portefeuille virtuel')
+    if mode == 'P4' or 'paper_profile' in inputs:
+        profile = reference()
+        cfg = profile.get('pilot', {})
+        if (mode != 'P4' or cfg.get('sizing') != mode or inputs.get('paper_profile') != profile['profile_id']
+                or inputs.get('p4_window') != cfg['p4_window'] or inputs.get('p4_reduction') != cfg['p4_reduction']):
+            raise ValueError('Profil PAPER P4 différent du journal du pilote')
+        for t in data['targets']:
+            factor = t.get('p4_factor')
+            if (factor not in (1.,cfg['p4_reduction'])
+                    or t['coeff'].get('P4') != t['coeff']['P1-A'] * factor):
+                raise ValueError('Coefficient P4 incohérent pour le compte PAPER')
+    return {t['symbol']:t['weight']*t['coeff'][mode] for t in data['targets']}
+
+
+def apply(frame,record,mode):
+    weights = _paper_weights(record['data'], mode)
     result = frame.copy()
     targets = record['data']['targets']
     order = {row['symbol']:i for i,row in enumerate(targets,1)}
@@ -298,7 +350,7 @@ def apply(frame,record,mode):
         raise ValueError('Le pilote ne peut pas ajouter un titre hors sélection')
     result['selected'] = result.symbol.isin(order)
     result['rank'] = result.symbol.map(order)
-    result['pilot_weight'] = result.symbol.map({t['symbol']:t['weight']*t['coeff'][mode] for t in targets})
+    result['pilot_weight'] = result.symbol.map(weights)
     result.loc[result.selected_before_pilot & ~result.selected,'reason'] = 'PILOT_NOT_SELECTED'
     for symbol,reason in record['data']['excluded'].items():
         result.loc[result.symbol.eq(symbol),'reason'] = reason
@@ -315,7 +367,7 @@ def validate(folder,report,frame):
     if (report.get('pilot_sha256')!=record['sha256'] or data['inputs']['batch']!=report['batch_id']
             or data['inputs']['protocol_sha256']!=report['protocol_sha256']):
         raise ValueError('Pilote différent de la sélection de l’étape 10')
-    allowed = {t['symbol']:t['weight']*t['coeff'][mode] for t in data['targets']}
+    allowed = _paper_weights(data, mode)
     selected = frame[frame.selected]
     if (len(allowed)>5 or not set(selected.symbol)<=set(allowed)
             or not set(report['selected'])<=set(allowed)

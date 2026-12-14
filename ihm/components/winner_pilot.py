@@ -43,6 +43,26 @@ def sources(root, ev, *, p2=False):
     return choices
 
 
+def p2_default_dates(root, batch, today):
+    """Start at the second NYSE session so the first signal has a model in the same year."""
+    from modelFactory.oracle.build_labels import nyse_sessions
+    from service.q051_paper.virtual_p2 import HASHES
+
+    folder = root/batch/'oracle_path'
+    report = json.loads((folder/'report.json').read_bytes())
+    years = set(report.get('p2_years', HASHES))
+    if batch == RESEARCH_BATCH:
+        years &= {2026}
+    else:
+        ev = json.loads((folder/'expected_value/manifest.json').read_bytes())
+        years &= {m['year'] for m in ev['models']}
+    if not years:
+        raise ValueError('Aucune année commune aux modèles P2 et d’espérance.')
+    year = max((y for y in years if y <= today.year),default=min(years))
+    first = nyse_sessions(date(year,1,1),date(year,1,15))
+    return first[1].date(), min(today,date(year,12,31))
+
+
 def render_pilot(root):
     st.caption('Backtest isolé, sans ordre broker. Oracle H10 TOP10 % → B TOP10 LONG, score > 0,50 '
                'et AUC ≥ 0,50. Entrée à l’ouverture J+1, SL 5 %, sortie à l’ouverture de la 11ᵉ séance. '
@@ -71,6 +91,13 @@ def render_pilot(root):
             sizing = st.selectbox('Gestion de la taille des positions',list(modes),
                                   format_func=modes.get,key='bt_wp_pilot_sizing')
             st.session_state['bt_wp_last_size'] = sizing
+            if sizing=='P1-A' and t3 and st.checkbox(
+                    'P4 — Réduire de moitié les nouveaux achats en cas de dégradation individuelle',
+                    key='bt_wp_pilot_decay',
+                    help='Comparer avec la dernière sélection B du titre dans les cinq séances précédentes. '
+                         'Réduction uniquement si le score LONG baisse et le rang Oracle recule avec les mêmes modèles. '
+                         'Le suivi commence au premier signal du backtest.'):
+                sizing = 'P4'
             st.caption('Le pilote accepte les fractions. Le compte simulé suit ses achats en titres entiers. '
                        'Les deux respectent le même plafond de positions et de poids à l’entrée.')
             if sizing=='P2':
@@ -81,6 +108,10 @@ def render_pilot(root):
         else:
             sizing = 'T3'
             st.caption('Le compte simulé achète directement en titres entiers, sans réduction P1.')
+    if st.session_state.get('bt_winner_profile_choice')=='p4' and sizing!='P4':
+        st.caption('Réduction P4 désactivée pour ce backtest.')
+    if st.session_state.get('bt_winner_profile_choice')=='p2' and sizing!='P2':
+        st.warning('P2 est inactif avec ces réglages. Pour le rétablir, cliquez sur « Réappliquer le profil choisi ».')
     settings = PilotSettings(ev,t3,pilot,capital,positions,weight/100,sizing)
     choices = sources(root,ev,p2=sizing=='P2')
     batch = st.selectbox('Source des prédictions',list(choices),format_func=lambda x:choices[x][0],
@@ -107,11 +138,17 @@ def render_pilot(root):
     if research:
         st.warning('Ce batch ne contient pas de modèle d’espérance. Cette source utilise les poids de recherche '
                    '2026 de P5 et exige des signaux datés de 2026.')
+    default_start = date(2021 if archived else 2026,1,1)
+    default_end = date(2026,10,1) if archived else date.today()
+    if sizing=='P2' and not archived:
+        try:
+            default_start,default_end = p2_default_dates(root,batch,date.today())
+        except (OSError,ValueError,KeyError,RuntimeError,IndexError) as exc:
+            st.error(f'Plage de prédiction P2 indisponible. {exc}')
+            st.stop()
     left,right = st.columns(2)
-    start = left.date_input('Début du backtest',value=date(2021 if archived else 2026,1,1),
-                            key=f'bt_pilot_start_{batch}')
-    end = right.date_input('Fin du backtest',value=date(2026,10,1) if archived else date.today(),
-                           key=f'bt_pilot_end_{batch}')
+    start = left.date_input('Début du backtest',value=default_start,key=f'bt_pilot_start_{batch}')
+    end = right.date_input('Fin du backtest',value=default_end,key=f'bt_pilot_end_{batch}')
     equity = left.number_input('Capital initial du compte simulé ($)',min_value=50.,step=100.,key='bt_winner_equity')
     cost = right.number_input('Frais par achat ou vente (points de base)',min_value=.01,max_value=1000.,
                               step=1.,key='bt_winner_costs')

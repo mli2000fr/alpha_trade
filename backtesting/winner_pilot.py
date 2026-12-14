@@ -47,11 +47,15 @@ def simulate(args, output, config, prices, scores, sessions):
     history, decisions, gaps, events, trades, marks = [], [], [], [], [], []
     daily, openings = {}, {}
     pilot_nav = []
+    p4_history, p4_details = {}, {}
     for j,(day,i,stamp,n,data,div) in enumerate(sessions):
         signal = prices.dates[i-1]
         slate = slates.get(signal,scores.iloc[:0])
         if config.sizing == 'P2':
             joint = dict(zip(slate.symbol, slate.p2_score, strict=True))
+        if config.sizing == 'P4':
+            from common.p4_signal_decay import evaluate
+            p4_history, p4_details = evaluate(slate,p4_history,j,signal.date(),args.oracle_batch_id)
         ranked, reason = order_by_risk(config,prices,i,slate,pilot or book)
         openings[str(day)] = stamp
         required = set(ranked)|set(book.held)|(set(pilot.held) if pilot else set())
@@ -75,8 +79,12 @@ def simulate(args, output, config, prices, scores, sessions):
             for s in targets:
                 raw = prices.risk(i,s)
                 factors = sizes(raw,earlier)
-                coefficients[s] = (virtual_p2.coefficient(factors['P1-A'],joint[s])
-                                   if config.sizing=='P2' else factors[config.sizing])
+                if config.sizing=='P4':
+                    coefficients[s] = factors['P1-A'] * p4_details[s]['p4_factor']
+                elif config.sizing=='P2':
+                    coefficients[s] = virtual_p2.coefficient(factors['P1-A'],joint[s])
+                else:
+                    coefficients[s] = factors[config.sizing]
                 history.append((j,raw))
         offset = len(book.orders)
         bought = book.settle(*inputs,{s:w*coefficients[s] for s,w in targets.items()})
@@ -85,7 +93,8 @@ def simulate(args, output, config, prices, scores, sessions):
                 gaps.append(dict(date=str(day),symbol=s,reason='DAILY_OHLC_FALLBACK'))
         for rank,s in enumerate(ranked,1):
             decisions.append(dict(trade_date=signal,entry_date=day,symbol=s,priority=rank,
-                fallback=reason,target=targets.get(s),coefficient=coefficients.get(s),weight=bought.get(s)))
+                fallback=reason,target=targets.get(s),coefficient=coefficients.get(s),weight=bought.get(s),
+                **p4_details.get(s,{})))
         for order in book.orders[offset:]:
             q,p = order['qty'],order['price']
             t = stamp + pd.Timedelta(minutes=order['minute'])
@@ -112,7 +121,8 @@ def simulate(args, output, config, prices, scores, sessions):
         pd.DataFrame(pilot_nav).to_csv(output/'pilot-daily.csv',index=False)
         pd.DataFrame(pilot.orders).to_csv(output/'pilot-orders.csv',index=False)
     details = pd.DataFrame(decisions,columns=['trade_date','entry_date','symbol','priority','fallback',
-                                            'target','coefficient','weight'])
+                                            'target','coefficient','weight']+(
+        ['p4_previous_date','p4_previous_long','p4_previous_rank','p4_factor'] if config.sizing=='P4' else []))
     details.merge(scores,on=['trade_date','symbol'],how='left',validate='one_to_one').to_csv(
         output/'pilot-decisions.csv',index=False)
     closed = pd.DataFrame(trades) if trades else pd.DataFrame(columns=['symbol','pnl','exit_date','holding_days'])
@@ -146,6 +156,9 @@ def run_pilot(args,output,started):
         pilot=asdict(config),oracle_fraction=.10,horizon=10,top_long=10,min_long_probability=.5,
         min_long_auc=.5,anti_sl=False,stop_loss_pct=.05,daily_entry=True,drawdown_controller_enabled=False,
         margin_interest_annual=args.margin_interest_annual,cost_per_leg_bps=args.cost_per_leg_bps or 8.)
+    if config.sizing=='P4':
+        from common.p4_signal_decay import WINDOW, REDUCTION
+        protocol.update(p4=dict(base='P1-A',window_sessions=WINDOW,reduced_factor=REDUCTION))
     if args.oracle_batch_id==ARCHIVE:
         protocol.update(oracle_top_n=179,source='ARCHIVED_B_ANNUAL',universe_size=1790)
         if config.sizing=='P2':

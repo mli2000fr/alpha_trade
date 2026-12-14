@@ -69,7 +69,7 @@ def selected_config(root, batch):
     info = model_info(root, batch)
     cfg = yaml.safe_load((Path(root)/'config.yaml').read_text(encoding='utf-8')) or {}
     pipeline = cfg.get('us_pipeline') or {}
-    for name in ('q051_vol20_regime', 'b_anti_sl_reference', 't3', 'p1_a', 'p1_b'):
+    for name in ('q051_vol20_regime', 'b_anti_sl_reference', 't3', 'p1_a', 'p1_b', 'p4'):
         policy = pipeline.get(name) or {}
         if policy.get('enabled'):
             if info['horizon'] != 10 or not info['directional']:

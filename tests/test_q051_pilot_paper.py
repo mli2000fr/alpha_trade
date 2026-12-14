@@ -120,7 +120,7 @@ def test_missing_expected_value_year_is_blocking(monkeypatch):
         pilot.weights_file(None,'b',date(2027,1,4))
 
 
-@pytest.mark.parametrize('key,weight,shares',[('t3',.20,8),('p1_a',.15,6),('p1_b',.10,4)])
+@pytest.mark.parametrize('key,weight,shares',[('t3',.20,8),('p1_a',.15,6),('p1_b',.10,4),('p4',.075,3)])
 def test_risk_execution_and_watcher_respect_the_same_approved_size(tmp_path,monkeypatch,key,weight,shares):
     from tests.test_q051_paper_profile import risk_fixture,context,NOW,ExecutionTarget,WinnerCampaignStore
     from execution_engine.winner_live_risk import NativeWinnerRisk
@@ -134,12 +134,16 @@ def test_risk_execution_and_watcher_respect_the_same_approved_size(tmp_path,monk
         targets=[dict(symbol='TEST',weight=.2,coeff={mode:weight/.2})]
         path=tmp_path/'pilot-v1'/f'{day}.json'
         path.parent.mkdir()
-        record=pilot.publish(path,dict(day=str(day),inputs=dict(batch='B',protocol_sha256='abc'),
+        inputs=dict(batch='B',protocol_sha256='abc')
+        if key=='p4':
+            inputs.update(paper_profile=pid,p4_window=5,p4_reduction=.5)
+            targets[0].update(p4_factor=.5,coeff={'P1-A':.75,'P4':.375})
+        record=pilot.publish(path,dict(day=str(day),inputs=inputs,
                                       version=1,targets=targets))
         selection.update(batch_id='B',trade_date=str(day),selected=['TEST'],pilot_sha256=record['sha256'],
                          protocol_sha256='abc',entry_time_in_force='day',exit_time_in_force='day')
         f=pd.read_parquet(folder/'selection.parquet')
-        f['pilot_weight']=.2*(weight/.2)
+        f['pilot_weight']=.2*targets[0]['coeff'][mode]
         f.to_parquet(folder/'selection.parquet')
         cfg=execution_config('default',entry_time_in_force='day',exit_time_in_force='day')
         monkeypatch.setattr(p,'make_broker',lambda *a,**kw:(repo,broker,cfg))

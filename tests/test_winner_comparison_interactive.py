@@ -73,6 +73,12 @@ show_reference_comparison()
     app.button(key='bt_winner_compare_top5').click().run(timeout=30)
     assert not app.exception and traces(app)==defaults
     assert traces(app,'y2')==defaults
+    app.button(key='bt_winner_compare_p4').click().run(timeout=30)
+    assert not app.exception
+    assert traces(app)==traces(app,'y2')==['SPY',PILOT_LABELS['P1A'],PILOT_LABELS['P4']]
+    row=app.dataframe[0].value.set_index('Courbe').loc[PILOT_LABELS['P4']]
+    assert row['Rendement (%)']==232.44 and row['DD intraday (%)']==-24.26
+    assert row['Capital final ($)']==13297.56
 
 
 def test_credibility_defaults_do_not_follow_returns_or_known_bad_prices():

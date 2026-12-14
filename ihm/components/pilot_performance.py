@@ -11,7 +11,8 @@ from ihm.services.pilot_performance import load_pilot_history, load_b_history, l
 T3 = "Pilote T3"
 B = "B témoin sans GPT"
 P2 = "P2 brut"
-LABELS = {"T3": T3, "B": B, "P1-A": "P1-A", "P1-B": "P1-B", "P2": P2}
+P4 = "P1-A + dégradation individuelle (P4)"
+LABELS = {"T3": T3, "B": B, "P1-A": "P1-A", "P1-B": "P1-B", "P2": P2, "P4": P4}
 
 
 def _money(amount):
@@ -34,14 +35,14 @@ def _series(history, dollars):
     return x, returns, dd
 
 
-def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=None, p2=None):
-    baseline = next(x for x in (history, witness, p1_a, p1_b, p2) if x is not None)
+def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=None, p2=None, p4=None):
+    baseline = next(x for x in (history, witness, p1_a, p1_b, p2, p4) if x is not None)
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[.65, .35],
                         vertical_spacing=.09)
     label = "Capital ($)" if dollars else "Rendement cumulé (%)"
     for frame, name, color in [(history, T3, "#0d9488"), (witness, B, "#2563eb"),
                                (p1_a, "P1-A", "#d97706"), (p1_b, "P1-B", "#9333ea"),
-                               (p2, P2, "#e11d48")]:
+                               (p2, P2, "#e11d48"), (p4, P4, "#0874a3")]:
         if frame is None:
             continue
         x, returns, dd = _series(frame, dollars)
@@ -63,7 +64,7 @@ def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=
 
 def render_pilot_performance():
     with st.container(border=True):
-        st.subheader("Portefeuilles virtuels · B, T3, P1-A, P1-B et P2 brut")
+        st.subheader("Portefeuilles virtuels · B, T3, P1-A, P1-B, P2 brut et P4")
         try:
             cfg = settings()
         except ValueError as exc:
@@ -74,6 +75,8 @@ def render_pilot_performance():
                    "Les courbes P1-A et P1-B peuvent se superposer pendant les 60 premiers achats du pilote.")
         st.caption("P2 brut reclasse les candidats B avant les cinq places disponibles et ajuste les montants "
                    "de P1-A selon le risque de stop précoce et le potentiel de gain. Son pilote est indépendant.")
+        st.caption("P4 reprend les cibles de P1-A. Il divise le montant du nouvel achat par deux si le score LONG "
+                   "et le rang Oracle reculent depuis la dernière apparition du titre dans le TOP10 B sur cinq séances.")
         st.caption("Suivi activé pour " + (", ".join(LABELS[m] for m in cfg.enabled) or "aucun profil") +
                    " · config.yaml → us_pipeline.virtual_portfolios")
         books = {}
@@ -89,8 +92,8 @@ def render_pilot_performance():
                 continue
             if not frame.empty:
                 books[name] = (frame, latest)
-            elif mode == "P2" and mode in cfg.enabled:
-                st.caption("P2 brut activé · en attente de la première sélection de l’étape 10.")
+            elif mode in ("P2","P4") and mode in cfg.enabled:
+                st.caption(f"{name} activé · en attente de la première sélection de l’étape 10.")
         if not books:
             st.info("Aucune clôture enregistrée pour ce capital. " +
                     (f"L’étape 10 fixera le point de départ à {_money(cfg.capital)} par profil actif."
@@ -106,6 +109,7 @@ def render_pilot_performance():
                                         p1_a=books["P1-A"][0] if "P1-A" in books else None,
                                         p1_b=books["P1-B"][0] if "P1-B" in books else None,
                                         p2=books[P2][0] if P2 in books else None,
+                                        p4=books[P4][0] if P4 in books else None,
                                         dollars=view == "Capital ($)")
             st.plotly_chart(figure, key="paper_pilot_chart", use_container_width=True)
         for mode, name in LABELS.items():
@@ -154,6 +158,13 @@ def _render_history(frame, latest, *, mode):
                            "Clôture ($)": t["close"], "Montant indicatif ($)": t["close"]*t["shares"]}
                           for t in latest["targets"]], hide_index=True)
             st.caption("Achats simulés à l’ouverture suivante, en actions entières et sous réserve du capital disponible.")
+        elif latest["targets"] and mode=="P4":
+            st.dataframe([{"Titre": t["symbol"], "Signal précédent": t["p4_previous_date"],
+                           "LONG précédent": t["p4_previous_long"], "LONG actuel": t["long_probability"],
+                           "Rang précédent": t["p4_previous_rank"], "Rang actuel": t["oracle_rank"],
+                           "Demi-achat": t["p4_factor"] == .5, "Poids cible (%)": round(100*t["weight"],3)}
+                          for t in latest["targets"]], hide_index=True)
+            st.caption("Sans signal comparable sur cinq séances, le montant P1-A est conservé.")
         elif latest["targets"] and "coefficient" in latest["targets"][0]:
             st.dataframe([{"Titre": t["symbol"], "Coefficient": t["coefficient"],
                            "Poids cible (%)": round(100*t["weight"], 3)}

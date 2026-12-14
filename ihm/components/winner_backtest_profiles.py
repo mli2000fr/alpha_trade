@@ -44,10 +44,11 @@ Q051_WIDGETS = {
     'bt_wr_gross': 1., 'bt_wr_controller_enabled': False, 'bt_wr_close': False,
 }
 
-PILOT_PROFILES = {'p1_a':'P1-A', 'p1_b':'P1-B', 't3':'T3', 'p2':'P2'}
+PILOT_PROFILES = {'p1_a':'P1-A', 'p1_b':'P1-B', 't3':'T3', 'p2':'P2', 'p4':'P1-A'}
 PROFILE_LABELS = {
     'p2': 'P2 brut — Reclassement et taille des positions',
     'p1_a': 'P1-A — Recul intraday',
+    'p4': 'P1-A + dégradation individuelle (P4)',
     'p1_b': 'P1-B — Trois risques',
     't3': 'T3 — Portefeuille pilote',
     'q051_b_anti_sl': 'B + anti-SL témoin (défaut)',
@@ -61,6 +62,9 @@ PROFILE_LABELS = {
     'reference': 'Ancien test de référence',
 }
 PROFILE_DESCRIPTIONS = {
+    'p4': 'P4 conserve le pilote P1-A. Si le score LONG baisse et le rang Oracle se dégrade depuis la '
+          'dernière apparition dans le TOP10 B au cours des cinq séances précédentes, le montant du nouvel achat '
+          'est divisé par deux. Les positions déjà détenues restent inchangées.',
     'p2': 'P2 brut combine à parts égales les rangs T3 et P2 sur les candidats B. Le pilote retient '
           'jusqu’à cinq positions. Le score P2 module les montants P1-A de ±20 % dans la limite du poids pilote.',
     't3': 'T3 classe les titres selon le gain net espéré et le risque baissier ajouté au portefeuille. '
@@ -153,7 +157,7 @@ PROFILE_WIDGETS = {
     **{key: {**Q051_WIDGETS, 'bt_wp_pilot_ev': True, 'bt_wp_pilot_t3': True,
              'bt_wp_pilot_enabled': True, 'bt_wp_pilot_capital': 100000.,
              'bt_wp_pilot_positions': 5, 'bt_wp_pilot_weight': 20.,
-             'bt_wp_pilot_sizing': mode} for key,mode in PILOT_PROFILES.items()},
+             'bt_wp_pilot_sizing': mode, 'bt_wp_pilot_decay': key=='p4'} for key,mode in PILOT_PROFILES.items()},
     'q088': Q088_WIDGETS,
     'q051': Q051_WIDGETS,
     'q051_top10': Q051_WIDGETS,
