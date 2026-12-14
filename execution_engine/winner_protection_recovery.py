@@ -27,7 +27,7 @@ def stop_already_crossed(detail):
 
 def finish_partial_buys(rt):
     for op in list(rt.pending()):
-        if op['action'] not in ('ENTRY','ADD'):continue
+        if op['action'] not in ('ENTRY','ADD','MIXED_RESTORE'):continue
         if not op.get('broker_id'):
             rt.blocked('PROTECTION_WAITING_UNKNOWN_BUY');return False
         raw=rt.broker.get(op['broker_id'])

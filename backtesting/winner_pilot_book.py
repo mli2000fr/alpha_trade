@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from math import floor, isfinite
 import numpy as np
 from risk_management.concentration import SymbolTradeTracker, ConsecutiveLossTracker
+from backtesting.winner_mixed import MixedProtection
 
 ARCHIVE = 'annual-b-2021-2026'
 RESEARCH_BATCH = 'model-factory-20261118172104-2f6a31'
@@ -18,6 +19,7 @@ class PilotSettings:
     positions: int = 5
     weight: float = .20
     sizing: str = 'P1-A'
+    mixed_protection: bool = False
 
     @property
     def uses_p2(self):
@@ -28,6 +30,8 @@ class PilotSettings:
         return self.sizing in ('P4','P2-P4')
 
     def __post_init__(self):
+        if type(self.mixed_protection) is not bool or (self.mixed_protection and self.sizing != 'P2-P4'):
+            raise ValueError('Protection mixte réservée au compte simulé P2 brut + P4')
         if any(type(x) is not bool for x in (self.expected_value, self.t3, self.pilot)):
             raise ValueError('Options de classement ou pilote non booléennes')
         if self.t3 and not self.expected_value:
@@ -77,6 +81,7 @@ class Book:
         self.financing = financing
         self.name = name
         self.pilot = name=='pilot'
+        self.mixed = MixedProtection() if config.mixed_protection and not self.pilot else None
         self.initial = self.cash = self.nav = self.peak = config.capital if self.pilot else initial
         self.dd = self.fees = self.interest = self.exposure = 0.
         self.bars = self.wins = self.closed = self.stops = 0
@@ -109,8 +114,11 @@ class Book:
             proceeds = price*qty-fee
             self.cash += proceeds
             self.fees += fee
-            gross = (price-lot['price'])*qty
-            net = gross-fee-lot['price']*qty*self.fee+lot['div']
+            gross = (price-lot['price'])*qty + lot.get('realised', 0.)
+            initial_qty = qty + lot.get('trimmed', 0)
+            net = gross-fee-lot['price']*initial_qty*self.fee+lot['div']-lot.get('adjustment_fees', 0.)
+            if self.mixed:
+                self.mixed.stops = (self.mixed.stops + [why != 'HORIZON_OPEN'])[-10:]
             self.loss.record(s,gross,day,'buy')
             self.closed += 1
             self.wins += int(net>0)
@@ -118,6 +126,8 @@ class Book:
             self.orders.append(dict(day=str(day),symbol=s,side='sell',qty=qty,price=float(price),
                                     minute=minute,reason=why,entry=lot['entry'],pnl=float(net),
                                     entry_price=lot['price'],holding_days=i-lot['index'],dividend=lot['div']))
+            if 'trimmed' in lot:
+                self.orders[-1].update(initial_qty=initial_qty, adjustment_fees=lot['adjustment_fees'])
             return proceeds
 
         for s,lot in list(held.items()):
@@ -125,6 +135,8 @@ class Book:
                 exit_lot(s,marks[s],'HORIZON_OPEN',0)
             elif marks[s]<=lot['stop']:
                 exit_lot(s,marks[s],'STOP_GAP',0)
+        if self.mixed:
+            self.mixed.execute(self, day, marks, unpaid)
         bought = {}
         for s,weight in targets.items():
             if len(held)>=self.config.positions:

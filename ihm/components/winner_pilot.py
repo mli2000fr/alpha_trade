@@ -112,7 +112,15 @@ def render_pilot(root):
         else:
             sizing = 'T3'
             st.caption('Le compte simulé achète directement en titres entiers, sans réduction P1.')
-    settings = PilotSettings(ev,t3,pilot,capital,positions,weight/100,sizing)
+        st.session_state.setdefault('bt_wp_pilot_mixed', True)
+        mixed = sizing == 'P2-P4' and st.checkbox(
+            'Protection mixte 10/5/6/75 — alléger de 50 % les positions perdantes',
+            key='bt_wp_pilot_mixed',
+            help='Sur 10 séances : rendement négatif, retard ≥ 5 points sur SPY et au moins 6 stops '
+                 'sur les 10 dernières sorties. Achats à 75 %. À l’activation, vente de la moitié des '
+                 'positions en perte ; rachat possible à la désactivation. SL5 et H11 inchangés. '
+                 'Décochez pour retrouver le témoin P2 brut + P4.')
+    settings = PilotSettings(ev,t3,pilot,capital,positions,weight/100,sizing,mixed_protection=mixed)
     profile = st.session_state.get('bt_winner_profile_choice')
     if profile in ('p4','p2_p4') and not settings.uses_p4:
         st.caption('Réduction P4 désactivée pour ce backtest.')

@@ -66,7 +66,7 @@ PROFILE_DESCRIPTIONS = {
     'p2_p4': 'P2 brut combine à parts égales les rangs T3 et P2 et ajuste les montants P1-A de ±20 % '
              'sans dépasser le poids du pilote. P4 divise ensuite le montant du nouvel achat par deux '
              'si le score LONG baisse et le rang Oracle recule depuis la dernière sélection B du titre '
-             'dans les cinq séances précédentes. Les positions en cours restent inchangées.',
+             'dans les cinq séances précédentes. La protection mixte facultative agit aussi sur les lignes en perte.',
     'p4': 'P4 conserve le pilote P1-A. Si le score LONG baisse et le rang Oracle se dégrade depuis la '
           'dernière apparition dans le TOP10 B au cours des cinq séances précédentes, le montant du nouvel achat '
           'est divisé par deux. Les positions déjà détenues restent inchangées.',
@@ -162,7 +162,8 @@ PROFILE_WIDGETS = {
     **{key: {**Q051_WIDGETS, 'bt_wp_pilot_ev': True, 'bt_wp_pilot_t3': True,
              'bt_wp_pilot_enabled': True, 'bt_wp_pilot_capital': 100000.,
              'bt_wp_pilot_positions': 5, 'bt_wp_pilot_weight': 20.,
-             'bt_wp_pilot_sizing': mode, 'bt_wp_pilot_decay': key in ('p4','p2_p4')} for key,mode in PILOT_PROFILES.items()},
+             'bt_wp_pilot_sizing': mode, 'bt_wp_pilot_decay': key in ('p4','p2_p4'),
+             'bt_wp_pilot_mixed': True} for key,mode in PILOT_PROFILES.items()},
     'q088': Q088_WIDGETS,
     'q051': Q051_WIDGETS,
     'q051_top10': Q051_WIDGETS,

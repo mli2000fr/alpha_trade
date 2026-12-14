@@ -1,5 +1,43 @@
 # Batch US — Pipeline quotidien configurable 1 à 14
 
+## Portefeuille virtuel P2 brut + P4 mixte
+
+Dans `config.yaml`, `us_pipeline.virtual_portfolios.p2_p4_mixed_enabled: true`
+active un journal indépendant à l’étape 10. Le témoin `p2_p4_enabled` reste
+distinct. Sans clé mixte, le suivi reprend par défaut le choix du témoin.
+Ce commutateur virtuel n’agit ni sur la sélection ni sur les ordres.
+Dans Backtest → P2 brut + P4, décocher « Protection mixte » pour rejouer le témoin.
+
+À la clôture, le rendement du compte sur 10 séances doit être négatif, en retard
+d’au moins 5 points sur SPY (cours seuls), avec au moins 6 stops, gaps inclus,
+sur les 10 dernières sorties définitives. Sans historique suffisant, pas de réduction.
+Pendant la protection, les nouveaux achats conservent 75 % du montant après P4.
+À l’activation seulement, vendre à l’ouverture suivante la moitié entière des
+titres de chaque ligne sous son prix d’entrée. À la désactivation, tenter une fois
+de racheter les titres vendus sur les lignes encore ouvertes, dans la limite du
+cash et du poids maximal. Minimum 50 $ par ajustement, frais par côté, priorité
+aux sorties H11 et stops à l’ouverture. Les ajustements ne changent ni le stop
+initial ni l’échéance, et ne comptent pas comme des sorties définitives.
+
+## Protection des ordres P2 brut + P4 PAPER
+
+`us_pipeline.p2_p4.mixed_protection_enabled: true` dans `config.yaml` active
+la même règle par défaut pour les **nouvelles sélections P2-P4 PAPER uniquement**.
+Le paramètre est figé à l’étape 10. L’étape 11 utilise les clôtures Alpaca du
+compte et ses campagnes P2-P4 clôturées, jamais le portefeuille virtuel.
+`risk.json` et `execution.json` distinguent les ajustements prévus des achats.
+L’étape 12 arme les campagnes existantes même sans nouvelle cible.
+
+Redémarrer le watcher Winner après mise à jour. Il conserve les stops la nuit
+et tente les ajustements dans les cinq premières minutes de la séance suivante,
+pas au fixing garanti. Il vérifie les quantités et les protections chez le broker.
+Le rachat est un ordre limite IOC sur cotation fraîche, plafonné par les ventes
+confirmées, le cash et le risque disponible. Un refus, une ouverture manquée ou
+un stop peuvent donc empêcher l’ajustement. Consulter les opérations Winner
+`MIXED_RELEASE`, `MIXED_TRIM` et `MIXED_RESTORE` pour les exécutions effectives.
+Avec `false`, pas de nouvel ajustement ni de rachat forcé ; les ordres déjà
+transmis restent suivis, avec leurs stops et échéances. Aucun effet sur le LIVE.
+
 ## 11 décembre 2026 — certificat Finnhub et reprise à l'étape5
 
 Le run`20261211_071547_6ac200b2` a réussi1–4, puis échoué en5 avec

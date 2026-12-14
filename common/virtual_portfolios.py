@@ -5,10 +5,11 @@ from pathlib import Path
 
 from common.config_loader import load_config
 
+MIXED = 'P2-P4-MIXED'
 MODES = {'b': 'B', 't3': 'T3', 'p1_a': 'P1-A', 'p1_b': 'P1-B', 'p2': 'P2', 'p4': 'P4',
-         'p1_a_p3_b': 'P1-A-P3B', 'p2_p4': 'P2-P4'}
-P2_MODES = ('P2', 'P2-P4')
-P4_MODES = ('P4', 'P2-P4')
+         'p1_a_p3_b': 'P1-A-P3B', 'p2_p4': 'P2-P4', 'p2_p4_mixed': MIXED}
+P2_MODES = ('P2', 'P2-P4', MIXED)
+P4_MODES = ('P4', 'P2-P4', MIXED)
 DEFAULT_CAPITAL = 100000.
 
 
@@ -32,7 +33,7 @@ def settings(config=None):
         raise ValueError('Capital virtuel invalide (1 000 à 1 milliard USD, au centime)')
     enabled = []
     for key, mode in MODES.items():
-        flag = cfg.get(key + '_enabled', False)
+        flag = cfg.get(key + '_enabled', cfg.get('p2_p4_enabled', False) if mode == MIXED else False)
         if type(flag) is not bool:
             raise ValueError(f'virtual_portfolios.{key}_enabled doit être un booléen')
         if flag:

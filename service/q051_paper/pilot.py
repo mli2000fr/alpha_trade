@@ -1,5 +1,6 @@
 """Shared virtual pilot for PAPER. A journal entry freezes J, never a broker order."""
 from copy import deepcopy
+from dataclasses import asdict
 from datetime import date, datetime, timedelta, UTC
 import hashlib
 import json
@@ -20,7 +21,7 @@ from backtesting.winner_pilot_sql import daily_tape, model_files, rescore
 from backtesting.winner_campaign_replay import SqlIntradaySource
 from common.market_calendar import get_market_calendar
 from common.q051_paper import reference
-from common.virtual_portfolios import DEFAULT_CAPITAL, MODES, P2_MODES, P4_MODES, journal
+from common.virtual_portfolios import DEFAULT_CAPITAL, MIXED, MODES, P2_MODES, P4_MODES, journal
 from .pilot_journal import fingerprint, read_record
 
 LOG = logging.getLogger(__name__)
@@ -63,8 +64,12 @@ def restore(state=None, *, witness=False, simulation=None, capital=DEFAULT_CAPIT
         book = Book('B',cfg,capital,.0008,.065)
     elif simulation:
         # P2 and P4 settle the adjusted weights frozen at the previous close.
-        sizing = 'P1-A' if simulation in (*P2_MODES, 'P4', 'P1-A-P3B') else simulation
-        book = Book(simulation,PilotSettings(sizing=sizing),capital,.0008,.065)
+        if simulation == MIXED:
+            cfg = PilotSettings(sizing='P2-P4', mixed_protection=True)
+        else:
+            sizing = 'P1-A' if simulation in (*P2_MODES, 'P4', 'P1-A-P3B') else simulation
+            cfg = PilotSettings(sizing=sizing)
+        book = Book(simulation,cfg,capital,.0008,.065)
     else:
         book = Book('pilot',PilotSettings(sizing='T3'),100000.,.0008,.065)
     if state:
@@ -72,13 +77,16 @@ def restore(state=None, *, witness=False, simulation=None, capital=DEFAULT_CAPIT
         book.claims = [(date.fromisoformat(d),v) for d,v in state['claims']]
         book.count = type(book.count).from_dict(state['count'])
         book.loss = type(book.loss).from_dict(state['loss'])
+        if book.mixed:
+            book.mixed = type(book.mixed)(**deepcopy(state['mixed']))
     return book
 
 
 def snapshot(book):
     return dict(nav=float(book.nav),cash=float(book.cash),held=deepcopy(book.held),
                 claims=[[str(d),float(v)] for d,v in book.claims],
-                count=book.count.to_dict(),loss=book.loss.to_dict())
+                count=book.count.to_dict(),loss=book.loss.to_dict(),
+                **({'mixed': asdict(book.mixed)} if book.mixed else {}))
 
 
 def dividends(conn,day,held):
@@ -102,6 +110,8 @@ def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,c
     book = restore(previous['state'] if previous else None,witness=witness,
                    simulation=simulation,capital=capital)
     if not previous:
+        if book.mixed:
+            book.mixed.observe(book, prices.close[-1,prices.cols['SPY']], {})
         return book,0,[],[]
     index = previous['index']
     history = [] if witness or simulation else list(previous['history'])
@@ -114,9 +124,11 @@ def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,c
         if step==0 and str(day)!=previous['entry']:
             raise ValueError('Rupture du calendrier du pilote')
         symbols = sorted(set(book.held)|{o['symbol'] for o in orders})
-        if not symbols and not book.claims:
-            continue
         i = prices.dates.get_loc(pd.Timestamp(day))
+        if not symbols and not book.claims:
+            if book.mixed:
+                book.mixed.observe(book, prices.close[i,prices.cols['SPY']], {}, decide=step==len(sessions)-1)
+            continue
         n = int((session.close_at_utc-session.open_at_utc)/STEP)
         data = daily_tape(source,prices,high,session,i,symbols)
         px = {s:float(prices.open[i,prices.cols[s]]) for s in symbols}
@@ -127,6 +139,9 @@ def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,c
         bought = book.settle(day,index,px,{s:v[1] for s,v in data.items()},n,
             dividends(conn,day,book.held),{o['symbol']:o['weight'] for o in orders},
             share_caps={o['symbol']:o['shares'] for o in orders} if witness else None)
+        if book.mixed:
+            book.mixed.observe(book, prices.close[i,prices.cols['SPY']],
+                               {s:data[s][1][-1,2] for s in book.held}, decide=step==len(sessions)-1)
         if not witness and not simulation:
             history.extend([str(day),o['raw']] for o in orders if o['symbol'] in bought)
         trace.append(dict(date=str(day),bought=list(bought),daily_fallback=[s for s,v in data.items() if v[0]]))
@@ -276,6 +291,8 @@ def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None
             raise ValueError('Pilote déjà figé avec un autre batch ou classement B')
         return previous
     symbols = set(candidates.symbol)
+    if simulation == MIXED:
+        symbols.add('SPY')
     if prior:
         symbols.update(prior['state']['held'])
         symbols.update(o['symbol'] for o in prior['targets'])
@@ -292,7 +309,7 @@ def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None
             decision = proposals(book, prices, candidates, contract['eligible'], day)
         else:
             # One frozen signal book, independent cash, lots, risk history and fills.
-            sizing = {'P4': 'P1-A', 'P1-A-P3B': 'P1-A', 'P2-P4': 'P2'}.get(simulation, simulation)
+            sizing = 'P2' if simulation in P2_MODES else 'P1-A' if simulation in ('P4','P1-A-P3B') else simulation
             targets = [dict(symbol=t['symbol'], close=t['close'], coefficient=t['coeff'][sizing],
                             weight=t['weight'] * t['coeff'][sizing]) for t in source['targets']]
             decision = dict(ranking=source['ranking'],targets=targets,excluded=source['excluded'])
@@ -302,6 +319,10 @@ def prepare(engine,folder,ranked,root,batch,day,now=None,*,witness_eligible=None
                 decision['p3b_scores'] = source['p3b_scores']
             if simulation in P4_MODES:
                 _apply_decay(decision, slate, prior, index, day, batch, paper=False)
+            if book.mixed:
+                for target in targets:
+                    target['coefficient'] *= book.mixed.factor
+                    target['weight'] *= book.mixed.factor
         data = dict(version=1,day=str(day),entry=str(entry.session_date),inputs=contract,
                     parent=previous['sha256'] if previous else None,index=index,state=snapshot(book),
                     settlements=trace,transactions=book.orders,**decision)
