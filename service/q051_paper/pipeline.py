@@ -150,6 +150,7 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm
     if pilot_record is not None:
         if reference()['pilot']['sizing']=='P2-P4':
             report['p2_sha256'] = pilot_record['data']['inputs']['p2_sha256']
+            report['mixed_protection_enabled'] = settings()['mixed_protection_enabled']
         report.update(pilot_sha256=pilot_record['sha256'],
                       pilot_ranking=pilot_record['data']['ranking'],
                       pilot_excluded=pilot_record['data']['excluded'],
@@ -231,10 +232,8 @@ def risk(engine, folder, selection, account, day):
     if required(selection):
         original=json.loads((folder/'selection.json').read_text(encoding='utf-8'))
         selection,_=effective(folder,original,pd.read_parquet(folder/'selection.parquet'))
-    from service.q051_paper.risk import capture, complete_context, quantity
-    from execution_engine.winner_live_risk import concentration_allowed
+    from service.q051_paper.risk import capture, check_concentration, complete_context, quantity
     from common.q051_paper import risk_config
-    from sqlalchemy import text
     repo, broker, config = make_broker(engine, account,entry_time_in_force=selection.get('entry_time_in_force','opg'),
         exit_time_in_force=selection.get('exit_time_in_force','opg'))
     account_folder = folder/'accounts'/account
@@ -268,7 +267,15 @@ def risk(engine, folder, selection, account, day):
                 {s:i for i,s in enumerate(weights,1)})).sort_values('rank')
         now = datetime.now(UTC)
         context = capture(repo, broker, account, day, now)
-        context = complete_context(context, engine, selected.symbol.tolist()) if len(selected) else context
+        mixed = None
+        use_mixed = pilot and pilot['sizing']=='P2-P4' and selection.get('mixed_protection_enabled') is True
+        if len(selected) or (use_mixed and context['positions']):
+            context = complete_context(context, engine, selected.symbol.tolist())
+        if use_mixed:
+            from .mixed import decision as mixed_decision
+            mixed = mixed_decision(engine, broker, context)
+            if mixed['active']:
+                weights = {s:w*.75 for s,w in weights.items()}
         decisions, targets = [], []
         for row in selected.to_dict('records'):
             symbol = row['symbol']
@@ -280,15 +287,8 @@ def risk(engine, folder, selection, account, day):
             if asset.get('tradable') is not True or asset.get('status') != 'active':
                 decision = dict(quantity=0, reason='BROKER_ASSET_NOT_TRADABLE')
             else:
-                with engine.connect() as c:
-                    fills = c.execute(text('SELECT f.symbol,r.request_id,r.side,r.intent_role,f.filled_qty,'
-                        'f.avg_fill_price,f.fill_timestamp FROM execution_broker_fills f '
-                        'JOIN execution_order_requests r ON r.request_id=f.request_id '
-                        'JOIN execution_runs e ON e.exec_run_id=r.exec_run_id '
-                        'WHERE f.account_id=:account AND e.broker_mode=\'paper\' AND f.symbol=:symbol '
-                        'AND f.fill_timestamp<=:now ORDER BY f.fill_timestamp,f.fill_id'),
-                        dict(account=account, symbol=symbol, now=now)).mappings().all()
-                context['concentration_allowed'] = concentration_allowed(fills, risk_config(context['equity']), symbol, day, 'ENTRY')
+                context['concentration_allowed'] = check_concentration(engine, account, symbol, now,
+                    day, risk_config(context['equity']), 'ENTRY')
                 if pilot:
                     context['pilot_weight'] = weights[symbol]
                 decision = quantity(symbol=symbol, price=float(price), proposed=math.floor(context['equity']/price), context=context)
@@ -332,6 +332,8 @@ def risk(engine, folder, selection, account, day):
             finished_at=datetime.now(UTC).isoformat())
         if pilot:
             report.update(pilot_sha256=selection['pilot_sha256'],pilot_weights=weights)
+        if mixed is not None:
+            report['mixed_protection'] = mixed
         if selection.get('llm_filter'):
             report['llm_filter'] = selection['llm_filter']
         if selection.get('human_selection_sha256'):
@@ -370,7 +372,11 @@ def execute(engine, folder, selection, account, day):
                        d['target_weight']>result['pilot_weights'][d['symbol']]+1e-10
                        for d in result['decisions'])):
             raise ValueError('Pilote : poids ou sélection non conformes à l’étape 11')
-    if not result['targets']:
+    mixed = result.get('mixed_protection')
+    if mixed is not None and (reference().get('pilot',{}).get('sizing')!='P2-P4'
+                              or not selection.get('mixed_protection_enabled')):
+        raise ValueError('Mixte PAPER : sélection incompatible')
+    if not result['targets'] and not (mixed and mixed['changes']):
         return dict(status='COMPLETED', stage='execution', targets=0, submitted=0, reason='NO_RISK_TARGETS')
     if (p/'execution.json').exists():
         saved = json.loads((p/'execution.json').read_text())
@@ -385,7 +391,7 @@ def execute(engine, folder, selection, account, day):
         raise ValueError('Q051 : verrou d’exécution du compte actif')
     try:
         write(p/'execution.claim.json', dict(exec_run_id=owner, risk_run_id=result['risk_run_id'], started_at=datetime.now(UTC)))
-        targets = repo.load_portfolio_targets(risk_run_id=result['risk_run_id'], trade_date=day, account_id=account)
+        targets = repo.load_portfolio_targets(risk_run_id=result['risk_run_id'], trade_date=day, account_id=account) if result['targets'] else []
         if (len(targets) != result['targets'] or {t.symbol for t in targets} !=
                 {d['symbol'] for d in result['decisions'] if d['approved_shares'] > 0}):
             raise ValueError('Q051 : cibles SQL différentes du risque publié')
@@ -401,9 +407,13 @@ def execute(engine, folder, selection, account, day):
         repo.insert_execution_run(exec_run_id=owner, risk_run_id=result['risk_run_id'], trade_date=day,
             broker_mode='paper', dry_run=False, total_targets=len(targets), account_id=account,
             execution_profile=cfg.execution_profile, submission_window=cfg.submission_window)
-        repo.snapshot_execution_targets(exec_run_id=owner, account_id=account, targets=targets)
+        if targets:
+            repo.snapshot_execution_targets(exec_run_id=owner, account_id=account, targets=targets)
         store = WinnerCampaignStore(engine)
         _, plans = stage_targets(store, targets, cfg, owner)
+        if mixed is not None:
+            from .mixed import arm
+            arm(store, account, mixed, result['risk_run_id'], plans)
         runtime = submit_standard_plans(store, repo, broker, cfg, plans)
         if runtime.get('requires_reconciliation'):
             repo.update_execution_run_status(owner, 'FAILED')
@@ -414,6 +424,8 @@ def execute(engine, folder, selection, account, day):
             risk_run_id=result['risk_run_id'], account_id=account, trade_date=str(day),
             targets=len(targets), plans=plans, winner_standard_entry=runtime,
             submitted=runtime['winner_buys_submitted'], profile_sha256=reference()['sha256'])
+        if mixed is not None:
+            report['mixed_protection'] = mixed
         if selection.get('llm_filter'):
             report['llm_filter'] = selection['llm_filter']
         write(p/'execution.json', report)

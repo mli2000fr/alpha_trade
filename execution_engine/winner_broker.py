@@ -169,6 +169,17 @@ class NativeWinnerBroker:
             raise ValueError('Broker did not confirm a non-loosening stop')
         return order
 
+    def reduce_stop(self, state, lot, intent):
+        from common.q051_paper import PILOT_IDS
+        cfg = self.campaign_config(state)
+        if (cfg.broker_mode != 'paper' or not cfg.paper_strategy_profile
+                or cfg.paper_strategy_profile['profile_id'] != PILOT_IDS['p2_p4']
+                or not 0 < intent.qty < lot['remaining'] or intent.stop_price != lot['stop']):
+            raise ValueError('Réduction de stop réservée au mixte P2-P4 PAPER')
+        self.repo.upsert_execution_order_request_from_intent(intent, account_id=state['account_id'], status='NEW')
+        return self.client.replace_order(lot['stop_order_id'],
+            {'qty': str(intent.qty), 'client_order_id': intent.submission_key})
+
     def positions(self):
         # Unlike get_position(), this method does not mask a transport failure
         # as a flat account. A missing response is never evidence of a closure.

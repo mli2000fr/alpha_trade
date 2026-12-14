@@ -193,6 +193,19 @@ def complete_context(context, engine, symbols):
     return context | dict(returns=returns, sector_map=sectors, reference_closes=closes.iloc[-1].to_dict())
 
 
+def check_concentration(engine, account, symbol, now, signal, cfg, kind):
+    from execution_engine.winner_live_risk import concentration_allowed
+    with engine.connect() as c:
+        fills = c.execute(text('SELECT f.symbol,r.request_id,r.side,r.intent_role,f.filled_qty,'
+            'f.avg_fill_price,f.fill_timestamp FROM execution_broker_fills f '
+            'JOIN execution_order_requests r ON r.request_id=f.request_id '
+            'JOIN execution_runs e ON e.exec_run_id=r.exec_run_id '
+            'WHERE f.account_id=:account AND e.broker_mode=\'paper\' AND f.symbol=:symbol '
+            'AND f.fill_timestamp<=:now ORDER BY f.fill_timestamp,f.fill_id'),
+            dict(account=account, symbol=symbol, now=aware(now))).mappings().all()
+    return concentration_allowed(fills, cfg, symbol, signal, kind)
+
+
 class NativeQ051Risk:
     def __init__(self, repo, broker, config, clock=None):
         self.repo, self.broker, self.config = repo, broker, config
@@ -205,7 +218,6 @@ class NativeQ051Risk:
 
     def _call(self, state, version, proposed, snapshot, now, kind):
         from common.q051_paper import settings, entry_window, require_paper
-        from execution_engine.winner_live_risk import concentration_allowed
         validate_frozen(state['paper_strategy_profile'])
         require_paper(state['account_id'], state['broker_mode'])
         current = settings()
@@ -228,16 +240,9 @@ class NativeQ051Risk:
         if asset.get('marginable') is not True:
             cash = float(context['raw_account'].get('non_marginable_buying_power') or 0)
             context['available_buying_power'] = min(context['available_buying_power'], cash)
-        with self.repo.engine.connect() as c:
-            fills = c.execute(text('SELECT f.symbol,r.request_id,r.side,r.intent_role,f.filled_qty,'
-                'f.avg_fill_price,f.fill_timestamp FROM execution_broker_fills f '
-                'JOIN execution_order_requests r ON r.request_id=f.request_id '
-                'JOIN execution_runs e ON e.exec_run_id=r.exec_run_id '
-                'WHERE f.account_id=:account AND e.broker_mode=\'paper\' AND f.symbol=:symbol '
-                'AND f.fill_timestamp<=:now ORDER BY f.fill_timestamp,f.fill_id'),
-                dict(account=state['account_id'], symbol=state['symbol'], now=aware(now))).mappings().all()
         cfg = risk_config(context['equity'])
-        context['concentration_allowed'] = concentration_allowed(fills, cfg, state['symbol'], signal, kind)
+        context['concentration_allowed'] = check_concentration(self.repo.engine, state['account_id'],
+            state['symbol'], now, signal, cfg, kind)
         price = float(state['target']['entry_price'])
         if state['paper_strategy_profile'].get('pilot'):
             # Step 11 already applied P1. Recheck the approved weight and integer quantity, never scale twice.

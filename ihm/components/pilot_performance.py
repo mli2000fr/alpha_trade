@@ -5,7 +5,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
-from common.virtual_portfolios import DEFAULT_CAPITAL, settings
+from common.virtual_portfolios import DEFAULT_CAPITAL, MIXED, P2_MODES, P4_MODES, settings
 from ihm.services.pilot_performance import load_pilot_history, load_b_history, load_virtual_history
 
 T3 = "Pilote T3"
@@ -14,8 +14,9 @@ P2 = "P2 brut"
 P4 = "P1-A + dégradation individuelle (P4)"
 P1A_P3B = "P1-A + P3-B"
 P2_P4 = "P2 brut + P4"
+MIXED_LABEL = "P2 brut + P4 mixte 10/5/6/75"
 LABELS = {"T3": T3, "B": B, "P1-A": "P1-A", "P1-B": "P1-B", "P2": P2, "P4": P4,
-          "P1-A-P3B": P1A_P3B, "P2-P4": P2_P4}
+          "P1-A-P3B": P1A_P3B, "P2-P4": P2_P4, MIXED: MIXED_LABEL}
 
 
 def _money(amount):
@@ -39,15 +40,16 @@ def _series(history, dollars):
 
 
 def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=None, p2=None, p4=None,
-                       p1_a_p3_b=None, p2_p4=None):
-    baseline = next(x for x in (history, witness, p1_a, p1_b, p2, p4, p1_a_p3_b, p2_p4) if x is not None)
+                       p1_a_p3_b=None, p2_p4=None, mixed=None):
+    baseline = next(x for x in (history, witness, p1_a, p1_b, p2, p4, p1_a_p3_b, p2_p4, mixed) if x is not None)
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[.65, .35],
                         vertical_spacing=.09)
     label = "Capital ($)" if dollars else "Rendement cumulé (%)"
     for frame, name, color in [(history, T3, "#0d9488"), (witness, B, "#2563eb"),
                                (p1_a, "P1-A", "#d97706"), (p1_b, "P1-B", "#9333ea"),
                                (p2, P2, "#e11d48"), (p4, P4, "#0874a3"),
-                               (p1_a_p3_b, P1A_P3B, "#7050bf"), (p2_p4, P2_P4, "#448304")]:
+                               (p1_a_p3_b, P1A_P3B, "#7050bf"), (p2_p4, P2_P4, "#448304"),
+                               (mixed, MIXED_LABEL, "#be185d")]:
         if frame is None:
             continue
         x, returns, dd = _series(frame, dollars)
@@ -119,6 +121,7 @@ def render_pilot_performance():
                                         p4=books[P4][0] if P4 in books else None,
                                         p1_a_p3_b=books[P1A_P3B][0] if P1A_P3B in books else None,
                                         p2_p4=books[P2_P4][0] if P2_P4 in books else None,
+                                        mixed=books[MIXED_LABEL][0] if MIXED_LABEL in books else None,
                                         dollars=view == "Capital ($)")
             st.plotly_chart(figure, key="paper_pilot_chart", use_container_width=True)
         for mode, name in LABELS.items():
@@ -141,6 +144,13 @@ def _render_history(frame, latest, *, mode):
     cols[1].metric("Rendement cumulé", f"{last.return_pct:+.2f} %".replace(".", ","))
     cols[2].metric("DD max aux clôtures", f"{frame.dd_pct.min():.2f} %".replace(".", ","))
     cols[3].metric("Positions à la clôture", f"{last.positions} / {20 if witness else 5}")
+    if mode == MIXED:
+        protection = latest["state"]["mixed"]
+        status = "active : achats à 75 %" if protection["active"] else "inactive"
+        st.caption(f"Protection mixte {status} · {sum(protection['stops'])} stops sur "
+                   f"{len(protection['stops'])} dernières sorties. Allègement de 50 % des perdantes à l’activation.")
+        if protection["pending"]:
+            st.write("Ajustements prévus à la prochaine ouverture (quantités indicatives)", protection["pending"])
     st.caption(f"Du {frame.day.iloc[0]:%d/%m/%Y} au {last.day:%d/%m/%Y} · "
                f"{len(frame)} clôture(s) publiée(s) · capital initial de {_money(frame.nav.iloc[0])}.")
     if len(frame) == 1:
@@ -167,7 +177,7 @@ def _render_history(frame, latest, *, mode):
                            "Clôture ($)": t["close"], "Montant indicatif ($)": t["close"]*t["shares"]}
                           for t in latest["targets"]], hide_index=True)
             st.caption("Achats simulés à l’ouverture suivante, en actions entières et sous réserve du capital disponible.")
-        elif latest["targets"] and mode in ("P4", "P2-P4"):
+        elif latest["targets"] and mode in P4_MODES:
             st.dataframe([{"Titre": t["symbol"], "Signal précédent": t["p4_previous_date"],
                            "LONG précédent": t["p4_previous_long"], "LONG actuel": t["long_probability"],
                            "Rang précédent": t["p4_previous_rank"], "Rang actuel": t["oracle_rank"],
@@ -194,7 +204,7 @@ def _render_history(frame, latest, *, mode):
                            "Proposé": any(t["symbol"] == s for t in latest["targets"])}
                           for i, s in enumerate(latest["ranking"], 1)
                           for v in [latest["p3b_scores"][s]]], hide_index=True)
-        if mode in ("P2", "P2-P4") and latest.get("p2_scores"):
+        if mode in P2_MODES and latest.get("p2_scores"):
             st.write("**Classement P2 brut avant allocation**")
             st.dataframe([{"Rang combiné": i, "Titre": s, "Score P2": round(latest["p2_scores"][s]["score"], 4),
                            "Proposé": any(t["symbol"] == s for t in latest["targets"])}
