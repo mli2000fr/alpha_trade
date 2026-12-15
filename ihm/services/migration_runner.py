@@ -92,7 +92,7 @@ def latest_files_pending(folder,target):
         if (progress.get('status')=='FILES_PENDING' and checkpoint.get('phase')=='DATABASE_VALIDATED'
                 and checkpoint.get('backup_folder')==str(backup) and checkpoint.get('target')==str(destination)
                 and checkpoint.get('report_dir')==str(report.resolve())):
-            return str(report)
+            return str(report),checkpoint.get('preserve_existing_venv') is False
     return None
 
 
