@@ -427,14 +427,19 @@ def model_checks(stage,selected_model=None):
                         raise ValueError('Benchmark de modèle corrompu')
 
 
+def require_new_venv(target):
+    if os.path.lexists(Path(target)/'.venv'):
+        raise ValueError('Le .venv cible existe déjà : décochez la recréation de l’environnement Python '
+            '(ou répondez n dans PowerShell), puis relancez la prévisualisation')
+
+
 def inspect_restore(folder,target,password,db,*,quiet=inventory.quiescent,on_progress=None,
                     verify_packages=True,preserve_existing_venv=False,skip_python_version_check=False):
     folder=Path(folder).resolve();target=checked_directory(target)
     if target==Path(target.anchor) or folder==target or folder.is_relative_to(target):
         raise ValueError('La sauvegarde doit être hors de la destination à remplacer')
     if target.is_symlink() or target.is_junction():raise ValueError('Destination lien/jonction interdite')
-    if (target/'.venv').exists() and not preserve_existing_venv:
-        raise ValueError('Renommer manuellement le .venv existant avant de reconstruire l’environnement Python')
+    if not preserve_existing_venv:require_new_venv(target)
     # A restore first compares its approved plan against the current target.
     # This cheap pass opens the authenticated manifest; the full package scan
     # still runs before any database or file is replaced.
@@ -452,6 +457,8 @@ def inspect_restore(folder,target,password,db,*,quiet=inventory.quiescent,on_pro
     env=private_json(folder,payload,'environment',password)
     names=sorted(env['values']);present=environment.registry_values('User')
     managed=sorted({Path(f['path']).parts[0] for p in payload['packages'] if p['kind']=='files' for f in p['files']})
+    if any(name.casefold()=='.venv' for name in managed):
+        raise ValueError('Le .venv ne doit pas faire partie des fichiers restaurés')
     # Old model trees / stale app archives must not survive a mirror restore.
     managed=sorted(set(managed)|({'artifacts'} if (target/'artifacts').exists() else set()))
     plan=dict(backup_id=payload['id'],target_root=str(target),target_database_names=list(databases),
@@ -647,6 +654,7 @@ def restore(folder,target,password,db,report_dir,*,approved_plan,quiet=inventory
             checkpoint=dict(protocol=PROTOCOL,phase='DATABASE_VALIDATED',backup_id=payload['id'],
                 backup_folder=str(folder),target=str(target),report_dir=str(reports),
                 manifest_sha256=sha_file(folder/'manifest.json'),managed_roots=plan['managed_roots'],
+                preserve_existing_venv=plan['preserve_existing_venv'],
                 preimage_skipped=skip_existing_backup)
             atomic_json(reports/DB_READY,seal_manifest(checkpoint,password))
             database_ready=True
@@ -748,6 +756,8 @@ def restore_files(folder,target,password,db,report_dir,*,quiet=inventory.quiesce
     managed=checkpoint.get('managed_roots')
     if not isinstance(managed,list) or managed!=sorted(set(managed)) or not set(expected).issubset(managed):
         raise ValueError('Périmètre de fichiers du point de reprise invalide')
+    if any(name.casefold()=='.venv' for name in managed):
+        raise ValueError('Le .venv ne doit pas faire partie des fichiers restaurés')
     size=sum(f['size'] for p in payload['packages'] if p['kind']=='files' for f in p['files'])
     if shutil.disk_usage(target.parent).free<size*1.2:raise ValueError('Espace insuffisant pour préparer les fichiers')
     stage=scratch_directory(target.parent,'stage');stage.mkdir(mode=0o700)
@@ -789,6 +799,7 @@ def restore_files(folder,target,password,db,report_dir,*,quiet=inventory.quiesce
                 events_restored_disabled=True,services_auto_restart=False,
                 preimage=str(preimage) if preimage.is_dir() and not checkpoint['preimage_skipped'] else None,
                 preimage_skipped=checkpoint['preimage_skipped'],
+                preserve_existing_venv=checkpoint.get('preserve_existing_venv') is not False,
                 recovery_command='python -m portable_migration.cli recover' if preimage.is_dir() and not checkpoint['preimage_skipped'] else None,
                 local_previous_files=str(old_files),local_staging=str(stage),
                 dependency_review_count=runtime['versions'].get('unportable_requirement_count',0),

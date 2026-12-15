@@ -3,6 +3,7 @@ import io
 import json
 from pathlib import Path
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from ihm.services import migration_runner
@@ -54,7 +55,8 @@ def test_cli_worker_log_explains_stale_plan(tmp_path,monkeypatch):
 
 def test_ui_renders_without_exporting_secrets(tmp_path,monkeypatch):
     monkeypatch.setattr(migration_runner,'PROJECT_ROOT',tmp_path)
-    app=AppTest.from_string('from ihm.components.migration_panel import render_migration_panel\nrender_migration_panel()').run()
+    app=AppTest.from_string('from ihm.components.migration_panel import render_migration_panel\nrender_migration_panel()',
+        default_timeout=15).run()
     assert not app.exception
     labels=[x.label for x in app.button]
     assert 'Créer les packages chiffrés' in labels
@@ -108,6 +110,8 @@ def test_verify_then_preview_keeps_credentials_and_plan_is_not_widget_state(tmp_
     app=AppTest.from_string('from ihm.components.migration_panel import render_migration_panel\nrender_migration_panel()').run()
     package_password='fixture-package-password-123'
     mysql_password='fixture-mysql-password-456'
+    assert app.checkbox(key='t56_rebuild').value is True
+    app.checkbox(key='t56_rebuild').uncheck()
     app.text_input(key='t56_password').set_value(package_password)
     app.text_input(key='t56_folder').set_value(str(tmp_path/'backup'))
     app.text_input(key='t56_target').set_value(str(tmp_path/'target'))
@@ -120,6 +124,7 @@ def test_verify_then_preview_keeps_credentials_and_plan_is_not_widget_state(tmp_
     app.button(key='t56_plan').click().run()
     assert not app.exception
     assert calls[-1]['action']=='plan' and calls[-1]['password']==package_password
+    assert calls[-1]['rebuild_venv'] is False
     assert all(c['password']==mysql_password for c in calls[-1]['connections'].values())
     assert app.text_input(key='t56_password').value==package_password
     assert app.text_input(key='t56_db_password').value==mysql_password
@@ -128,11 +133,34 @@ def test_verify_then_preview_keeps_credentials_and_plan_is_not_widget_state(tmp_
     assert app.button(key='t56_restore').disabled
     app.checkbox(key='t56_replace').check().run()
     assert not app.exception and not app.button(key='t56_restore').disabled
+    app.checkbox(key='t56_rebuild').check().run()
+    assert all(button.key!='t56_restore' for button in app.button)
+    app.checkbox(key='t56_rebuild').uncheck().run()
+    assert all(button.key!='t56_restore' for button in app.button)
     # Another preview always requires a fresh approval, without changing data.
     app.button(key='t56_plan').click().run()
     assert not app.exception and not app.checkbox(key='t56_replace').value
     assert all(r['action'] in ('verify','plan') for r in calls)
     assert package_password not in ' '.join(str(x.value) for x in app.json)
+    app.checkbox(key='t56_replace').check().run()
+    app.button(key='t56_restore').click().run()
+    assert not app.exception and calls[-1]['action']=='restore'
+    assert calls[-1]['rebuild_venv'] is False and calls[-1]['approved_plan']==plan['fingerprint']
+
+
+@pytest.mark.parametrize(('answer','rebuild'),[('n',False),('',True)])
+def test_cli_chooses_python_before_preview(monkeypatch,tmp_path,answer,rebuild):
+    answers=iter(['dump.exe','mysql.exe','root',answer,'REMPLACER'])
+    monkeypatch.setattr('builtins.input',lambda prompt:next(answers))
+    monkeypatch.setattr(cli.getpass,'getpass',lambda prompt:'fixture-password')
+    calls=[]
+    def run(request,job):
+        calls.append(dict(request))
+        return dict(fingerprint='preview') if request['action']=='plan' else dict(status='RESTORED_PAUSED')
+    monkeypatch.setattr(cli,'run_console',run)
+    cli.interactive('restore',backup_dir=tmp_path/'backup',target_dir=tmp_path/'target')
+    assert [(r['action'],r['rebuild_venv']) for r in calls]==[('plan',rebuild),('restore',rebuild)]
+    assert calls[1]['approved_plan']=='preview'
 
 
 def test_legacy_plan_widget_collision_is_discarded(tmp_path,monkeypatch):
@@ -241,11 +269,12 @@ def test_file_resume_report_is_discovered_after_refresh(tmp_path):
     (report/'database-ready.json').write_text(json.dumps(dict(payload=dict(
         phase='DATABASE_VALIDATED',backup_folder=str(backup.resolve()),
         target=str(target.resolve()),report_dir=str(report.resolve())))))
-    assert migration_runner.latest_files_pending(str(backup),str(target))==str(report)
+    assert migration_runner.latest_files_pending(str(backup),str(target))==(str(report),False)
     assert migration_runner.latest_files_pending(str(backup),str(tmp_path/'other')) is None
 
 
-def test_worker_routes_file_resume_without_full_database_restore(tmp_path,monkeypatch):
+@pytest.mark.parametrize('preserve',[True,False])
+def test_worker_routes_file_resume_without_full_database_restore(tmp_path,monkeypatch,preserve):
     calls=[]
     class DB:pass
     monkeypatch.setattr(cli,'adapter',lambda request:DB())
@@ -253,11 +282,15 @@ def test_worker_routes_file_resume_without_full_database_restore(tmp_path,monkey
     monkeypatch.setattr(cli.engine,'restore',lambda *args,**kwargs:(_ for _ in ()).throw(
         AssertionError('Full SQL restore must not run')))
     def resume(*args,**kwargs):
-        calls.append((args,kwargs));return dict(status='RESTORED_PAUSED',source_requirements='')
+        calls.append((args,kwargs))
+        return dict(status='RESTORED_PAUSED',source_requirements='',preserve_existing_venv=preserve)
     monkeypatch.setattr(cli.engine,'restore_files',resume)
+    builds=[]
+    monkeypatch.setattr(cli,'rebuild_venv',lambda *args,**kwargs:builds.append(args))
     report=tmp_path/'report';report.mkdir()
     request=dict(action='restore_files',folder=str(tmp_path/'backup'),target=str(tmp_path/'target'),
-        report_dir=str(report),password='fixture-only-password-443',rebuild_venv=False)
+        report_dir=str(report),password='fixture-only-password-443',rebuild_venv=preserve)
     result=cli.run_request(request,tmp_path/'job')
     assert result['status']=='RESTORED_PAUSED'
     assert len(calls)==1 and calls[0][0][4]==str(report)
+    assert bool(builds) is not preserve

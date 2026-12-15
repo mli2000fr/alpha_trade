@@ -262,10 +262,11 @@ comptes à votre place. Les chemins de certificats externes, services de coffre
 distants, comptes Windows et logiciels système ne sont pas embarqués ; ils
 doivent être disponibles sur le nouveau PC si la configuration les utilise.
 
-Fermer **sur le PC cible** les processus du projet, y compris son IHM, et
-désactiver ses tâches Windows visant ce projet. Le contrôle lit leurs états,
-sans les modifier. S'il existe déjà un `.venv`, le renommer manuellement :
-l'outil ne le supprime, ne le réutilise et ne le remplace pas.
+Attendre l'arrêt des batchs **sur le PC cible** et empêcher leur relance par
+les tâches Windows. L’IHM peut rester ouverte. Si son Python s’exécute depuis
+le `.venv` cible, ne pas renommer ce répertoire : choisir de ne pas recréer
+l’environnement avant la prévisualisation. Par défaut, la recréation reste
+activée et une destination qui possède déjà un `.venv` est refusée.
 
 Le dossier de packages et les journaux de restauration doivent être **hors du
 projet cible**. Un disque externe convient ; la préparation et les anciens
@@ -300,11 +301,16 @@ Les nouveaux scripts acceptent également `-BackupDir` pour un autre répertoire
 de packages et `-Python` pour l'exécutable Python installé sur le PC cible.
 Pour `-Action recover`, le dossier de préimage reste demandé s'il n'est pas
 explicitement fourni. Les sauvegardes créées avant cette évolution conservent
-leur ancien script interactif ; la commande simple reste utilisable.
+leur ancien script interactif. Avec le lanceur à jour, répondre **n** à
+« Recréer un nouvel environnement Python ? » avant la prévisualisation pour
+conserver le `.venv` du projet cible. Le lanceur portable continue d'utiliser
+son propre environnement d'outils dans le dossier de sauvegarde.
 
-Depuis une IHM déjà installée : renseigner **Vérifier / restaurer**, lancer la
-prévisualisation, examiner les bases/racines remplacées, puis confirmer le
-remplacement. Le mot de passe des packages se renseigne **en haut de T5.6** ;
+Depuis une IHM à jour : dans **Vérifier / restaurer**, décocher si nécessaire
+**Recréer un nouvel environnement Python avec les versions sauvegardées** avant
+de prévisualiser. Si ce choix change ensuite, refaire la prévisualisation.
+Examiner les bases et racines remplacées, puis confirmer le remplacement.
+Le mot de passe des packages se renseigne **en haut de T5.6** ;
 il s'agit du mot de passe choisi lors de la sauvegarde, distinct du mot de
 passe MySQL du PC cible. La prévisualisation demande aussi le répertoire
 contenant `manifest.json`, le projet cible, l'utilisateur et le mot de passe
@@ -338,7 +344,10 @@ L'opération :
 8. remet à zéro uniquement `execution_locks` et les statuts PID de l'IHM ;
    conserve les journaux/idempotences métier et les fichiers source des anciens
    statuts ; restaure les événements SQL en **DISABLED** ;
-9. tente de créer un nouveau `.venv` avec les versions `pip freeze` figées.
+9. si la recréation est activée, tente de créer un nouveau `.venv` avec les
+   versions `pip freeze` figées. Sinon, aucun `.venv` n'est créé, déplacé ou
+   modifié et aucune dépendance Python n'est installée dans le projet cible ;
+   vérifier la compatibilité des dépendances déjà présentes.
 
 Les dépendances locales/VCS non installables par un simple `nom==version` sont
 signalées par `dependency_review_count` ; leurs URL éventuellement sensibles
@@ -374,6 +383,8 @@ Renseigner à nouveau les mots de passe, corriger la cause indiquée dans
 `failure.json`, puis cliquer ce bouton. Le worker vérifie le point de reprise
 authentifié et l'état des trois bases, réextrait les packages de fichiers et
 réessaie leur installation, sans `DROP`, import SQL ni sauvegarde de l'existant.
+La reprise applique le choix Python du point de reprise authentifié ; si un
+rapport ancien n'enregistre pas ce choix, elle laisse le `.venv` intact.
 Un nouvel échec des fichiers laisse le même bouton disponible. Si le retour
 des fichiers est incomplet (`FILES_ROLLBACK_INCOMPLETE`) ou que les bases ne
 passent plus leur contrôle (`DATABASE_CHECK_FAILED`), la reprise automatique

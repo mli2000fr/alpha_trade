@@ -94,15 +94,17 @@ def run_request(request,job,*,tracker=None):
             emit(report,'WAITING_FOR_TARGET_STOP')
             time.sleep(2)
         if action=='restore':
+            rebuild=bool(request.get('rebuild_venv',True))
             report=engine.restore(request['folder'],request['target'],password,db,request['report_dir'],
                 approved_plan=request['approved_plan'],cancel=cancel,on_progress=tracker.update,
                 skip_existing_backup=bool(request.get('skip_existing_backup',False)),
-                preserve_existing_venv=not bool(request.get('rebuild_venv',True)),
+                preserve_existing_venv=not rebuild,
                 skip_python_version_check=bool(request.get('skip_python_version_check',False)))
         else:
             report=engine.restore_files(request['folder'],request['target'],password,db,request['report_dir'],
                 cancel=cancel,on_progress=tracker.update)
-        if request.get('rebuild_venv',True):
+            rebuild=report['preserve_existing_venv'] is False
+        if rebuild:
             worker_status(job,'BUILDING_PYTHON')
             emit(tracker.update,'BUILDING_PYTHON')
             try:
@@ -121,7 +123,7 @@ def run_request(request,job,*,tracker=None):
 def rebuild_venv(target,requirements,report_dir,*,on_progress=None):
     """Create a NEW venv only, never delete/reuse an existing environment."""
     target=Path(target).resolve();venv=target/'.venv'
-    if venv.exists():raise ValueError('Environnement Python existant : reconstruction refusée')
+    engine.require_new_venv(target)
     import venv as venv_module
     emit(on_progress,item='Création du nouvel environnement Python')
     venv_module.EnvBuilder(with_pip=True).create(venv)
@@ -155,11 +157,11 @@ def interactive(action,*,backup_dir=None,target_dir=None):
         request.update(action='recover',preimage=str(folder),report_dir=str(job))
         print('Récupération de l’état précédant une restauration interrompue.')
     else:
+        request['rebuild_venv']=input('Recréer un nouvel environnement Python ? [O/n] (n : conserver le .venv cible) ').strip().lower()!='n'
         plan=run_console(request,job/'plan');print(json.dumps(plan,ensure_ascii=False,indent=2))
         request.update(action='restore',approved_plan=plan['fingerprint'],report_dir=str(job/'rapport'))
     print('Bases locales remplacées : '+', '.join(plan.get('target_database_names',DATABASES) if action!='recover' else ['selon le point de récupération'])+'. Les services doivent rester arrêtés sur le PC cible.')
     if input('Saisir REMPLACER pour continuer : ').strip()!='REMPLACER':return
-    if action=='restore':request['rebuild_venv']=input('Recréer le nouvel environnement Python ? [O/n] ').strip().lower()!='n'
     result=run_console(request,job);print(json.dumps(result,ensure_ascii=False,indent=2))
 
 
