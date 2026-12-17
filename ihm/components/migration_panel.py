@@ -31,6 +31,11 @@ def _launch(request,parent=None):
     except (ValueError,OSError) as exc:st.error(str(exc))
 
 
+def _invalidate_restore_approval():
+    st.session_state.pop('t56_plan_context',None)
+    st.session_state['t56_replace']=False
+
+
 def render_migration_panel():
     # Older versions used this widget key for the resulting plan as well.
     # Discard that stale value before Streamlit creates the button.
@@ -120,8 +125,9 @@ def render_migration_panel():
         if exclude_restore:
             st.warning('Les bases restent intactes, mais les fichiers de configuration et les variables d’environnement sauvegardés seront restaurés : vérifiez leurs paramètres de connexion avant toute reprise.')
         rebuild=st.checkbox('Recréer un nouvel environnement Python avec les versions sauvegardées',
-            value=True,key='t56_rebuild',
+            value=True,key='t56_rebuild',on_change=_invalidate_restore_approval,
             help='Décochez pour conserver le .venv existant sans le modifier. Vérifiez ensuite que ses dépendances conviennent au projet restauré.')
+        st.caption('Si le projet cible a déjà un .venv à conserver, décochez cette case avant de prévisualiser. Ne renommez pas le .venv utilisé par l’IHM en cours.')
         skip_python_version_check=st.checkbox(
             'Ignorer le contrôle de version majeure.mineure de Python',
             value=False,key='t56_skip_python_version_check',
@@ -171,11 +177,13 @@ def render_migration_panel():
             st.json(plan)
             us_only=plan.get('target_database_names')==['alpha_trade']
             scope_label='la base US alpha_trade uniquement (FR/CN intactes)' if us_only else 'les trois bases US/FR/CN'
+            python_action=('Un nouvel environnement Python sera créé.' if rebuild else
+                'Le .venv existant reste intact ; aucune dépendance Python ne sera installée.')
             if exclude_restore:
-                st.warning('La restauration remplace les fichiers gérés et les variables d’environnement, sans toucher aux bases. Si la reconstruction est décochée, le .venv existant est conservé.')
+                st.warning('La restauration remplace les fichiers gérés et les variables d’environnement, sans toucher aux bases. '+python_action)
                 confirmation='Je confirme le projet cible et le remplacement des fichiers et variables sans les bases'
             else:
-                st.warning('La restauration remplace '+scope_label+', puis installe les fichiers gérés. Après validation des bases, un échec des fichiers permet de reprendre uniquement leur installation. Si la reconstruction est décochée, le .venv existant est conservé sans mise à jour.')
+                st.warning('La restauration remplace '+scope_label+', puis installe les fichiers gérés. Après validation des bases, un échec des fichiers permet de reprendre uniquement leur installation. '+python_action)
                 confirmation_scope='de '+scope_label if us_only else 'des trois bases US/FR/CN'
                 confirmation='Je confirme le projet cible et le remplacement '+confirmation_scope
             ready=st.checkbox(confirmation,key='t56_replace')
@@ -200,17 +208,20 @@ def render_migration_panel():
                     rebuild_venv=rebuild,skip_python_version_check=skip_python_version_check,
                     skip_existing_backup=skip_existing_backup,**({'exclude_databases':True} if exclude_restore else {})),
                     parent=Path(folder).resolve()/'journaux'/'jobs')
-        pending_report=jobs.latest_files_pending(folder,target)
-        if pending_report:
+        elif plan:
+            st.info('Les paramètres ont changé. Relancez la prévisualisation avant de restaurer.')
+        pending=jobs.latest_files_pending(folder,target)
+        if pending:
+            pending_report,rebuild_on_resume=pending
             st.info('Les bases du package sont validées. L’installation des fichiers peut être relancée sans les réimporter.')
             st.caption('Rapport à reprendre : '+pending_report)
-            resume_rebuild=st.checkbox('Créer l’environnement Python après installation des fichiers',
-                value=True,key='t56_resume_rebuild')
+            st.caption('Reprise : création du nouvel environnement Python après les fichiers.' if rebuild_on_resume else
+                'Reprise : aucune création ni modification du .venv.')
             if st.button('Reprendre uniquement les fichiers et modèles',key='t56_restore_files',
                          disabled=bool(missing)):
                 _launch(dict(action='restore_files',folder=folder,target=target,password=password,
-                    connections=connections,mysqldump=dump,mysql=mysql,report_dir=pending_report,
-                    rebuild_venv=resume_rebuild),parent=Path(folder).resolve()/'journaux'/'jobs')
+                    connections=connections,mysqldump=dump,mysql=mysql,report_dir=pending_report),
+                    parent=Path(folder).resolve()/'journaux'/'jobs')
         st.caption('Le worker attend jusqu’à 15 minutes la fin des batchs actifs du PC cible. Le PC source n’est jamais arrêté. Les journaux et verrous métier sont conservés pour éviter les doublons d’ordres.')
     with follow_tab:
         if st.button('Actualiser le suivi',key='t56_refresh'):st.rerun()

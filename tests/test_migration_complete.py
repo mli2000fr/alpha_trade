@@ -158,7 +158,8 @@ def backup(tmp_path_factory):
     return source,output,db
 
 
-def plan_and_restore(backup,tmp_path,monkeypatch,db=None,writer=None,on_progress=None,skip_existing_backup=False):
+def plan_and_restore(backup,tmp_path,monkeypatch,db=None,writer=None,on_progress=None,skip_existing_backup=False,
+                     preserve_existing_venv=False):
     source,folder,_=backup;target=tmp_path/'target';target.mkdir()
     (target/'app.py').write_text('old code')
     (target/'unrelated').mkdir();(target/'unrelated/preserved.txt').write_text('untouched')
@@ -166,7 +167,7 @@ def plan_and_restore(backup,tmp_path,monkeypatch,db=None,writer=None,on_progress
     (target/'artifacts/models/obsolete/old.bin').write_text('old model')
     db=db or FakeDB('old')
     monkeypatch.setattr(environment,'registry_values',lambda scope:{})
-    plan=engine.inspect_restore(folder,target,PASSWORD,db,quiet=quiet)
+    plan=engine.inspect_restore(folder,target,PASSWORD,db,quiet=quiet,preserve_existing_venv=preserve_existing_venv)
     values={}
     def write(items):
         for n,v in items.items():
@@ -174,7 +175,7 @@ def plan_and_restore(backup,tmp_path,monkeypatch,db=None,writer=None,on_progress
             else:values[n]=v
     result=engine.restore(folder,target,PASSWORD,db,tmp_path/'report',approved_plan=plan['fingerprint'],
         quiet=quiet,env_writer=writer or write,env_reader=lambda:{},on_progress=on_progress,
-        skip_existing_backup=skip_existing_backup)
+        skip_existing_backup=skip_existing_backup,preserve_existing_venv=preserve_existing_venv)
     return target,db,result,values
 
 
@@ -344,6 +345,18 @@ def test_existing_venv_can_be_preserved_during_restore(backup,tmp_path,monkeypat
         quiet=quiet,env_writer=lambda values:None,env_reader=lambda:{},preserve_existing_venv=True)
     assert result['status']=='RESTORED_PAUSED'
     assert existing_python.read_bytes()==b'existing environment'
+
+
+def test_changing_python_choice_requires_new_preview(backup,tmp_path,monkeypatch):
+    _,folder,_=backup
+    db=FakeDB('old')
+    target=tmp_path/'target';target.mkdir()
+    monkeypatch.setattr(environment,'registry_values',lambda scope:{})
+    plan=engine.inspect_restore(folder,target,PASSWORD,db,quiet=quiet)
+    with pytest.raises(ValueError,match='refaire la prévisualisation'):
+        engine.restore(folder,target,PASSWORD,db,tmp_path/'report',approved_plan=plan['fingerprint'],
+            quiet=quiet,preserve_existing_venv=True)
+    assert not db.calls and not (tmp_path/'report').exists()
 
 
 def test_python_version_check_can_only_be_skipped_explicitly(backup,tmp_path,monkeypatch):
@@ -562,8 +575,9 @@ def test_skip_existing_backup_marks_partial_database_failure(backup,tmp_path,mon
 
 
 @pytest.mark.parametrize('skip_existing_backup',[False,True])
+@pytest.mark.parametrize('preserve_existing_venv',[False,True])
 def test_file_failure_keeps_validated_databases_and_resumes_files_only(
-        backup,tmp_path,monkeypatch,skip_existing_backup):
+        backup,tmp_path,monkeypatch,skip_existing_backup,preserve_existing_venv):
     db=FakeDB('old');original=engine.replace_with_retry;failed=[]
     def blocked_once(source,destination,*,item,operation,check,timeout=60):
         if item=='artifacts' and operation=='mise de côté' and not failed:
@@ -572,7 +586,8 @@ def test_file_failure_keeps_validated_databases_and_resumes_files_only(
         return original(source,destination,item=item,operation=operation,check=check,timeout=timeout)
     monkeypatch.setattr(engine,'replace_with_retry',blocked_once)
     with pytest.raises(engine.FileInstallError,match='artifacts'):
-        plan_and_restore(backup,tmp_path,monkeypatch,db=db,skip_existing_backup=skip_existing_backup)
+        plan_and_restore(backup,tmp_path,monkeypatch,db=db,skip_existing_backup=skip_existing_backup,
+            preserve_existing_venv=preserve_existing_venv)
     target=tmp_path/'target';report=tmp_path/'report'
     assert all(db.state[name]['tag']=='source' for name in DATABASES)
     assert (target/'app.py').read_text()=='old code'
@@ -586,6 +601,7 @@ def test_file_failure_keeps_validated_databases_and_resumes_files_only(
     result=engine.restore_files(folder,target,PASSWORD,db,report,quiet=quiet,
         env_writer=lambda values:None,env_reader=lambda:{},install_environment=False)
     assert result['status']=='RESTORED_PAUSED'
+    assert result['preserve_existing_venv'] is preserve_existing_venv
     assert (target/'app.py').read_text()=='# uncommitted current code\n'
     assert json.loads((target/engine.PENDING).read_text())['reason']=='VALIDATION_AND_MANUAL_RESUME_REQUIRED'
 
