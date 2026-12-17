@@ -97,6 +97,41 @@ def test_preview_button_explains_missing_fields_without_launch(tmp_path,monkeypa
     assert 'manifest.json' in message and 'mot de passe des packages' in message and 'MySQL cible' in message
 
 
+def test_ui_no_database_options_route_without_mysql_credentials(tmp_path,monkeypatch):
+    monkeypatch.setattr(migration_runner,'PROJECT_ROOT',tmp_path)
+    calls=[]
+    monkeypatch.setattr(migration_runner,'start_job',lambda request,**kw:calls.append(request) or str(tmp_path/'job'))
+    app=AppTest.from_string('from ihm.components.migration_panel import render_migration_panel\nrender_migration_panel()').run()
+    app.text_input(key='t56_password').set_value('fixture-only-password-443')
+    app.text_input(key='t56_password_confirm').set_value('fixture-only-password-443')
+    app.checkbox(key='t56_exclude_export_databases').check().run()
+    app.button(key='t56_export').click().run()
+    assert calls[-1]['exclude_databases'] is True
+    app.text_input(key='t56_password').set_value('fixture-only-password-443')
+    app.text_input(key='t56_folder').set_value(str(tmp_path/'backup'))
+    app.text_input(key='t56_target').set_value(str(tmp_path/'target'))
+    app.checkbox(key='t56_exclude_restore_databases').check().run()
+    app.button(key='t56_plan').click().run()
+    assert not app.exception and calls[-1]['action']=='plan'
+    assert calls[-1]['exclude_databases'] is True
+    assert not calls[-1]['connections']['alpha_trade']['password']
+
+
+def test_worker_bypasses_mysql_for_no_database_plan_and_export(tmp_path,monkeypatch):
+    monkeypatch.setattr(cli,'adapter',lambda request:pytest.fail('MySQL adapter must not be constructed'))
+    calls=[]
+    monkeypatch.setattr(cli.engine,'export',lambda *args,**kwargs:
+        calls.append(('export',args,kwargs)) or {'id':'fixture'})
+    monkeypatch.setattr(cli.engine,'inspect_restore',lambda *args,**kwargs:
+        calls.append(('plan',args,kwargs)) or {'fingerprint':'fixture'})
+    cli.run_request(dict(action='export',root=str(tmp_path),output=str(tmp_path/'backup'),
+        password='fixture',exclude_databases=True),tmp_path/'export-job')
+    cli.run_request(dict(action='plan',folder=str(tmp_path/'backup'),target=str(tmp_path/'target'),
+        password='fixture',exclude_databases=True),tmp_path/'plan-job')
+    assert [c[0] for c in calls]==['export','plan']
+    assert all(c[1][3] is None and c[2]['exclude_databases'] for c in calls)
+
+
 def test_verify_then_preview_keeps_credentials_and_plan_is_not_widget_state(tmp_path,monkeypatch):
     monkeypatch.setattr(migration_runner,'PROJECT_ROOT',tmp_path)
     calls=[]
@@ -150,7 +185,9 @@ def test_verify_then_preview_keeps_credentials_and_plan_is_not_widget_state(tmp_
 
 @pytest.mark.parametrize(('answer','rebuild'),[('n',False),('',True)])
 def test_cli_chooses_python_before_preview(monkeypatch,tmp_path,answer,rebuild):
-    answers=iter(['dump.exe','mysql.exe','root',answer,'REMPLACER'])
+    from service.migration import storage
+    monkeypatch.setattr(storage,'open_manifest',lambda *args:{'databases':{n:{} for n in cli.DATABASES}})
+    answers=iter(['n','dump.exe','mysql.exe','root',answer,'REMPLACER'])
     monkeypatch.setattr('builtins.input',lambda prompt:next(answers))
     monkeypatch.setattr(cli.getpass,'getpass',lambda prompt:'fixture-password')
     calls=[]

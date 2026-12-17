@@ -191,6 +191,80 @@ def test_online_complete_and_secrets_encrypted(backup):
         if path.is_file():assert TOKEN.encode() not in path.read_bytes()
 
 
+def test_backup_without_databases_and_restore_without_mysql(tmp_path,monkeypatch):
+    source=tmp_path/'source';source.mkdir()
+    (source/'app.py').write_text('new code')
+    (source/'artifacts').mkdir()
+    (source/'artifacts/source.sqlite3').write_bytes(b'SQLite format 3\x00source')
+    (source/'artifacts/source.sqlite3-wal').write_bytes(b'wal')
+    folder=tmp_path/'backup'
+    versions=lambda root:dict(python=platform.python_version(),system=platform.system(),machine=platform.machine(),requirements='')
+    env=dict(values={'TEST_SETTING':'new'},variables=[])
+    result=engine.export(source,folder,PASSWORD,None,versions=versions,captured=env,
+                         exclude_databases=True)
+    assert result['exclude_databases'] and result['databases']=={}
+    assert not [p for p in result['packages'] if p['kind']=='sql']
+    assert not [f for p in result['packages'] for f in p.get('files',[]) if 'sqlite' in f['path']]
+    assert engine.verify(folder,PASSWORD)['databases']=={}
+    target=tmp_path/'target';(target/'artifacts').mkdir(parents=True)
+    (target/'app.py').write_text('old code')
+    (target/'artifacts/local.sqlite3').write_bytes(b'SQLite format 3\x00target')
+    monkeypatch.setattr(environment,'registry_values',lambda scope:{})
+    with pytest.raises(ValueError,match='aucune base'):
+        engine.inspect_restore(folder,target,PASSWORD,None,quiet=quiet)
+    plan=engine.inspect_restore(folder,target,PASSWORD,None,quiet=quiet,exclude_databases=True)
+    assert plan['target_database_names']==[]
+    values={}
+    report=engine.restore(folder,target,PASSWORD,None,tmp_path/'report',approved_plan=plan['fingerprint'],
+        quiet=quiet,env_reader=lambda:{},env_writer=values.update,exclude_databases=True)
+    assert report['databases']==[] and values['TEST_SETTING']=='new'
+    assert (target/'app.py').read_text()=='new code'
+    assert (target/'artifacts/local.sqlite3').read_bytes()==b'SQLite format 3\x00target'
+    assert not (target/'artifacts/source.sqlite3').exists()
+    recovery=engine.recover(tmp_path/'report/existant-chiffre',PASSWORD,None,tmp_path/'recovery',
+                            quiet=quiet,env_writer=lambda values:None)
+    assert recovery['status']=='RECOVERED_PAUSED'
+    assert (target/'app.py').read_text()=='old code'
+    assert (target/'artifacts/local.sqlite3').read_bytes()==b'SQLite format 3\x00target'
+
+
+def test_exclude_database_restore_from_complete_archive(backup,tmp_path,monkeypatch):
+    source,folder,_=backup
+    target=tmp_path/'target';(target/'artifacts/models').mkdir(parents=True)
+    (target/'artifacts/models/local.db').write_bytes(b'local database')
+    monkeypatch.setattr(environment,'registry_values',lambda scope:{})
+    plan=engine.inspect_restore(folder,target,PASSWORD,None,quiet=quiet,exclude_databases=True)
+    with pytest.raises(ValueError,match='Plan de restauration changé'):
+        engine.restore(folder,target,PASSWORD,FakeDB('old'),tmp_path/'wrong-report',
+                       approved_plan=plan['fingerprint'],quiet=quiet)
+    result=engine.restore(folder,target,PASSWORD,None,tmp_path/'report',approved_plan=plan['fingerprint'],
+        quiet=quiet,env_reader=lambda:{},env_writer=lambda values:None,exclude_databases=True)
+    assert result['databases']==[]
+    assert (target/'artifacts/models/local.db').read_bytes()==b'local database'
+    assert (target/'artifacts/models/run/weights.bin').is_file()
+
+
+def test_exclude_database_restore_skips_archived_sqlite_and_preserves_excluded_directories(tmp_path,monkeypatch):
+    source=tmp_path/'source';(source/'artifacts').mkdir(parents=True)
+    (source/'artifacts/archive.sqlite').write_bytes(b'SQLite format 3\x00source')
+    (source/'artifacts/archive.sqlite-wal').write_bytes(b'source wal')
+    (source/'artifacts/unnamed-data').write_bytes(b'SQLite format 3\x00source')
+    (source/'app.py').write_text('new')
+    versions=lambda root:dict(python=platform.python_version(),system=platform.system(),machine=platform.machine(),requirements='')
+    folder=tmp_path/'backup'
+    engine.export(source,folder,PASSWORD,FakeDB(),versions=versions,captured=dict(values={},variables=[]))
+    target=tmp_path/'target';(target/'artifacts/tests').mkdir(parents=True)
+    (target/'artifacts/tests/local.sqlite').write_bytes(b'local database')
+    monkeypatch.setattr(environment,'registry_values',lambda scope:{})
+    plan=engine.inspect_restore(folder,target,PASSWORD,None,quiet=quiet,exclude_databases=True)
+    engine.restore(folder,target,PASSWORD,None,tmp_path/'report',approved_plan=plan['fingerprint'],
+        quiet=quiet,env_reader=lambda:{},env_writer=lambda values:None,exclude_databases=True)
+    assert (target/'artifacts/tests/local.sqlite').read_bytes()==b'local database'
+    assert not (target/'artifacts/archive.sqlite').exists()
+    assert not (target/'artifacts/archive.sqlite-wal').exists()
+    assert not (target/'artifacts/unnamed-data').exists()
+
+
 def test_restore_mirrors_models_preserves_business_claims(backup,tmp_path,monkeypatch):
     target,db,result,values=plan_and_restore(backup,tmp_path,monkeypatch)
     assert result['status']=='RESTORED_PAUSED' and not result['services_auto_restart']

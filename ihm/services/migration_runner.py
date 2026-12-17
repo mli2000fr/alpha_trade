@@ -57,6 +57,7 @@ def _start_job(request,*,job_parent=None):
         record['plan_context']={k:request.get(k) for k in
             ('folder','target','mysqldump','mysql','rebuild_venv','skip_python_version_check')}
         record['plan_context']['user']=request['connections']['alpha_trade']['user']
+        if request.get('exclude_databases'):record['plan_context']['exclude_databases']=True
     atomic_json(job/'job.json',record)
     try:remember_job(job)
     except OSError:pass  # The worker is already running; tracking must not report launch failure.
