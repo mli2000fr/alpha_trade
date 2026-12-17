@@ -7,6 +7,32 @@ n'est arrêté, désactivé ou reconfiguré par cet outil.
 
 ## Contenu des packages
 
+### Exclure les bases
+
+Dans **Créer une sauvegarde**, cocher **Exclure les bases de données de la
+sauvegarde** pour ne pas interroger ni exporter les bases MySQL US, FR et CN.
+Les fichiers SQLite reconnus (extensions `.db`, `.db3`, `.sqlite`, `.sqlite3`,
+journaux associés ou signature SQLite) sont aussi exclus. Les scripts SQL du
+projet restent inclus ; les dumps ou autres copies de bases déjà présents sous
+forme de fichiers ne sont pas automatiquement identifiés. Le manifeste indique
+explicitement l'absence des bases. Cette option fonctionne avec les deux profils.
+
+Dans **Vérifier / restaurer**, cocher **Restaurer sans toucher aux bases de
+données**, y compris pour restaurer une sauvegarde qui n'en contient pas. Aucun
+client ni identifiant MySQL n'est nécessaire : les bases MySQL ne sont ni
+sauvegardées, ni importées, ni modifiées. Les fichiers SQLite reconnus sur la
+cible sont conservés ; ceux de l'archive ne sont pas installés. Les fichiers
+gérés, les variables d'environnement et, si demandé, l'environnement Python
+suivent le parcours complet normal. Attention : les configurations et variables
+restaurées peuvent pointer vers d'autres bases ou contenir les identifiants de
+la source. Vérifier les connexions avant toute reprise.
+
+Le restaurateur autonome propose aussi cette option et la choisit automatiquement
+pour un package sans bases. Ce parcours diffère de **Restauration des fichiers
+uniquement**, qui conserve les variables et l'environnement Python existants.
+Les fichiers de base utilisant un format ou un nom non reconnus ne sont pas
+automatiquement protégés : les transférer et les conserver séparément.
+
 ### Mode « Exploitation quotidienne US » (25 novembre 2026)
 
 Dans **Créer une sauvegarde → Contenu de la sauvegarde**, choisir

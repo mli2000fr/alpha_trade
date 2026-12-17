@@ -72,18 +72,28 @@ def run_request(request,job,*,tracker=None):
             result=restore_files_only(request['folder'],request['target'],password,request['report_dir'],
                 approved_plan=request['approved_plan'],cancel=cancel,on_progress=report)
         emit(report,'FINISHED');return result
-    db=adapter(request)
-    db.on_progress=report
+    no_database=request.get('exclude_databases',False)
+    if not isinstance(no_database,bool):raise ValueError('Option d’exclusion des bases invalide')
+    if action=='recover':
+        from .storage import open_manifest,decrypted_input
+        folder=Path(request['preimage'])
+        document=open_manifest(folder/'recovery.json',password)
+        with decrypted_input(folder,document['recovery'],password) as stream:
+            no_database=not payload_scope(json.load(stream))
+    db=None if no_database else adapter(request)
+    if db is not None:db.on_progress=report
     if action=='export':
         result=engine.export(request['root'],request['output'],password,db,cancel=cancel,on_progress=report,
-            backup_profile=request.get('backup_profile',FULL),selected_model=request.get('selected_model'))
+            backup_profile=request.get('backup_profile',FULL),selected_model=request.get('selected_model'),
+            exclude_databases=no_database)
         return dict(status='COMPLETE',folder=request['output'],backup_id=result['id'],source_mode='online',
             archived_file_versions_recovered=result.get('archived_file_versions_recovered',0),
             backup_profile=result.get('backup_profile',FULL),data_policy=result.get('data_policy'))
     if action=='plan':
         result=engine.inspect_restore(request['folder'],request['target'],password,db,on_progress=report,
             preserve_existing_venv=not bool(request.get('rebuild_venv',True)),
-            skip_python_version_check=bool(request.get('skip_python_version_check',False)))
+            skip_python_version_check=bool(request.get('skip_python_version_check',False)),
+            exclude_databases=no_database)
         emit(report,'FINISHED');return result
     if action in ('restore','restore_files'):
         deadline=time.monotonic()+int(request.get('wait_seconds',900))
@@ -98,7 +108,8 @@ def run_request(request,job,*,tracker=None):
                 approved_plan=request['approved_plan'],cancel=cancel,on_progress=tracker.update,
                 skip_existing_backup=bool(request.get('skip_existing_backup',False)),
                 preserve_existing_venv=not bool(request.get('rebuild_venv',True)),
-                skip_python_version_check=bool(request.get('skip_python_version_check',False)))
+                skip_python_version_check=bool(request.get('skip_python_version_check',False)),
+                exclude_databases=no_database)
         else:
             report=engine.restore_files(request['folder'],request['target'],password,db,request['report_dir'],
                 cancel=cancel,on_progress=tracker.update)
@@ -142,22 +153,37 @@ def interactive(action,*,backup_dir=None,target_dir=None):
     if action=='verify':
         result=engine.verify(folder,password);print('Sauvegarde vérifiée :',result['id']);return
     target=Path(target_dir or input('Répertoire du projet cible : ').strip()).resolve()
-    dump=input('Chemin de mysqldump.exe : ').strip()
-    mysql=input('Chemin de mysql.exe : ').strip()
-    user=input('Utilisateur MySQL local : ').strip()
-    db_password=getpass.getpass('Mot de passe MySQL local : ')
-    connections={n:asdict(Connection(user=user,password=db_password)) for n in DATABASES}
+    if action=='restore':
+        from .storage import open_manifest
+        available=payload_scope(open_manifest(folder/'manifest.json',password))
+        exclude_databases=not available or input('Restaurer sans toucher aux bases de données ? [o/N] ').strip().lower()=='o'
+        if not available:print('Cette sauvegarde ne contient pas de bases : restauration sans SQL.')
+    else:
+        from .storage import open_manifest,decrypted_input
+        document=open_manifest(folder/'recovery.json',password)
+        with decrypted_input(folder,document['recovery'],password) as stream:
+            exclude_databases=not payload_scope(json.load(stream))
+    dump=mysql=''
+    connections={}
+    if not exclude_databases:
+        dump=input('Chemin de mysqldump.exe : ').strip()
+        mysql=input('Chemin de mysql.exe : ').strip()
+        user=input('Utilisateur MySQL local : ').strip()
+        db_password=getpass.getpass('Mot de passe MySQL local : ')
+        connections={n:asdict(Connection(user=user,password=db_password)) for n in DATABASES}
     stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     job=folder/'journaux'/('restauration-'+stamp)
     request=dict(action='plan',folder=str(folder),target=str(target),password=password,
-        connections=connections,mysqldump=dump,mysql=mysql)
+        connections=connections,mysqldump=dump,mysql=mysql,exclude_databases=exclude_databases)
     if action=='recover':
         request.update(action='recover',preimage=str(folder),report_dir=str(job))
         print('Récupération de l’état précédant une restauration interrompue.')
     else:
         plan=run_console(request,job/'plan');print(json.dumps(plan,ensure_ascii=False,indent=2))
         request.update(action='restore',approved_plan=plan['fingerprint'],report_dir=str(job/'rapport'))
-    print('Bases locales remplacées : '+', '.join(plan.get('target_database_names',DATABASES) if action!='recover' else ['selon le point de récupération'])+'. Les services doivent rester arrêtés sur le PC cible.')
+    print(('Bases locales conservées.' if exclude_databases else
+        'Bases locales remplacées : '+', '.join(plan.get('target_database_names',DATABASES) if action!='recover' else ['selon le point de récupération'])+'.')
+        +' Les services doivent rester arrêtés sur le PC cible.')
     if input('Saisir REMPLACER pour continuer : ').strip()!='REMPLACER':return
     if action=='restore':request['rebuild_venv']=input('Recréer le nouvel environnement Python ? [O/n] ').strip().lower()!='n'
     result=run_console(request,job);print(json.dumps(result,ensure_ascii=False,indent=2))

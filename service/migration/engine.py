@@ -153,11 +153,12 @@ def write_private_json(folder,label,value,password,limit):
 
 def export(root,output,password,db,*,quiet=inventory.quiescent,cancel=None,versions=inventory.installed_versions,
            captured=None,limit=2*1024**3,quiescent_confirmed=False,guard=True,source_mode='online',on_progress=None,
-           backup_profile=FULL,selected_model=None):
+           backup_profile=FULL,selected_model=None,exclude_databases=False):
     root=Path(root).resolve();output=Path(output).resolve()
     databases=scope(backup_profile)
+    if exclude_databases:databases=()
     config_override=selected_config(root,selected_model) if backup_profile==US_DAILY else None
-    if backup_profile==US_DAILY and set(getattr(db,'database_names',DATABASES))!=set(databases):
+    if databases and backup_profile==US_DAILY and set(getattr(db,'database_names',DATABASES))!=set(databases):
         raise ValueError('Adaptateur MySQL incompatible avec le profil de sauvegarde')
     if source_mode not in ('online','quiescent'):raise ValueError('Mode de sauvegarde inconnu')
     online=source_mode=='online'
@@ -188,6 +189,9 @@ def export(root,output,password,db,*,quiet=inventory.quiescent,cancel=None,versi
             progress('INVENTORY_SCAN')
             entries=inventory.scan(root,on_progress=on_progress,cancel=cancel,
                 include=(lambda path:file_included(path,selected_model)) if backup_profile==US_DAILY else None)
+            if exclude_databases:
+                for category,records in entries.items():
+                    entries[category]=[row for row in records if not inventory.database_file(root/row['path'])]
             if config_override is not None:
                 for records in entries.values():
                     for row in records:
@@ -249,9 +253,11 @@ def export(root,output,password,db,*,quiet=inventory.quiescent,cancel=None,versi
             payload.update(source_mode=source_mode,cross_database_atomic=False,
                 row_counts_authoritative=not online,source_services_unchanged=True)
             payload['backup_profile']=backup_profile
+            payload['exclude_databases']=exclude_databases
             if backup_profile==US_DAILY:
                 payload['data_policy']=policy_summary(selected_model,root)
-                payload['row_counts_authoritative']=True
+                payload['data_policy']['databases_excluded']=exclude_databases
+                payload['row_counts_authoritative']=not exclude_databases
             payload['archived_file_versions_recovered']=sum('source_recovered_from' in f for p in packages for f in p.get('files',[]))
             payload['dependency_review_count']=private['versions'].get('unportable_requirement_count',0)
             if guard:payload['portable_files']=install_portable_tools(output)
@@ -274,7 +280,7 @@ def export(root,output,password,db,*,quiet=inventory.quiescent,cancel=None,versi
         raise
 
 
-def verify(folder,password,*,cancel=None,_in_progress=False,on_progress=None,files_only=False):
+def verify(folder,password,*,cancel=None,_in_progress=False,on_progress=None,files_only=False,skip_sql=False):
     emit(on_progress,'VERIFYING')
     folder=Path(folder).resolve();payload=open_manifest(folder/'manifest.json',password)
     if not _in_progress:
@@ -289,6 +295,7 @@ def verify(folder,password,*,cancel=None,_in_progress=False,on_progress=None,fil
         if sha_file(safe_path(folder,item['path']))!=item['sha256']:raise ValueError('Outil portable altéré')
     for index,package in enumerate(payload['packages']):
         if files_only and package['kind']!='files':continue
+        if skip_sql and package['kind']=='sql':continue
         check_cancel(cancel)
         emit(on_progress,'VERIFYING',package=package['folder'],part_index=index,parts_total=len(payload['packages']),
             total_bytes=sum(f['size'] for f in package.get('files',[])) or None,processed_bytes=0)
@@ -357,7 +364,7 @@ class RestoreExtractionError(RuntimeError):
         super().__init__(self.public_message)
 
 
-def extract_files(folder,payload,target,password,cancel=None,on_progress=None):
+def extract_files(folder,payload,target,password,cancel=None,on_progress=None,exclude_databases=False):
     processed=0;done=0
     files=[f for p in payload['packages'] if p['kind']=='files' for f in p['files']]
     emit(on_progress,total_bytes=sum(f['size'] for f in files),files_total=len(files),processed_bytes=0,files_done=0)
@@ -377,15 +384,16 @@ def extract_files(folder,payload,target,password,cancel=None,on_progress=None):
                         check_cancel(cancel)
                         emit(on_progress,item=member_name)
                         if not member.isfile():raise ValueError('Lien/répertoire d’archive non autorisé')
+                        source=archive.extractfile(member)
+                        if source is None:raise ValueError('Contenu de fichier absent de l’archive')
+                        block=source.read(BLOCK)
+                        if exclude_databases and (inventory.database_filename(member_name)
+                                or block.startswith(b'SQLite format 3\x00')):
+                            continue
                         operation='créer le dossier de destination'
                         path=safe_path(target,member_name);path.parent.mkdir(parents=True,exist_ok=True)
                         operation='créer le fichier extrait'
                         with path.open('xb') as out:
-                            operation='ouvrir le fichier dans l’archive'
-                            source=archive.extractfile(member)
-                            if source is None:raise ValueError('Contenu de fichier absent de l’archive')
-                            operation='lire le contenu de l’archive'
-                            block=source.read(BLOCK)
                             while block:
                                 check_cancel(cancel)
                                 operation='écrire le fichier de destination'
@@ -428,7 +436,8 @@ def model_checks(stage,selected_model=None):
 
 
 def inspect_restore(folder,target,password,db,*,quiet=inventory.quiescent,on_progress=None,
-                    verify_packages=True,preserve_existing_venv=False,skip_python_version_check=False):
+                    verify_packages=True,preserve_existing_venv=False,skip_python_version_check=False,
+                    exclude_databases=False):
     folder=Path(folder).resolve();target=checked_directory(target)
     if target==Path(target.anchor) or folder==target or folder.is_relative_to(target):
         raise ValueError('La sauvegarde doit être hors de la destination à remplacer')
@@ -438,8 +447,11 @@ def inspect_restore(folder,target,password,db,*,quiet=inventory.quiescent,on_pro
     # A restore first compares its approved plan against the current target.
     # This cheap pass opens the authenticated manifest; the full package scan
     # still runs before any database or file is replaced.
-    payload=verify(folder,password,on_progress=on_progress) if verify_packages else open_manifest(folder/'manifest.json',password)
-    databases=payload_scope(payload)
+    payload=verify(folder,password,on_progress=on_progress,skip_sql=exclude_databases) if verify_packages else open_manifest(folder/'manifest.json',password)
+    available=payload_scope(payload)
+    if not available and not exclude_databases:
+        raise ValueError('Cette sauvegarde ne contient aucune base : cocher l’option excluant les bases')
+    databases=() if exclude_databases else available
     emit(on_progress,'RESTORE_PREFLIGHT')
     runtime=private_json(folder,payload,'runtime',password)
     if (not skip_python_version_check
@@ -447,7 +459,7 @@ def inspect_restore(folder,target,password,db,*,quiet=inventory.quiescent,on_pro
         raise ValueError('Installer la même version majeure.mineure de Python que la source')
     if runtime['versions']['system']!=platform.system() or runtime['versions']['machine']!=platform.machine():
         raise ValueError('Système et architecture Python identiques à la source requis')
-    db.check_destination(runtime['databases'])
+    if databases:db.check_destination(runtime['databases'])
     existing={name:db.inspect(name,allow_missing=True) for name in databases}
     env=private_json(folder,payload,'environment',password)
     names=sorted(env['values']);present=environment.registry_values('User')
@@ -455,6 +467,7 @@ def inspect_restore(folder,target,password,db,*,quiet=inventory.quiescent,on_pro
     # Old model trees / stale app archives must not survive a mirror restore.
     managed=sorted(set(managed)|({'artifacts'} if (target/'artifacts').exists() else set()))
     plan=dict(backup_id=payload['id'],target_root=str(target),target_database_names=list(databases),
+        exclude_databases=exclude_databases,
         backup_profile=payload.get('backup_profile',FULL),data_policy=payload.get('data_policy'),
         preserve_existing_venv=preserve_existing_venv,
         skip_python_version_check=skip_python_version_check,
@@ -565,22 +578,42 @@ def rollback_managed_roots(moves,failed_files):
             operation='retour arrière',check=lambda:None)
 
 
+def preserve_local_databases(target,stage,managed,cancel=None):
+    def preserve(source):
+        check_cancel(cancel)
+        if source.is_symlink() or source.is_junction():
+            raise ValueError('Lien/jonction cible interdit : '+str(source))
+        if source.is_dir():
+            with os.scandir(source) as entries:
+                children=[Path(entry.path) for entry in entries]
+            for child in children:preserve(child)
+        elif source.is_file() and inventory.database_file(source):
+            destination=safe_path(stage,source.relative_to(target).as_posix())
+            destination.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(source,destination)
+        elif not source.is_file():
+            raise ValueError('Fichier spécial cible interdit : '+str(source))
+    for name in managed:
+        source=safe_path(target,name)
+        if source.exists() or source.is_symlink() or source.is_junction():preserve(source)
+
+
 def restore(folder,target,password,db,report_dir,*,approved_plan,quiet=inventory.quiescent,
             env_writer=environment.write_user,env_reader=lambda:environment.registry_values('User'),
             cancel=None,install_environment=True,guard=True,on_progress=None,skip_existing_backup=False,
-            preserve_existing_venv=False,skip_python_version_check=False):
+            preserve_existing_venv=False,skip_python_version_check=False,exclude_databases=False):
     folder=Path(folder).resolve();target=checked_directory(target);reports=checked_directory(report_dir)
     if reports==target or reports.is_relative_to(target):raise ValueError('Le journal de restauration doit être hors destination')
     plan=inspect_restore(folder,target,password,db,quiet=quiet,verify_packages=False,
         preserve_existing_venv=preserve_existing_venv,
-        skip_python_version_check=skip_python_version_check)
+        skip_python_version_check=skip_python_version_check,exclude_databases=exclude_databases)
     if plan['fingerprint']!=approved_plan:raise ValueError('Plan de restauration changé : refaire la prévisualisation')
     if plan['active_processes']:raise ValueError('Fermer les processus du projet cible avant restauration')
-    verify(folder,password,cancel=cancel,on_progress=on_progress)
+    verify(folder,password,cancel=cancel,on_progress=on_progress,skip_sql=exclude_databases)
     # The target can change during the package scan; reject that change too.
     plan=inspect_restore(folder,target,password,db,quiet=quiet,on_progress=on_progress,verify_packages=False,
         preserve_existing_venv=preserve_existing_venv,
-        skip_python_version_check=skip_python_version_check)
+        skip_python_version_check=skip_python_version_check,exclude_databases=exclude_databases)
     if plan['fingerprint']!=approved_plan:raise ValueError('Plan de restauration changé : refaire la prévisualisation')
     if plan['active_processes']:raise ValueError('Fermer les processus du projet cible avant restauration')
     reports.mkdir(parents=True,exist_ok=False,mode=0o700)
@@ -588,7 +621,7 @@ def restore(folder,target,password,db,report_dir,*,approved_plan,quiet=inventory
     if shutil.disk_usage(target.parent).free < plan['estimated_staging_bytes']*1.2:
         raise ValueError('Espace insuffisant pour préparer la restauration')
     payload=open_manifest(folder/'manifest.json',password);runtime=private_json(folder,payload,'runtime',password)
-    databases=payload_scope(payload)
+    databases=() if exclude_databases else payload_scope(payload)
     exported_env=private_json(folder,payload,'environment',password)
     target.mkdir(parents=True,exist_ok=True)
     # Same-volume staging/quarantine keeps os.replace valid even when the
@@ -610,7 +643,14 @@ def restore(folder,target,password,db,report_dir,*,approved_plan,quiet=inventory
         with (maintenance(target,quiet,allow_ui=False,on_progress=on_progress) if guard else noop()), observe(target,quiet,allow_ui=False) as observed:
             def check():
                 observed();check_cancel(cancel)
-            progress('STAGING');extract_files(folder,payload,stage,password,cancel,on_progress);model_checks(stage)
+            progress('STAGING')
+            if exclude_databases:
+                extract_files(folder,payload,stage,password,cancel,on_progress,exclude_databases=True)
+            else:
+                extract_files(folder,payload,stage,password,cancel,on_progress)
+            if exclude_databases:
+                preserve_local_databases(target,stage,plan['managed_roots'],cancel)
+            model_checks(stage)
             if shutil.disk_usage(reports).free < plan['estimated_staging_bytes']*.05:
                 raise ValueError('Espace de sécurité insuffisant après extraction')
             if not skip_existing_backup:
@@ -621,6 +661,9 @@ def restore(folder,target,password,db,report_dir,*,approved_plan,quiet=inventory
                 preimage.mkdir(mode=0o700);old_packages=[]
                 old_file_packages=[]
                 old_entries=inventory.scan(target)
+                if exclude_databases:
+                    for category,records in old_entries.items():
+                        old_entries[category]=[row for row in records if not inventory.database_file(target/row['path'])]
                 for index,(name,records) in enumerate(old_entries.items()):
                     progress('BACKUP_EXISTING',package=name,part_index=index,parts_total=len(old_entries)+len(databases),
                         total_bytes=sum(f['size'] for f in records),files_total=len(records))
@@ -638,21 +681,25 @@ def restore(folder,target,password,db,report_dir,*,approved_plan,quiet=inventory
                 previous_environment=write_private_json(preimage,'previous-environment.enc',{n:old_env.get(n) for n in rollback_names},password,2*1024**3)
                 recovery=write_private_json(preimage,'recovery.enc',dict(databases=old_meta,environment=previous_environment,
                     packages=old_packages,file_packages=old_file_packages,managed_roots=plan['managed_roots'],
-                    target=str(target),backup_profile=payload.get('backup_profile',FULL)),password,2*1024**3)
+                    target=str(target),backup_profile=payload.get('backup_profile',FULL),
+                    exclude_databases=exclude_databases),password,2*1024**3)
                 atomic_json(preimage/'recovery.json',seal_manifest(dict(protocol=PROTOCOL,recovery=recovery),password))
             if quiet(target,allow_ui=False):raise ValueError('Une tâche cible est apparue avant remplacement')
-            progress('DATABASE_REPLACEMENT');check();database_started=True
-            sql_restore(folder,payload,runtime,password,db,check,on_progress)
             check()
-            checkpoint=dict(protocol=PROTOCOL,phase='DATABASE_VALIDATED',backup_id=payload['id'],
-                backup_folder=str(folder),target=str(target),report_dir=str(reports),
-                manifest_sha256=sha_file(folder/'manifest.json'),managed_roots=plan['managed_roots'],
-                preimage_skipped=skip_existing_backup)
-            atomic_json(reports/DB_READY,seal_manifest(checkpoint,password))
-            database_ready=True
-            atomic_json(target/PENDING,dict(protocol=PROTOCOL,backup_id=payload['id'],
-                report_dir=str(reports),reason='FILES_PENDING'))
-            progress('DATABASE_READY')
+            if databases:
+                progress('DATABASE_REPLACEMENT');database_started=True
+                sql_restore(folder,payload,runtime,password,db,check,on_progress)
+            check()
+            if databases:
+                checkpoint=dict(protocol=PROTOCOL,phase='DATABASE_VALIDATED',backup_id=payload['id'],
+                    backup_folder=str(folder),target=str(target),report_dir=str(reports),
+                    manifest_sha256=sha_file(folder/'manifest.json'),managed_roots=plan['managed_roots'],
+                    preimage_skipped=skip_existing_backup)
+                atomic_json(reports/DB_READY,seal_manifest(checkpoint,password))
+                database_ready=True
+                atomic_json(target/PENDING,dict(protocol=PROTOCOL,backup_id=payload['id'],
+                    report_dir=str(reports),reason='FILES_PENDING'))
+                progress('DATABASE_READY')
             check();progress('FILE_REPLACEMENT')
             install_managed_roots(target,stage,old_files,plan['managed_roots'],moves,check,on_progress)
             values=environment.rebase(exported_env['values'],payload['source_root'],target)
@@ -665,13 +712,14 @@ def restore(folder,target,password,db,report_dir,*,approved_plan,quiet=inventory
                     'DB_NAME'+suffix:dbname})
             if install_environment:
                 progress('USER_ENVIRONMENT');env_started=True;changed=list(values);env_writer(values)
-            progress('FINALIZING');db.reset_runtime_locks()
+            progress('FINALIZING')
+            if databases:db.reset_runtime_locks()
             sanitize_local_status(target)
             atomic_json(target/PENDING,dict(protocol=PROTOCOL,backup_id=payload['id'],restored_at=utc(),
                 report_dir=str(reports),reason='VALIDATION_AND_MANUAL_RESUME_REQUIRED'))
             atomic_json(reports/'restore-report.json',dict(status='RESTORED_PAUSED',backup_id=payload['id'],
-                databases=list(databases),validated=True,environment_names=sorted(values) if install_environment else [],
-                events_restored_disabled=True,services_auto_restart=False,
+                databases=list(databases),validated=bool(databases),environment_names=sorted(values) if install_environment else [],
+                events_restored_disabled=bool(databases),services_auto_restart=False,
                 preimage=None if skip_existing_backup else str(preimage),
                 preimage_skipped=skip_existing_backup,
                 recovery_command=None if skip_existing_backup else 'python -m portable_migration.cli recover',
@@ -714,7 +762,7 @@ def restore(folder,target,password,db,report_dir,*,approved_plan,quiet=inventory
         except BaseException:ok=False
         state=('FILES_PENDING' if ok else 'FILES_ROLLBACK_INCOMPLETE') if database_ready else (
             'FAILED_ROLLED_BACK' if ok else 'FAILED_ROLLBACK_INCOMPLETE')
-        atomic_json(target/PENDING,dict(reason=state if database_ready else 'RESTORE_FAILED_REVIEW_REQUIRED',
+        atomic_json(target/PENDING,dict(reason=state if database_ready or exclude_databases else 'RESTORE_FAILED_REVIEW_REQUIRED',
             report_dir=str(reports),preimage_skipped=skip_existing_backup))
         atomic_json(reports/'progress.json',dict(status=state,database_ready=database_ready,
             error_type=type(exc).__name__,finished_at=utc(),services_auto_restart=False,
@@ -857,7 +905,8 @@ def recover(preimage,password,db,report_dir,*,quiet=inventory.quiescent,
         raise ValueError('Les rapports de récupération doivent être hors du projet cible')
     payload_scope(data)
     if quiet(target,allow_ui=False):raise ValueError('Fermer les tâches du PC cible avant récupération')
-    db.check_destination({n:m for n,m in data['databases'].items() if m},allow_same_server=True)
+    if data['databases']:
+        db.check_destination({n:m for n,m in data['databases'].items() if m},allow_same_server=True)
     reports.mkdir(parents=True,exist_ok=False,mode=0o700)
     stage=scratch_directory(target.parent,'recovery');stage.mkdir(mode=0o700)
     partial=scratch_directory(target.parent,'partial');partial.mkdir(mode=0o700)
@@ -865,6 +914,8 @@ def recover(preimage,password,db,report_dir,*,quiet=inventory.quiescent,
     # Fully decrypt/check archives before changing a destination schema.
     payload=dict(packages=data['file_packages'])
     extract_files(preimage,payload,stage,password,cancel,on_progress)
+    if data.get('exclude_databases'):
+        preserve_local_databases(target,stage,data['managed_roots'],cancel)
     for p in data['packages']:
         with decrypted_input(preimage/p['folder'],p,password) as stream:
             with gzip.GzipFile(fileobj=stream) as raw:

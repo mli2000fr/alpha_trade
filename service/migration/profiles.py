@@ -21,6 +21,11 @@ def scope(profile):
 
 def payload_scope(payload):
     names = scope(payload.get('backup_profile', FULL))
+    excluded = payload.get('exclude_databases', False)
+    if not isinstance(excluded, bool):
+        raise ValueError('Périmètre des bases invalide')
+    if excluded:
+        names = ()
     if set(payload.get('databases', {})) != set(names):
         raise ValueError('Bases du manifeste incompatibles avec le profil de sauvegarde')
     return names

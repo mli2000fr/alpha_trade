@@ -13,6 +13,18 @@ SKIP_DIR={'__pycache__','.pytest_cache','.ruff_cache'}
 TRANSIENT={'tmp','test_tmp','test-tmp','tests','smoke_tests','test-tmp','.locks'}
 
 
+def database_filename(path):
+    return bool(re.search(r'(?:\.(?:db|db3|sqlite|sqlite3)|-wal|-shm|-journal)$',Path(path).name,re.I))
+
+
+def database_file(path):
+    """Recognize local SQLite databases, including their journal sidecars."""
+    path=Path(path)
+    if database_filename(path):return True
+    with path.open('rb') as stream:
+        return stream.read(16)==b'SQLite format 3\x00'
+
+
 def excluded(relative):
     parts=relative.parts
     if not parts or parts[0] in SKIP_ROOT or parts[0].startswith('.venv'):return True
