@@ -5,32 +5,15 @@ import streamlit as st
 from backtesting.winner_settings import apply_risk_settings, apply_policy_settings
 
 
-REFERENCE_DEFAULTS_MARKER='bt_winner_reference_defaults_20261105'
-GROSS_DEFAULTS_MARKER='bt_winner_gross_default_2_20261105'
+def initialize_backtest_profile():
+    """Load a profile before rendering widgets, without resetting later edits."""
+    from ihm.components.winner_backtest_profiles import DEFAULT_PROFILE
 
-
-def initialize_reference_profile():
-    """Initialize the replay default once, preserving subsequent profile edits."""
-    if not st.session_state.get(REFERENCE_DEFAULTS_MARKER):
-        for key in ('bt_wp_confirmation','bt_wp_delay','bt_wr_weight','bt_wr_close',
-                    'bt_winner_factors','bt_wr_controller_enabled'):
-            st.session_state.pop(key,None)
-        st.session_state['bt_winner_settings_profile']='reference'
-        st.session_state[REFERENCE_DEFAULTS_MARKER]=True
-    if not st.session_state.get(GROSS_DEFAULTS_MARKER):
-        st.session_state['bt_wr_gross']=2.
-        st.session_state[GROSS_DEFAULTS_MARKER]=True
-    from ihm.components.winner_backtest_profiles import (
-        Q088_MARKER, DEFAULT_PROFILE, DEFAULT_PROFILE_MARKER, apply_research_defaults)
-    if not st.session_state.get(Q088_MARKER):
-        apply_research_defaults(DEFAULT_PROFILE)
-        st.session_state['bt_winner_profile_choice'] = DEFAULT_PROFILE
-    if not st.session_state.get(DEFAULT_PROFILE_MARKER):
-        if st.session_state.get('bt_winner_settings_profile') in ('q088','q051','q051_vol20_regime','q051_top10','q051_b'):
-            reset_execution_settings(DEFAULT_PROFILE)
-            st.session_state['bt_winner_profile_choice'] = DEFAULT_PROFILE
-        st.session_state[DEFAULT_PROFILE_MARKER] = True
-    return st.session_state.get('bt_winner_settings_profile',DEFAULT_PROFILE)
+    profile = st.session_state.get('bt_winner_settings_profile')
+    if profile is None:
+        profile = st.session_state.get('bt_winner_profile_choice', DEFAULT_PROFILE)
+        reset_execution_settings(profile)
+    return profile
 
 
 def reset_execution_settings(profile='production'):
@@ -41,10 +24,7 @@ def reset_execution_settings(profile='production'):
             del st.session_state[key]
     st.session_state['bt_winner_settings_profile']=profile
     st.session_state['bt_winner_daily_entry']=profile!='production'
-    st.session_state[REFERENCE_DEFAULTS_MARKER]=True
-    from ihm.components.winner_backtest_profiles import Q088_MARKER,DEFAULT_PROFILE_MARKER,PROFILE_WIDGETS,apply_research_defaults
-    st.session_state[Q088_MARKER]=True
-    st.session_state[DEFAULT_PROFILE_MARKER]=True
+    from ihm.components.winner_backtest_profiles import PROFILE_WIDGETS, apply_research_defaults
     if profile in PROFILE_WIDGETS:
         apply_research_defaults(profile)
 

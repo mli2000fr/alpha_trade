@@ -1,11 +1,12 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from backtesting.winner_pilot_book import Book, PilotSettings, priority, sizes, ARCHIVE
+from backtesting.winner_pilot_book import ARCHIVE, Book, PilotSettings, priority, sizes
 
 
 def test_pilot_settings_and_causality():
@@ -57,14 +58,16 @@ def test_profiles_and_command(tmp_path,monkeypatch):
         st.session_state['options']=render_winner_backtest()
 
     at = AppTest.from_function(app)
-    at.session_state['bt_winner_profile_choice']='p1_a'
-    at.session_state['bt_winner_settings_profile']='p1_a'
-    at.session_state['bt_winner_q088_size125_b4dd15_defaults_20261107']=True
-    at.session_state['bt_winner_reference_defaults_20261105']=True
-    # Exercise the actual callback, including reset of every checkbox and field.
-    at.session_state['bt_wp_pilot_ev']=True
     at.run(timeout=30)
     assert not at.exception
+    selector = at.selectbox(key='bt_winner_profile_choice')
+    assert selector.value == 'p2_p4'
+    assert selector.options[selector.index] == 'P2 brut + P4'
+    initial = at.session_state['options']
+    assert initial.winner_pilot_settings == {
+        'expected_value': True, 't3': True, 'pilot': True, 'positions': 5,
+        'capital': 100000., 'weight': .2, 'sizing': 'P2-P4', 'mixed_protection': True,
+    }
     for name,sizing in [('t3','T3'),('p1_b','P1-B'),('p2','P2'),('p2_p4','P2-P4'),('p4','P4'),('p1_a','P1-A')]:
         at.selectbox(key='bt_winner_profile_choice').select(name).run(timeout=30)
         assert not at.exception
@@ -77,6 +80,7 @@ def test_profiles_and_command(tmp_path,monkeypatch):
         assert json.loads(parsed.pilot_settings_json)==o.winner_pilot_settings
         assert parsed.daily_entry and not parsed.drawdown_controller and parsed.top_n==179
         if name=='p2_p4':
+            assert replace(o, output_dir=initial.output_dir) == initial
             at.checkbox(key='bt_wp_pilot_mixed').uncheck().run()
             assert not at.session_state['options'].winner_pilot_settings['mixed_protection']
             assert at.checkbox(key='bt_wp_pilot_decay').value
@@ -98,6 +102,10 @@ def test_profiles_and_command(tmp_path,monkeypatch):
             at.button(key='bt_winner_profile_reload').click().run()
             assert at.session_state['options'].winner_pilot_settings['sizing']=='P1-A'
     at.number_input(key='bt_wp_pilot_positions').set_value(3).run()
+    at.run(timeout=30)
+    assert not at.exception
+    assert at.selectbox(key='bt_winner_profile_choice').value == 'p1_a'
+    assert at.session_state['options'].winner_pilot_settings['positions'] == 3
     at.checkbox(key='bt_wp_pilot_ev').uncheck().run()
     assert not at.session_state['options'].winner_pilot_settings['t3']
     at.checkbox(key='bt_wp_pilot_enabled').uncheck().run()

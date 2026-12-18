@@ -88,7 +88,7 @@ def test_risk_budget_override_changes_real_replay_quantities():
 
 
 @pytest.mark.parametrize('yaml_integers',[False,True])
-def test_real_form_edits_and_reset_round_trip_without_changing_yaml(monkeypatch,yaml_integers):
+def test_real_form_edits_and_reset_round_trip_without_changing_yaml(tmp_path,monkeypatch,yaml_integers):
     from streamlit.testing.v1 import AppTest
     from execution_engine.config import LeverageConfig
     base_policy=WinnerPyramidingConfig(enabled=True,horizon_sessions=10,trailing_stop_pct=None)
@@ -96,6 +96,11 @@ def test_real_form_edits_and_reset_round_trip_without_changing_yaml(monkeypatch,
     if yaml_integers:
         base_policy=replace(base_policy,cost_reserve_bps_per_leg=25)
         base_risk=replace(base_risk,correlation_threshold=1,max_portfolio_beta=3)
+    receipt=tmp_path/'fixture-model'/'oracle_path'/'report.json'
+    receipt.parent.mkdir(parents=True)
+    receipt.write_text(json.dumps({'status': 'completed', 'serving_ready': True, 'horizon': 10}))
+    monkeypatch.setattr('ihm.components.winner_backtest.MODEL_ROOT',tmp_path)
+    monkeypatch.setattr('ihm.services.queries.get_ml_training_batch_comments',lambda:{})
     monkeypatch.setattr('ihm.components.winner_backtest.load_winner_pyramiding_config',lambda:base_policy)
     monkeypatch.setattr('risk_management.config.load_risk_config',lambda **kw:base_risk)
     monkeypatch.setattr('execution_engine.config.load_leverage_config_from_yaml',lambda:LeverageConfig(enabled=False))
@@ -107,8 +112,8 @@ def test_real_form_edits_and_reset_round_trip_without_changing_yaml(monkeypatch,
         from ihm.components.winner_backtest import render_winner_backtest
         st.session_state['settings_result']=asdict(render_winner_backtest())
     at=AppTest.from_function(app)
-    at.session_state['bt_winner_q088_size125_b4dd15_defaults_20261107']=True  # Explicit legacy reference profile.
-    # Existing open browser sessions receive the requested defaults once.
+    at.session_state['bt_winner_profile_choice']='reference'
+    # Applying reference settings replaces stale execution values.
     for key,value in dict(bt_wp_confirmation=2,bt_wp_delay=930,bt_wr_weight=25.,bt_wr_gross=1.,
                           bt_wr_close=True,bt_winner_factors=True).items():at.session_state[key]=value
     at.run(timeout=30)
@@ -130,7 +135,6 @@ def test_real_form_edits_and_reset_round_trip_without_changing_yaml(monkeypatch,
     assert initial['winner_factor_market_cap_check'] is False
     at.number_input(key='bt_wr_gross').set_value(1.5).run(timeout=30)
     assert at.session_state['settings_result']['winner_risk_overrides']['max_gross_exposure']==1.5
-    at.checkbox(key='bt_winner_ignore_missing_intraday').uncheck().run(timeout=30)
     assert at.session_state['settings_result']['winner_ignore_missing_intraday'] is False
     at.checkbox(key='bt_winner_factors').check().run(timeout=30)
     at.checkbox(key='bt_winner_factor_cap').check().run(timeout=30)
@@ -179,7 +183,6 @@ def test_real_form_edits_and_reset_round_trip_without_changing_yaml(monkeypatch,
 
 def test_visible_settings_block_reads_yaml_edits_replay_command_and_resets(tmp_path,monkeypatch):
     """Controls live in the named block, rather than a closed duplicate panel."""
-    from pathlib import Path
     import yaml
     from streamlit.testing.v1 import AppTest
     from execution_engine.config import LeverageConfig
@@ -197,7 +200,8 @@ def test_visible_settings_block_reads_yaml_edits_replay_command_and_resets(tmp_p
     model_root=tmp_path/'models';receipt=model_root/'fixture-model'/'oracle_path'/'report.json'
     receipt.parent.mkdir(parents=True)
     receipt.write_text(json.dumps(dict(status='completed',serving_ready=True,horizon=10)))
-    monkeypatch.setattr('ihm.components.winner_backtest.Path',lambda p:model_root if p=='artifacts/models' else Path(p))
+    monkeypatch.setattr('ihm.components.winner_backtest.MODEL_ROOT',model_root)
+    monkeypatch.setattr('ihm.services.queries.get_ml_training_batch_comments',lambda:{})
     monkeypatch.setattr('risk_management.config.load_risk_config',lambda **kw:RiskConfig(account_equity=kw['equity']))
     monkeypatch.setattr('execution_engine.config.load_leverage_config_from_yaml',lambda:LeverageConfig(enabled=False))
     monkeypatch.setattr('modelFactory.oracle_path.predict.load_contract',lambda *a:(None,{'horizon':10,'universe':['AAA']},None,
@@ -208,7 +212,7 @@ def test_visible_settings_block_reads_yaml_edits_replay_command_and_resets(tmp_p
         from ihm.components.winner_backtest import render_winner_backtest
         st.session_state['settings_result']=asdict(render_winner_backtest())
     at=AppTest.from_function(app)
-    at.session_state['bt_winner_q088_size125_b4dd15_defaults_20261107']=True  # Test YAML/reference opt-in.
+    at.session_state['bt_winner_profile_choice']='reference'
     at.run(timeout=30)
     assert not at.exception
     panel=next(e for e in at.expander if e.label=='Réglages Winner et limites du replay')

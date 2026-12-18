@@ -6,9 +6,7 @@ No production configuration or model contract is modified.
 """
 import streamlit as st
 
-Q088_MARKER = 'bt_winner_q088_size125_b4dd15_defaults_20261107'
-DEFAULT_PROFILE = 'q051_b_anti_sl'
-DEFAULT_PROFILE_MARKER = 'bt_winner_b_anti_sl_default_20261118'
+DEFAULT_PROFILE = 'p2_p4'
 Q088_WIDGETS = {
     'bt_wp_portfolio_vol_enabled': False, 'bt_wp_portfolio_vol_target': 20.,
     'bt_wp_portfolio_vol_lookback': 60, 'bt_wp_entry_regime_enabled': False,
@@ -52,7 +50,7 @@ PROFILE_LABELS = {
     'p4': 'P1-A + dégradation individuelle (P4)',
     'p1_b': 'P1-B — Trois risques',
     't3': 'T3 — Portefeuille pilote',
-    'q051_b_anti_sl': 'B + anti-SL témoin (défaut)',
+    'q051_b_anti_sl': 'B + anti-SL témoin',
     'q051_top10': 'Q051 témoin, TOP10',
     'q051_b': 'Q051 — B seul, volatilité inhabituelle per-symbol, TOP10',
     'q051_vol20_regime_top10': 'Q051 — Volatilité 20 % + régime, TOP10',
@@ -180,7 +178,6 @@ def apply_research_defaults(profile):
             del st.session_state[key]
     st.session_state.update(PROFILE_WIDGETS[profile])
     st.session_state['bt_winner_settings_profile'] = profile
-    st.session_state[Q088_MARKER] = True
 
 
 def apply_q088_defaults():

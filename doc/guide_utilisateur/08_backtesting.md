@@ -59,6 +59,14 @@ La page détecte une campagne manquante et peut désactiver le lancement. Même 
 le bouton est disponible, contrôler la couverture effective sur toute la
 période.
 
+### Profil Winner
+
+À la première ouverture du formulaire Winner, **Profil de paramètres du backtest**
+présélectionne **P2 brut + P4** et charge ses réglages de simulation. Une autre
+sélection ou une modification manuelle des réglages est conservée lors des
+reruns. Le profil de backtest ne modifie pas la configuration du batch US ni
+ses modèles.
+
 ### Sélection Oracle sans Winner
 
 Dans **Mode de cascade**, le champ **Sélection Oracle par séance** propose

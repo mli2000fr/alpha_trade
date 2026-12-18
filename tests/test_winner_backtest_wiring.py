@@ -233,7 +233,7 @@ def test_bundle_form_2022_top20_to_top5_and_command(tmp_path,monkeypatch):
         st.session_state['result']=asdict(render_winner_backtest())
     at=AppTest.from_function(app)
     at.session_state['bt_winner_account']='cash'
-    at.session_state['bt_winner_q088_size125_b4dd15_defaults_20261107']=True  # Explicit reference profile.
+    at.session_state['bt_winner_profile_choice']='reference'
     at.session_state['bt_winner_leverage_margin']=1.
     at.run(timeout=30)
     assert not at.exception
@@ -350,11 +350,15 @@ def test_factor_source_cannot_backdate_or_refresh_observations():
     assert all(s.lstrip().startswith('SELECT') for s in statements)
 
 
-def test_real_form_default_policy_and_independent_dates(monkeypatch):
+def test_real_form_default_policy_and_independent_dates(tmp_path,monkeypatch):
     from streamlit.testing.v1 import AppTest
     from common.winner_pyramiding import WinnerPyramidingConfig
     from risk_management.config import RiskConfig
     from execution_engine.config import LeverageConfig
+    receipt=tmp_path/'fixture-model'/'oracle_path'/'report.json'
+    receipt.parent.mkdir(parents=True)
+    receipt.write_text(json.dumps({'status': 'completed', 'serving_ready': True, 'horizon': 10}))
+    monkeypatch.setattr('ihm.components.winner_backtest.MODEL_ROOT',tmp_path)
     monkeypatch.setattr('ihm.components.winner_backtest.load_winner_pyramiding_config',lambda:
         WinnerPyramidingConfig(enabled=True,horizon_sessions=10,stop_loss_pct=.05,trailing_stop_pct=None))
     monkeypatch.setattr('modelFactory.oracle_path.predict.load_contract',lambda *a:
@@ -369,7 +373,7 @@ def test_real_form_default_policy_and_independent_dates(monkeypatch):
         from ihm.components.winner_backtest import render_winner_backtest
         st.session_state['winner_options']=asdict(render_winner_backtest())
     at=AppTest.from_function(app)
-    at.session_state['bt_winner_q088_size125_b4dd15_defaults_20261107']=True  # Explicit reference profile.
+    at.session_state['bt_winner_profile_choice']='reference'
     at.run(timeout=30)
     assert not at.exception
     assert at.session_state['winner_options']['winner_enabled'] is True

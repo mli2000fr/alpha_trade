@@ -40,8 +40,8 @@ contrats compact24 et Oracle complet gardent leur mode existant.
 ## Backtest — profil B seul
 
 La liste **Profil de paramètres du backtest** contient maintenant
-**Q051 — B seul, volatilité inhabituelle per-symbol, TOP10**. Depuis le18novembre,
-le défaut est **B + anti-SL témoin**, avec les mêmes réglages de portefeuille
+**Q051 — B seul, volatilité inhabituelle per-symbol, TOP10**. Le profil
+**B + anti-SL témoin** reste disponible, avec les mêmes réglages de portefeuille
 et le veto automatique de sa tête anti-SL ; les autres profils sont conservés.
 
 Le profil B applique TOP10% Oracle → TOP10 LONG, score>0,50, AUC de calibration
