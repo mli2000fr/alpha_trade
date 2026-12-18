@@ -357,7 +357,7 @@ def test_real_form_default_policy_and_independent_dates(tmp_path,monkeypatch):
     from execution_engine.config import LeverageConfig
     receipt=tmp_path/'fixture-model'/'oracle_path'/'report.json'
     receipt.parent.mkdir(parents=True)
-    receipt.write_text(json.dumps(dict(status='completed',serving_ready=True,horizon=10)))
+    receipt.write_text(json.dumps({'status': 'completed', 'serving_ready': True, 'horizon': 10}))
     monkeypatch.setattr('ihm.components.winner_backtest.MODEL_ROOT',tmp_path)
     monkeypatch.setattr('ihm.components.winner_backtest.load_winner_pyramiding_config',lambda:
         WinnerPyramidingConfig(enabled=True,horizon_sessions=10,stop_loss_pct=.05,trailing_stop_pct=None))

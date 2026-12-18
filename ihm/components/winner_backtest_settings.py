@@ -24,7 +24,7 @@ def reset_execution_settings(profile='production'):
             del st.session_state[key]
     st.session_state['bt_winner_settings_profile']=profile
     st.session_state['bt_winner_daily_entry']=profile!='production'
-    from ihm.components.winner_backtest_profiles import PROFILE_WIDGETS,apply_research_defaults
+    from ihm.components.winner_backtest_profiles import PROFILE_WIDGETS, apply_research_defaults
     if profile in PROFILE_WIDGETS:
         apply_research_defaults(profile)
 

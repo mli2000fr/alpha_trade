@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from backtesting.winner_pilot_book import Book, PilotSettings, priority, sizes, ARCHIVE
+from backtesting.winner_pilot_book import ARCHIVE, Book, PilotSettings, priority, sizes
 
 
 def test_pilot_settings_and_causality():
@@ -64,8 +64,10 @@ def test_profiles_and_command(tmp_path,monkeypatch):
     assert selector.value == 'p2_p4'
     assert selector.options[selector.index] == 'P2 brut + P4'
     initial = at.session_state['options']
-    assert initial.winner_pilot_settings == dict(expected_value=True,t3=True,pilot=True,
-        positions=5,capital=100000.,weight=.2,sizing='P2-P4',mixed_protection=True)
+    assert initial.winner_pilot_settings == {
+        'expected_value': True, 't3': True, 'pilot': True, 'positions': 5,
+        'capital': 100000., 'weight': .2, 'sizing': 'P2-P4', 'mixed_protection': True,
+    }
     for name,sizing in [('t3','T3'),('p1_b','P1-B'),('p2','P2'),('p2_p4','P2-P4'),('p4','P4'),('p1_a','P1-A')]:
         at.selectbox(key='bt_winner_profile_choice').select(name).run(timeout=30)
         assert not at.exception

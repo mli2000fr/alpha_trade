@@ -98,7 +98,7 @@ def test_real_form_edits_and_reset_round_trip_without_changing_yaml(tmp_path,mon
         base_risk=replace(base_risk,correlation_threshold=1,max_portfolio_beta=3)
     receipt=tmp_path/'fixture-model'/'oracle_path'/'report.json'
     receipt.parent.mkdir(parents=True)
-    receipt.write_text(json.dumps(dict(status='completed',serving_ready=True,horizon=10)))
+    receipt.write_text(json.dumps({'status': 'completed', 'serving_ready': True, 'horizon': 10}))
     monkeypatch.setattr('ihm.components.winner_backtest.MODEL_ROOT',tmp_path)
     monkeypatch.setattr('ihm.services.queries.get_ml_training_batch_comments',lambda:{})
     monkeypatch.setattr('ihm.components.winner_backtest.load_winner_pyramiding_config',lambda:base_policy)
