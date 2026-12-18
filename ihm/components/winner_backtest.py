@@ -162,11 +162,11 @@ def render_winner_backtest():
     from service.options_directional.config import load_options_filter_config
     from backtesting.winner_settings import production_risk_defaults
     from ihm.components.winner_backtest_settings import (render_policy_settings,render_risk_settings,
-                                                         initialize_reference_profile)
+                                                         initialize_backtest_profile)
     from ihm.components.winner_backtest_profiles import render_profile_selector
 
     policy = load_winner_pyramiding_config()
-    profile=initialize_reference_profile()
+    profile=initialize_backtest_profile()
     profile=render_profile_selector(profile)
     from ihm.components.winner_backtest_profiles import PILOT_PROFILES
     if profile in PILOT_PROFILES:
