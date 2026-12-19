@@ -58,10 +58,13 @@ def test_b_real_long_short_training_reload_and_prediction(tmp_path,monkeypatch):
         assert list(w['model'][-1].feature_names_in_)==compact_columns('compact_volatility')
     monkeypatch.setattr('modelFactory.data_loader.load_benchmark_bars',lambda *a,**kw:bench)
     scores=pd.DataFrame(dict(date=pd.to_datetime(['2024-01-02']),symbol='ABC',proba_extreme=.9))
-    result=d.infer(None,root,scores,bar_frame=bars)
+    raw=[]
+    result=d.infer(None,root,scores,bar_frame=bars,p2_inputs=raw)
+    assert len(raw)==1 and list(raw[0])==['date','symbol',*m['features']]
     assert result.long_probability.between(0,1).all() and result.short_probability.between(0,1).all()
     d.validate_saved(root,scores,result.rename(columns={'date':'prediction_date'}))
     saved=d.panels(bars,bench,days,feature_mode='compact_volatility')
+    pd.testing.assert_frame_equal(raw[0],saved[saved.date.eq('2024-01-02')][list(raw[0])].reset_index(drop=True))
     w=joblib.load(root/next(r['file'] for r in m['models'] if r['side']=='long'))
     assert result.long_probability.iloc[0]==pytest.approx(predict(w,saved[saved.date.eq('2024-01-02')])[0])
     from modelFactory.oracle_path.evaluate_directional import evaluate

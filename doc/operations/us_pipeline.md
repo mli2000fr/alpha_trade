@@ -1,10 +1,181 @@
 # Batch US — Pipeline quotidien configurable 1 à 14
 
+## Portefeuille virtuel P2 brut + P4 mixte
+
+Dans `config.yaml`, `us_pipeline.virtual_portfolios.p2_p4_mixed_enabled: true`
+active un journal indépendant à l’étape 10. Le témoin `p2_p4_enabled` reste
+distinct. Sans clé mixte, le suivi reprend par défaut le choix du témoin.
+Ce commutateur virtuel n’agit ni sur la sélection ni sur les ordres.
+Dans Backtest → P2 brut + P4, décocher « Protection mixte » pour rejouer le témoin.
+
+À la clôture, le rendement du compte sur 10 séances doit être négatif, en retard
+d’au moins 5 points sur SPY (cours seuls), avec au moins 6 stops, gaps inclus,
+sur les 10 dernières sorties définitives. Sans historique suffisant, pas de réduction.
+Pendant la protection, les nouveaux achats conservent 75 % du montant après P4.
+À l’activation seulement, vendre à l’ouverture suivante la moitié entière des
+titres de chaque ligne sous son prix d’entrée. À la désactivation, tenter une fois
+de racheter les titres vendus sur les lignes encore ouvertes, dans la limite du
+cash et du poids maximal. Minimum 50 $ par ajustement, frais par côté, priorité
+aux sorties H11 et stops à l’ouverture. Les ajustements ne changent ni le stop
+initial ni l’échéance, et ne comptent pas comme des sorties définitives.
+
+## Protection des ordres P2 brut + P4 PAPER
+
+`us_pipeline.p2_p4.mixed_protection_enabled: true` dans `config.yaml` active
+la même règle par défaut pour les **nouvelles sélections P2-P4 PAPER uniquement**.
+Le paramètre est figé à l’étape 10. L’étape 11 utilise les clôtures Alpaca du
+compte et ses campagnes P2-P4 clôturées, jamais le portefeuille virtuel.
+`risk.json` et `execution.json` distinguent les ajustements prévus des achats.
+L’étape 12 arme les campagnes existantes même sans nouvelle cible.
+
+Redémarrer le watcher Winner après mise à jour. Il conserve les stops la nuit
+et tente les ajustements dans les cinq premières minutes de la séance suivante,
+pas au fixing garanti. Il vérifie les quantités et les protections chez le broker.
+Le rachat est un ordre limite IOC sur cotation fraîche, plafonné par les ventes
+confirmées, le cash et le risque disponible. Un refus, une ouverture manquée ou
+un stop peuvent donc empêcher l’ajustement. Consulter les opérations Winner
+`MIXED_RELEASE`, `MIXED_TRIM` et `MIXED_RESTORE` pour les exécutions effectives.
+Avec `false`, pas de nouvel ajustement ni de rachat forcé ; les ordres déjà
+transmis restent suivis, avec leurs stops et échéances. Aucun effet sur le LIVE.
+
+## 11 décembre 2026 — certificat Finnhub et reprise à l'étape5
+
+Le run`20261211_071547_6ac200b2` a réussi1–4, puis échoué en5 avec
+`SSLCertVerificationError: unable to get local issuer certificate`. La session
+Requests propre au collecteur Finnhub ne chargeait pas les racines Windows.
+Le client Finnhub par défaut et la session explicite de
+`sync_earnings_calendar` utilisent maintenant `common.verified_http.verified_session` :
+racines Certifi + racines déjà approuvées par Windows, vérification du serveur
+et du nom maintenue. Aucun certificat issu du serveur ajouté, aucun `verify=False`.
+
+42tests ciblés passent, dont session vérifiée du collecteur, fermeture des
+sessions possédées/conservation des sessions fournies, reprise bookmark et
+refus des sources/étapes ambiguës. Une lecture Finnhub réelle est confirmée
+avant lancement. La reprise opérationnelle ponctuelle est
+`scripts.operations.resume_us_pipeline_20261211`, via le launcher habituel et
+son option`-RecoverySessionDate 2026-12-10`. Elle vérifie les reçus1–4 réussis,
+la couverture exacte des cours J, l'échec5 et l'absence de risque/exécution
+déjà tentés ; elle conserve les options et l'identité de sélection non encore
+utilisée. Le nouveau workflow`20261211_085906_7e8730a7` exécute5,6,7,9,10,11,12,
+puis11/12sur les comptes PAPER secondaires. Validation humaine GPT et watchers
+natifs conservés, sans modification YAML. Journal de lancement :
+`artifacts/operations/resume_us_pipeline_20261211/launch.json`.
+
+## 11 décembre 2026 — reprise réseau de l'import SIP
+
+Deux tentatives de la séance du 10 décembre ont échoué en étape1 après une
+coupure de connexion/DNS vers Alpaca. L'import parcourait les titres suivants
+pendant l'ouverture du coupe-circuit :294 puis307 titres étaient refusés sans
+nouvel appel. La couverture de la tentative restait sous90 %.
+
+`dataIntegrityEngine/import_alpaca_session.py` attend maintenant le cooldown
+complet du coupe-circuit, puis reprend **le même titre**, avec trois cycles de
+lecture maximum, en conservant les retries HTTP internes habituels. Le circuit
+n'est pas réinitialisé ni contourné. En cas d'épuisement, le batch s'arrête avec
+`network_recovery_exhausted` ; les titres suivants restent `pending`, sans être
+déclarés en échec. Les attentes sont journalisées dans `network_recoveries`.
+
+La reprise ne rejoue que des GET historiques et ne valide/écrit les deux tables
+qu'une fois le téléchargement complet et les cours qualifiés. Date J, provenance
+SIP, absence de remplissage, égalité entre les deux tables, benchmark et proxies
+restent contrôlés. Les refus d'accès ou de quota restent bloquants, sans nouveau
+fournisseur de secours. Aucun seuil de couverture ou de risque modifié.
+
+Validation :125 tests ciblés passent (`test_alpaca_session_import`,
+`test_us_pipeline_recovery`, `test_us_pipeline_batch`), notamment reprise du même
+titre, compteurs de commits sans doublon, panne persistante et titres en attente,
+refus401/403/429 et rejet des cours J invalides même après reprise réseau.
+
 <!-- doc-status:start -->
 > Statut documentaire au 2026-10-10 — Guide courant : lire aussi les contrats transverses actualisés. Les inventaires générés localisent le code ; ils ne prouvent ni état en base ni réussite opérationnelle. [Référence actuelle](../ETAT_ACTUEL_IMPLEMENTATION.md).
 <!-- doc-status:end -->
 
 ## Périmètre
+
+**20 novembre 2026 — GPT/DeepSeek : probabilité et validation manuelle.**
+Pour les nouveaux cycles B/Q051 avec filtre GPT activé, chaque titre retenu
+après per-symbol est analysé avec les données locales qualifiées et une
+recherche Web obligatoire, notamment pour les informations manquantes
+(consensus, annonces, guidance et risques). Le LLM estime la probabilité de
+sortir au-dessus du prix d'entrée réel à open(H+1), sans toucher le SL Winner
+pendant H séances. Ce pourcentage est une estimation non calibrée.
+
+Dans la page Pipeline, étape **10 → TOP Oracle — avis GPT / DeepSeek**, les
+candidats sont triés par probabilité décroissante, avec cases initialement
+décochées et bouton **Valider la sélection**. Le batch et le lancement Pipeline
+utilisant sa configuration commune attendent cette validation avant l'étape11,
+puis continuent jusqu'à la fin. Seule la liste validée est transmise au risque
+et partagée entre comptes PAPER ; le bouton ne passe aucun ordre lui-même.
+L'heure d'expiration est affichée. À expiration, le run s'arrête sans nouvel
+achat ; il faut lancer un **nouveau batch/pipeline et une nouvelle étape10**,
+pas reprendre 11/12 avec l'ancienne analyse. Aucun rafraîchissement payant ni
+approbation automatique. Le tableau reste accessible après minuit grâce au
+choix de la sélection datée exacte.
+
+Protocole v10 distinct des analyses historiques, validation immuable liée au
+bilan de risque, mêmes protections Winner. **835 tests passent** au contrôle
+final ciblé, dont attente/reprise, expiration, choix après minuit et partage
+entre comptes. Tests sans appel fournisseur payant, notification réelle
+ou ordre broker. Reçu : `artifacts/operations/llm_probability_20261120/tests-final.xml`.
+[Événement, données, prompts, validation et stockage](../ml/llm_probabilite_hausse_sans_sl_20261120.md).
+
+**19 novembre 2026 — la page Pipeline utilise le batch par défaut.** La case
+« Utiliser la configuration du batch us_pipeline », cochée par défaut, propose
+le lanceur batch existant, avec les mêmes étapes, collectes, notifications,
+contrôles de calendrier, préparation du watcher et comptes PAPER secondaires.
+La construction des options fraîches est partagée via
+`service.forward_pit.us_pipeline.fresh_pipeline_options`. La reprise conserve
+les options déjà scellées ; elle ne reconstruit pas un ancien plan.
+Les paramètres manuels restent disponibles en décochant la case.
+[Utilisation de la page et distinction des deux modes](../guide_utilisateur/03_pipeline.md).
+
+**Bascule GPT du batch :** `config.yaml → us_pipeline.gpt_filter_enabled` est
+le premier paramètre de la section. Il est initialisé à `false` pour préserver
+le comportement courant. `true` active le filtre après le classement LONG pour
+les nouveaux cycles B/Q051, avant le risque, avec le même horizon que le modèle.
+La page Pipeline construit ses défauts avec ce même paramètre ; ses anciens états
+de case sont resynchronisés lorsque le paramètre change. Les valeurs non booléennes
+sont rejetées. L'activation exige le parcours B/Q051 sur default PAPER et les
+étapes 10/11/12 ; les autres comptes utilisent ensuite la sélection partagée.
+
+Sans option CLI, le lanceur et le runner héritent du paramètre. Les choix manuels
+peuvent exceptionnellement surcharger sa valeur pour un nouveau lancement :
+`-Q051LlmFilter` / `--us-pipeline-llm-filter` pour `true`, ou
+`-NoQ051LlmFilter` / `--no-us-pipeline-llm-filter` pour `false`.
+Ces choix sont interdits hors us_pipeline, sans lancement manuel explicite ou
+lors d'un rattrapage. Le runner ajoute `_manual_q051_llm_filter` à la seule
+configuration du run, sans écrire les YAML. L'absence d'option (`None`) est
+distincte d'un `false` explicite. Les tâches planifiées n'ont besoin d'aucune
+réinstallation : elles relisent la configuration à leur prochain lancement.
+Le rattrapage continue à utiliser ses options et sa sélection scellées initiales.
+Validation de la bascule du batch : **733 tests passent** ; reçu
+`artifacts/operations/us_pipeline_gpt_config_20261119/tests-final.xml`.
+Les tests vérifient les deux valeurs, la synchronisation d'une session IHM
+existante, les surcharges manuelles true/false, la conservation des reprises,
+le partage entre comptes et l'absence d'appel LLM à l'ouverture de la page.
+Seule la commande de prédiction porte `--llm-filter` ; 11/12 relisent la
+sélection scellée et revalident les réponses archivées avant risque/exécution.
+Le LLM a sa propre trace liée au run Q051 et à la liste préfiltrée. Il reste
+LONG uniquement et n'a pas autorité sur le profil de risque ou les protections.
+
+Validation du raccordement manuel : **717 tests passent**, dont les contrôles
+de lancement, de sélection, de sources datées, de réponses LLM, de profils et
+de partage entre comptes. Le parseur PowerShell valide le lanceur modifié.
+Reçu : `artifacts/operations/q051_manual_llm_20261119/tests-final.xml`.
+Les appels des tests utilisent des doubles de test ; aucun appel fournisseur
+payant ni ordre broker n'a été lancé pour cette validation. La vérification
+TLS hors réseau a été exécutée sans le journal de clés TLS du processus de
+test, dont le tube Windows n'était pas accessible ; la vérification des
+certificats HTTPS reste activée.
+
+Le déploiement courant utilise `us_pipeline.b_anti_sl_reference.enabled: true`
+avec `apply_anti_sl: false` (B témoin), modèle
+`model-factory-20261118172104-2f6a31`. TOP10 % Oracle → TOP10 LONG par titre,
+SL5/open11, sans vol20/régime/B4 ni filtre options. GPT suit désormais la bascule
+`us_pipeline.gpt_filter_enabled` et le contrat v10 décrit ci-dessus. Les entrées et sorties
+temporelles utilisent DAY. Les paramètres Q051 vol20/régime décrits ci-dessous
+sont conservés pour l'historique ; ce profil est actuellement désactivé.
+[Correctif des ordres et protections](q051_watcher_day_reparation_20261119.md).
 
 **14 novembre 2026 : parcours Q051 vol20 + régime activé en PAPER.**
 `config.yaml → us_pipeline.q051_vol20_regime.enabled: true` sélectionne le
@@ -30,9 +201,10 @@ principal et des secondaires, et précise le compte fautif.
 `false` limite le batch au compte configuré. La répétition ne s'applique que si
 11 **et** 12 sont sélectionnées et `execution_mode: paper` ; aucune étape omise
 n'est insérée. La liste des comptes et le plan sont figés au départ, y compris
-le vendredi. Avec le filtre LLM, encore limité à `default`, mettre cette option
-à `false` : le batch refuse un enchaînement non qualifié au lieu de supprimer
-le filtre pour les comptes secondaires. Les lancements déjà en cours ne sont
+le vendredi. Pour les anciens parcours LLM hors B/Q051, limités à `default`,
+mettre cette option à `false` : le batch refuse un enchaînement non qualifié.
+Le parcours B/Q051 partage au contraire le choix humain exact entre les comptes
+PAPER secondaires, sans nouvel appel LLM. Les lancements déjà en cours ne sont
 pas modifiés rétroactivement.
 [Contrat et stockage multi-comptes](options_filter_multi_account.md).
 
@@ -347,7 +519,7 @@ correctif ; aucun redémarrage n'est déclenché automatiquement.
 | 13 | Synchronisation des opérations sur titres du compte PAPER, optionnelle |
 | 14 | Application des opérations qualifiées aux positions/cash PAPER à la date de séance, optionnelle |
 
-Un échec interrompt l'enchaînement : les étapes suivantes ne sont pas lancées. Les écritures des étapes déjà réussies ne sont pas annulées. La reprise reste celle des traitements concernés ; ce batch n'ajoute pas de reprise automatique à partir d'une étape arbitraire.
+Un échec interrompt l'enchaînement : les étapes suivantes ne sont pas lancées et les écritures des étapes réussies ne sont pas annulées. Le rattrapage manuel reprend à la première étape non validée quand le plan archivé et les reçus permettent une reprise sans rejouer une mutation incertaine.
 
 ## Horaire et séance
 
@@ -561,9 +733,9 @@ connexion CN/FR est refusée. Aucune nouvelle table ni migration n'est nécessai
 
 ## Suivi, concurrence et notifications
 
-Un [bouton de rattrapage manuel avant ouverture](us_pipeline_rattrapage_manuel.md)
-permet de traiter explicitement la dernière séance clôturée non finalisée,
-sans désactiver le contrôle de clôture de la séance courante.
+Un [bouton de rattrapage manuel](us_pipeline_rattrapage_manuel.md) permet, le
+week-end ou avant l'ouverture d'un jour de séance, de reprendre le plan
+archivé de la dernière séance non finalisée. Le lancement normal reste inchangé.
 
 Le workflow utilise le registre et le verrou partagés avec l'IHM : il ne contourne pas un pipeline déjà actif. Son identifiant est enregistré dans le détail du run du batch. Les journaux et l'avancement des étapes restent consultables via le registre Pipeline, et le résumé apparaît dans la page Batch.
 

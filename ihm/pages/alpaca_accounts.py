@@ -8,6 +8,8 @@ import streamlit as st
 
 from ihm.components.db_controls import render_db_connection_form
 from ihm.components.metrics import metric_row
+from ihm.components.alpaca_performance import render_account_performance
+from ihm.components.pilot_performance import render_pilot_performance
 from ihm.components.symbol_table import ActionSpec, render_symbol_table
 from ihm.components.tables import show_dataframe
 from ihm.pages import run_page_if_standalone
@@ -22,6 +24,7 @@ from ihm.services.alpaca_accounts import (
 	resolve_selected_account_id,
 )
 from ihm.services.orphan_adoption_service import adopt_after_close
+from ihm.services.position_holding import get_position_holding_lots, with_holding_period
 from ihm.services.db import db_available
 from ihm.services.queries import (
 	get_broker_account_snapshots_history,
@@ -31,6 +34,41 @@ from ihm.services.queries import (
 from service.broker_failover import build_failover_doctrine_summary
 
 _PAGE_ACCOUNT_SELECT_KEY = "alpaca_accounts_page_account_id"
+
+
+def _positions_display_frame(frame: pd.DataFrame) -> pd.DataFrame:
+	"""Presentation copy only; broker values and trading callbacks stay separate."""
+	result=frame.copy()
+	for field in ['qty','avg_entry_price','current_price','market_value','unrealized_pl','unrealized_plpc']:
+		if field in result:result[field]=pd.to_numeric(result[field],errors='coerce')
+	if 'unrealized_plpc' in result:result['unrealized_plpc']*=100
+	if 'side' in result:result['side']=result.side.replace({'long':'LONG — achat','short':'SHORT — vente à découvert'})
+	for field in ['asset_marginable','asset_shortable']:
+		if field in result:result[field]=result[field].map({True:'Oui',False:'Non'})
+	return result
+
+
+def _positions_column_config() -> dict[str, Any]:
+	return {
+		'symbol':st.column_config.TextColumn('Symbole',help='Code boursier du titre.'),
+		'side':st.column_config.TextColumn('Sens de la position',help='LONG : détention achetée. SHORT : vente à découvert.'),
+		'qty':st.column_config.NumberColumn('Quantité détenue',help='Nombre d’actions actuellement détenues selon Alpaca.'),
+		'holding_sessions':st.column_config.NumberColumn('Séances détenues',format='%d',
+			help='Séances de marché US depuis le premier achat exécuté de la campagne Winner, entrée incluse. '
+			'Week-ends et jours fériés exclus ; avant l’ouverture, la nouvelle séance ne compte pas encore. '
+			'Sans campagne Winner, utilise le plus ancien lot encore détenu. Vide si la date ou le calendrier ne peut pas être confirmé.'),
+		'exit_due_at':st.column_config.DatetimeColumn('Sortie prévue (New York)',format='DD/MM/YYYY HH:mm',
+			timezone='America/New_York',help='Ouverture de sortie figée par Winner au premier achat réel. '
+			'Pour H10 : ouverture de la 11e séance. Un renforcement ou changement de config ne repousse pas cette date. '
+			'Cette date est informative : l’exécution dépend du watcher et du broker.'),
+		'avg_entry_price':st.column_config.NumberColumn('Prix moyen d’entrée ($)',format='%.2f $',help='Prix moyen des achats ou ventes à découvert ayant ouvert la position.'),
+		'current_price':st.column_config.NumberColumn('Dernier cours ($)',format='%.2f $',help='Dernier prix communiqué par le broker pour cette position.'),
+		'market_value':st.column_config.NumberColumn('Valeur de la position ($)',format='%.2f $',help='Valeur de marché communiquée par Alpaca, signée selon le sens de la position.'),
+		'unrealized_pl':st.column_config.NumberColumn('Gain / perte latent(e) ($)',format='%.2f $',help='Gain ou perte encore non réalisé : la position reste ouverte.'),
+		'unrealized_plpc':st.column_config.NumberColumn('Gain / perte latent(e) (%)',format='%.2f %%',help='Variation de la position depuis son prix moyen d’entrée. −7 signifie une perte latente de 7 %.'),
+		'asset_marginable':st.column_config.TextColumn('Éligible à la marge',help='Le titre peut être financé sur marge chez Alpaca ; cela ne signifie pas que cette position utilise un levier.'),
+		'asset_shortable':st.column_config.TextColumn('Vente à découvert autorisée',help='Le broker autorise la vente à découvert de ce titre ; le sens détenu est indiqué séparément.'),
+	}
 
 
 def _format_currency(value: object) -> str:
@@ -125,8 +163,11 @@ def _render_capital_history(*, account_id: str, portfolio_history: pd.DataFrame,
 
 
 def _clear_page_caches() -> None:
+	from ihm.services.alpaca_performance import clear_comparison_cache
+	clear_comparison_cache()
 	get_live_account.clear()
 	get_live_positions.clear()
+	get_position_holding_lots.clear()
 	get_live_orders.clear()
 	get_live_portfolio_history.clear()
 	get_broker_account_snapshots_history.clear()
@@ -174,11 +215,14 @@ def render() -> None:
 
 	accounts = get_registered_accounts()
 	if not accounts:
+		render_pilot_performance()
 		st.warning("Aucun compte Alpaca configuré. Vérifie `config.yaml` ou les variables d'environnement `ALPACA_*`.")
 		return
 
 	account_ids = [account.account_id for account in accounts]
 	account_labels = {account.account_id: build_account_label(account) for account in accounts}
+	render_account_performance(tuple(account_ids), account_labels)
+	render_pilot_performance()
 	default_account_id = resolve_selected_account_id(st.session_state.get("selected_account_id"))
 	resolved_default_account_id = str(default_account_id) if default_account_id in account_ids else account_ids[0]
 	default_index = account_ids.index(resolved_default_account_id)
@@ -228,6 +272,11 @@ def render() -> None:
 			except Exception as exc:  # noqa: BLE001
 				st.warning(f"Impossible de lire les positions live : {exc}")
 			else:
+				positions_df = with_holding_period(
+					positions_df,
+					get_position_holding_lots(selected_account_id, selected_account.mode),
+					account_id=selected_account_id, broker_mode=selected_account.mode,
+				)
 				def _sell_all_callback(symbol: str, row: pd.Series) -> None:  # noqa: ARG001
 					try:
 						close_payload = close_position_all(selected_account_id, symbol)
@@ -262,6 +311,7 @@ def render() -> None:
 					# - tableau « Historique des ordres (broker) » (l'ordre de clôture y apparaît),
 					# - état du compte (cash / buying power impactés).
 					get_live_positions.clear()
+					get_position_holding_lots.clear()
 					get_live_orders.clear()
 					get_live_account.clear()
 					get_execution_orders.clear()
@@ -271,8 +321,10 @@ def render() -> None:
 					st.rerun()
 
 				render_symbol_table(
-					positions_df,
+					_positions_display_frame(positions_df),
 					key="alpaca_live_positions",
+					column_config=_positions_column_config(),
+					bars_account_id=selected_account_id,
 					symbol_col="symbol",
 					title="📦 Positions ouvertes (broker)",
 					height=320,
@@ -286,6 +338,9 @@ def render() -> None:
 						),
 					],
 				)
+				st.caption('Séances détenues : entrée incluse, week-ends et jours fériés exclus. Pour Winner H10 : '
+					'sortie prévue à l’ouverture de la 11e séance, affichée à l’heure de New York. '
+					'Une valeur absente indique une date, un calendrier ou un rapprochement de quantité non confirmé pour ce compte.')
 
 	with right_col:
 		with st.container(border=True):
@@ -297,6 +352,7 @@ def render() -> None:
 				render_symbol_table(
 					orders_df,
 					key="alpaca_live_orders",
+					bars_account_id=selected_account_id,
 					symbol_col="symbol",
 					title="🧾 Historique des ordres (broker)",
 					height=320,
@@ -355,6 +411,7 @@ def render() -> None:
 			render_symbol_table(
 				canonical_orders_df,
 				key="alpaca_canonical_orders",
+				bars_account_id=selected_account_id,
 				symbol_col="symbol",
 				title="📋 Ordres canoniques d'exécution (DB)",
 				height=260,

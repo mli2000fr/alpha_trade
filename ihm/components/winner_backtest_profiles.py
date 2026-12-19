@@ -6,9 +6,7 @@ No production configuration or model contract is modified.
 """
 import streamlit as st
 
-Q088_MARKER = 'bt_winner_q088_size125_b4dd15_defaults_20261107'
-DEFAULT_PROFILE = 'q051_b_anti_sl'
-DEFAULT_PROFILE_MARKER = 'bt_winner_b_anti_sl_default_20261118'
+DEFAULT_PROFILE = 'p2_p4'
 Q088_WIDGETS = {
     'bt_wp_portfolio_vol_enabled': False, 'bt_wp_portfolio_vol_target': 20.,
     'bt_wp_portfolio_vol_lookback': 60, 'bt_wp_entry_regime_enabled': False,
@@ -44,8 +42,15 @@ Q051_WIDGETS = {
     'bt_wr_gross': 1., 'bt_wr_controller_enabled': False, 'bt_wr_close': False,
 }
 
+PILOT_PROFILES = {'p1_a':'P1-A', 'p1_b':'P1-B', 't3':'T3', 'p2':'P2', 'p4':'P1-A', 'p2_p4':'P2'}
 PROFILE_LABELS = {
-    'q051_b_anti_sl': 'B + anti-SL témoin (défaut)',
+    'p2_p4': 'P2 brut + P4',
+    'p2': 'P2 brut — Reclassement et taille des positions',
+    'p1_a': 'P1-A — Recul intraday',
+    'p4': 'P1-A + dégradation individuelle (P4)',
+    'p1_b': 'P1-B — Trois risques',
+    't3': 'T3 — Portefeuille pilote',
+    'q051_b_anti_sl': 'B + anti-SL témoin',
     'q051_top10': 'Q051 témoin, TOP10',
     'q051_b': 'Q051 — B seul, volatilité inhabituelle per-symbol, TOP10',
     'q051_vol20_regime_top10': 'Q051 — Volatilité 20 % + régime, TOP10',
@@ -56,6 +61,21 @@ PROFILE_LABELS = {
     'reference': 'Ancien test de référence',
 }
 PROFILE_DESCRIPTIONS = {
+    'p2_p4': 'P2 brut combine à parts égales les rangs T3 et P2 et ajuste les montants P1-A de ±20 % '
+             'sans dépasser le poids du pilote. P4 divise ensuite le montant du nouvel achat par deux '
+             'si le score LONG baisse et le rang Oracle recule depuis la dernière sélection B du titre '
+             'dans les cinq séances précédentes. La protection mixte facultative agit aussi sur les lignes en perte.',
+    'p4': 'P4 conserve le pilote P1-A. Si le score LONG baisse et le rang Oracle se dégrade depuis la '
+          'dernière apparition dans le TOP10 B au cours des cinq séances précédentes, le montant du nouvel achat '
+          'est divisé par deux. Les positions déjà détenues restent inchangées.',
+    'p2': 'P2 brut combine à parts égales les rangs T3 et P2 sur les candidats B. Le pilote retient '
+          'jusqu’à cinq positions. Le score P2 module les montants P1-A de ±20 % dans la limite du poids pilote.',
+    't3': 'T3 classe les titres selon le gain net espéré et le risque baissier ajouté au portefeuille. '
+          'Le compte suit 100 % des poids du pilote, sous réserve des quantités entières et du capital disponible.',
+    'p1_a': 'P1-A reprend les achats du pilote T3. Plus le recul entre ouverture et plus bas est marqué '
+            'sur les 20 dernières séances, plus la taille est réduite, de 100 % à 70 % du poids pilote.',
+    'p1_b': 'P1-B reprend les achats du pilote T3. La taille varie entre 50 % et 100 % selon les baisses '
+            'sur 20 séances, les écarts baissiers nocturnes sur 60 séances et le recul intraday sur 20 séances.',
     'q051_b_anti_sl': (
         'B + anti-SL témoin : TOP10 % Oracle H10 → TOP10 LONG per-symbol B, score > 0,50 '
         'et AUC de calibration ≥ 0,50, puis veto anti-SL automatique sans remplacement. '
@@ -137,6 +157,11 @@ PROFILE_DESCRIPTIONS = {
 }
 
 PROFILE_WIDGETS = {
+    **{key: {**Q051_WIDGETS, 'bt_wp_pilot_ev': True, 'bt_wp_pilot_t3': True,
+             'bt_wp_pilot_enabled': True, 'bt_wp_pilot_capital': 100000.,
+             'bt_wp_pilot_positions': 5, 'bt_wp_pilot_weight': 20.,
+             'bt_wp_pilot_sizing': mode, 'bt_wp_pilot_decay': key in ('p4','p2_p4'),
+             'bt_wp_pilot_mixed': True} for key,mode in PILOT_PROFILES.items()},
     'q088': Q088_WIDGETS,
     'q051': Q051_WIDGETS,
     'q051_top10': Q051_WIDGETS,
@@ -153,7 +178,6 @@ def apply_research_defaults(profile):
             del st.session_state[key]
     st.session_state.update(PROFILE_WIDGETS[profile])
     st.session_state['bt_winner_settings_profile'] = profile
-    st.session_state[Q088_MARKER] = True
 
 
 def apply_q088_defaults():

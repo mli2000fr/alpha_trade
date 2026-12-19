@@ -2166,11 +2166,35 @@ def render() -> None:
         render_cn_research_view("pipeline")
         return
 
+    from ihm.components.pipeline_batch_defaults import MODE_KEY, render as render_batch_defaults
+    use_batch_defaults = st.checkbox(
+        'Utiliser la configuration du batch us_pipeline', value=True, key=MODE_KEY,
+        help='Valeurs par défaut du batch quotidien, avec filtre GPT manuel facultatif. Décochez pour les autres réglages et étapes personnalisés.')
+    if use_batch_defaults:
+        active_runs, _ = _merge_runs()
+        shared_options = render_batch_defaults(db_config=get_runtime_db_config(), active_runs=active_runs)
+        _render_runtime_center()
+        if shared_options is not None:
+            from ihm.components.pipeline_unlock import render_pipeline_unlock
+            _, unlock_records, _, _, _ = _build_pipeline_run_context()
+            render_pipeline_unlock(get_sqlalchemy_engine, shared_options, unlock_records)
+        render_pending_local_symbol_bars_dialog()
+        return
+
     from common.q051_paper import settings as q051_settings
     active_paper = q051_settings()
     if active_paper['enabled']:
         from common.q051_paper import reference
         strategy = reference(active_paper['profile_id'])
+        if strategy.get('pilot'):
+            st.caption('Pilote virtuel commun aux comptes PAPER. Reclassement par espérance puis risque T3, '
+                       '5 positions maximum et plafond de 20 % par titre avant validation GPT éventuelle.')
+            if strategy['pilot']['sizing'] == 'P2-P4':
+                st.caption('P2 brut combine à parts égales les rangs T3 et P2 et module les montants P1-A de ±20 % '
+                           'dans la limite du poids du pilote.')
+            if strategy['pilot']['sizing'] in ('P4', 'P2-P4'):
+                st.caption('P4 divise le montant du nouvel achat par deux si le score LONG et le rang Oracle '
+                           'se dégradent depuis la dernière sélection B du titre dans les cinq séances précédentes.')
         st.info(f'Batch us_pipeline : {strategy["reference"]} activé en PAPER — '
                 f'TOP10 % Oracle H10 → jusqu’à {strategy["selection"]["long_top_n"]} LONG per-symbol, SL5 %, sortie open11. '
                 f'Anti-SL : {"activé" if strategy["selection"].get("apply_anti_sl", True) else "désactivé"}. '

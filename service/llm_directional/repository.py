@@ -4,33 +4,36 @@ import json
 from datetime import datetime, timezone
 from sqlalchemy import (MetaData, Table, Column, String, Text, Integer, Float,
                         Date, DateTime, Boolean, ForeignKey, select, update)
-from sqlalchemy.dialects.mysql import LONGTEXT
+from sqlalchemy.dialects.mysql import LONGTEXT, DATETIME
 
 metadata = MetaData()
 payload_type = Text().with_variant(LONGTEXT(), 'mysql')
+# DATETIME(0) rounds up fractional seconds on MySQL and can make a newly
+# completed analysis appear to be in the future during immediate revalidation.
+timestamp_type = DateTime().with_variant(DATETIME(fsp=6), 'mysql')
 runs = Table('llm_directional_runs', metadata,
     Column('run_id', String(80), primary_key=True),
     Column('trade_date', Date, nullable=False),
     Column('batch_id', String(255), nullable=False),
     Column('account_id', String(40), nullable=False),
     Column('status', String(24), nullable=False),
-    Column('started_at', DateTime, nullable=False),
-    Column('completed_at', DateTime),
+    Column('started_at', timestamp_type, nullable=False),
+    Column('completed_at', timestamp_type),
     Column('config_json', payload_type, nullable=False),
     Column('input_json', payload_type, nullable=False),
     Column('input_sha256', String(64), nullable=False),
     Column('protocol_version', String(40), nullable=False),
     Column('selected_json', payload_type),
     Column('error_message', Text),
-    Column('risk_started_at', DateTime),
+    Column('risk_started_at', timestamp_type),
     Column('risk_run_id', String(100)),
-    Column('execution_started_at', DateTime))
+    Column('execution_started_at', timestamp_type))
 assessments = Table('llm_directional_assessments', metadata,
     Column('run_id', String(80), ForeignKey(runs.c.run_id), primary_key=True),
     Column('symbol', String(20), primary_key=True),
     Column('oracle_rank', Integer, nullable=False),
     Column('oracle_score', Float, nullable=False),
-    Column('observed_at', DateTime, nullable=False),
+    Column('observed_at', timestamp_type, nullable=False),
     Column('request_json', payload_type, nullable=False),
     Column('response_json', payload_type),
     Column('response_sha256', String(64)),
@@ -43,7 +46,7 @@ evaluations = Table('llm_directional_evaluations', metadata,
     Column('run_id', String(80), ForeignKey(runs.c.run_id), primary_key=True),
     Column('symbol', String(20), primary_key=True),
     Column('horizon', Integer, primary_key=True),
-    Column('evaluated_at', DateTime, nullable=False),
+    Column('evaluated_at', timestamp_type, nullable=False),
     Column('entry_date', Date, nullable=False),
     Column('exit_date', Date, nullable=False),
     Column('return_pct', Float, nullable=False),

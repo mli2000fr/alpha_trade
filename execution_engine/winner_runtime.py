@@ -92,6 +92,9 @@ class WinnerCampaignRuntime:
         if self.state['status'] in ('CLOSED','EXPIRED','CANCELED'):
             return
         self.rearm_failed_exit()
+        if self.state.get('manual_review'):
+            from execution_engine.winner_protection_recovery import recover_rejected
+            recover_rejected(self)
         self.protect()
         self.reconcile_lots()
         if (self.state['policy']['confirmation_bars'] == 0
@@ -105,7 +108,7 @@ class WinnerCampaignRuntime:
             self.reconcile()
             self.protect()
         if self.pending():
-            if any(o['action'] == 'EXIT' and o['status'] in ('RESERVED', 'UNKNOWN') for o in self.pending()):
+            if any(o['action'] in ('EXIT','STOP_EXIT') and o['status'] in ('RESERVED', 'UNKNOWN') for o in self.pending()):
                 raise ValueError('Horizon sell response unknown after protection cancel; urgent broker reconciliation required')
             return
         if self.state['lots'] and not any(l['remaining'] for l in self.state['lots']):
@@ -122,6 +125,10 @@ class WinnerCampaignRuntime:
             # Replay observation clocks may fall between observed price opens.
             # Still reconcile fills, attach protections and honor deadlines,
             # without fabricating market evidence or a new risk decision.
+            return
+        if self.state.get('mixed_plan', {}).get('change') and self.state['broker_mode'] == 'paper':
+            from service.q051_paper.mixed_orders import adjust
+            adjust(self)
             return
         from common.winner_pyramiding import held_market_data_required
         if self.state['lots'] and not held_market_data_required(self.state):
@@ -225,7 +232,10 @@ class WinnerCampaignRuntime:
                 continue  # 404 after a crash is NOT authorization to send again.
             self.broker.persist(self.state, intent, raw)
             operation['broker_id'] = raw['id']
-            if operation['action'] in ('ENTRY', 'ADD'):
+            if operation['action'] == 'MIXED_RELEASE':
+                from service.q051_paper.mixed_orders import reconcile_release
+                reconcile_release(self, operation, raw)
+            elif operation['action'] in ('ENTRY', 'ADD', 'MIXED_RESTORE'):
                 self.book_buy(intent, operation, raw)
             elif operation['action'] == 'PROTECT':
                 lot = self.state['lots'][operation['lot_index']]
@@ -257,9 +267,14 @@ class WinnerCampaignRuntime:
                 elif raw.get('status') in TERMINAL:
                     operation['status'] = 'MANUAL_REVIEW'
                     raise ValueError('Emergency rearm rejected; held position needs immediate operator action')
-            elif operation['action'] == 'EXIT':
+            elif operation['action'] in ('EXIT','STOP_EXIT','MIXED_TRIM'):
+                before = operation['booked_quantity']
                 self.book_sell(operation, raw)
-            if operation['action'] in ('ENTRY', 'ADD', 'EXIT'):
+                if operation['action'] == 'MIXED_TRIM':
+                    self.state['mixed_sold'] = self.state.get('mixed_sold', 0) + operation['booked_quantity'] - before
+                if operation['action']=='STOP_EXIT' and raw.get('status') in TERMINAL-{'filled'}:
+                    self.state['manual_review']='Protective exit terminated without full fill; reconciliation required'
+            if operation['action'] in ('ENTRY', 'ADD', 'EXIT','STOP_EXIT','MIXED_TRIM','MIXED_RESTORE'):
                 operation['status'] = 'DONE' if raw.get('status') in TERMINAL else 'SUBMITTED'
             if (operation['action']=='ENTRY' and raw.get('status') in TERMINAL
                     and float(raw.get('filled_qty') or 0)==0 and not self.state['lots']):
@@ -332,8 +347,16 @@ class WinnerCampaignRuntime:
             self.emergency_stop(intent, delta, price, int(quantity))
             raise
         fragment = client_key(intent.intent_id+'-fill-'+str(int(quantity)))
-        add_fill(self.state, parent_id=fragment, quantity=delta, price=price, filled_at=stamp,
-            is_add=operation['action'] == 'ADD', initial_fragment=parent['booked_quantity'] > 0)
+        if operation['action'] == 'MIXED_RESTORE':
+            if delta > self.state['mixed_sold']:
+                raise ValueError('Rachat supérieur à l’allègement confirmé')
+            self.state['mixed_sold'] -= delta
+            self.state['lots'].append(dict(parent_id=fragment, quantity=delta, remaining=delta,
+                entry=price, peak=price, stop=operation['original_stop'], tp=None, filled_at=stamp.isoformat(),
+                stop_order_id=None, tp_order_id=None, entry_kind='MIXED_RESTORE'))
+        else:
+            add_fill(self.state, parent_id=fragment, quantity=delta, price=price, filled_at=stamp,
+                is_add=operation['action'] == 'ADD', initial_fragment=parent['booked_quantity'] > 0)
         lot = self.state['lots'][-1]
         lot.update(parent_intent_id=intent.intent_id, sell_seen={}, last_bar_end=None)
         parent.update(booked_quantity=int(quantity), booked_notional=quantity*average)
@@ -360,19 +383,28 @@ class WinnerCampaignRuntime:
         self.save()
 
     def protect(self):
+        if any(o['action'] == 'MIXED_TRIM' for o in self.pending()):
+            return  # Released slices may already have sold. Never reserve them twice.
         if self.state.get('manual_review'):
             raise ValueError(self.state['manual_review'])
+        from execution_engine.winner_protection_recovery import finish_partial_buys,exit_breached_unprotected,rejection_detail
+        if any(l['remaining'] and not l['stop_order_id'] for l in self.state['lots']):
+            if not finish_partial_buys(self):return
+            if exit_breached_unprotected(self):return
         for i, lot in enumerate(self.state['lots']):
             if not lot['remaining'] or lot['stop_order_id']:
                 continue
-            if any(o.get('lot_index') == i and o['action'] == 'PROTECT' for o in self.state['operations']):
+            prior=[o for o in self.state['operations'] if o.get('lot_index')==i and o['action']=='PROTECT']
+            if any(o['status']!='REJECTED_CONFIRMED' for o in prior):
                 return  # Never repeat a protection POST with an unknown response.
+            if len(prior)>=2:raise ValueError('Protection recovery attempts exhausted; operator review required')
             parent_operation = next(o for o in self.state['operations']
                 if o.get('intent', {}).get('intent_id') == lot['parent_intent_id'])
             parent = OrderIntent(**parent_operation['intent'])
-            stop = make_intent(self.state, lot['parent_id']+'-sl', quantity=lot['remaining'], side='sell',
+            suffix=('-recovery-'+str(len(prior))) if prior else ''
+            stop = make_intent(self.state, lot['parent_id']+'-sl'+suffix, quantity=lot['remaining'], side='sell',
                 role=IntentRole.INITIAL_STOP, order_type='stop', stop=lot['stop'], parent=parent.intent_id)
-            tp = (make_intent(self.state, lot['parent_id']+'-tp', quantity=lot['remaining'], side='sell',
+            tp = (make_intent(self.state, lot['parent_id']+'-tp'+suffix, quantity=lot['remaining'], side='sell',
                 role=IntentRole.TAKE_PROFIT, order_type='limit', price=lot['tp'], parent=parent.intent_id)
                 if lot['tp'] else None)
             operation = self.reserve('PROTECT', tp or stop, lot_index=i, stop_intent=asdict(stop))
@@ -382,7 +414,7 @@ class WinnerCampaignRuntime:
                 from service.alpaca.trading_client import BrokerApiError
                 if (isinstance(exc,BrokerApiError) and 400<=exc.status_code<500
                         and exc.status_code!=429 and 'client_order_id' not in str(exc.body)):
-                    operation.update(status='MANUAL_REVIEW',definitive_rejection=str(exc)[:300])
+                    operation.update(status='MANUAL_REVIEW',definitive_rejection=str(exc)[:300],broker_rejection=rejection_detail(exc))
                     self.state['manual_review']='Protective order definitively rejected; held position requires immediate reconciliation: '+str(exc)[:300]
                     self.save()
                 raise  # Ambiguous responses remain reserved; never repeat the POST blindly.
@@ -408,7 +440,18 @@ class WinnerCampaignRuntime:
             if lot['remaining'] and not exit_pending and any(
                     raw.get('status') in ('canceled', 'cancelled', 'rejected', 'expired') for raw in observations):
                 self.save()  # Preserve any confirmed fills before requiring repair.
-                raise ValueError('A campaign protection is terminal while shares remain; repair required')
+                terminal = [raw for raw in observations if raw.get('status') in
+                            ('canceled', 'cancelled', 'rejected', 'expired')]
+                # Cancellation is asynchronous: the previous deadline tick may
+                # have stopped at pending_cancel. Resume the forced exit only
+                # in its official submission window, with confirmed cancels and
+                # no unresolved operation. deadline() still rechecks every leg,
+                # raced fill and broker holding before reserving one sell.
+                if (any(raw.get('status') not in ('canceled', 'cancelled') for raw in terminal)
+                        or self.pending() or not any(self.deadline_window())):
+                    raise ValueError('A campaign protection is terminal while shares remain; repair required')
+                LOG.warning('Campaign %s: confirmed protection cancellation; resuming due-open exit',
+                            self.state['campaign_id'])
         self.save()
 
     def apply_lot_sale(self, lot, raw):
@@ -457,24 +500,46 @@ class WinnerCampaignRuntime:
                 lot.update(peak=next_lot['peak'], last_bar_end=next_lot['last_bar_end'])
             self.save()
 
-    def deadline(self):
+    def deadline_window(self):
+        """Official opening submission window or regular-hours overdue close."""
         if not self.state.get('due_open') or not any(l['remaining'] for l in self.state['lots']):
-            return False
+            return False, False
         from common.market_calendar import get_market_calendar
         cal = get_market_calendar('US_EQ', allow_us_weekday_fallback=False)
         due, ny = aware(self.state['due_open']), self.now.astimezone(ZoneInfo('America/New_York'))
         sessions = [s for s in cal.sessions(ny.date(), ny.date()) if s.is_open]
         if not sessions:
-            return self.now >= due
+            return False, False
         session = sessions[0]
         # Never remove standing stops for an entire night to prequeue MOO.
         moo = due.date() == self.now.date() and due-timedelta(minutes=10) <= self.now < due-timedelta(minutes=2)
         late = due <= self.now and session.open_at_utc <= self.now < session.close_at_utc
+        return moo, late
+
+    def deadline(self):
+        if not self.state.get('due_open') or not any(l['remaining'] for l in self.state['lots']):
+            return False
+        due = aware(self.state['due_open'])
+        moo, late = self.deadline_window()
         if not (moo or late):
             return self.now >= due
+        from common.q051_paper import exit_tif
+        validity=(exit_tif(self.state) if self.state.get('paper_strategy_profile') is not None else 'opg') if moo else None
+        timing=('DAY_OPEN' if validity=='day' else 'MOO') if moo else 'LATE_MARKET'
+        return self.submit_deadline_exit(validity=validity,timing=timing)
+
+    def submit_deadline_exit(self, *, validity=None, timing, queued_open=None):
+        """One shared durable EXIT for watcher and authorized batch queue.
+
+        The caller qualifies the official submission window. The queue also
+        requires broker sell-order and available-quantity checks after cancels.
+        """
         for operation in self.state['operations']:
             if operation['action'] == 'EXIT':
                 return True  # One exit intent only; rejected/unknown state needs explicit review.
+        if not self.state.get('deadline_cancel_started_at'):
+            self.state['deadline_cancel_started_at'] = self.now.isoformat()
+            self.save()  # Record transition before the first asynchronous cancel.
         # Cancel and observe every leg first, then account for fills during cancel.
         for lot in self.state['lots']:
             if not lot['remaining']:
@@ -493,13 +558,18 @@ class WinnerCampaignRuntime:
         own = next((x for x in positions if x['symbol'] == self.state['symbol']), None)
         if own is None or str(own.get('side')) != 'long' or float(own['qty']) < quantity:
             raise ValueError('Broker quantity does not cover deadline sale; reconcile first')
-        from common.q051_paper import exit_tif
-        validity=(exit_tif(self.state) if self.state.get('paper_strategy_profile') is not None else 'opg') if moo else None
+        if queued_open is not None:
+            from execution_engine.winner_horizon_queue import require_no_other_sells
+            require_no_other_sells(self)
+            available=float(own.get('qty_available',float('nan')))
+            if not math.isfinite(available) or available < quantity:
+                raise ValueError('Available broker quantity does not cover queued horizon exit')
         intent = make_intent(self.state, self.state['campaign_id']+'-deadline', quantity=quantity,
             side='sell', role=IntentRole.EXIT, order_type='market',
-            price=float(self.state['lots'][0]['entry']), tif=validity)
+            price=float(self.state['lots'][0]['entry']), tif=validity,
+            entry_mode='horizon_queue' if queued_open is not None else None)
         operation = self.reserve('EXIT', intent, booked_quantity=0,
-            execution_timing=('DAY_OPEN' if validity=='day' else 'MOO') if moo else 'LATE_MARKET')
+            execution_timing=timing, **({'queued_open':queued_open.isoformat()} if queued_open is not None else {}))
         try:
             order = self.broker.submit(self.state, intent)
         except Exception as exc:
@@ -520,7 +590,11 @@ class WinnerCampaignRuntime:
         delta = cumulative-operation['booked_quantity']
         if not delta.is_integer() or delta < 0 or delta > sum(l['remaining'] for l in self.state['lots']):
             raise ValueError('Invalid cumulative deadline quantity')
-        for lot in self.state['lots']:
+        indices=operation.get('lot_indices',list(range(len(self.state['lots']))))
+        if cumulative-operation['booked_quantity']>sum(self.state['lots'][i]['remaining'] for i in indices):
+            raise ValueError('Protective exit exceeds its exact remaining lots')
+        for i in indices:
+            lot=self.state['lots'][i]
             used = min(int(delta), lot['remaining'])
             if used:
                 self.apply_lot_sale(lot, dict(raw, filled_qty=lot['sell_seen'].get(raw['id'], 0)+used))

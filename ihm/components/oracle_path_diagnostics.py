@@ -142,6 +142,16 @@ def render_model(view,sql):
         st.info(f'Bundle parcours : {report.get("directional_models",0)} modèles annuels LONG/SHORT par titre. '
                 f'Sélection enregistrée : TOP{contract["oracle_top_n"]} Oracle → TOP{contract["selected_n"]} LONG → risque → Winner. '
                 'Les métriques ci-dessous concernent l’amplitude Oracle, pas la rentabilité des branches par titre.')
+    if report.get('p2_models'):
+        years=', '.join(map(str,report['p2_years']))
+        st.info(f"P2 brut · {report['p2_models']} modèles entraînés pour {years}. "
+                "Stop précoce, gain net et gain net supérieur à 20 %. " +
+                ("Profil PAPER P2 brut + P4 compatible." if report.get("p2_virtual_only") is False
+                 else "Portefeuille virtuel uniquement."))
+    if report.get('expected_value_models'):
+        years=', '.join(map(str,report['expected_value_years']))
+        st.info(f"Reclassement par espérance de gain — {report['expected_value_models']} modèles entraînés "
+                f"pour {years}. L’entraînement seul ne modifie pas la priorité des achats.")
     columns=st.columns(4)
     columns[0].metric('AUC amplitude — OOF',_number(overall.get('auc')))
     columns[1].metric('Précision 10 premiers titres',_number(overall.get('precision_top_10_titles'),'.1%'))

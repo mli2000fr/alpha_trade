@@ -15,7 +15,10 @@ from contextvars import ContextVar
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE_ID = 'q051_vol20_regime_v1'
 REFERENCE = ROOT / 'config/strategies/q051_vol20_regime_reference.json'
+PILOT_MODES = {'t3': 'T3', 'p1_a': 'P1-A', 'p1_b': 'P1-B', 'p4': 'P4', 'p2_p4': 'P2-P4'}
+PILOT_IDS = {key: f'q051_{key}_v1' for key in PILOT_MODES}
 PROFILE_FILES = {
+    **{pid: ROOT / 'config/strategies/q051_b_reference.json' for pid in PILOT_IDS.values()},
     PROFILE_ID: REFERENCE,
     'q051_b_witness_v1': ROOT / 'config/strategies/q051_b_reference.json',
     'q051_b_anti_sl_witness_v1': ROOT / 'config/strategies/q051_b_anti_sl_reference.json',
@@ -41,10 +44,28 @@ def reference(profile_id=None):
         raise ValueError('Profil PAPER inconnu')
     raw = path.read_bytes()
     result = json.loads(raw)
-    if result.get('profile_id') != profile_id or result.get('schema_version') != 1:
+    pilot_key = next((k for k,pid in PILOT_IDS.items() if pid == profile_id), None)
+    base_id = 'q051_b_witness_v1' if pilot_key else profile_id
+    if result.get('profile_id') != base_id or result.get('schema_version') != 1:
         raise ValueError('Profil Q051 de référence incompatible')
     if hashlib.sha256(json.dumps(result['risk'],sort_keys=True).encode()).hexdigest() != result['reference_risk_sha256']:
         raise ValueError('Paramètres de risque Q051 différents de la référence archivée')
+    if pilot_key:
+        mode = PILOT_MODES[pilot_key]
+        result.update(profile_id=profile_id, reference=f'{mode} — pilote T3, 5 positions maximum',
+                      pilot=dict(sizing=mode, capital=100000., positions=5, weight=.20,
+                                 expected_value=True, t3=True, pilot=True))
+        if mode in ('P4', 'P2-P4'):
+            from common.p4_signal_decay import WINDOW, REDUCTION
+            result['reference'] = 'P4 — P1-A + dégradation individuelle, pilote T3, 5 positions maximum'
+            result['pilot'].update(p4_window=WINDOW, p4_reduction=REDUCTION)
+            if mode == 'P2-P4':
+                result['reference'] = 'P2 brut + P4 — pilote T3 et P2, 5 positions maximum'
+                result['pilot'].update(p2_rank_share=.5, p2_size_modulation=.2)
+        result['risk'].update(max_positions=5, max_long_positions=5)
+        result['reference_risk_sha256'] = hashlib.sha256(
+            json.dumps(result['risk'],sort_keys=True).encode()).hexdigest()
+        raw = json.dumps(result,sort_keys=True).encode()
     result['sha256'] = hashlib.sha256(raw).hexdigest()
     return result
 
@@ -60,26 +81,38 @@ def settings(raw=None):
         from common.config_loader import load_config
         raw = load_config()
     policy = raw.get('us_pipeline') or {}
-    old = policy.get('q051_vol20_regime') or {}
-    new = policy.get('b_anti_sl_reference') or {}
-    for name, value in [('q051_vol20_regime', old), ('b_anti_sl_reference', new)]:
-        if not isinstance(value, dict) or type(value.get('enabled', False)) is not bool:
+    names = ('q051_vol20_regime', 'b_anti_sl_reference', *PILOT_IDS)
+    profiles = {key:policy.get(key,{}) for key in names}
+    for name,value in profiles.items():
+        if not isinstance(value,dict) or type(value.get('enabled',False)) is not bool:
             raise ValueError('us_pipeline.' + name + '.enabled : booléen requis')
-    if old.get('enabled') and new.get('enabled'):
-        raise ValueError('Activer un seul profil PAPER : Q051 vol20/régime ou B témoin')
+    active = [k for k,v in profiles.items() if v.get('enabled')]
+    if len(active)>1:
+        raise ValueError('Activer un seul profil PAPER dans us_pipeline. Conflit entre ' + ', '.join(active))
+    key = active[0] if active else 'q051_vol20_regime'
+    new = profiles['b_anti_sl_reference']
     if type(new.get('apply_anti_sl', True)) is not bool:
         raise ValueError('us_pipeline.b_anti_sl_reference.apply_anti_sl : booléen requis')
-    value = new if new.get('enabled') else old
-    profile_id = ('q051_b_anti_sl_witness_v1' if new.get('apply_anti_sl', True) else 'q051_b_witness_v1') if new.get('enabled') else PROFILE_ID
-    tif=value.get('entry_time_in_force','opg')
+    value = profiles[key]
+    mixed = profiles['p2_p4'].get('mixed_protection_enabled', True)
+    if type(mixed) is not bool:
+        raise ValueError('us_pipeline.p2_p4.mixed_protection_enabled : booléen requis')
+    profile_id = PILOT_IDS.get(key,PROFILE_ID)
+    if key=='b_anti_sl_reference':
+        profile_id = 'q051_b_anti_sl_witness_v1' if new.get('apply_anti_sl',True) else 'q051_b_witness_v1'
+    if key in PILOT_IDS and value.get('apply_anti_sl',False) is not False:
+        raise ValueError('Le pilote utilise B sans anti-SL')
+    default_tif = 'day' if key in PILOT_IDS else 'opg'
+    tif=value.get('entry_time_in_force',default_tif)
     if tif not in ('opg','day'):
         raise ValueError('us_pipeline : entry_time_in_force doit être day ou opg')
-    exit_validity=value.get('exit_time_in_force','opg')
+    exit_validity=value.get('exit_time_in_force',default_tif)
     if exit_validity not in ('opg','day'):
         raise ValueError('us_pipeline : exit_time_in_force doit être day ou opg')
     return dict(enabled=value.get('enabled', False), model_batch_id=value.get('model_batch_id'),
                 artifacts_dir=value.get('artifacts_dir', 'artifacts/models'), profile_id=profile_id,
-                entry_time_in_force=tif,exit_time_in_force=exit_validity)
+                entry_time_in_force=tif,exit_time_in_force=exit_validity,
+                mixed_protection_enabled=key=='p2_p4' and mixed)
 
 
 def require_paper(account_id, mode='paper'):

@@ -1,8 +1,11 @@
 """Versioned Web/local-only transports; no broker, SQL or arbitrary tools."""
 import json
 import os
+import logging
+import time
 from copy import deepcopy
 import requests
+from urllib3.exceptions import MaxRetryError, NewConnectionError, NameResolutionError
 from common.ia_prompts import render_prompt
 from .prompts import legacy_instructions
 
@@ -11,6 +14,41 @@ class ProviderHTTPError(RuntimeError):
     def __init__(self, message, status_code):
         super().__init__(message)
         self.status_code=status_code
+
+
+class ProviderTransportError(RuntimeError):
+    """Sanitized transport outcome; ambiguous paid requests must not be repeated."""
+    def __init__(self, provider, failure, attempts, safe_to_retry):
+        self.failure = failure
+        self.attempts = attempts
+        self.safe_to_retry = safe_to_retry
+        detail = ('connexion non établie; tentatives épuisées' if safe_to_retry else
+                  'envoi non exclu; aucune relance automatique')
+        super().__init__(f'{provider} transport {failure}; {attempts} tentative(s); {detail}')
+
+
+def _transport_failure(exc):
+    """Only Requests/urllib3 proof of a failure before sending permits retry."""
+    if isinstance(exc, requests.exceptions.SSLError):
+        return 'TLS_ERROR', False
+    if isinstance(exc, requests.exceptions.ProxyError):
+        return 'PROXY_ERROR', False
+    if isinstance(exc, requests.exceptions.ConnectTimeout):
+        return 'CONNECT_TIMEOUT', True
+    if isinstance(exc, requests.exceptions.ReadTimeout):
+        return 'READ_TIMEOUT', False
+    if isinstance(exc, requests.exceptions.ConnectionError):
+        # Do not search arbitrary exception contexts: a disconnect after sending
+        # can retain an earlier connection exception unrelated to this attempt.
+        reason = exc.args[0] if exc.args else None
+        if isinstance(reason, MaxRetryError):
+            reason = reason.reason
+        if isinstance(reason, NameResolutionError):
+            return 'DNS_ERROR', True
+        if isinstance(reason, NewConnectionError):
+            return 'CONNECT_ERROR', True
+        return 'CONNECTION_ERROR', False
+    return type(exc).__name__, False
 
 PROTOCOL_VERSION = 'oracle-web-directional-v4'
 
@@ -140,13 +178,22 @@ class ResponsesClient:
         return self._post('https://api.openai.com/v1/responses', payload, self.key, 'OpenAI')
 
     def _post(self, url, payload, key, provider):
-        # No retry: a timeout may already have consumed a paid response.
-        try:
-            response = self.session.post(url, json=payload,
-                headers={'Authorization': f'Bearer {key}'},
-                timeout=(10, self.config.timeout_seconds), allow_redirects=False)
-        except requests.RequestException as exc:
-            raise RuntimeError(f'{provider} transport {type(exc).__name__}; pas de retry automatique') from None
+        # Three attempts only when the connection was never established. Never
+        # repeat a read timeout/disconnect or HTTP response from a paid POST.
+        for attempt in range(1, 4):
+            try:
+                response = self.session.post(url, json=payload,
+                    headers={'Authorization': f'Bearer {key}'},
+                    timeout=(10, self.config.timeout_seconds), allow_redirects=False)
+                break
+            except requests.RequestException as exc:
+                failure, safe = _transport_failure(exc)
+                if not safe or attempt == 3:
+                    raise ProviderTransportError(provider, failure, attempt, safe) from None
+                delay = 2 ** (attempt - 1)
+                logging.warning('%s transport %s avant envoi; reprise %d/3 dans %ss',
+                                provider, failure, attempt + 1, delay)
+                time.sleep(delay)
         if response.status_code != 200:
             # Never log headers or provider error bodies which may echo sensitive input.
             raise ProviderHTTPError(f'{provider} HTTP {response.status_code}; request_id={response.headers.get("x-request-id", "unknown")}', response.status_code)

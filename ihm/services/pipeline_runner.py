@@ -10,7 +10,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -141,8 +141,7 @@ from ihm.services.pipeline_ml_defaults import (
     DEFAULT_ML_TERNARY_THRESHOLD_SHORT,
     DEFAULT_ML_TERNARY_THRESHOLD_LONG,
     DEFAULT_ML_TERNARY_TOP2_MARGIN,
-    DEFAULT_ML_TRAINING_END_DATE,
-    DEFAULT_ML_TRAINING_START_DATE,
+    default_ml_training_dates,
     DEFAULT_ML_WALKFORWARD,
     DEFAULT_ML_WATCHDOG_TIMEOUT_SECONDS,
     DEFAULT_ML_WF_MAX_SPLITS,
@@ -419,6 +418,8 @@ class PipelineLaunchOptions:
     ml_oracle_path_directional_enabled: bool = False
     ml_oracle_path_directional_feature_mode: str = 'compact'
     ml_oracle_path_anti_sl_enabled: bool = False
+    ml_oracle_path_expected_value_enabled: bool = False
+    ml_oracle_path_p2_enabled: bool = False
     ml_oracle_path_backend: str | None = None  # explicite IHM ; None conserve les anciens flags.
     ml_oracle_barrier_model_only: bool = False  # modèle TP avant SL, recherche
     ml_oracle_barrier_tp_pct: float | None = None  # None = config.yaml
@@ -491,8 +492,8 @@ class PipelineLaunchOptions:
     ml_batch_size: int = DEFAULT_ML_BATCH_SIZE
     ml_hidden_size: int = DEFAULT_ML_HIDDEN_SIZE
     ml_mode: MLMode = DEFAULT_ML_MODE
-    ml_training_start_date: str = DEFAULT_ML_TRAINING_START_DATE
-    ml_training_end_date: str = DEFAULT_ML_TRAINING_END_DATE
+    ml_training_start_date: str = field(default_factory=lambda: default_ml_training_dates()[0].isoformat())
+    ml_training_end_date: str = field(default_factory=lambda: default_ml_training_dates()[1].isoformat())
     ml_train_symbol_source: MLTrainSymbolSource = DEFAULT_ML_TRAIN_SYMBOL_SOURCE
     ml_train_start_symbol: str | None = None
     ml_comment: str | None = None
@@ -1769,6 +1770,9 @@ def _build_chained_ps_commands(
 
 def path_directional_options(options: PipelineLaunchOptions) -> PipelineLaunchOptions:
     """A selected signed path bundle owns its selection, not an options/LLM batch."""
+    if options.q051_paper_enabled:
+        # Q051 owns the optional post-ranking LLM veto and its sealed lineage.
+        return options
     batch=(options.ml_predict_batch_id if options.ml_predict_use_historical_range else
            options.ml_live_predict_batch_id) or options.ml_predict_batch_id
     if batch:
@@ -1792,11 +1796,14 @@ def build_pipeline_command(step_key: str, options: PipelineLaunchOptions) -> lis
         batch = options.ml_live_predict_batch_id or options.ml_predict_batch_id
         if not batch:
             raise ValueError('Q051 : modèle H10 explicite requis')
-        return [sys.executable, '-u', '-m', 'service.q051_paper.pipeline',
+        command = [sys.executable, '-u', '-m', 'service.q051_paper.pipeline',
             '--stage', {'ml_predict':'predict','risk_management':'risk','execution':'execution'}[step_key],
             '--run-id', options.q051_run_id, '--batch-id', batch,
             '--trade-date', options.trade_date, '--account', options.account_id or 'default',
             '--artifacts-dir', options.ml_artifacts_dir, '--profile-id', options.q051_profile_id]
+        if options.llm_filter_enabled and step_key == 'ml_predict':
+            command.append('--llm-filter')
+        return command
     options=path_directional_options(options)
     if step_key in ('risk_management', 'execution') and options.allow_fractional_shares:
         from common.winner_pyramiding import load_winner_pyramiding_config
@@ -2450,6 +2457,12 @@ def build_pipeline_command(step_key: str, options: PipelineLaunchOptions) -> lis
 
     if step_key == "ml_train":
         from modelFactory.oracle_path.backend import resolve_backend
+        if options.ml_oracle_path_p2_enabled and not options.ml_oracle_path_expected_value_enabled:
+            raise ValueError('P2 brut requiert le reclassement par espérance de gain.')
+        if options.ml_oracle_path_expected_value_enabled and not (options.ml_oracle_path_model_only
+                and options.ml_oracle_path_directional_enabled and options.ml_oracle_horizon==10
+                and options.ml_oracle_path_directional_feature_mode=='compact_volatility'):
+            raise ValueError('Espérance de gain — bundle Oracle H10 avec variables per-symbol B requis.')
         path_backend=(resolve_backend(options.ml_oracle_path_backend,enable_catboost=options.ml_enable_catboost)
                       if options.ml_oracle_path_model_only else None)
         effective_target_mode = (
@@ -2630,6 +2643,8 @@ def build_pipeline_command(step_key: str, options: PipelineLaunchOptions) -> lis
                     raise ValueError('Variables per-symbol du bundle Oracle invalides.')
                 if mode!='compact':command.extend(['--oracle-path-directional-features',mode])
             if options.ml_oracle_path_anti_sl_enabled:command.append('--oracle-path-anti-sl')
+            if options.ml_oracle_path_expected_value_enabled:command.append('--oracle-path-expected-value')
+            if options.ml_oracle_path_p2_enabled:command.append('--oracle-path-p2')
             if options.ml_oracle_path_backend is not None:
                 command.extend(['--oracle-path-backend',path_backend])
             if options.ml_standalone_oracle_feature_profile != "dynamic":

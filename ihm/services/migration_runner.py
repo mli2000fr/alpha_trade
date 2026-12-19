@@ -55,8 +55,9 @@ def _start_job(request,*,job_parent=None):
     if request['action']=='plan':
         # Paths and user name only. Never persist either password or DB connections.
         record['plan_context']={k:request.get(k) for k in
-            ('folder','target','mysqldump','mysql')}
+            ('folder','target','mysqldump','mysql','rebuild_venv','skip_python_version_check')}
         record['plan_context']['user']=request['connections']['alpha_trade']['user']
+        if request.get('exclude_databases'):record['plan_context']['exclude_databases']=True
     atomic_json(job/'job.json',record)
     try:remember_job(job)
     except OSError:pass  # The worker is already running; tracking must not report launch failure.
@@ -92,7 +93,7 @@ def latest_files_pending(folder,target):
         if (progress.get('status')=='FILES_PENDING' and checkpoint.get('phase')=='DATABASE_VALIDATED'
                 and checkpoint.get('backup_folder')==str(backup) and checkpoint.get('target')==str(destination)
                 and checkpoint.get('report_dir')==str(report.resolve())):
-            return str(report)
+            return str(report),checkpoint.get('preserve_existing_venv') is False
     return None
 
 

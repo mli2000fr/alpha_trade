@@ -4,6 +4,7 @@ import time
 from typing import Any, Iterable, Optional, cast
 
 import requests
+from common.verified_http import verified_session
 
 from service._finnhub_cache import (
     DEFAULT_CACHE_TTL_DAYS,
@@ -71,7 +72,7 @@ def _request_json(
     circuit breaker par hôte.
     """
     owned_session = session is None
-    client = session or requests.Session()
+    client = session or verified_session()
     _telemetry_bump("finnhub", "requests_total")
     try:
         response = request_with_retry(
@@ -186,7 +187,7 @@ def fetch_multiple_symbol_sector_records(
 
     symbol_list = list(symbols)
     owned_session = session is None
-    client = session or requests.Session()
+    client = session or verified_session()
     records: list[dict[str, Any]] = []
 
     try:
@@ -243,7 +244,7 @@ def fetch_multiple_symbols_earnings_calendar(
 
     symbol_list = list(symbols)
     owned_session = session is None
-    client = session or requests.Session()
+    client = session or verified_session()
     records: list[dict[str, Any]] = []
 
     try:

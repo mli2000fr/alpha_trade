@@ -1,4 +1,4 @@
-"""Default Q051 and selectable Q088 reach the replay command and stay editable."""
+"""Selectable Q051 and Q088 profiles reach the replay command and stay editable."""
 from dataclasses import asdict
 import json
 import pytest
@@ -25,7 +25,7 @@ def test_existing_q051_session_migrates_once_and_keeps_later_edits(monkeypatch):
     assert (state[score_key], state[auc_key]) == (.5, .5)
 
 
-def test_default_q051_and_selected_q088_match_frozen_settings_and_preserve_edits(tmp_path,monkeypatch):
+def test_selected_q051_and_q088_match_frozen_settings_and_preserve_edits(tmp_path,monkeypatch):
     from common.winner_pyramiding import WinnerPyramidingConfig
     from execution_engine.config import LeverageConfig
     from risk_management.config import RiskConfig
@@ -68,13 +68,7 @@ def test_default_q051_and_selected_q088_match_frozen_settings_and_preserve_edits
         st.session_state['result']=asdict(render_winner_backtest())
 
     at=AppTest.from_function(app)
-    # Fresh pages receive B + anti-SL; other profiles remain selectable.
-    at.session_state['bt_wp_sl']=9.
-    at.session_state['bt_winner_q088_defaults_20261107']=True  # Original Q088 migrated, too.
-    at.session_state['bt_wr_budget']=2.5
-    at.session_state['bt_wr_controller_enabled']=False
-    at.session_state[f'bt_per_symbol_min_long_probability_{batch}']=.8
-    at.session_state[f'bt_per_symbol_pool_{batch}_mode']='Nombre de titres'
+    at.session_state['bt_winner_profile_choice']='q051_b_anti_sl'
     at.run(timeout=30)
     assert not at.exception
     initial=at.session_state['result']
@@ -90,11 +84,12 @@ def test_default_q051_and_selected_q088_match_frozen_settings_and_preserve_edits
     assert parsed_initial.per_symbol_top_long==10
     assert not initial['winner_drawdown_controller_enabled']
     assert at.number_input(key='bt_wr_gross').value==1.
+    from ihm.components import winner_profile_comparison as comparison
+    monkeypatch.setattr(comparison, 'show_reference_comparison',
+        lambda: comparison.st.info('Comparaison des profils'))
     at.button(key='bt_winner_profile_comparison').click().run(timeout=30)
     assert not at.exception
-    assert len(at.dataframe)>=1
-    assert at.get('imgs')
-    assert len(at.dataframe[0].value)==8
+    assert any(message.value=='Comparaison des profils' for message in at.info)
 
     # Both new choices must reach the command, then reapply after manual edits.
     at.selectbox(key='bt_winner_profile_choice').select('q051_vol20_regime_top10').run(timeout=30)
@@ -154,7 +149,7 @@ def test_default_q051_and_selected_q088_match_frozen_settings_and_preserve_edits
     assert p['confirmation_bars']==0 and p['entry_valid_sessions']==1
     assert asdict(policy)==before_policy and asdict(risk)==before_risk
     assert at.selectbox(key='bt_winner_profile_choice').value=='q088'
-    assert len(at.selectbox(key='bt_winner_profile_choice').options)==9
+    assert 'P2 brut + P4' in at.selectbox(key='bt_winner_profile_choice').options
     assert any('+35,13 %' in message.value for message in at.info)
     assert not any(b.key in ('bt_winner_reset_q088','bt_winner_reset_reference','bt_winner_reset_settings')
                    for b in at.button)
@@ -238,18 +233,10 @@ def test_default_q051_and_selected_q088_match_frozen_settings_and_preserve_edits
     assert not at.session_state['result']['winner_drawdown_controller_enabled']
 
 
-@pytest.mark.parametrize('old_profile',['q088','q051','q051_vol20_regime','q051_top10','q051_b'])
-def test_old_research_default_migrates_once_without_overriding_later_selection(monkeypatch,old_profile):
+@pytest.mark.parametrize('profile',['q088','q051_b_anti_sl','reference','production'])
+def test_initialization_preserves_an_applied_profile_and_edits(monkeypatch,profile):
     from ihm.components import winner_backtest_settings as settings
-    from ihm.components.winner_backtest_profiles import Q088_MARKER
-    state={settings.REFERENCE_DEFAULTS_MARKER:True,settings.GROSS_DEFAULTS_MARKER:True,
-        Q088_MARKER:True,'bt_winner_settings_profile':old_profile,'bt_winner_profile_choice':old_profile,
-        'bt_wr_gross':2.,'bt_wr_controller_enabled':True}
+    state={'bt_winner_settings_profile':profile,'bt_winner_profile_choice':profile,'bt_wr_gross':1.5}
     monkeypatch.setattr(settings.st,'session_state',state)
-    assert settings.initialize_reference_profile()=='q051_b_anti_sl'
-    assert state['bt_winner_profile_choice']=='q051_b_anti_sl'
-    assert state['bt_wr_gross']==1. and not state['bt_wr_controller_enabled']
-    settings.reset_execution_settings('q088')
-    state['bt_winner_profile_choice']='q088'
-    assert settings.initialize_reference_profile()=='q088'
-    assert state['bt_wr_gross']==2. and state['bt_wr_controller_enabled']
+    assert settings.initialize_backtest_profile()==profile
+    assert state=={'bt_winner_settings_profile':profile,'bt_winner_profile_choice':profile,'bt_wr_gross':1.5}

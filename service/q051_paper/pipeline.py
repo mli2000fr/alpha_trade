@@ -1,7 +1,8 @@
 """Scheduled Q051 10/11/12 with immutable selection and per-account admissions.
 
-No training, no cloud LLM, no options filter, no global profile mutation. The
-existing Winner OMS/watcher owns fills, standing SL5 and the open11 deadline.
+No training/options filter/global profile mutation. Optional batch/manual cloud LLM
+estimates LONG probabilities before explicit human selection. Winner owns fills,
+SL5 and the open11 deadline. Historical trend vetoes remain revalidable.
 """
 import argparse
 from dataclasses import asdict
@@ -63,9 +64,16 @@ def contract(batch, artifacts_dir, day):
                 raise ValueError('B + anti-SL : sélectionner un batch avec tête anti-SL entraînée')
             load_anti_manifest(root)
     manifest, _ = load_manifest(root)
-    if not any(r['side'] == 'long' and r['year'] == day.year and pd.Timestamp(r['available']).date() < day
-               for r in manifest['models']):
-        raise ValueError('Q051 : aucun modèle LONG causal pour cette année')
+    from modelFactory.oracle_path.directional import ModelSelector
+    selector=ModelSelector(manifest)
+    if not any(selector.select(symbol,'long',day) is not None for symbol in protocol['universe']):
+        raise ValueError('Q051 : aucun modèle LONG causal disponible à cette date')
+    if reference().get('pilot'):
+        from .pilot import weights_file
+        weights_file(root,batch,day)
+        if reference()['pilot']['sizing']=='P2-P4':
+            from .virtual_p2 import paper_model
+            paper_model(root,batch,day)
     return root, protocol
 
 
@@ -79,7 +87,7 @@ def rank_selection(verified, model_root, universe_size):
         apply_anti_sl=policy.get('apply_anti_sl', True)), config
 
 
-def predict(engine, *, run_id, batch, day, artifacts_dir, account='default'):
+def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm_filter_enabled=False):
     from modelFactory.oracle_path.predict import predict_oracle_path_history
     from modelFactory.oracle.predictions_store import load_oracle_predictions
     from modelFactory.oracle_path.directional import read_predictions
@@ -87,6 +95,11 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default'):
     folder.mkdir(parents=True, exist_ok=False)
     write(folder/'started.json', dict(profile=reference(), batch_id=batch, trade_date=day, started_at=datetime.now(UTC)))
     root, protocol = contract(batch, artifacts_dir, day)
+    if llm_filter_enabled:
+        if account != 'default':
+            raise ValueError('Analyse LLM Q051 partagée : lancement initial sur default PAPER requis')
+        from service.q051_paper.probability_filter import config as probability_config
+        probability_config(protocol['horizon'], reference()['selection']['long_top_n'])
     from service.q051_paper.coverage import capture as capture_coverage
     _, broker, _ = make_broker(engine, account)
     coverage, assets = capture_coverage(broker._client, protocol['universe'], account=account, day=day)
@@ -104,6 +117,22 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default'):
         raise ValueError('Q051 : couverture Oracle insuffisante')
     verified = read_predictions(engine, root, oracle, batch, cutoff=cutoff)
     ranked, policy = rank_selection(verified, root, len(protocol['universe']))
+    pilot_record = None
+    if reference().get('pilot'):
+        from .pilot import prepare, apply as apply_pilot
+        pilot_record = prepare(engine,folder,ranked,root,batch,day)
+    if protocol.get('directional_contract', {}).get('feature_mode') == 'compact_volatility':
+        from .virtual_b import observe
+        observe(engine, folder, ranked, root, batch, day, coverage['eligible'], signals=pilot_record,
+                rerank=None if pilot_record else
+                lambda: rank_selection(verified.copy(), root, len(protocol['universe']))[0])
+    if pilot_record is not None:
+        ranked = apply_pilot(ranked,pilot_record,reference()['pilot']['sizing'])
+    llm_receipt = None
+    if llm_filter_enabled:
+        from service.q051_paper.probability_filter import apply
+        ranked, llm_receipt = apply(engine, ranked, run_id=run_id, batch=batch, day=day,
+                                    horizon=protocol['horizon'])
     ranked.to_parquet(folder/'selection.parquet', index=False)
     selected = ranked[ranked.selected].sort_values('rank')
     report = dict(status='COMPLETED', stage='predict', strategy_profile=reference()['profile_id'],
@@ -118,6 +147,17 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default'):
         selected=selected.symbol.tolist(), protocol_sha256=digest(root/'protocol.json'),
         directional_manifest_sha256=digest(root/'directional/manifest.json'),
         selection_sha256=digest(folder/'selection.parquet'))
+    if pilot_record is not None:
+        if reference()['pilot']['sizing']=='P2-P4':
+            report['p2_sha256'] = pilot_record['data']['inputs']['p2_sha256']
+            report['mixed_protection_enabled'] = settings()['mixed_protection_enabled']
+        report.update(pilot_sha256=pilot_record['sha256'],
+                      pilot_ranking=pilot_record['data']['ranking'],
+                      pilot_excluded=pilot_record['data']['excluded'],
+                      pilot_targets=pilot_record['data']['targets'],
+                      pilot_history_count=len(pilot_record['data']['history']))
+    if llm_receipt is not None:
+        report['llm_filter'] = llm_receipt
     from modelFactory.oracle_path.anti_sl import enabled as anti_enabled
     if anti_enabled(protocol):
         report.update(anti_sl_manifest_sha256=digest(root/'anti_sl/manifest.json'),
@@ -130,7 +170,7 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default'):
     return report
 
 
-def qualified(run_id, *, batch, day, artifacts_dir):
+def qualified(run_id, *, batch, day, artifacts_dir, engine=None, require_human=True):
     folder = directory(run_id)
     report = json.loads((folder/'selection.json').read_text(encoding='utf-8'))
     seal = json.loads((folder/'seal.json').read_text())
@@ -156,6 +196,23 @@ def qualified(run_id, *, batch, day, artifacts_dir):
             or coverage['source_payload_sha256'] != fingerprint(assets)):
         raise ValueError('Q051 : preuve de couverture modifiée')
     validate(coverage, protocol['universe'], [day], now=timestamp(coverage['observed_at']))
+    if reference().get('pilot'):
+        from .pilot import validate as validate_pilot
+        if reference()['pilot']['sizing']=='P2-P4':
+            from .virtual_p2 import paper_model
+            if report.get('p2_sha256') != paper_model(root,batch,day)[1]:
+                raise ValueError('Modèle P2 différent de la sélection de l’étape 10')
+        validate_pilot(folder,report,pd.read_parquet(folder/'selection.parquet'))
+    if report.get('llm_filter'):
+        if engine is None:raise ValueError('Moteur US requis pour revalider les preuves LLM archivées')
+        from service.llm_directional.prompts import probability_protocol
+        from service.q051_paper.probability_filter import validate as validate_probability
+        from service.q051_paper.llm_filter import validate as validate_legacy
+        validate_llm=validate_probability if probability_protocol(report['llm_filter'].get('protocol')) else validate_legacy
+        validate_llm(engine, report, pd.read_parquet(folder/'selection.parquet'), day)
+        if require_human:
+            from .human_selection import effective
+            report,_=effective(folder,report,pd.read_parquet(folder/'selection.parquet'))
     return folder, report
 
 
@@ -171,10 +228,12 @@ def make_broker(engine, account, *, entry_time_in_force=None,exit_time_in_force=
 
 
 def risk(engine, folder, selection, account, day):
-    from service.q051_paper.risk import capture, complete_context, quantity
-    from execution_engine.winner_live_risk import concentration_allowed
+    from .human_selection import required,effective
+    if required(selection):
+        original=json.loads((folder/'selection.json').read_text(encoding='utf-8'))
+        selection,_=effective(folder,original,pd.read_parquet(folder/'selection.parquet'))
+    from service.q051_paper.risk import capture, check_concentration, complete_context, quantity
     from common.q051_paper import risk_config
-    from sqlalchemy import text
     repo, broker, config = make_broker(engine, account,entry_time_in_force=selection.get('entry_time_in_force','opg'),
         exit_time_in_force=selection.get('exit_time_in_force','opg'))
     account_folder = folder/'accounts'/account
@@ -184,6 +243,7 @@ def risk(engine, folder, selection, account, day):
         saved = json.loads(path.read_text())
         seal = account_folder/'risk.seal.json'
         if (saved.get('status') == 'COMPLETED' and saved.get('selection_sha256') == digest(folder/'selection.json')
+                and saved.get('human_selection_sha256') == selection.get('human_selection_sha256')
                 and seal.exists() and json.loads(seal.read_text())['risk_sha256'] == digest(path)):
             return saved
         raise ValueError('Q051 : risque précédent incomplet ; réconciliation requise')
@@ -193,10 +253,29 @@ def risk(engine, folder, selection, account, day):
     try:
         write(account_folder/'risk.claim.json', dict(account_id=account, run_id=owner, started_at=datetime.now(UTC)))
         ranked = pd.read_parquet(folder/'selection.parquet')
+        from .human_selection import effective,required
+        if required(selection):
+            original=json.loads((folder/'selection.json').read_text(encoding='utf-8'))
+            selection,ranked=effective(folder,original,ranked)
+        pilot = reference().get('pilot')
+        if pilot:
+            from .pilot import validate as validate_pilot
+            weights = validate_pilot(folder,selection,ranked)
         selected = ranked[ranked.selected].sort_values('rank')
+        if pilot:
+            selected = selected.assign(rank=selected.symbol.map(
+                {s:i for i,s in enumerate(weights,1)})).sort_values('rank')
         now = datetime.now(UTC)
         context = capture(repo, broker, account, day, now)
-        context = complete_context(context, engine, selected.symbol.tolist()) if len(selected) else context
+        mixed = None
+        use_mixed = pilot and pilot['sizing']=='P2-P4' and selection.get('mixed_protection_enabled') is True
+        if len(selected) or (use_mixed and context['positions']):
+            context = complete_context(context, engine, selected.symbol.tolist())
+        if use_mixed:
+            from .mixed import decision as mixed_decision
+            mixed = mixed_decision(engine, broker, context)
+            if mixed['active']:
+                weights = {s:w*.75 for s,w in weights.items()}
         decisions, targets = [], []
         for row in selected.to_dict('records'):
             symbol = row['symbol']
@@ -208,15 +287,10 @@ def risk(engine, folder, selection, account, day):
             if asset.get('tradable') is not True or asset.get('status') != 'active':
                 decision = dict(quantity=0, reason='BROKER_ASSET_NOT_TRADABLE')
             else:
-                with engine.connect() as c:
-                    fills = c.execute(text('SELECT f.symbol,r.request_id,r.side,r.intent_role,f.filled_qty,'
-                        'f.avg_fill_price,f.fill_timestamp FROM execution_broker_fills f '
-                        'JOIN execution_order_requests r ON r.request_id=f.request_id '
-                        'JOIN execution_runs e ON e.exec_run_id=r.exec_run_id '
-                        'WHERE f.account_id=:account AND e.broker_mode=\'paper\' AND f.symbol=:symbol '
-                        'AND f.fill_timestamp<=:now ORDER BY f.fill_timestamp,f.fill_id'),
-                        dict(account=account, symbol=symbol, now=now)).mappings().all()
-                context['concentration_allowed'] = concentration_allowed(fills, risk_config(context['equity']), symbol, day, 'ENTRY')
+                context['concentration_allowed'] = check_concentration(engine, account, symbol, now,
+                    day, risk_config(context['equity']), 'ENTRY')
+                if pilot:
+                    context['pilot_weight'] = weights[symbol]
                 decision = quantity(symbol=symbol, price=float(price), proposed=math.floor(context['equity']/price), context=context)
             q = decision['quantity']
             record = dict(run_id=owner, account_id=account, trade_date=day, symbol=symbol,
@@ -225,7 +299,8 @@ def risk(engine, folder, selection, account, day):
                 target_weight=q*price/context['equity'], target_notional=q*price,
                 score_used=float(row['long_probability']), score_source='q051_per_symbol_long',
                 conviction_score=float(row['long_probability']), predicted_proba=float(row['long_probability']),
-                sizing_method=('q051_sl5_cov60_vol20' if reference()['portfolio_volatility'].get('enabled', True)
+                sizing_method=(pilot['sizing']+'_pilot_sl5' if pilot else
+                    'q051_sl5_cov60_vol20' if reference()['portfolio_volatility'].get('enabled', True)
                     else 'b_witness_sl5'), selection_rank=int(row['rank']), decision_rank=int(row['rank']),
                 sector=context['sector_map'].get(symbol, 'UNKNOWN'), side='long',
                 selector_signal_mode=reference()['profile_id'],
@@ -234,6 +309,8 @@ def risk(engine, folder, selection, account, day):
                 stop_price_initial=float(price)*.95, risk_per_share=float(price)*.05,
                 risk_budget_dollars=context['equity']*.0125, initial_risk_dollars=q*price*.05,
                 take_profit_price=None)
+            if pilot:
+                record['selection_explanation'] += f" → {pilot['sizing']} poids cible {weights[symbol]:.6%}"
             decisions.append(record)
             if q:
                 targets.append(record)
@@ -253,6 +330,14 @@ def risk(engine, folder, selection, account, day):
             rejected_count=len(decisions)-len(targets), selected_count=len(selected),
             regime_allowed=context['regime_allowed'], profile_sha256=reference()['sha256'],
             finished_at=datetime.now(UTC).isoformat())
+        if pilot:
+            report.update(pilot_sha256=selection['pilot_sha256'],pilot_weights=weights)
+        if mixed is not None:
+            report['mixed_protection'] = mixed
+        if selection.get('llm_filter'):
+            report['llm_filter'] = selection['llm_filter']
+        if selection.get('human_selection_sha256'):
+            report['human_selection_sha256']=selection['human_selection_sha256']
         write(path, report)
         write(account_folder/'risk.seal.json', dict(risk_sha256=digest(path)))
         return report
@@ -261,6 +346,10 @@ def risk(engine, folder, selection, account, day):
 
 
 def execute(engine, folder, selection, account, day):
+    from .human_selection import required,effective
+    if required(selection):
+        original=json.loads((folder/'selection.json').read_text(encoding='utf-8'))
+        selection,_=effective(folder,original,pd.read_parquet(folder/'selection.parquet'))
     from execution_engine.winner_plans import stage_targets, require_campaign_watcher
     from execution_engine.winner_campaign_store import WinnerCampaignStore
     from execution_engine.winner_standard_entry import submit_standard_plans
@@ -275,7 +364,19 @@ def execute(engine, folder, selection, account, day):
             or result['selection_sha256'] != digest(folder/'selection.json')
             or result['profile_sha256'] != reference()['sha256']):
         raise ValueError('Q051 : risque exact du compte/date/sélection requis')
-    if not result['targets']:
+    if result.get('human_selection_sha256')!=selection.get('human_selection_sha256'):
+        raise ValueError('Q051 : validation humaine différente de celle dimensionnée au risque')
+    if reference().get('pilot'):
+        if (result.get('pilot_sha256')!=selection.get('pilot_sha256') or not result.get('pilot_sha256')
+                or any(d['symbol'] not in selection['selected'] or
+                       d['target_weight']>result['pilot_weights'][d['symbol']]+1e-10
+                       for d in result['decisions'])):
+            raise ValueError('Pilote : poids ou sélection non conformes à l’étape 11')
+    mixed = result.get('mixed_protection')
+    if mixed is not None and (reference().get('pilot',{}).get('sizing')!='P2-P4'
+                              or not selection.get('mixed_protection_enabled')):
+        raise ValueError('Mixte PAPER : sélection incompatible')
+    if not result['targets'] and not (mixed and mixed['changes']):
         return dict(status='COMPLETED', stage='execution', targets=0, submitted=0, reason='NO_RISK_TARGETS')
     if (p/'execution.json').exists():
         saved = json.loads((p/'execution.json').read_text())
@@ -290,7 +391,7 @@ def execute(engine, folder, selection, account, day):
         raise ValueError('Q051 : verrou d’exécution du compte actif')
     try:
         write(p/'execution.claim.json', dict(exec_run_id=owner, risk_run_id=result['risk_run_id'], started_at=datetime.now(UTC)))
-        targets = repo.load_portfolio_targets(risk_run_id=result['risk_run_id'], trade_date=day, account_id=account)
+        targets = repo.load_portfolio_targets(risk_run_id=result['risk_run_id'], trade_date=day, account_id=account) if result['targets'] else []
         if (len(targets) != result['targets'] or {t.symbol for t in targets} !=
                 {d['symbol'] for d in result['decisions'] if d['approved_shares'] > 0}):
             raise ValueError('Q051 : cibles SQL différentes du risque publié')
@@ -299,14 +400,20 @@ def execute(engine, folder, selection, account, day):
             record = expected[target.symbol]
             if (target.side not in ('long','buy') or target.target_shares != record['shares']
                     or target.entry_price != record['entry_price']
+                    or (reference().get('pilot') and not math.isclose(target.target_weight,
+                        record['target_weight'],abs_tol=1e-6))
                     or target.risk_budget_dollars != record['risk_budget_dollars']):
                 raise ValueError('Q051 : quantité/prix/budget SQL modifié après le risque')
         repo.insert_execution_run(exec_run_id=owner, risk_run_id=result['risk_run_id'], trade_date=day,
             broker_mode='paper', dry_run=False, total_targets=len(targets), account_id=account,
             execution_profile=cfg.execution_profile, submission_window=cfg.submission_window)
-        repo.snapshot_execution_targets(exec_run_id=owner, account_id=account, targets=targets)
+        if targets:
+            repo.snapshot_execution_targets(exec_run_id=owner, account_id=account, targets=targets)
         store = WinnerCampaignStore(engine)
         _, plans = stage_targets(store, targets, cfg, owner)
+        if mixed is not None:
+            from .mixed import arm
+            arm(store, account, mixed, result['risk_run_id'], plans)
         runtime = submit_standard_plans(store, repo, broker, cfg, plans)
         if runtime.get('requires_reconciliation'):
             repo.update_execution_run_status(owner, 'FAILED')
@@ -317,6 +424,10 @@ def execute(engine, folder, selection, account, day):
             risk_run_id=result['risk_run_id'], account_id=account, trade_date=str(day),
             targets=len(targets), plans=plans, winner_standard_entry=runtime,
             submitted=runtime['winner_buys_submitted'], profile_sha256=reference()['sha256'])
+        if mixed is not None:
+            report['mixed_protection'] = mixed
+        if selection.get('llm_filter'):
+            report['llm_filter'] = selection['llm_filter']
         write(p/'execution.json', report)
         repo.update_execution_run_status(owner, 'COMPLETED')
         return report
@@ -334,19 +445,26 @@ def main():
     parser.add_argument('--artifacts-dir', default='artifacts/models')
     from common.q051_paper import PROFILE_FILES, PROFILE_ID, profile_scope
     parser.add_argument('--profile-id', choices=list(PROFILE_FILES), default=PROFILE_ID)
+    parser.add_argument('--llm-filter', action='store_true', help='Filtre LLM du batch ou choix manuel, figé pour cette sélection')
     args = parser.parse_args()
     with profile_scope(args.profile_id):
         run_stage(args)
 
 
 def run_stage(args):
+    from service.paper_reset.guard import check_available
+    check_available(args.account)
     logging.basicConfig(level=logging.INFO)
     require_paper(args.account)
+    if getattr(args,'llm_filter',False) and args.stage != 'predict':
+        raise ValueError('L’option LLM appartient à la nouvelle sélection de l’étape10 ; reprise scellée à11/12')
     policy = settings()
     if (not policy['enabled'] or policy['model_batch_id'] != args.batch_id
             or Path(args.artifacts_dir).resolve() != Path(policy['artifacts_dir']).resolve()):
         raise ValueError('Q051 : profil désactivé ou batch différent du paramétrage actif')
-    if args.stage == 'predict' and policy['profile_id'] != args.profile_id:
+    from common.q051_paper import PILOT_IDS
+    if (args.stage == 'predict' or args.profile_id in PILOT_IDS.values()
+            or policy['profile_id'] in PILOT_IDS.values()) and policy['profile_id'] != args.profile_id:
         raise ValueError('Profil de prédiction différent du paramétrage actif ; reconstruire le lancement')
     from database.connection import get_sqlalchemy_engine
     engine = get_sqlalchemy_engine(db_name='alpha_trade')
@@ -355,9 +473,10 @@ def run_stage(args):
     day = date.fromisoformat(args.trade_date)
     if args.stage == 'predict':
         report = predict(engine, run_id=args.run_id, batch=args.batch_id, day=day,
-                         artifacts_dir=args.artifacts_dir, account=args.account)
+                         artifacts_dir=args.artifacts_dir, account=args.account,
+                         **({'llm_filter_enabled':True} if getattr(args,'llm_filter',False) else {}))
     else:
-        folder, selected = qualified(args.run_id, batch=args.batch_id, day=day, artifacts_dir=args.artifacts_dir)
+        folder, selected = qualified(args.run_id, batch=args.batch_id, day=day, artifacts_dir=args.artifacts_dir,engine=engine)
         report = risk(engine, folder, selected, args.account, day) if args.stage == 'risk' else execute(engine, folder, selected, args.account, day)
     from database.run_business_summaries import emit_run_summary, persist_run_business_summary
     summary = dict(report, step_key={'predict':'ml_predict','risk':'risk_management','execution':'execution'}[args.stage])

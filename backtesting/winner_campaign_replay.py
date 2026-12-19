@@ -168,6 +168,18 @@ def per_symbol_settings(protocol,args):
     return settings
 
 
+def read_oracle_scores(conn, batch_id, prior, end, universe):
+    query = text('SELECT p.prediction_date AS trade_date, p.symbol, p.proba_extreme, p.fold_start, '
+        'l.fold_start AS lineage_fold_start, l.model_available_date, l.target_name, l.target_horizon, '
+        'l.model_sha256, l.feature_profile_sha256 FROM oracle_extreme_predictions p '
+        'LEFT JOIN oracle_path_prediction_lineage l ON p.batch_id=l.batch_id '
+        'AND p.symbol=l.symbol AND p.prediction_date=l.prediction_date '
+        'WHERE p.batch_id=:batch AND p.prediction_date>=:start AND p.prediction_date<:end '
+        'AND p.symbol IN :symbols').bindparams(bindparam('symbols', expanding=True))
+    return pd.read_sql(query, conn, params=dict(batch=batch_id, start=prior,
+        end=end, symbols=universe))
+
+
 def run(args):
     from backtesting.simulator import BacktestConfig, BacktestEngine
     from backtesting.trading_constraints import TradingConstraintConfig
@@ -193,6 +205,9 @@ def run(args):
     recovery=None
     atomic_json(output/'progress.json', dict(status='RUNNING', completed=0, phase='READ_ONLY_INPUTS'))
     try:
+        if getattr(args, 'pilot_settings_json', None) is not None:
+            from backtesting.winner_pilot import run_pilot
+            return run_pilot(args, output, started)
         root, protocol, _, folds = load_contract(args.artifacts_dir, args.oracle_batch_id)
         from modelFactory.oracle_path.directional import read_predictions
         directional_selection=per_symbol_settings(protocol,args)
@@ -275,15 +290,7 @@ def run(args):
             conn.execute(text('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY'))
             if conn.execute(text('SELECT DATABASE()')).scalar() != 'alpha_trade':
                 raise ValueError('US alpha_trade required')
-            query = text('SELECT p.prediction_date AS trade_date, p.symbol, p.proba_extreme, p.fold_start, '
-                'l.fold_start AS lineage_fold_start, l.model_available_date, l.target_name, l.target_horizon, '
-                'l.model_sha256, l.feature_profile_sha256 FROM oracle_extreme_predictions p '
-                'LEFT JOIN oracle_path_prediction_lineage l ON p.batch_id=l.batch_id '
-                'AND p.symbol=l.symbol AND p.prediction_date=l.prediction_date '
-                'WHERE p.batch_id=:batch AND p.prediction_date>=:start AND p.prediction_date<:end '
-                'AND p.symbol IN :symbols').bindparams(bindparam('symbols', expanding=True))
-            scores = pd.read_sql(query, conn, params=dict(batch=args.oracle_batch_id, start=prior,
-                end=actual[-1], symbols=universe))
+            scores = read_oracle_scores(conn, args.oracle_batch_id, prior, actual[-1], universe)
             selected = validate_scores(scores, profile_hash=digest(root/'feature_profile.json'),
                 folds=folds, expected_days=signal_days,
                 top_n=args.top_n, horizon=protocol['horizon'],
@@ -490,24 +497,7 @@ def run(args):
                 for r in factors.receipts) if factors else 0,
             rejected_contexts=sum(not r.get('qualified') for r in factors.receipts) if factors else 0,
             reconstruction_sessions=len(factors.reconstruction.receipts) if factors and factors.reconstruction else 0)
-        from backtesting.simulator import BacktestResult
-        annual, opening_equity = [], args.initial_equity
-        intraday = result.intraday_equity_curve
-        for year in sorted(result.equity_curve.index.year.unique()):
-            daily = result.equity_curve.loc[result.equity_curve.index.year == year]
-            closed = result.closed_trades_df
-            closed = closed.loc[pd.to_datetime(closed.exit_date, utc=True).dt.year.eq(year)] if not closed.empty else closed
-            year_result = BacktestResult(equity_curve=daily, closed_trades_df=closed,
-                intraday_equity_curve=intraday.loc[pd.to_datetime(intraday.timestamp).dt.year.eq(year)],
-                tracker_snapshot={'winner_replay': {'status': report['status'], 'full_live_parity': False}})
-            row = metrics(year_result, opening_equity)
-            events = result.trade_events_df
-            events = events.loc[pd.to_datetime(events.time, utc=True).dt.year.eq(year)]
-            row['costs_and_financing'] = float(pd.to_numeric(events.get('costs', pd.Series(dtype=float)), errors='coerce').sum())
-            row['year'] = int(year)
-            annual.append(row)
-            opening_equity = float(daily.iloc[-1])
-        pd.DataFrame(annual).to_csv(output/'annual-summary.csv', index=False)
+        export_annual(result, report, output, args.initial_equity)
         report.update(allowed_max_leverage=allowed, elapsed_seconds=time.monotonic()-started,
             limitations=['OHLC prices + configurable costs, no historical quotes/fill queue',
                 'Off-grid delayed signals: next observed 5m open is an IOC execution proxy, not a historical live fill; '
@@ -553,6 +543,27 @@ def run(args):
         raise
 
 
+def export_annual(result, report, output, initial_equity):
+    from backtesting.simulator import BacktestResult
+    annual, opening_equity = [], initial_equity
+    intraday = result.intraday_equity_curve
+    for year in sorted(result.equity_curve.index.year.unique()):
+        daily = result.equity_curve.loc[result.equity_curve.index.year == year]
+        closed = result.closed_trades_df
+        closed = closed.loc[pd.to_datetime(closed.exit_date, utc=True).dt.year.eq(year)] if not closed.empty else closed
+        year_result = BacktestResult(equity_curve=daily, closed_trades_df=closed,
+            intraday_equity_curve=intraday.loc[pd.to_datetime(intraday.timestamp).dt.year.eq(year)],
+            tracker_snapshot={'winner_replay': {'status': report['status'], 'full_live_parity': False}})
+        row = metrics(year_result, opening_equity)
+        events = result.trade_events_df
+        events = events.loc[pd.to_datetime(events.time, utc=True).dt.year.eq(year)]
+        row['costs_and_financing'] = float(pd.to_numeric(events.get('costs', pd.Series(dtype=float)), errors='coerce').sum())
+        row['year'] = int(year)
+        annual.append(row)
+        opening_equity = float(daily.iloc[-1])
+    pd.DataFrame(annual).to_csv(output/'annual-summary.csv', index=False)
+
+
 def export_ui_report(result, report, protocol, output, initial_equity):
     """Keep research metrics and add the standard Backtest page manifest."""
     from backtesting.report import generate_report, save_equity_curve_csv, save_equity_curve
@@ -579,6 +590,7 @@ def export_ui_report(result, report, protocol, output, initial_equity):
 
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--pilot-settings-json', help='Simulation dédiée T3 / P1, indépendante des réglages de production')
     parser.add_argument('--oracle-batch-id', required=True)
     parser.add_argument('--artifacts-dir', default='artifacts/models')
     parser.add_argument('--start-date', type=date.fromisoformat, required=True)

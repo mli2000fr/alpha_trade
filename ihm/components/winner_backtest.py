@@ -155,19 +155,26 @@ def render_model_selection():
 
 
 def render_winner_backtest():
-    from modelFactory.oracle_path.predict import first_causal_date
-    from common.market_calendar import get_market_calendar
-    from risk_management.config import load_risk_config
-    from execution_engine.config import load_leverage_config_from_yaml
-    from service.options_directional.config import load_options_filter_config
     from backtesting.winner_settings import production_risk_defaults
-    from ihm.components.winner_backtest_settings import (render_policy_settings,render_risk_settings,
-                                                         initialize_reference_profile)
+    from common.market_calendar import get_market_calendar
+    from execution_engine.config import load_leverage_config_from_yaml
     from ihm.components.winner_backtest_profiles import render_profile_selector
+    from ihm.components.winner_backtest_settings import (
+        initialize_backtest_profile,
+        render_policy_settings,
+        render_risk_settings,
+    )
+    from modelFactory.oracle_path.predict import first_causal_date
+    from risk_management.config import load_risk_config
+    from service.options_directional.config import load_options_filter_config
 
     policy = load_winner_pyramiding_config()
-    profile=initialize_reference_profile()
+    profile=initialize_backtest_profile()
     profile=render_profile_selector(profile)
+    from ihm.components.winner_backtest_profiles import PILOT_PROFILES
+    if profile in PILOT_PROFILES:
+        from ihm.components.winner_pilot import render_pilot
+        return render_pilot(MODEL_ROOT)
     reference_defaults=profile=='reference'
     st.caption('Simulation isolée : base en lecture seule, rapports et caches dans son dossier. '
                'Les nouveaux runs peuvent fonctionner en parallèle du pipeline. Les anciens runs gardent leur verrou initial.')

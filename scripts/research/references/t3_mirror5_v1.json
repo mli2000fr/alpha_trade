@@ -1,0 +1,131 @@
+{
+  "name": "T3-mirror5-v1",
+  "historical_engine": {
+    "centers": [
+      2000,
+      4000,
+      6000,
+      8000,
+      10000
+    ],
+    "grids": [
+      [
+        2000,
+        1999,
+        2001,
+        1980,
+        2020,
+        1900,
+        2100,
+        1800,
+        2200
+      ],
+      [
+        4000,
+        3999,
+        4001,
+        3960,
+        4040,
+        3800,
+        4200,
+        3600,
+        4400
+      ],
+      [
+        6000,
+        5999,
+        6001,
+        5940,
+        6060,
+        5700,
+        6300,
+        5400,
+        6600
+      ],
+      [
+        8000,
+        7999,
+        8001,
+        7920,
+        8080,
+        7600,
+        8400,
+        7200,
+        8800
+      ],
+      [
+        10000,
+        9999,
+        10001,
+        9900,
+        10100,
+        9500,
+        10500,
+        9000,
+        11000
+      ]
+    ],
+    "profiles": [
+      "T0",
+      "T3",
+      "C2"
+    ],
+    "rules": [
+      "base",
+      "fraction",
+      "slots",
+      "ticket",
+      "mirror",
+      "mirror5"
+    ],
+    "primary": "mirror",
+    "control": "base",
+    "max_names_slots": 5,
+    "min_relative": 0.05,
+    "virtual_capital": 100000,
+    "comparison": "paired +/- 1, 1%, 5%, 10%; absolute return and DD gaps, overlap on session and ticker",
+    "script": "0a4de48238ce35b1aa8507ce271287fcb043b0b5be5b75fa0b7f33d4246dbbad",
+    "engine": "2535aa6800eed52225dd20e0ff7df5265a41804045e5165f217d7019ff2f5b24",
+    "cache": "18798a0864673fca666d9cfd0508e3571637bd9425615798e4078d33bbed3499",
+    "c2": "b16253338810b5b9e20787b899728726d11f74e119c02214a6dce78d8f21f8c6"
+  },
+  "controls": {
+    "status": "PASS",
+    "controls": 25,
+    "runs": 810,
+    "hashes": {
+      "protocol.json": "0c2a14f6c95c84e1021d09f86e82645d4c26c57e36f0f8e3dc09c8789c28d1f0",
+      "results.csv": "9e201c28400fa34b0fcc6c2b5015ce1d5523fdf20fd9a0523c001b2028057563",
+      "annual.csv": "6fd86043854f73628369b9f1438535e00534aecb4cf959a2edc8b93e04982f48"
+    }
+  },
+  "reference_profile": "T3",
+  "reference_rule": "mirror5",
+  "source": "artifacts\\research\\us_capital_stability\\20261213-v1",
+  "targets": "12a1f6d427200918b77f55ca944c1b852265db13e1a1516cfe828e024a675163",
+  "ledger_hashes": {
+    "2000": "1249952360e343028aa6ad9e0be35f62a2997c0871232759cb5c2cff15e113bf",
+    "4000": "5f5a6466f66e4bb15a02b8d76fbbe73497ddef62f9c3a4bde823f09617e059f5",
+    "6000": "13d2e0fe81f42533aa9159cad3ceb6da822d03e643b1688b1421b7f91ecb202a",
+    "8000": "6be44cf676fe629565a755d167d23fd1c8c7d04f19be034200cf69b82176be41",
+    "10000": "f894c06260ad5493a5620daa1f32b44e48aa8b75abcf1edc926aad842f28dd64"
+  },
+  "status": "experimental",
+  "start": "2021-01-04",
+  "end": "2026-10-01",
+  "sessions": 1443,
+  "buys": 1066,
+  "guide": "t3_mirror5_v1.csv",
+  "guide_sha256_lf": "7bef896792262664e144c58df3b2f40f6a0eb9f6c50ea69b35b827e291a823a2",
+  "multiplier": 1,
+  "entry": "open J+1",
+  "max_positions": 5,
+  "commission_per_side": 0.0008,
+  "whole_shares": true,
+  "stop_loss": 0.05,
+  "exit": "open 11",
+  "max_weight": 0.2,
+  "minimum_usd": 50,
+  "description": "T3, pilote à cinq positions. Aucun ajustement de taille supplémentaire.",
+  "comparison": "doc/backtesting/us_t3_pilot_dd30_20261213.md"
+}

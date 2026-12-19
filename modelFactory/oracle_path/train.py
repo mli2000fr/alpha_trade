@@ -91,6 +91,17 @@ def format_report(report):
                      f"{value(candidate['mean_path_amplitude_top_10_titles_pct'])} % | "
                      f"{value(candidate['mean_path_amplitude_top_20_titles_pct'])} % | "
                      f"{value(candidate['mean_path_amplitude_top_50_titles_pct'])} % |")
+    if report.get('expected_value_models'):
+        lines.extend(['', '## Reclassement par espérance de gain', '',
+            f"{report['expected_value_models']} modèles entraînés pour les années "
+            + ', '.join(map(str,report['expected_value_years'])) + '.',
+            'Chaque année dispose de trois modèles communs aux titres du TOP 10 % Oracle hors échantillon.',
+            'Le manifeste expected_value/manifest.json détaille leurs diagnostics. Aucun reclassement automatique.'])
+    if report.get('p2_models'):
+        lines.extend(['', '## P2 brut · simulation et profil PAPER P2 brut + P4', '',
+            f"{report['p2_models']} modèles pour les années " + ', '.join(map(str,report['p2_years'])) + '.',
+            'SL durant les deux premières séances, gain net positif et gain net supérieur à 20 %.',
+            'Les diagnostics par année figurent dans p2/manifest.json.'])
     if report.get('anti_sl_auto_filter'):
         lines.extend(['', '## Anti-SL automatique après le classement LONG', '',
             f"{report['anti_sl_models']} têtes annuelles ; {report['anti_sl_skipped']} années sans tête qualifiée.",
@@ -322,6 +333,9 @@ def fit_folds(dataset, columns, cfg, root, progress):
     if oof.duplicated(["date", "symbol"]).any():
         raise ValueError("Oracle parcours : doublons OOF")
     oof.to_parquet(root / "oof_predictions.parquet", index=False)
+    if getattr(cfg,'oracle_path_refresh',False):
+        from .serving_refresh import fit_serving_fold
+        summaries.append(fit_serving_fold(dataset,columns,cfg,root,progress))
     candidates = {backend: metrics(oof.assign(**{SCORE: oof[f"score_{backend}"]}), horizon=horizon)
                   for backend in ("lightgbm", "catboost") if f"score_{backend}" in oof}
     return {"folds": summaries, "skipped_folds": skipped, "overall": metrics(oof, horizon=horizon),
@@ -350,6 +364,12 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
     registry = load_security_discontinuities()
     backend=resolve_backend(cfg.oracle_path_backend,enable_catboost=cfg.baseline.enable_catboost)
     training_config=asdict(cfg)
+    if not cfg.oracle_path_p2_enabled:
+        training_config.pop('oracle_path_p2_enabled',None)
+    if not cfg.oracle_path_expected_value_enabled:
+        training_config.pop('oracle_path_expected_value_enabled',None)
+    if not cfg.oracle_path_refresh:
+        training_config.pop('oracle_path_refresh',None)  # legacy fingerprints unchanged
     if not cfg.oracle_path_anti_sl_enabled:
         training_config.pop('oracle_path_anti_sl_enabled',None)  # preserve legacy fingerprints
     if cfg.oracle_path_directional_feature_mode=='compact':
@@ -376,8 +396,21 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
         from .directional import settings
         protocol['directional_contract']=asdict(settings(horizon=horizon,
             feature_mode=cfg.oracle_path_directional_feature_mode,universe_size=len(symbols)))
+        if cfg.oracle_path_refresh:
+            protocol['directional_contract']['model_selection']='latest_available'
+            protocol['refresh_contract']=dict(asof=end,validation_sessions=cfg.walk_forward.val_size,
+                oracle_policy='terminal_mature_fold',directional_policy='latest_available',
+                serving_after=end,automatic_promotion=False)
+        else:
+            protocol['directional_contract'].pop('model_selection',None)
         if cfg.oracle_path_directional_feature_mode=='compact':
             protocol['directional_contract'].pop('feature_mode',None)
+    if cfg.oracle_path_expected_value_enabled:
+        from .expected_value import contract_for
+        protocol['expected_value_contract']=contract_for(protocol)
+    if cfg.oracle_path_p2_enabled:
+        from .p2 import contract_for as p2_contract
+        protocol['p2_contract']=p2_contract(protocol, paper=True)
     if cfg.oracle_path_anti_sl_enabled:
         from .anti_sl import Contract
         if protocol['directional_contract']['stop_loss_pct']!=Contract().stop_loss_pct:
@@ -475,6 +508,18 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
             contract = protocol['directional_contract']
             result['directional_selection']=(f'TOP{contract["oracle_top_n"]} Oracle -> '
                 f'TOP{contract["selected_n"]} LONG -> risque -> Winner')
+        if cfg.oracle_path_expected_value_enabled:
+            from .expected_value import train as train_expected_value
+            ev=train_expected_value(root,progress)
+            result.update(expected_value_models=3*len(ev['models']),
+                expected_value_years=[r['year'] for r in ev['models']],
+                expected_value_manifest_sha256=digest(root/'expected_value/manifest.json'),
+                expected_value_auto_rerank=False)
+        if cfg.oracle_path_p2_enabled:
+            from .p2 import train as train_p2
+            p2=train_p2(root,progress)
+            result.update(p2_models=3*len(p2['models']), p2_years=[r['year'] for r in p2['models']],
+                p2_manifest_sha256=digest(root/'p2/manifest.json'),p2_virtual_only=protocol['p2_contract']['virtual_only'])
         if cfg.oracle_path_anti_sl_enabled:
             from .anti_sl import train as train_anti_sl
             head=train_anti_sl(cfg,root,progress)

@@ -7,6 +7,7 @@ import math
 import time
 from zoneinfo import ZoneInfo
 
+import requests
 from sqlalchemy import text
 
 from common.config_loader import load_config
@@ -22,8 +23,47 @@ from dataIntegrityEngine.import_eodhd_bar import (
 )
 from service.alpaca.clientAlpaca import DEFAULT_HISTORY_YEARS
 from service.alpaca.daily_history import DailyHistoryBlocked, fetch_daily_history
+from service._http_retry import CircuitOpenError, DEFAULT_CIRCUIT_BREAKER
 
 LOGGER = logging.getLogger(__name__)
+
+
+class SessionNetworkUnavailable(RuntimeError):
+    """Stop the import after bounded recovery, keeping later symbols pending."""
+
+
+def fetch_with_network_recovery(symbol, *, start, end, account_id,
+                                sleep_fn=None, recoveries=None, max_attempts=3):
+    """Retry this exact read after cooldown; never skip a live circuit's cohort.
+
+    Internal HTTP retries remain unchanged. No writes occur until all pages
+    have returned and been validated. Rights/quota and invalid payloads are
+    deliberately outside this recovery policy.
+    """
+    sleep_fn = sleep_fn or time.sleep
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return fetch_daily_history(symbol, start=start, end=end, feed='sip', account_id=account_id)
+        except (requests.ConnectionError, requests.Timeout, CircuitOpenError, requests.HTTPError) as exc:
+            status = getattr(getattr(exc, 'response', None), 'status_code', None)
+            if isinstance(exc, requests.HTTPError) and status not in (408, 425, 500, 502, 503, 504):
+                raise
+            if attempt == max_attempts:
+                raise SessionNetworkUnavailable(f'SIP network unavailable for {symbol} after {max_attempts} bounded attempts') from exc
+            # Respect the shared breaker's complete cooldown without resetting
+            # it or allowing the next symbols to become false failures.
+            delay = max(1., float(DEFAULT_CIRCUIT_BREAKER.open_seconds))
+            receipt = dict(symbol=symbol, error_type=type(exc).__name__,
+                attempt=attempt, next_attempt=attempt + 1, max_attempts=max_attempts,
+                sleep_seconds=delay)
+            if recoveries is not None:
+                recoveries.append(receipt)
+            LOGGER.warning('SIP réseau/circuit indisponible : pause %.0fs puis reprise du même titre %s (%d/%d) ; aucun titre suivant ignoré',
+                delay, symbol, attempt + 1, max_attempts)
+            remaining = delay
+            while remaining > 0:
+                wait = min(60., remaining)
+                sleep_fn(wait); remaining -= wait
 
 
 def convert_session_window(symbol, bars, start, day):
@@ -106,7 +146,8 @@ def run(*, target_date, symbols, benchmark='SPY', minimum=.95, wait=False,
         targeted_symbols=len(set(universe) | {benchmark} | set(proxies)), universe_symbols=len(universe),
         successful_symbols=0, failed_symbols=0,
         inserted_bars=0, rows_upserted_stock_bars=0, rows_upserted_stock_bars_daily=0,
-        errors=0, symbol_errors=[], symbol_failures=[], rejected_history_bars=[], status='RUNNING')
+        errors=0, symbol_errors=[], symbol_failures=[], rejected_history_bars=[],
+        network_recoveries=[], status='RUNNING')
     failed = set()
     try:
         if db.execute(text('SELECT DATABASE()')).scalar() != 'alpha_trade':
@@ -119,8 +160,8 @@ def run(*, target_date, symbols, benchmark='SPY', minimum=.95, wait=False,
             last = latest.get(symbol)
             start = min(day-timedelta(days=7), last) if last else day-timedelta(days=365*DEFAULT_HISTORY_YEARS)
             try:
-                bars = fetch_daily_history(symbol, start=start.isoformat(), end=str(day),
-                                           feed='sip', account_id=account_id)
+                bars = fetch_with_network_recovery(symbol, start=start.isoformat(), end=str(day),
+                    account_id=account_id, sleep_fn=sleep_fn, recoveries=summary['network_recoveries'])
                 daily, raw, rejected = convert_session_window(symbol, bars, start.isoformat(), day)
                 if not any(row['date'] == day for row in daily):
                     failed.add(symbol)
@@ -156,11 +197,17 @@ def run(*, target_date, symbols, benchmark='SPY', minimum=.95, wait=False,
                     summary['stopped_reason'] = 'account_rights_or_quota'
                     summary['errors'] += 1
                     break  # No IEX/EODHD fallback, no repeated authorization failures.
+                if isinstance(exc, SessionNetworkUnavailable):
+                    summary['stopped_reason'] = 'network_recovery_exhausted'
+                    summary['errors'] += 1
+                    summary['error_message'] = 'Réseau SIP indisponible après reprise bornée ; les titres suivants restent à traiter.'
+                    break
             LOGGER.info('SIP séance=%s %d/%d %s lignes=%d échecs=%d',
                         day, index, len(imports), symbol, summary['inserted_bars'], len(failed))
         summary['failed_symbols'] = len(failed)
         summary['failed_symbol_list'] = sorted(failed)
-        summary['warning_count'] = len(failed | {r['symbol'] for r in summary['rejected_history_bars']})
+        summary['warning_count'] = (len(failed | {r['symbol'] for r in summary['rejected_history_bars']})
+            + len(summary['network_recoveries']))
         attempted = set(imports[:index])
         summary['attempted_symbols'] = len(attempted)
         summary['pending_symbol_list'] = sorted(set(imports) - attempted)

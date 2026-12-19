@@ -73,6 +73,11 @@ def load_contract(artifacts_dir, batch_id):
         load_anti_sl(root)
         if report.get('anti_sl_manifest_sha256')!=digest(root/'anti_sl/manifest.json'):
             raise ValueError('Manifeste anti-SL différent du rapport publié')
+    if protocol.get('training_config',{}).get('oracle_path_expected_value_enabled'):
+        from .expected_value import load_manifest as load_expected_value
+        load_expected_value(root)
+        if report.get('expected_value_manifest_sha256')!=digest(root/'expected_value/manifest.json'):
+            raise ValueError('Manifeste du reclassement différent du rapport publié')
     requested=protocol.get('training_backend')
     if requested is not None:
         if (requested not in CHOICES or protocol.get('backend')!=DECLARATIONS[requested]
@@ -280,6 +285,9 @@ def predict_oracle_path_history(engine, batch_id, start_date, end_date, *, artif
     columns = profile['feature_columns']
     profile_hash = digest(root/'feature_profile.json')
     coverage_ratio=prediction_coverage_ratio() if enabled(protocol) else None
+    from . import p2_predictions
+    with_p2 = enabled(protocol) and p2_predictions.enabled(protocol)
+    p2_rows = p2_missing = p2_failures = 0
     cache, persisted, observed = {}, 0, set()
     for offset in range(0, len(sessions), max(1, int(persist_chunk_dates))):
         chunk = sessions[offset:offset+max(1, int(persist_chunk_dates))]
@@ -319,15 +327,29 @@ def predict_oracle_path_history(engine, batch_id, start_date, end_date, *, artif
         scores['feature_profile_sha256'] = profile_hash
         if enabled(protocol):
             from .directional import infer, write_predictions
-            directional_scores=infer(engine,root,scores)
+            p2_inputs = []
+            directional_scores=infer(engine,root,scores,**({'p2_inputs':p2_inputs} if with_p2 else {}))
             write_predictions(engine,directional_scores,batch_id)
         persisted += write_path_predictions(engine, scores, batch_id, horizon=trained_horizon)
+        if with_p2:
+            try:
+                count, missing = p2_predictions.publish(engine,root,batch_id,protocol,directional_scores,p2_inputs)
+                p2_rows += count
+                p2_missing += missing
+                LOGGER.info('P2 brut · %d candidats B enregistrés, %d sans modèle annuel disponible',count,missing)
+            except Exception:
+                if paper_serving_coverage is None and protocol.get('p2_contract'):
+                    raise
+                p2_failures += 1
+                LOGGER.warning('Prédictions P2 virtuelles indisponibles pour %s à %s. Classement PAPER inchangé.',
+                               chunk[0],chunk[-1],exc_info=True)
         observed.update(scores.symbol)
         LOGGER.info('Oracle parcours batch=%s dates=%s/%s persistés=%s', batch_id,
             min(offset+len(chunk), len(sessions)), len(sessions), persisted)
     return dict(status='completed', batch_id=batch_id, n_rows=persisted, n_dates=len(sessions),
         n_symbols=len(observed), target=protocol['target'], horizon=trained_horizon, directional=enabled(protocol),
         min_prediction_coverage_ratio=coverage_ratio,
+        **(dict(p2_rows=p2_rows,p2_unavailable=p2_missing,p2_failed_chunks=p2_failures) if with_p2 else {}),
         coverage_scope='model_universe' if paper_serving_coverage is None else paper_serving_coverage['scope'],
         coverage_universe_count=len(coverage_universe), model_universe_count=len(universe),
         selection_policy='ORACLE_TOP_N_THEN_LONG_TOP_N' if enabled(protocol) else 'AMPLITUDE_ONLY')
