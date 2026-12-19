@@ -51,6 +51,37 @@ ne bloque pas la reprise d'une tentative suivante si aucun compteur d'étape,
 reçu d'activité ou dossier d'archive ne signale un début d'exécution. Un autre
 échec sans séance vérifiable reste bloquant.
 
+### Inspection du run du 17 décembre 2026
+
+L'outil en lecture seule ci-dessous inspecte uniquement le run
+`us_pipeline-20261217015039-62cc1169` dans `alpha_trade` :
+
+```powershell
+& '.\.venv\Scripts\python.exe' -B -m service.forward_pit.us_pipeline_recovery_inspect
+```
+
+Il affiche le statut SQL, le nombre d'autres lignes US `RUNNING`, la date
+présente dans le plan et les empreintes de la ligne et du plan. Ces empreintes
+sont un constat ponctuel : elles ne constituent ni un reçu de régularisation,
+ni une preuve de fin ou d'absence de processus, ni une autorisation de reprise.
+L'outil ne modifie aucun reçu ou statut et n'appelle pas le courtier.
+
+Le mutex Windows du lanceur ne couvre pas les appels Python directs. Les
+workflows IHM ont leur verrou Pipeline ; risque, exécution et sorties utilisent
+des verrous SQL par compte à durée limitée, mais des voies directes et une
+option d'exécution forcée existent. L'étape 10 publie des prédictions et
+artefacts, sans soumettre d'ordre ; la phase finale de sorties peut soumettre
+un ordre même après un échec en amont. Aucun de ces verrous, pris isolément,
+ne prouve l'absence de toutes les opérations concurrentes.
+
+Avant une future maintenance de régularisation, arrêter les anciennes versions
+et suspendre les lancements planifiés et directs sur tous les hôtes concernés,
+puis vérifier les processus, verrous et comptes. Il faut encore un verrou
+commun couvrant les points d'entrée et un reçu transactionnel, distinct de la
+ligne initiale, liant explicitement l'état constaté et l'accord de l'opérateur.
+Tant que ces garanties ne sont pas en place, ne pas modifier la ligne SQL ni
+lancer le rattrapage pour contourner le blocage.
+
 ## Concurrence et traçabilité
 
 La date et l'éligibilité sont revérifiées au clic puis par le runner sous le
