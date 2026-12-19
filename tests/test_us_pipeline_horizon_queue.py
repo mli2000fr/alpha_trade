@@ -59,7 +59,7 @@ def test_watcher_start_failure_does_not_skip_existing_position_exits(env,monkeyp
 def test_failed_recovery_passes_campaign_safety_to_final_phase(env, monkeypatch):
     from types import SimpleNamespace
 
-    from ihm.services import pipeline_lock
+    from ihm.services import pipeline_lock, process_registry
     from service.forward_pit import us_pipeline, us_pipeline_recovery
 
     env.policy['horizon_exit_queue_enabled'] = True
@@ -77,6 +77,16 @@ def test_failed_recovery_passes_campaign_safety_to_final_phase(env, monkeypatch)
     monkeypatch.setattr(pipeline_lock, 'acquire_lock', lambda *a, **kw: 'test-lock')
     monkeypatch.setattr(pipeline_lock, 'release_lock', released.append)
     env.fail_account = 'default'
+    original_poll = process_registry.poll_pipeline_run
+
+    def poll(run_id):
+        if run_id == 'predict-child':
+            return {'status':'failed', 'returncode':1, 'parent_run_id':'workflow-default',
+                    'step_key':'ml_predict', 'finished_at':'2026-10-28T23:00:00'}
+        return dict(original_poll(run_id), workflow_completed_steps=0, workflow_current_step_key=None,
+                    workflow_child_run_ids=['predict-child'], returncode=1)
+
+    monkeypatch.setattr(process_registry, 'poll_pipeline_run', poll)
     with pytest.raises(BatchRunError):
         us_pipeline.execute_pipeline(SimpleNamespace(url=SimpleNamespace(database='alpha_trade')),
             {'market_code':'US_EQ','_manual_recovery_date':archive['trade_date']}, 'recover-fails', False)
@@ -97,5 +107,22 @@ def test_unconfirmed_recovery_workflow_cannot_submit_final_exits(env, monkeypatc
     with pytest.raises(BatchRunError) as failure:
         us_pipeline.execute_pipeline(SimpleNamespace(url=SimpleNamespace(database='alpha_trade')),
             {'market_code':'US_EQ','_manual_recovery_date':archive['trade_date']}, 'recover-lost', False)
+    assert not called
+    assert failure.value.outcome.details['horizon_exit_queue_status'] == 'BLOCKED_WORKFLOW_UNCONFIRMED'
+
+
+def test_cleared_cursor_without_failed_child_does_not_authorize_final_exits(env, monkeypatch):
+    from types import SimpleNamespace
+
+    from service.forward_pit import us_pipeline, us_pipeline_recovery
+
+    called = enable(env, monkeypatch)
+    archive = env.run(dry=True).details
+    state = archived_recovery(archive, {'default':0, 'test1':0, 'test2':0})
+    monkeypatch.setattr(us_pipeline_recovery, 'require_recovery', lambda *a, **kw: state)
+    env.fail_account = 'default'
+    with pytest.raises(BatchRunError) as failure:
+        us_pipeline.execute_pipeline(SimpleNamespace(url=SimpleNamespace(database='alpha_trade')),
+            {'market_code':'US_EQ','_manual_recovery_date':archive['trade_date']}, 'recover-unproved', False)
     assert not called
     assert failure.value.outcome.details['horizon_exit_queue_status'] == 'BLOCKED_WORKFLOW_UNCONFIRMED'

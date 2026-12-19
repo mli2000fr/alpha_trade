@@ -124,22 +124,34 @@ def _check_attempt(root, row, details, groups, offsets, seen_workflows):
         if (type(count) is not int or not 0 <= count <= len(steps) or workflow['completed_steps'] != count
                 or len(children) not in (count, count + 1) or len(set(children)) != len(children)
                 or count == len(steps) and (not done or len(children) != count or parent['returncode'] != 0)
-                or count < len(steps) and (parent['status'] != 'failed' or parent['returncode'] == 0
+                or count < len(steps) and (parent['status'] != 'failed' or type(parent['returncode']) is not int
+                                           or parent['returncode'] == 0
                                            or index != len(workflows) - 1)):
             raise ValueError('Progression du workflow incoherente ou non terminee.')
+        failed_child_id = children[-1] if len(children) == count + 1 else None
         for pos, child_id in enumerate(children):
             child = _record(root, child_id)
             step = steps[pos]
             if (child['parent_run_id'] != workflow_id or child['account_id'] != account
                     or child['step_key'] != step['key'] or not child.get('finished_at')
                     or (pos < count and (child['status'], child['returncode']) != ('completed', 0))
-                    or (pos == count and (child['status'] != 'failed' or child['returncode'] == 0))):
+                    or (pos == count and (child['status'] != 'failed' or child['returncode'] != parent['returncode']))):
                 raise ValueError('Recu enfant incompatible ou non termine.')
             if step['number'] >= 10 and child['command'] != step['command']:
                 raise ValueError('Commande de prédiction ou de compte différente du plan archivé.')
         current = keys[len(children) - 1] if children else None
-        if parent['workflow_current_step_key'] != current:
-            raise ValueError('Demarrage sans recu enfant : tentative non verifiable.')
+        if parent['workflow_current_step_key'] is None:
+            # Finalization clears the cursor even if starting the next child
+            # failed before its ID was recorded. Only terminal receipts prove it.
+            if (parent.get('workflow_current_child_run_id') is not None
+                    or not done and not failed_child_id):
+                raise ValueError('Démarrage sans reçu enfant : tentative non vérifiable.')
+        elif parent['workflow_current_step_key'] != current:
+            raise ValueError('Démarrage sans reçu enfant : tentative non vérifiable.')
+        if failed_child_id and (
+                details.get('failed_child_run_id', failed_child_id) != failed_child_id
+                or details.get('failed_child_returncode', parent['returncode']) != parent['returncode']):
+            raise ValueError('Échec enfant différent du reçu SQL.')
         if not done and len(children) > count and steps[count]['number'] >= 11:
             raise ValueError(f'{account} : etape {steps[count]["number"]} deja tentee ; reconciliation requise.')
         offsets[account] += count

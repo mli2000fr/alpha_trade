@@ -81,7 +81,7 @@ def env(tmp_path, monkeypatch):
         return path
     def attempt(run='old', *, numbers=(1, 2, 10, 11, 12), accounts=('default', 'test1'),
                 progress=(('default', 2, True),), prior=None, offsets=None, started='2026-11-18 22:00:00',
-                selection='q051-'+'1'*32):
+                selection='q051-'+'1'*32, finalized=False):
         from service.forward_pit.us_pipeline import selected_steps
         offsets = offsets or dict.fromkeys(accounts, 0)
         groups = {}
@@ -103,6 +103,7 @@ def env(tmp_path, monkeypatch):
         folder.mkdir(parents=True)
         (folder/'plan.json').write_text(json.dumps(plan), encoding='utf-8')
         workflows, receipts, parents = [], [], []
+        failed = {}
         for account, count, failed_child in progress:
             workflow_id = f'{run}-{account}'
             steps = groups[account]['steps'][offsets[account]:]
@@ -114,13 +115,16 @@ def env(tmp_path, monkeypatch):
                     command=step['command'], status='completed' if index < count else 'failed',
                     returncode=0 if index < count else 1))
             status = 'completed' if count == len(steps) else 'failed'
+            if failed_child:
+                failed = {'failed_child_run_id': ids[-1], 'failed_child_returncode': 1}
             parents.append(write_receipt(workflow_id, 'pipeline_workflow', account_id=account,
                 command=[s['key'] for s in steps], status=status, returncode=0 if status=='completed' else 1,
                 workflow_total_steps=len(steps), workflow_completed_steps=count, workflow_child_run_ids=ids,
-                workflow_current_step_key=steps[len(ids)-1]['key'] if ids else None))
+                workflow_current_step_key=steps[len(ids)-1]['key'] if ids and not (finalized or status=='completed') else None,
+                workflow_current_step_label=None, workflow_current_child_run_id=None))
             workflows.append({'workflow_run_id':workflow_id, 'account_id':account, 'completed_steps':count,
                 'status':status, 'selected_step_numbers':[int(s['number']) for s in steps]})
-        add(run, details=dict(plan, account_workflows=workflows, failed_account_id=progress[-1][0]),
+        add(run, details=dict(plan, account_workflows=workflows, failed_account_id=progress[-1][0], **failed),
             persisted=sum(n for _, n, _ in progress),
             requested=sum(len(g['steps']) - offsets[a] for a, g in groups.items()), started=started)
         return SimpleNamespace(children=receipts, parents=parents)
@@ -186,16 +190,39 @@ def test_completed_account_uses_exact_selection_and_is_preserved(env):
 
 @pytest.mark.parametrize('step',[11,12,13,14])
 def test_uncertain_account_attempt_never_replays_risk_or_orders(env,step):
-    env.attempt(numbers=(10,11,12,13,14),progress=(('default', step-10, True),))
+    env.attempt(numbers=(10,11,12,13,14),progress=(('default', step-10, True),), finalized=True)
     state=env.state()
     assert state['visible'] and not state['eligible'] and 'deja tentee' in state['reason']
 
 
 @pytest.mark.parametrize('count',[0,1,2])
 def test_recovery_starts_at_first_unvalidated_collection_or_prediction(env, count):
-    attempt = env.attempt(progress=(('default', count, True),))
+    attempt = env.attempt(progress=(('default', count, True),), finalized=True)
     assert env.state()['resume_offsets']=={'default':count, 'test1':0}
     attempt.children[-1].unlink()
+    assert not env.state()['eligible']
+
+
+def test_finalized_independent_attempts_preserve_the_latest_verified_prefix(env):
+    steps = (1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12)
+    env.attempt('first', numbers=steps, progress=(('default', 1, True),), finalized=True)
+    env.attempt('latest', numbers=steps, progress=(('default', 8, True),), finalized=True,
+                started='2026-11-18 23:30:00')
+    state = env.state()
+    assert state['previous_run_id'] == 'latest'
+    assert state['resume_offsets'] == {'default': 8, 'test1': 0}
+
+
+def test_cleared_cursor_without_failed_child_does_not_prove_risk_never_started(env):
+    env.attempt(progress=(('default', 3, False),), finalized=True)
+    assert not env.state()['eligible']
+
+
+def test_finalized_failure_requires_matching_parent_and_child_exit_codes(env):
+    child = env.attempt(finalized=True).children[-1]
+    payload = json.loads(child.read_text())
+    payload['returncode'] = 2
+    child.write_text(json.dumps(payload))
     assert not env.state()['eligible']
 
 
