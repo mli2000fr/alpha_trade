@@ -129,6 +129,21 @@ def test_async_cancellation_is_not_permission_to_sell():
     assert run(parts)['submitted']==1
 
 
+def test_recovery_does_not_repeat_uncertain_deadline_cancellation():
+    parts=held()
+    broker=parts[3]
+    canceled=[]
+    def cancel(identifier):
+        canceled.append(identifier)
+        broker.orders[identifier]['status']='pending_cancel'
+        return broker.orders[identifier]
+    broker.cancel=cancel
+    assert run(parts)['failed']==1
+    assert len(canceled)==1
+    assert run(parts,recovery=True)['failed']==1
+    assert len(canceled)==1 and len(broker.calls)==1
+
+
 def test_account_lock_and_live_mode_prevent_any_submission():
     parts=held();parts[2].acquire_execution_lock.return_value=False
     assert run(parts)['status']=='BLOCKED_ACCOUNT_LOCK' and len(parts[3].calls)==1

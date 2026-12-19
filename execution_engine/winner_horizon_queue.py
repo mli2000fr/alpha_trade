@@ -90,7 +90,8 @@ def restore_confirmed_cancels(runtime):
     return 'STOPS_RESTORED:'+str(restored)
 
 
-def queue_account(store,repo,broker,config,*,now,calendar,source_run_id,max_cancel_wait=30,sleep=time.sleep):
+def queue_account(store,repo,broker,config,*,now,calendar,source_run_id,max_cancel_wait=30,sleep=time.sleep,
+                  recovery=False):
     """Ports are explicit for offline race/idempotency tests."""
     now=aware(now)
     if config.broker_mode!='paper' or config.market_code!='US_EQ':
@@ -139,6 +140,8 @@ def queue_account(store,repo,broker,config,*,now,calendar,source_run_id,max_canc
                     raise ValueError('Sortie déjà tentée ou ambiguë ; aucun second ordre automatique')
                 if runtime.pending() or state.get('manual_review'):
                     raise ValueError('Opération non résolue ; rapprochement broker requis avant sortie')
+                if recovery and (state.get('deadline_queue_request') or state.get('deadline_cancel_started_at')):
+                    raise ValueError('Annulation échéance déjà engagée ; rapprochement requis pour cette campagne')
                 require_no_other_sells(runtime)  # Includes manual/external sells.
                 # Save the reason before any cancellation; keep original due_open.
                 state['deadline_queue_request']=dict(source_run_id=source_run_id,
@@ -194,7 +197,7 @@ def queue_account(store,repo,broker,config,*,now,calendar,source_run_id,max_canc
     return result
 
 
-def run(engine,account_id,*,source_run_id,directory,dry_run=False):
+def run(engine,account_id,*,source_run_id,directory,dry_run=False,recovery=False):
     if engine.dialect.name=='mysql' and engine.url.database!='alpha_trade':
         raise ValueError('Sorties différées réservées à alpha_trade US')
     from service.forward_pit.us_pipeline import require_paper_account
@@ -213,7 +216,8 @@ def run(engine,account_id,*,source_run_id,directory,dry_run=False):
     if native.market_open():
         return dict(status='SKIPPED_MARKET_OPEN',account_id=account_id,submitted=0,failed=0)
     result=queue_account(store,repo,native,config,now=datetime.now(UTC),
-        calendar=get_market_calendar('US_EQ',allow_us_weekday_fallback=False),source_run_id=source_run_id)
+        calendar=get_market_calendar('US_EQ',allow_us_weekday_fallback=False),source_run_id=source_run_id,
+        recovery=recovery)
     target=Path(directory)/'horizon_exits'
     target.mkdir(parents=True,exist_ok=True)
     path=target/(account_id+'-'+uuid.uuid4().hex[:8]+'.json')
