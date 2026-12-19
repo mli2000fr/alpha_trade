@@ -66,6 +66,21 @@ sont un constat ponctuel : elles ne constituent ni un reçu de régularisation,
 ni une preuve de fin ou d'absence de processus, ni une autorisation de reprise.
 L'outil ne modifie aucun reçu ou statut et n'appelle pas le courtier.
 
+Le module `service.forward_pit.us_interrupted_run_evidence` prépare une
+représentation typée de la ligne initiale et une empreinte du plan, sans écriture
+SQL. Il ne valide ni l'identité de l'opérateur ni l'absence de concurrence :
+une empreinte modifiable n'est pas une preuve authentifiée, et ce module ne
+permet pas la régularisation. Le stockage transactionnel et la qualification
+de cette preuve restent à implémenter avec la coordination complète.
+
+Le script SQL `database/sql/forward_pit/us_recovery_coordination.sql` et le
+module `service.forward_pit.us_recovery_coordination` sont des
+briques non branchées : les participants et la maintenance survivent à un
+crash, sans expiration automatique, et les enfants peuvent s'enregistrer
+indépendamment du parent. Elles ne couvrent pas encore les entrées de production,
+ne gèrent pas les interventions d'urgence et n'autorisent aucune régularisation.
+Ne pas appliquer cette migration pour contourner le blocage actuel.
+
 Le mutex Windows du lanceur ne couvre pas les appels Python directs. Les
 workflows IHM ont leur verrou Pipeline ; risque, exécution et sorties utilisent
 des verrous SQL par compte à durée limitée, mais des voies directes et une
