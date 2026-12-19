@@ -536,10 +536,13 @@ def _execute_pipeline(engine, cfg, run_id, dry_run, *, now=None):
                         failed_step = last_child.get('step_label') or failed_step
                         outcome.details['failed_child_run_id'] = children[-1]
                         outcome.details['failed_child_returncode'] = last_child.get('returncode')
-                    if recovery and snapshot.get('status') == 'failed' and 0 <= completed < len(account_steps) and (
-                            not snapshot.get('workflow_current_step_key')
-                            or len(children) > completed and last_child.get('status') == 'failed'
-                            or completed and snapshot['workflow_current_step_key'] == account_steps[completed-1].key):
+                    if (recovery and snapshot.get('status') == 'failed' and 0 <= completed < len(account_steps)
+                            and len(children) == completed + 1 and last_child.get('status') == 'failed'
+                            and last_child.get('parent_run_id') == record.run_id
+                            and last_child.get('step_key') == account_steps[completed].key
+                            and last_child.get('finished_at')
+                            and type(snapshot.get('returncode')) is int and snapshot['returncode'] != 0
+                            and last_child.get('returncode') == snapshot['returncode']):
                         outcome.details['recovery_final_phase_safe'] = True
                     raise BatchRunError(f'US pipeline interrupted after {completed}/{len(account_steps)} steps ({failed_step}); '
                         f'account={account} status={snapshot.get("status")} workflow={record.run_id}', outcome)
