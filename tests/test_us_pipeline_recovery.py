@@ -173,6 +173,32 @@ def test_weekend_resumes_latest_friday_workflow_despite_earlier_proved_calendar_
     assert state['resume_offsets'] == {'default': 8}
 
 
+def test_prior_interrupted_run_needs_a_session_before_friday_recovery(env):
+    friday = '2026-12-18'
+    steps = (1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12)
+    env.attempt('predict-failed', trade_date=friday, numbers=steps, progress=(('default', 8, True),),
+                accounts=('default',), finalized=True, started=f'{friday} 23:38:00')
+    run = 'us_pipeline-20261217015039-62cc1169'
+    env.add(run, status='RUNNING', details={}, requested=0, persisted=0, failed=0,
+            started='2026-12-17 01:50:39', finished=None)
+    now = datetime(2026, 12, 19, 8, tzinfo=UTC)
+    assert 'encore en cours' in env.state(now=now)['reason']
+    with env.db.connect() as conn:
+        conn.execute(text("UPDATE pit_collection_runs SET status='FAILED' WHERE run_id=:run"), {'run': run})
+        conn.commit()
+        assert 'sans seance verifiable' in env.state(now=now)['reason']
+        conn.execute(text('UPDATE pit_collection_runs SET details_json=:details WHERE run_id=:run'),
+                     {'run': run, 'details': json.dumps({'trade_date': '2026-12-16',
+                                                        'date_source': 'archived_plan'})})
+        conn.commit()
+        state = env.state(now=now)
+        assert state['eligible'] and state['resume_offsets'] == {'default': 8}
+        conn.execute(text('UPDATE pit_collection_runs SET details_json=:details WHERE run_id=:run'),
+                     {'run': run, 'details': json.dumps({'trade_date': friday})})
+        conn.commit()
+    assert 'sans recu de fin' in env.state(now=now)['reason']
+
+
 @pytest.mark.parametrize('overrides', [
     {'error': None}, {'error': CALENDAR_REFUSAL + ' (other context)'}, {'finished': None},
     {'requested': 1}, {'received': 1}, {'persisted': 1}, {'empty': 1}, {'warnings': 1}, {'failed': 0},

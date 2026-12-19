@@ -51,6 +51,63 @@ ne bloque pas la reprise d'une tentative suivante si aucun compteur d'étape,
 reçu d'activité ou dossier d'archive ne signale un début d'exécution. Un autre
 échec sans séance vérifiable reste bloquant.
 
+### Inspection du run du 17 décembre 2026
+
+L'outil en lecture seule ci-dessous inspecte uniquement le run
+`us_pipeline-20261217015039-62cc1169` dans `alpha_trade` :
+
+```powershell
+& '.\.venv\Scripts\python.exe' -B -m service.forward_pit.us_pipeline_recovery_inspect
+```
+
+Il affiche le statut SQL, le nombre d'autres lignes US `RUNNING`, la date
+présente dans le plan et les empreintes de la ligne et du plan. Ces empreintes
+sont un constat ponctuel : elles ne constituent ni un reçu de régularisation,
+ni une preuve de fin ou d'absence de processus, ni une autorisation de reprise.
+L'outil ne modifie aucun reçu ou statut et n'appelle pas le courtier.
+
+Le module `service.forward_pit.us_interrupted_run_evidence` prépare une
+représentation typée de la ligne initiale et une empreinte du plan, sans écriture
+SQL lors de la préparation. Une fonction séparée peut enregistrer une observation
+candidate dans une transaction, sans changer le statut SQL. Elle ne constitue
+pas un reçu de résolution et n'est pas branchée. Le module ne valide ni l'identité
+de l'opérateur ni l'absence de concurrence :
+une empreinte modifiable n'est pas une preuve authentifiée, et ce module ne
+permet pas la régularisation. Le stockage transactionnel et la qualification
+de cette preuve restent à implémenter avec la coordination complète.
+
+Le script SQL `database/sql/forward_pit/us_recovery_coordination.sql` et le
+module `service.forward_pit.us_recovery_coordination` sont des
+briques non branchées : les participants et la maintenance survivent à un
+crash, sans expiration automatique, et les enfants peuvent s'enregistrer
+indépendamment du parent. Elles ne couvrent pas encore les entrées de production,
+et n'autorisent aucune régularisation. Le prototype enregistre une urgence et
+invalide une maintenance quand la base est accessible, mais ne couvre pas
+encore le cas où une intervention de protection doit se poursuivre alors que
+son processus ne peut pas joindre la base.
+En particulier, si le watcher perd l'accès SQL alors que le mainteneur y a
+encore accès, le mainteneur ne peut pas déduire qu'aucune urgence n'est en
+cours. Il faut une barrière ou un journal d'urgence vérifiable malgré cette
+partition, ainsi que l'instrumentation de tous les points d'entrée, avant de
+lier ce registre à une transition ou à la reprise.
+Ne pas appliquer cette migration pour contourner le blocage actuel.
+
+Le mutex Windows du lanceur ne couvre pas les appels Python directs. Les
+workflows IHM ont leur verrou Pipeline ; risque, exécution et sorties utilisent
+des verrous SQL par compte à durée limitée, mais des voies directes et une
+option d'exécution forcée existent. L'étape 10 publie des prédictions et
+artefacts, sans soumettre d'ordre ; la phase finale de sorties peut soumettre
+un ordre même après un échec en amont. Aucun de ces verrous, pris isolément,
+ne prouve l'absence de toutes les opérations concurrentes.
+
+Avant une future maintenance de régularisation, arrêter les anciennes versions
+et suspendre les lancements planifiés et directs sur tous les hôtes concernés,
+puis vérifier les processus, verrous et comptes. Il faut encore un verrou
+commun couvrant les points d'entrée et un reçu transactionnel, distinct de la
+ligne initiale, liant explicitement l'état constaté et l'accord de l'opérateur.
+Tant que ces garanties ne sont pas en place, ne pas modifier la ligne SQL ni
+lancer le rattrapage pour contourner le blocage.
+
 ## Concurrence et traçabilité
 
 La date et l'éligibilité sont revérifiées au clic puis par le runner sous le
