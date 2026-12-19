@@ -16,6 +16,7 @@ PLAN_FIELDS = ('trade_date', 'account_id', 'execution_mode', 'strategy_profile',
                'selected_step_numbers', 'steps_configuration_source', 'other_paper_accounts',
                'additional_account_workflows', 'run_other_paper_accounts', 'horizon_exit_queue_enabled')
 SELECTION_IDS = ('q051_run_id', 'llm_filter_run_id', 'options_filter_run_id')
+_LEGACY_CALENDAR_ERROR = 'Calendrier fiable absent pour US_EQ/NYSE; fallback weekday-only interdit'
 
 
 def recovery_session(now, *, calendar=None):
@@ -189,6 +190,25 @@ def _resume(root, relevant):
     return plan, offsets, previous
 
 
+def _failed_before_session_plan(root, row, details):
+    # A calendar refusal before execute_pipeline returns is persisted with
+    # Outcome(failed=1), no step counters and no plan directory. The directory
+    # is created before launching any workflow or final horizon exits.
+    if (row['error_message'] != _LEGACY_CALENDAR_ERROR or not row['finished_at']
+            or not row['details_json'] or details not in ({}, {'warnings': []})
+            or row['failed_count'] != 1
+            or any(row[key] != 0 for key in ('requested_count', 'received_count', 'persisted_count',
+                                             'empty_count', 'warning_count'))):
+        return False
+    try:
+        (root/'artifacts/operations/us_pipeline'/_identifier(row['run_id'])).lstat()
+    except FileNotFoundError:
+        return True
+    except (OSError, ValueError):
+        return False
+    return False
+
+
 def recovery_state(engine, *, now=None, calendar=None, root=None, exclude_run_id=None):
     now = now or datetime.now(UTC)
     target = recovery_session(now, calendar=calendar)
@@ -201,7 +221,8 @@ def recovery_state(engine, *, now=None, calendar=None, root=None, exclude_run_id
     root = Path(root) if root is not None else ROOT
     with engine.connect() as conn:
         rows = conn.execute(text('''SELECT run_id, status, finished_at, requested_count,
-            persisted_count, failed_count, details_json FROM pit_collection_runs
+            received_count, persisted_count, empty_count, failed_count, warning_count, error_message, details_json
+            FROM pit_collection_runs
             WHERE batch_name='us_pipeline' AND started_at>=:since
             ORDER BY started_at DESC, run_id DESC'''),
             {'since': datetime.combine(target-timedelta(days=1), datetime.min.time())}).mappings().all()
@@ -217,10 +238,12 @@ def recovery_state(engine, *, now=None, calendar=None, root=None, exclude_run_id
                 raise ValueError('Invalid details')
         except ValueError:
             return dict(state, visible=True, reason='Historique US illisible.')
+        if not details.get('trade_date') and row['status'] == 'FAILED':
+            if _failed_before_session_plan(root, row, details):
+                continue
+            return dict(state, visible=True, reason='Tentative US en echec sans seance verifiable.')
         if details.get('skip_reason') or row['status'] in {'SKIPPED', 'DRY_RUN'}:
             continue
-        if not details.get('trade_date') and row['status'] == 'FAILED':
-            return dict(state, visible=True, reason='Tentative US en echec sans seance verifiable.')
         if details.get('trade_date') != str(target):
             continue
         if (row['status'] in SUCCESS and row['finished_at'] and (row['requested_count'] or 0) > 0

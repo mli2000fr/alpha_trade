@@ -46,6 +46,11 @@ opération sur compte ne déclenche pas de reprise automatique. Aucun contrôle
 de date, de validation humaine, de compte PAPER, de soumission ou de verrou
 n'est déverrouillé par le rattrapage.
 
+Un ancien refus explicite du calendrier NYSE avant la construction du plan
+ne bloque pas la reprise d'une tentative suivante si aucun compteur d'étape,
+reçu d'activité ou dossier d'archive ne signale un début d'exécution. Un autre
+échec sans séance vérifiable reste bloquant.
+
 ## Concurrence et traçabilité
 
 La date et l'éligibilité sont revérifiées au clic puis par le runner sous le

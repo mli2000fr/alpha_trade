@@ -62,26 +62,29 @@ def env(tmp_path, monkeypatch):
     with engine.begin() as conn:
         conn.execute(text('''CREATE TABLE pit_collection_runs (
             run_id TEXT,batch_name TEXT,status TEXT,started_at TEXT,finished_at TEXT,
-            requested_count INT,persisted_count INT,failed_count INT,details_json TEXT)'''))
+            requested_count INT,received_count INT,persisted_count INT,empty_count INT,
+            failed_count INT,warning_count INT,error_message TEXT,details_json TEXT)'''))
     db=SimpleNamespace(url=SimpleNamespace(database='alpha_trade'),connect=engine.connect)
     def add(run='old', status='FAILED', details=None, requested=7, persisted=3, failed=1,
-            started='2026-11-18 22:00:00'):
+            started='2026-11-18 22:00:00', finished='2026-11-18 23:00:00',
+            received=0, empty=0, warnings=0, error=None):
         payload=dict(trade_date='2026-11-18') if details is None else details
         with engine.begin() as conn:
             conn.execute(text('INSERT INTO pit_collection_runs VALUES '
-                '(:r,"us_pipeline",:s,:start,:f,:q,:p,:n,:d)'),
-                dict(r=run,s=status,f=None if status=='RUNNING' else '2026-11-18 23:00:00',
-                     q=requested,p=persisted,n=failed,d=json.dumps(payload),start=started))
-    def write_receipt(run, step, **fields):
+                '(:r,"us_pipeline",:s,:start,:f,:q,:received,:p,:empty,:n,:warnings,:error,:d)'),
+                dict(r=run,s=status,f=None if status=='RUNNING' else finished,
+                     q=requested,p=persisted,n=failed,d=json.dumps(payload),start=started,
+                     received=received,empty=empty,warnings=warnings,error=error))
+    def write_receipt(run, step, *, finished_at, **fields):
         folder=tmp_path/'artifacts/ihm_pipeline_runs'/step/run
         folder.mkdir(parents=True)
         path = folder/'record.json'
-        path.write_text(json.dumps(dict(run_id=run,step_key=step,finished_at='2026-11-18T23:00:00',
+        path.write_text(json.dumps(dict(run_id=run,step_key=step,finished_at=finished_at,
                                         **fields)),encoding='utf-8')
         return path
     def attempt(run='old', *, numbers=(1, 2, 10, 11, 12), accounts=('default', 'test1'),
                 progress=(('default', 2, True),), prior=None, offsets=None, started='2026-11-18 22:00:00',
-                selection='q051-'+'1'*32, finalized=False):
+                selection='q051-'+'1'*32, finalized=False, trade_date='2026-11-18'):
         from service.forward_pit.us_pipeline import selected_steps
         offsets = offsets or dict.fromkeys(accounts, 0)
         groups = {}
@@ -90,12 +93,12 @@ def env(tmp_path, monkeypatch):
             groups[account] = {'account_id':account, 'selected_step_numbers':list(steps), 'steps':[
                 {'number':step.num, 'key':step.key, 'command':['python', '-m', 'mock', step.key]}
                 for step in selected_steps(list(steps))]}
-        plan = dict(groups[accounts[0]], trade_date='2026-11-18', execution_mode='paper',
+        plan = dict(groups[accounts[0]], trade_date=trade_date, execution_mode='paper',
                     strategy_profile='q051_p2_p4_v1', other_paper_accounts=list(accounts[1:]),
                     additional_account_workflows=[groups[a] for a in accounts[1:]],
                     steps_configuration_source='config.yaml:us_pipeline.steps',
                     horizon_exit_queue_enabled=True, run_other_paper_accounts=True,
-                    options={'trade_date':'2026-11-18', 'account_id':accounts[0], 'execution_mode':'paper',
+                    options={'trade_date':trade_date, 'account_id':accounts[0], 'execution_mode':'paper',
                              'q051_run_id':selection, 'llm_filter_enabled':True})
         if prior:
             plan['recovery'] = {'previous_run_id':prior, 'resume_offsets':offsets}
@@ -104,6 +107,7 @@ def env(tmp_path, monkeypatch):
         (folder/'plan.json').write_text(json.dumps(plan), encoding='utf-8')
         workflows, receipts, parents = [], [], []
         failed = {}
+        finished_at = (datetime.fromisoformat(started) + timedelta(minutes=1)).isoformat()
         for account, count, failed_child in progress:
             workflow_id = f'{run}-{account}'
             steps = groups[account]['steps'][offsets[account]:]
@@ -111,13 +115,14 @@ def env(tmp_path, monkeypatch):
             for index, step in enumerate(steps[:count + failed_child]):
                 child_id = f'{workflow_id}-{index}'
                 ids.append(child_id)
-                receipts.append(write_receipt(child_id, step['key'], parent_run_id=workflow_id, account_id=account,
+                receipts.append(write_receipt(child_id, step['key'], finished_at=finished_at,
+                    parent_run_id=workflow_id, account_id=account,
                     command=step['command'], status='completed' if index < count else 'failed',
                     returncode=0 if index < count else 1))
             status = 'completed' if count == len(steps) else 'failed'
             if failed_child:
                 failed = {'failed_child_run_id': ids[-1], 'failed_child_returncode': 1}
-            parents.append(write_receipt(workflow_id, 'pipeline_workflow', account_id=account,
+            parents.append(write_receipt(workflow_id, 'pipeline_workflow', finished_at=finished_at, account_id=account,
                 command=[s['key'] for s in steps], status=status, returncode=0 if status=='completed' else 1,
                 workflow_total_steps=len(steps), workflow_completed_steps=count, workflow_child_run_ids=ids,
                 workflow_current_step_key=steps[len(ids)-1]['key'] if ids and not (finalized or status=='completed') else None,
@@ -125,10 +130,11 @@ def env(tmp_path, monkeypatch):
             workflows.append({'workflow_run_id':workflow_id, 'account_id':account, 'completed_steps':count,
                 'status':status, 'selected_step_numbers':[int(s['number']) for s in steps]})
         add(run, details=dict(plan, account_workflows=workflows, failed_account_id=progress[-1][0], **failed),
-            persisted=sum(n for _, n, _ in progress),
+            persisted=sum(n for _, n, _ in progress), finished=finished_at,
             requested=sum(len(g['steps']) - offsets[a] for a, g in groups.items()), started=started)
         return SimpleNamespace(children=receipts, parents=parents)
-    state=lambda **kw:recovery.recovery_state(db,now=NOW,calendar=calendar(),root=tmp_path,**kw)
+    def state(*, now=NOW, **kw):
+        return recovery.recovery_state(db,now=now,calendar=calendar(),root=tmp_path,**kw)
     monkeypatch.setattr(recovery,'get_market_calendar',lambda *a,**k:calendar())
     yield SimpleNamespace(db=db,add=add,attempt=attempt,state=state,root=tmp_path)
     engine.dispose()
@@ -139,6 +145,51 @@ def test_no_archived_attempt_is_ineligible_and_new_skip_does_not_hide_valid_rece
     env.attempt()
     env.add(run='skip',status='SKIPPED',details={'trade_date':'2026-11-19','skip_reason':'SESSION_NOT_CLOSED'},persisted=0)
     assert env.state()['eligible'] and env.state()['trade_date']=='2026-11-18'
+
+
+CALENDAR_REFUSAL = 'Calendrier fiable absent pour US_EQ/NYSE; fallback weekday-only interdit'
+
+
+def add_calendar_refusal(env, run='calendar-refusal', **overrides):
+    fields = {'error': CALENDAR_REFUSAL, 'requested': 0, 'persisted': 0, 'details': {'warnings': []}}
+    env.add(run, **(fields | overrides))
+
+
+def test_weekend_resumes_latest_friday_workflow_despite_earlier_proved_calendar_refusals(env):
+    friday = '2026-12-18'
+    for hour in ('08:17', '12:06'):
+        add_calendar_refusal(env, f'calendar-{hour.replace(":", "")}', started=f'{friday} {hour}:00',
+                             finished=f'{friday} {hour}:01')
+    env.add('before-close', status='SKIPPED', details={'trade_date': friday, 'skip_reason': 'SESSION_NOT_CLOSED'},
+            requested=0, persisted=0, failed=0, started=f'{friday} 16:00:00', finished=f'{friday} 16:00:01')
+    steps = (1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12)
+    env.attempt('sanitizer-failed', trade_date=friday, numbers=steps, progress=(('default', 1, True),),
+                accounts=('default',), finalized=True, started=f'{friday} 23:05:00')
+    env.attempt('predict-failed', trade_date=friday, numbers=steps, progress=(('default', 8, True),),
+                accounts=('default',), finalized=True, started=f'{friday} 23:38:00')
+    state = env.state(now=datetime(2026, 12, 19, 8, tzinfo=UTC))
+    assert state['eligible'] and state['trade_date'] == friday
+    assert state['source_run_ids'] == ['predict-failed', 'sanitizer-failed']
+    assert state['resume_offsets'] == {'default': 8}
+
+
+@pytest.mark.parametrize('overrides', [
+    {'error': None}, {'error': CALENDAR_REFUSAL + ' (other context)'}, {'finished': None},
+    {'requested': 1}, {'received': 1}, {'persisted': 1}, {'empty': 1}, {'warnings': 1}, {'failed': 0},
+    {'details': {'workflow_run_id': 'workflow'}}, {'details': {'skip_reason': 'UNKNOWN'}},
+])
+def test_undated_failures_without_exact_pre_plan_proof_still_block(env, overrides):
+    env.attempt()
+    add_calendar_refusal(env, **overrides)
+    assert not env.state()['eligible']
+    assert 'sans seance verifiable' in env.state()['reason']
+
+
+def test_undated_failure_with_archive_trace_still_blocks(env):
+    env.attempt()
+    add_calendar_refusal(env)
+    (env.root/'artifacts/operations/us_pipeline/calendar-refusal').mkdir()
+    assert not env.state()['eligible']
 
 
 @pytest.mark.parametrize('status',['COMPLETED','COMPLETED_WITH_WARNINGS'])
