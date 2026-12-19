@@ -57,7 +57,7 @@ def preview():
     return report, cfg.get("reset_virtual_pilot") is True
 
 
-def broker_state():
+def broker_state(*, ignore_open_positions_orders=False):
     from common.verified_http import verified_session
 
     registry = _registry()
@@ -77,7 +77,7 @@ def broker_state():
                 identity = read("account")["id"]
                 if not isinstance(identity, str) or not identity.strip():
                     raise Blocked(f"{alias} · identité Alpaca inconnue.")
-                if read("positions") != [] or read("orders?status=open&limit=1") != []:
+                if not ignore_open_positions_orders and (read("positions") != [] or read("orders?status=open&limit=1") != []):
                     raise Blocked(
                         f"{alias} · position ou ordre encore ouvert chez Alpaca. "
                         "Aucune vente ou annulation automatique."
@@ -166,7 +166,7 @@ def _stop_watchers(engine):
 
 
 @contextmanager
-def _exclusive(engine, token, progress):
+def _exclusive(engine, token, progress, *, ignore_open_positions_orders=False):
     from execution_engine.db_io import ExecutionRepository
     from ihm.services.pipeline_lock import acquire_lock, release_lock
 
@@ -176,7 +176,7 @@ def _exclusive(engine, token, progress):
             raise Blocked("Réinitialisation déjà active ou interrompue. Vérifiez le dernier rapport.")
         _idle(engine, watchers_allowed=True)
         progress("Contrôle des trois comptes chez Alpaca en lecture seule", 0.02)
-        identities = broker_state()
+        identities = broker_state(ignore_open_positions_orders=ignore_open_positions_orders)
         with MARKER.open("x") as out:
             json.dump({"pid": os.getpid(), "operation": token}, out)
         try:
@@ -205,7 +205,7 @@ class Uncertain(Blocked):
     """Keep the maintenance marker on an indeterminate commit or failed restoration."""
 
 
-def _transaction(engine, dest, identities, reset_virtual, progress):
+def _transaction(engine, dest, identities, reset_virtual, progress, *, ignore_open_positions_orders=False):
     from ihm.services.process_registry import _REGISTRY_LOCK
 
     quarantine = files.Quarantine(ROOT, dest)
@@ -217,6 +217,7 @@ def _transaction(engine, dest, identities, reset_virtual, progress):
     report = {
         "accounts": list(ACCOUNTS),
         "reset_virtual": reset_virtual,
+        "ignore_open_positions_orders": ignore_open_positions_orders,
         "backup": str(dest),
         "replace": [a for a, (uid, _) in identities.items() if uid in retired],
     }
@@ -237,7 +238,7 @@ def _transaction(engine, dest, identities, reset_virtual, progress):
                 quarantine.archive(paths, removed)
             storage.purge(conn, report["counts"], progress)
             progress("Dernière vérification des comptes et des verrous", 0.97)
-            if identities != broker_state():
+            if identities != broker_state(ignore_open_positions_orders=ignore_open_positions_orders):
                 raise Blocked("Comptes modifiés pendant le nettoyage.")
             storage.verify_leases(conn, dest.name)
             report["cutoff"] = datetime.now(UTC).isoformat()
@@ -261,11 +262,12 @@ def _transaction(engine, dest, identities, reset_virtual, progress):
         raise Uncertain(f"Validation SQL ou finalisation à vérifier. Lancements bloqués. Dossier {dest}") from None
 
 
-def reset(code, *, confirmed, reset_virtual, progress):
+def reset(code, *, confirmed, reset_virtual, progress, ignore_open_positions_orders=False):
     cfg = config()
     if (
         confirmed is not True
         or type(reset_virtual) is not bool
+        or type(ignore_open_positions_orders) is not bool
         or not isinstance(code, str)
         or not hmac.compare_digest(code.encode(), cfg["confirmation_code"].encode())
     ):
@@ -273,8 +275,9 @@ def reset(code, *, confirmed, reset_virtual, progress):
     _registry()
     engine = get_sqlalchemy_engine(db_name="alpha_trade")
     token = "reset-" + uuid4().hex[:20]
-    with _exclusive(engine, token, progress) as identities:
+    with _exclusive(engine, token, progress, ignore_open_positions_orders=ignore_open_positions_orders) as identities:
         dest = ROOT.parent / "backups" / "paper_reset" / token
         files.checked(ROOT.parent, dest)
         dest.mkdir(parents=True, exist_ok=False)
-        return _transaction(engine, dest, identities, reset_virtual, progress)
+        return _transaction(engine, dest, identities, reset_virtual, progress,
+                            ignore_open_positions_orders=ignore_open_positions_orders)
