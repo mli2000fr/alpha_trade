@@ -259,7 +259,7 @@ def _paper_reset_preview() -> None:
     with st.expander("Détail des tables concernées"):
         st.dataframe([{"Table": name, "Lignes": n} for name,n in counts.items()
                       if name != "open_positions"], hide_index=True)
-    st.write("Alpaca doit confirmer trois comptes PAPER distincts, sans position ni ordre ouvert. "
+    st.write("Alpaca doit confirmer trois comptes PAPER distincts, sans position ni ordre ouvert sauf si l’option ci-dessous est cochée. "
              "Les watchers locaux s’arrêteront entre deux cycles. Les anciens comptes ayant déjà "
              "passé des ordres seront bloqués dans l’application jusqu’au remplacement de leurs clés.")
     st.caption("Sauvegarde SQL et fichiers en quarantaine dans backups/paper_reset. "
@@ -270,6 +270,7 @@ def _paper_reset_preview() -> None:
         st.checkbox("Sauvegarde obligatoire avant nettoyage", value=True, disabled=True)
         virtual = st.checkbox("Réinitialiser le pilote et tous les portefeuilles virtuels, y compris P1-A + P3-B, P2 brut + P4 et sa variante mixte",
                               value=default_virtual)
+        ignore_open = st.checkbox("Ignorer les positions et ordres ouverts chez Alpaca (je supprimerai moi-même les anciens comptes)", value=False)
         code = st.text_input("Code de confirmation", type="password", autocomplete="off")
         confirm = st.checkbox("Je confirme la réinitialisation des données locales des trois comptes PAPER.")
         left, right = st.columns(2)
@@ -282,6 +283,7 @@ def _paper_reset_preview() -> None:
     bar = st.progress(0., text="Vérification de la confirmation")
     try:
         result = operation.reset(code, confirmed=confirm, reset_virtual=virtual,
+                                 ignore_open_positions_orders=ignore_open,
                                  progress=lambda title,p: bar.progress(p,text=title))
     except Blocked as exc:
         bar.empty()

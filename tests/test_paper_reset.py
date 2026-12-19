@@ -52,7 +52,8 @@ def test_config_refusal(isolated, change):
 
 
 @pytest.mark.parametrize("scenario", ["position", "order", "duplicate", "error", "flat"])
-def test_read_only_preflight(isolated, monkeypatch, scenario):
+@pytest.mark.parametrize("ignore_open", [False, True])
+def test_read_only_preflight(isolated, monkeypatch, scenario, ignore_open):
     from common import verified_http
 
     requests = []
@@ -82,11 +83,12 @@ def test_read_only_preflight(isolated, monkeypatch, scenario):
         return client
 
     monkeypatch.setattr(verified_http, "verified_session", session)
-    if scenario == "flat":
-        assert len(op.broker_state()) == 3 and len(requests) == 12
+    if scenario == "flat" or (ignore_open and scenario in {"position", "order"}):
+        assert len(op.broker_state(ignore_open_positions_orders=ignore_open)) == 3
+        assert len(requests) == (6 if ignore_open else 12)
     else:
         with pytest.raises(op.Blocked):
-            op.broker_state()
+            op.broker_state(ignore_open_positions_orders=ignore_open)
 
 
 def test_retired_account_and_old_selection(isolated):
@@ -199,7 +201,7 @@ def test_transaction_rollback_and_success(isolated, tmp_path, monkeypatch, fail)
         c.exec_driver_sql("DELETE FROM positions")
 
     monkeypatch.setattr(storage, "purge", purge)
-    monkeypatch.setattr(op, "broker_state", lambda: {} if fail else {"default": ("hash", True)})
+    monkeypatch.setattr(op, "broker_state", lambda **kw: {} if fail else {"default": ("hash", True)})
 
     def run():
         return op._transaction(engine, dest, {"default": ("hash", True)}, True, lambda *a: None)
@@ -261,7 +263,7 @@ def test_exclusive_release_on_conflict(monkeypatch, isolated):
 
     monkeypatch.setattr(op, "_idle", lambda *a, **k: None)
     monkeypatch.setattr(op, "_stop_watchers", lambda e: None)
-    monkeypatch.setattr(op, "broker_state", lambda: {})
+    monkeypatch.setattr(op, "broker_state", lambda **kw: {})
     monkeypatch.setattr(pipeline_lock, "acquire_lock", lambda *a, **kw: "lock")
     release = MagicMock()
     monkeypatch.setattr(pipeline_lock, "release_lock", release)
@@ -311,10 +313,12 @@ def test_confirm_success_in_ui(isolated, monkeypatch):
         "if 'paper_reset_receipt' in st.session_state: st.write(st.session_state.paper_reset_receipt['backup'])"
     ).run(timeout=25)
     app.checkbox[-1].check()
-    app.checkbox[-2].uncheck()
+    app.checkbox[-2].check()
+    app.checkbox[-3].uncheck()
     app.text_input[0].set_value("8765")
     next(b for b in app.button if "définitivement" in b.label).click().run(timeout=25)
     assert not app.exception
     reset.assert_called_once()
     assert not reset.call_args.kwargs["reset_virtual"]
+    assert reset.call_args.kwargs["ignore_open_positions_orders"] is True
     assert app.session_state["paper_reset_receipt"]["backup"] == "fake-backup"

@@ -202,7 +202,7 @@ Je propose le fonctionnement suivant.
 2. Bloquer temporairement les nouveaux lancements du pipeline et le redémarrage automatique des watchers.
 3. Vérifier qu'aucune exécution d'ordre n'est en cours.
 4. Arrêter proprement les watchers concernés.
-5. Contrôler les positions et ordres encore actifs chez Alpaca. Bloquer la réinitialisation si les anciens comptes restent actifs avec des positions ouvertes.
+5. Contrôler les positions et ordres encore actifs chez Alpaca et bloquer par défaut leur présence. La case « Ignorer les positions et ordres ouverts chez Alpaca » permet de passer ce contrôle si les anciens comptes seront supprimés manuellement. Aucun ordre ni position n'est annulé ou liquidé automatiquement.
 6. Créer une sauvegarde ciblée des données à supprimer.
 7. Nettoyer les tables dans une transaction SQL et mettre les fichiers en quarantaine.
 8. Vérifier que les compteurs opérationnels sont revenus à zéro.
