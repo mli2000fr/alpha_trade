@@ -2,8 +2,11 @@
 
 import hashlib
 import json
+import uuid
 from datetime import UTC, date, datetime
 from decimal import Decimal
+
+from sqlalchemy import text
 
 from service.forward_pit.us_pipeline_recovery_inspect import RUN_ID
 
@@ -95,3 +98,23 @@ def matches_initial_state(evidence, row, plan_bytes):
         )
     except (TypeError, KeyError, ValueError):
         return False
+
+
+def store_observation(conn, plan_bytes, *, operator):
+    """Insert a non-authorizing candidate in the caller's existing transaction.
+
+    The locked row is never modified. The caller must commit or roll back.
+    """
+    if not conn.in_transaction():
+        raise ValueError('Transaction SQL explicite requise.')
+    row = conn.execute(text('''SELECT * FROM pit_collection_runs
+        WHERE run_id=:run AND batch_name='us_pipeline' FOR UPDATE'''),
+        {'run': RUN_ID}).mappings().one()
+    observed_at = conn.execute(text('SELECT UTC_TIMESTAMP(6)')).scalar_one().replace(tzinfo=UTC)
+    evidence = prepare(row, plan_bytes, operator=operator, observed_at=observed_at)
+    observation_id = uuid.uuid4().hex
+    conn.execute(text('''INSERT INTO us_interrupted_run_observations
+        (observation_id,run_id,observed_at_utc,evidence_json) VALUES (:id,:run,:observed,:evidence)'''),
+        {'id': observation_id, 'run': RUN_ID, 'observed': observed_at.replace(tzinfo=None),
+         'evidence': _json_bytes(evidence).decode('utf-8')})
+    return observation_id

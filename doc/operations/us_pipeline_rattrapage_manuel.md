@@ -68,7 +68,10 @@ L'outil ne modifie aucun reçu ou statut et n'appelle pas le courtier.
 
 Le module `service.forward_pit.us_interrupted_run_evidence` prépare une
 représentation typée de la ligne initiale et une empreinte du plan, sans écriture
-SQL. Il ne valide ni l'identité de l'opérateur ni l'absence de concurrence :
+SQL lors de la préparation. Une fonction séparée peut enregistrer une observation
+candidate dans une transaction, sans changer le statut SQL. Elle ne constitue
+pas un reçu de résolution et n'est pas branchée. Le module ne valide ni l'identité
+de l'opérateur ni l'absence de concurrence :
 une empreinte modifiable n'est pas une preuve authentifiée, et ce module ne
 permet pas la régularisation. Le stockage transactionnel et la qualification
 de cette preuve restent à implémenter avec la coordination complète.
@@ -78,7 +81,15 @@ module `service.forward_pit.us_recovery_coordination` sont des
 briques non branchées : les participants et la maintenance survivent à un
 crash, sans expiration automatique, et les enfants peuvent s'enregistrer
 indépendamment du parent. Elles ne couvrent pas encore les entrées de production,
-ne gèrent pas les interventions d'urgence et n'autorisent aucune régularisation.
+et n'autorisent aucune régularisation. Le prototype enregistre une urgence et
+invalide une maintenance quand la base est accessible, mais ne couvre pas
+encore le cas où une intervention de protection doit se poursuivre alors que
+son processus ne peut pas joindre la base.
+En particulier, si le watcher perd l'accès SQL alors que le mainteneur y a
+encore accès, le mainteneur ne peut pas déduire qu'aucune urgence n'est en
+cours. Il faut une barrière ou un journal d'urgence vérifiable malgré cette
+partition, ainsi que l'instrumentation de tous les points d'entrée, avant de
+lier ce registre à une transition ou à la reprise.
 Ne pas appliquer cette migration pour contourner le blocage actuel.
 
 Le mutex Windows du lanceur ne couvre pas les appels Python directs. Les
