@@ -88,7 +88,6 @@ def test_false_runs_primary_only_and_does_not_enumerate_accounts(env):
 
 def test_manual_q051_llm_selection_shared_without_second_analysis(env):
     env.policy['b_anti_sl_reference']=dict(enabled=True,apply_anti_sl=False,model_batch_id='model-test')
-    from common.q051_paper import pipeline_options
     from unittest.mock import patch
     # Exercise full native account orchestration with the explicit override.
     with patch('service.q051_paper.human_selection.wait_for_selection',return_value={'status':'HUMAN_SELECTION_VALIDATED'}):
@@ -105,13 +104,24 @@ def test_manual_q051_llm_selection_shared_without_second_analysis(env):
     assert sum('--llm-filter' in cmd for cmd in commands)==1
 
 
+def archived_recovery(plan, offsets):
+    from service.forward_pit.us_pipeline_recovery import account_steps
+    return {'trade_date':plan['trade_date'], 'plan':plan, 'resume_offsets':offsets,
+            'completed_accounts':[a for a, steps in account_steps(plan).items() if offsets[a]==len(steps)],
+            'previous_run_id':'original-batch', 'source_run_ids':['original-batch']}
+
+
 def test_explicit_recovery_pins_previous_session_without_changing_now(env,monkeypatch):
     from datetime import UTC, datetime
     from service.forward_pit import us_pipeline_recovery
     calls=[]
+    monkeypatch.setattr(us_pipeline,'session_plan',lambda now:(date(2026,11,18),None))
+    archive = env.run(True).details
+    env.policy['steps'] = [1]  # Recovery must not derive steps from the current schedule.
+    env.policy['run_other_paper_accounts'] = False
     def require(engine,requested,**kw):
         calls.append((requested,kw))
-        return dict(trade_date='2026-11-18',completed_accounts=[],resume_options=None)
+        return archived_recovery(archive, {'default':0,'test1':0,'test2':0})
     monkeypatch.setattr(us_pipeline_recovery,'require_recovery',require)
     monkeypatch.setattr(us_pipeline,'session_plan',lambda *a:pytest.fail('current session should not be selected'))
     now=datetime(2026,11,19,7,tzinfo=UTC)
@@ -119,33 +129,60 @@ def test_explicit_recovery_pins_previous_session_without_changing_now(env,monkey
         dict(market_code='US_EQ',_manual_recovery_date='2026-11-18'),'recovery-run',False,now=now)
     assert result.requested==result.persisted==7
     assert all(r['options'].trade_date=='2026-11-18' for r in env.starts)
+    assert all(r['options'].options_filter_run_id != archive['options']['options_filter_run_id'] for r in env.starts)
+    assert result.details['recovery']['previous_run_id']=='original-batch'
     assert calls[0][1]['now']==now and calls[0][1]['exclude_run_id']=='recovery-run'
     assert result.details['date_override']=='PIN_LAST_CLOSED_SESSION_EXPLICIT_RECOVERY'
 
 
 def test_recovery_never_replays_completed_primary_and_keeps_exact_selection(env,monkeypatch):
     from service.forward_pit import us_pipeline_recovery
-    original=env.run(True).details['options']
-    original['trade_date']='2026-11-18'
-    selection=original['options_filter_run_id']
+    monkeypatch.setattr(us_pipeline,'session_plan',lambda now:(date(2026,11,18),None))
+    archive=env.run(True).details
+    selection=archive['options']['options_filter_run_id']
     monkeypatch.setattr(us_pipeline_recovery,'require_recovery',lambda *a,**kw:
-        dict(trade_date='2026-11-18',completed_accounts=['default'],resume_options=original))
+        archived_recovery(archive, {'default':3,'test1':1,'test2':0}))
     result=us_pipeline.execute_pipeline(SimpleNamespace(url=SimpleNamespace(database='alpha_trade')),
         dict(market_code='US_EQ',_manual_recovery_date='2026-11-18'),'recovery-run',False)
-    assert result.requested==result.persisted==4
+    assert result.requested==result.persisted==3
     assert [r['options'].account_id for r in env.starts]==['test1','test2']
     assert all(r['options'].options_filter_run_id==selection for r in env.starts)
-    assert all(r['kwargs']['selected_step_keys']==('risk_management','execution') for r in env.starts)
+    assert [r['kwargs']['selected_step_keys'] for r in env.starts]==[
+        ('execution',), ('risk_management','execution')]
+
+
+def test_q051_recovery_restarts_at_predict_with_frozen_llm_and_new_shared_identity(env, monkeypatch):
+    from service.forward_pit import us_pipeline_recovery
+
+    env.policy.update(steps=[2, 9, 10, 11, 12], b_anti_sl_reference={
+        'enabled': True, 'apply_anti_sl': False, 'model_batch_id': 'model-test'})
+    mock_engine = SimpleNamespace(url=SimpleNamespace(database='alpha_trade'))
+    archive = us_pipeline.execute_pipeline(mock_engine, {
+        'market_code': 'US_EQ', '_manual_q051_llm_filter': True}, 'original', True).details
+    state = archived_recovery(archive, {'default': 2, 'test1': 0, 'test2': 0})
+    monkeypatch.setattr(us_pipeline_recovery, 'require_recovery', lambda *a, **kw: state)
+    monkeypatch.setattr('service.q051_paper.human_selection.wait_for_selection', lambda *a: None)
+    result = us_pipeline.execute_pipeline(mock_engine, {'market_code': 'US_EQ',
+        '_manual_recovery_date': '2026-10-28'}, 'new', False)
+    assert [entry['kwargs']['selected_step_keys'] for entry in env.starts] == [
+        ('ml_predict', 'risk_management', 'execution'), ('risk_management', 'execution'),
+        ('risk_management', 'execution')]
+    ids = {entry['options'].q051_run_id for entry in env.starts}
+    assert len(ids) == 1 and archive['options']['q051_run_id'] not in ids
+    assert all(entry['options'].llm_filter_enabled for entry in env.starts)
+    first = result.details['steps'][2]['command']
+    assert '--llm-filter' in first and 'model-test' in first and '2026-10-28' in first
 
 
 def test_recovery_already_completed_at_click_does_not_launch_anything(env,monkeypatch):
     from service.forward_pit import us_pipeline_recovery
     def unavailable(*a,**kw):raise ValueError('séance déjà finalisée')
     monkeypatch.setattr(us_pipeline_recovery,'require_recovery',unavailable)
-    with pytest.raises(ValueError,match='déjà finalisée'):
+    with pytest.raises(BatchRunError,match='déjà finalisée') as stopped:
         us_pipeline.execute_pipeline(SimpleNamespace(url=SimpleNamespace(database='alpha_trade')),
             dict(market_code='US_EQ',_manual_recovery_date='2026-11-18'),'recovery-run',False)
     assert not env.starts and not env.watchers
+    assert stopped.value.outcome.details['skip_reason']=='RECOVERY_PREFLIGHT_REFUSED'
 
 
 def test_dry_plan_lists_secondary_commands_without_starting_anything(env):

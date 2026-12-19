@@ -33,8 +33,9 @@ def calendar(*, holiday=False, close_hour=21, open_hour=14):
     ('2026-11-19T14:29:59+00:00','2026-11-18'),
     ('2026-11-19T14:30:00+00:00',None),
     ('2026-11-19T22:00:00+00:00',None),
-    ('2026-11-21T07:00:00+00:00',None)])
-def test_window_requires_preopen_and_previous_actual_session(stamp, expected):
+    ('2026-11-21T07:00:00+00:00','2026-11-20'),
+    ('2026-11-22T23:00:00+00:00','2026-11-20')])
+def test_window_allows_weekend_or_preopen_and_only_previous_actual_session(stamp, expected):
     result = recovery.recovery_session(datetime.fromisoformat(stamp), calendar=calendar())
     assert (str(result) if result else None) == expected
 
@@ -46,6 +47,13 @@ def test_holiday_and_dst_and_naive_timestamp():
     assert recovery.recovery_session(stamp+timedelta(minutes=1),calendar=calendar(open_hour=13)) is None
     with pytest.raises(ValueError):
         recovery.recovery_session(NOW.replace(tzinfo=None),calendar=calendar())
+
+
+def test_weekend_uses_actual_last_session_even_if_friday_was_closed():
+    base = calendar()
+    no_friday = SimpleNamespace(sessions=lambda start, end: [
+        s for s in base.sessions(start, end) if s.session_date.weekday() != 4])
+    assert recovery.recovery_session(datetime(2026,11,21,7,tzinfo=UTC), calendar=no_friday) == date(2026,11,19)
 
 
 @pytest.fixture
@@ -64,26 +72,68 @@ def env(tmp_path, monkeypatch):
                 '(:r,"us_pipeline",:s,:start,:f,:q,:p,:n,:d)'),
                 dict(r=run,s=status,f=None if status=='RUNNING' else '2026-11-18 23:00:00',
                      q=requested,p=persisted,n=failed,d=json.dumps(payload),start=started))
-    def record(run='workflow',account='default',status='completed',children=()):
-        folder=tmp_path/'artifacts/ihm_pipeline_runs/pipeline_workflow'/run
-        folder.mkdir(parents=True)
-        (folder/'record.json').write_text(json.dumps(dict(run_id=run,account_id=account,
-            status=status,returncode=0 if status=='completed' else 1,
-            workflow_total_steps=3,workflow_completed_steps=3 if status=='completed' else 1,
-            workflow_child_run_ids=list(children))),encoding='utf-8')
-    def child(run,step='execution'):
+    def write_receipt(run, step, **fields):
         folder=tmp_path/'artifacts/ihm_pipeline_runs'/step/run
         folder.mkdir(parents=True)
-        (folder/'record.json').write_text(json.dumps(dict(run_id=run,step_key=step,status='failed')),encoding='utf-8')
+        path = folder/'record.json'
+        path.write_text(json.dumps(dict(run_id=run,step_key=step,finished_at='2026-11-18T23:00:00',
+                                        **fields)),encoding='utf-8')
+        return path
+    def attempt(run='old', *, numbers=(1, 2, 10, 11, 12), accounts=('default', 'test1'),
+                progress=(('default', 2, True),), prior=None, offsets=None, started='2026-11-18 22:00:00',
+                selection='q051-'+'1'*32):
+        from service.forward_pit.us_pipeline import selected_steps
+        offsets = offsets or dict.fromkeys(accounts, 0)
+        groups = {}
+        for account in accounts:
+            steps = numbers if account == accounts[0] else (11, 12)
+            groups[account] = {'account_id':account, 'selected_step_numbers':list(steps), 'steps':[
+                {'number':step.num, 'key':step.key, 'command':['python', '-m', 'mock', step.key]}
+                for step in selected_steps(list(steps))]}
+        plan = dict(groups[accounts[0]], trade_date='2026-11-18', execution_mode='paper',
+                    strategy_profile='q051_p2_p4_v1', other_paper_accounts=list(accounts[1:]),
+                    additional_account_workflows=[groups[a] for a in accounts[1:]],
+                    steps_configuration_source='config.yaml:us_pipeline.steps',
+                    horizon_exit_queue_enabled=True, run_other_paper_accounts=True,
+                    options={'trade_date':'2026-11-18', 'account_id':accounts[0], 'execution_mode':'paper',
+                             'q051_run_id':selection, 'llm_filter_enabled':True})
+        if prior:
+            plan['recovery'] = {'previous_run_id':prior, 'resume_offsets':offsets}
+        folder = tmp_path/'artifacts/operations/us_pipeline'/run
+        folder.mkdir(parents=True)
+        (folder/'plan.json').write_text(json.dumps(plan), encoding='utf-8')
+        workflows, receipts, parents = [], [], []
+        for account, count, failed_child in progress:
+            workflow_id = f'{run}-{account}'
+            steps = groups[account]['steps'][offsets[account]:]
+            ids = []
+            for index, step in enumerate(steps[:count + failed_child]):
+                child_id = f'{workflow_id}-{index}'
+                ids.append(child_id)
+                receipts.append(write_receipt(child_id, step['key'], parent_run_id=workflow_id, account_id=account,
+                    command=step['command'], status='completed' if index < count else 'failed',
+                    returncode=0 if index < count else 1))
+            status = 'completed' if count == len(steps) else 'failed'
+            parents.append(write_receipt(workflow_id, 'pipeline_workflow', account_id=account,
+                command=[s['key'] for s in steps], status=status, returncode=0 if status=='completed' else 1,
+                workflow_total_steps=len(steps), workflow_completed_steps=count, workflow_child_run_ids=ids,
+                workflow_current_step_key=steps[len(ids)-1]['key'] if ids else None))
+            workflows.append({'workflow_run_id':workflow_id, 'account_id':account, 'completed_steps':count,
+                'status':status, 'selected_step_numbers':[int(s['number']) for s in steps]})
+        add(run, details=dict(plan, account_workflows=workflows, failed_account_id=progress[-1][0]),
+            persisted=sum(n for _, n, _ in progress),
+            requested=sum(len(g['steps']) - offsets[a] for a, g in groups.items()), started=started)
+        return SimpleNamespace(children=receipts, parents=parents)
     state=lambda **kw:recovery.recovery_state(db,now=NOW,calendar=calendar(),root=tmp_path,**kw)
     monkeypatch.setattr(recovery,'get_market_calendar',lambda *a,**k:calendar())
-    yield SimpleNamespace(db=db,add=add,record=record,child=child,state=state,root=tmp_path)
+    yield SimpleNamespace(db=db,add=add,attempt=attempt,state=state,root=tmp_path)
     engine.dispose()
 
 
-def test_no_run_is_eligible_and_current_skipped_run_does_not_hide_it(env):
-    assert env.state()['eligible']
-    env.add(status='SKIPPED',details=dict(trade_date='2026-11-19',skip_reason='SESSION_NOT_CLOSED'),persisted=0)
+def test_no_archived_attempt_is_ineligible_and_new_skip_does_not_hide_valid_receipts(env):
+    assert not env.state()['eligible']
+    env.attempt()
+    env.add(run='skip',status='SKIPPED',details={'trade_date':'2026-11-19','skip_reason':'SESSION_NOT_CLOSED'},persisted=0)
     assert env.state()['eligible'] and env.state()['trade_date']=='2026-11-18'
 
 
@@ -101,6 +151,7 @@ def test_partial_or_quota_limited_counts_are_not_success(env):
 
 
 def test_running_or_own_runner_and_revalidation_after_open(env):
+    env.attempt()
     env.add(run='own',status='RUNNING',details={})
     assert not env.state()['eligible']
     assert env.state(exclude_run_id='own')['eligible']
@@ -112,6 +163,7 @@ def test_running_or_own_runner_and_revalidation_after_open(env):
 def test_unrelated_old_sql_running_row_does_not_claim_current_recovery_is_active(env):
     # A real old launcher is still blocked by the existing named mutex and
     # pipeline locks; an unrelated stale SQL label alone is not that mutex.
+    env.attempt()
     env.add(run='old-unrelated',status='RUNNING',started='2026-11-13 22:00:00',
             details=dict(trade_date='2026-11-13'))
     assert env.state()['eligible']
@@ -124,52 +176,55 @@ def test_only_last_closed_date_is_allowed_and_us_database_required(env):
     with pytest.raises(ValueError,match='US alpha_trade'):env.state()
 
 
-def test_completed_account_uses_exact_initial_selection_and_is_preserved(env):
-    env.record()
-    options=dict(trade_date='2026-11-18',account_id='default',q051_run_id='exact-old-selection')
-    env.add(details=dict(trade_date='2026-11-18',account_id='default',options=options,
-        failed_account_id='test1',account_workflows=[dict(account_id='default',workflow_run_id='workflow')]))
+def test_completed_account_uses_exact_selection_and_is_preserved(env):
+    env.attempt(progress=(('default', 5, False), ('test1', 1, False)))
     state=env.state()
     assert state['eligible'] and state['completed_accounts']==['default']
-    assert state['resume_options']['q051_run_id']=='exact-old-selection'
+    assert state['resume_options']['q051_run_id']=='q051-'+'1'*32
+    assert state['resume_offsets']=={'default':5, 'test1':1}
 
 
-@pytest.mark.parametrize('step',['risk_management','execution','corporate_actions_sync'])
+@pytest.mark.parametrize('step',[11,12,13,14])
 def test_uncertain_account_attempt_never_replays_risk_or_orders(env,step):
-    env.child('child',step);env.record(status='failed',children=['child'])
-    env.add(details=dict(trade_date='2026-11-18',account_id='default',
-        account_workflows=[dict(account_id='default',workflow_run_id='workflow')]))
+    env.attempt(numbers=(10,11,12,13,14),progress=(('default', step-10, True),))
     state=env.state()
-    assert state['visible'] and not state['eligible'] and 'déjà tenté' in state['reason']
+    assert state['visible'] and not state['eligible'] and 'deja tentee' in state['reason']
 
 
-def test_collection_only_failure_can_restart_but_unknown_receipt_cannot(env):
-    env.child('child','import_alpaca_bar');env.record(status='failed',children=['child'])
-    env.add(details=dict(trade_date='2026-11-18',account_id='default',
-        account_workflows=[dict(account_id='default',workflow_run_id='workflow')]))
-    assert env.state()['eligible']
-    (env.root/'artifacts/ihm_pipeline_runs/import_alpaca_bar/child/record.json').unlink()
+@pytest.mark.parametrize('count',[0,1,2])
+def test_recovery_starts_at_first_unvalidated_collection_or_prediction(env, count):
+    attempt = env.attempt(progress=(('default', count, True),))
+    assert env.state()['resume_offsets']=={'default':count, 'test1':0}
+    attempt.children[-1].unlink()
     assert not env.state()['eligible']
 
 
-def test_missing_selection_or_account_identity_never_adopts_another_run(env):
-    env.record(account='other')
-    env.add(details=dict(trade_date='2026-11-18',account_id='default',options={},
-        account_workflows=[dict(account_id='default',workflow_run_id='workflow')]))
+def test_wrong_child_parent_never_adopts_another_run(env):
+    child = env.attempt().children[-1]
+    payload=json.loads(child.read_text())
+    payload['parent_run_id']='other'
+    child.write_text(json.dumps(payload))
     assert not env.state()['eligible']
 
 
-def test_expired_pre_risk_human_wait_can_start_fresh_instead_of_reusing_old_selection(env):
-    env.child('prediction','ml_predict');env.record(status='failed',children=['prediction'])
-    record=env.root/'artifacts/ihm_pipeline_runs/pipeline_workflow/workflow/record.json'
-    payload=json.loads(record.read_text());payload['workflow_current_step_key']='ml_predict'
-    record.write_text(json.dumps(payload))
-    env.add(details=dict(trade_date='2026-11-18',account_id='default',
-        options=dict(q051_run_id='expired-selection'),
-        account_workflows=[dict(account_id='default',workflow_run_id='workflow')]))
+def test_retry_chain_preserves_successive_prefixes_and_selection_after_prediction(env):
+    env.attempt()
+    env.attempt('retry', prior='old', offsets={'default':2, 'test1':0},
+                progress=(('default', 1, False),), started='2026-11-19 00:00:00', selection='q051-'+'2'*32)
     state=env.state()
-    assert state['eligible'] and not state['completed_accounts']
-    assert state['resume_options'] is None  # fresh_pipeline_options allocates a new step10 identity.
+    assert state['resume_offsets']=={'default':3, 'test1':0}
+    assert state['previous_run_id']=='retry' and state['resume_options']['q051_run_id']=='q051-'+'2'*32
+    env.attempt('bad-retry', prior='retry', offsets={'default':3, 'test1':0},
+                progress=(('default', 0, False),), started='2026-11-19 01:00:00', selection='q051-'+'3'*32)
+    assert not env.state()['eligible']
+
+
+def test_unknown_child_launch_is_not_treated_as_an_unattempted_mutation(env):
+    parent = env.attempt(progress=(('default', 3, False),)).parents[0]
+    payload=json.loads(parent.read_text())
+    payload['workflow_current_step_key']='risk_management'
+    parent.write_text(json.dumps(payload))
+    assert not env.state()['eligible']
 
 
 def test_cli_forwards_explicit_recovery_date_and_rejects_other_batches(monkeypatch):

@@ -1,15 +1,9 @@
-"""Explicit pre-open recovery of the last closed US session; never a date bypass.
+"""Qualify explicit US recovery from the archived plan and terminal receipts."""
 
-Read-only qualification is repeated by the runner under the launcher's mutex.
-Accounts already completed are preserved. Ambiguous risk/execution attempts
-require reconciliation instead of blindly repeating orders.
-"""
-from __future__ import annotations
-
-from datetime import UTC, date, datetime, timedelta
 import json
-from pathlib import Path
 import re
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
@@ -17,7 +11,11 @@ from sqlalchemy import text
 from common.market_calendar import get_market_calendar
 
 ROOT = Path(__file__).resolve().parents[2]
-SUCCESS = {'COMPLETED', 'COMPLETED_WITH_WARNINGS'}
+SUCCESS = frozenset({'COMPLETED', 'COMPLETED_WITH_WARNINGS'})
+PLAN_FIELDS = ('trade_date', 'account_id', 'execution_mode', 'strategy_profile', 'options', 'steps',
+               'selected_step_numbers', 'steps_configuration_source', 'other_paper_accounts',
+               'additional_account_workflows', 'run_other_paper_accounts', 'horizon_exit_queue_enabled')
+SELECTION_IDS = ('q051_run_id', 'llm_filter_run_id', 'options_filter_run_id')
 
 
 def recovery_session(now, *, calendar=None):
@@ -27,11 +25,12 @@ def recovery_session(now, *, calendar=None):
     calendar = calendar or get_market_calendar('US_EQ', allow_us_weekday_fallback=False)
     sessions = [s for s in calendar.sessions(today-timedelta(days=21), today) if s.is_open]
     current = [s for s in sessions if s.session_date == today]
-    if not current:
-        return None
-    if len(current) != 1 or current[0].open_at_utc is None:
-        raise ValueError('Ambiguous US opening')
-    if now >= current[0].open_at_utc:
+    if current:
+        if len(current) != 1 or current[0].open_at_utc is None:
+            raise ValueError('Ambiguous US opening')
+        if now >= current[0].open_at_utc:
+            return None
+    elif today.weekday() < 5:
         return None
     closed = [s for s in sessions if s.session_date < today and s.close_at_utc <= now]
     if not closed:
@@ -39,9 +38,14 @@ def recovery_session(now, *, calendar=None):
     return max(closed, key=lambda s: s.session_date).session_date
 
 
+def _identifier(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', value):
+        raise ValueError('Invalid archived run identity')
+    return value
+
+
 def _record(root, run_id, *, workflow=False):
-    if not isinstance(run_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', run_id):
-        raise ValueError('Invalid workflow identity')
+    run_id = _identifier(run_id)
     base = root/'artifacts/ihm_pipeline_runs'
     paths = [base/'pipeline_workflow'/run_id/'record.json'] if workflow else list(base.glob(f'*/{run_id}/record.json'))
     if len(paths) != 1:
@@ -50,6 +54,127 @@ def _record(root, run_id, *, workflow=False):
     if record.get('run_id') != run_id:
         raise ValueError('Workflow receipt identity mismatch')
     return record
+
+
+def _plan(root, row, details):
+    path = root/'artifacts/operations/us_pipeline'/_identifier(row['run_id'])/'plan.json'
+    plan = json.loads(path.read_text(encoding='utf-8'))
+    if any(plan[key] != details[key] for key in PLAN_FIELDS) or plan.get('recovery') != details.get('recovery'):
+        raise ValueError('Plan archive different du recu SQL.')
+    options = plan['options']
+    if any(options[key] != plan[key] for key in ('trade_date', 'account_id', 'execution_mode')):
+        raise ValueError('Options du plan incoherentes.')
+    if (plan['execution_mode'] not in {'paper', 'simulate'}
+            or options.get('q051_paper_enabled') and options['execution_mode'] != 'paper'
+            or type(plan['run_other_paper_accounts']) is not bool
+            or type(plan['horizon_exit_queue_enabled']) is not bool):
+        raise ValueError('Mode du plan archive interdit.')
+    return plan
+
+
+def account_steps(plan):
+    from service.forward_pit.us_pipeline import selected_steps
+    accounts = [plan['account_id'], *plan['other_paper_accounts']]
+    if (any(not isinstance(account, str) or not account for account in accounts)
+            or len(set(accounts)) != len(accounts)
+            or (len(accounts) > 1 and (plan['execution_mode'] != 'paper' or not plan['run_other_paper_accounts']))):
+        raise ValueError('Liste des comptes archivee invalide.')
+    groups = [plan, *plan['additional_account_workflows']]
+    if accounts != [group['account_id'] for group in groups]:
+        raise ValueError('Ordre des comptes archive incoherent.')
+    result = {}
+    for index, group in enumerate(groups):
+        numbers = group['selected_step_numbers']
+        definitions = selected_steps(numbers)
+        if index and numbers != [11, 12]:
+            raise ValueError('Etapes secondaires archivees invalides.')
+        if ([(s.num, s.key) for s in definitions] != [(str(s['number']), s['key']) for s in group['steps']]
+                or any(not isinstance(s['command'], list) or not s['command']
+                       or not all(isinstance(arg, str) for arg in s['command']) for s in group['steps'])):
+            raise ValueError('Etapes archivees incompatibles.')
+        result[accounts[index]] = [dict(step, number=int(step['number'])) for step in group['steps']]
+    return result
+
+
+def _check_attempt(root, row, details, groups, offsets, seen_workflows):
+    """Advance only the prefix confirmed by both the parent and child receipts."""
+    remaining = [(account, steps[offsets[account]:]) for account, steps in groups.items()
+                 if offsets[account] < len(steps)]
+    if row['requested_count'] != sum(len(steps) for _, steps in remaining):
+        raise ValueError('Compteur des etapes planifiees incompatible.')
+    workflows = details['account_workflows']
+    if not workflows or len(workflows) > len(remaining):
+        raise ValueError('Recu du workflow absent : lancement non verifiable.')
+    total = 0
+    for index, (workflow, (account, steps)) in enumerate(zip(workflows, remaining, strict=False)):
+        workflow_id = workflow['workflow_run_id']
+        if workflow_id in seen_workflows:
+            raise ValueError('Reçu workflow partagé entre plusieurs tentatives.')
+        seen_workflows.add(workflow_id)
+        keys = [step['key'] for step in steps]
+        parent = _record(root, workflow_id, workflow=True)
+        if (workflow['account_id'] != account or parent['account_id'] != account
+                or workflow['status'] != parent['status'] or parent['command'] != keys
+                or workflow['selected_step_numbers'] != [s['number'] for s in steps]
+                or parent['workflow_total_steps'] != len(steps) or not parent.get('finished_at')):
+            raise ValueError('Recu du workflow incompatible avec le plan.')
+        count = parent['workflow_completed_steps']
+        children = parent['workflow_child_run_ids']
+        done = parent['status'] == 'completed'
+        if (type(count) is not int or not 0 <= count <= len(steps) or workflow['completed_steps'] != count
+                or len(children) not in (count, count + 1) or len(set(children)) != len(children)
+                or count == len(steps) and (not done or len(children) != count or parent['returncode'] != 0)
+                or count < len(steps) and (parent['status'] != 'failed' or parent['returncode'] == 0
+                                           or index != len(workflows) - 1)):
+            raise ValueError('Progression du workflow incoherente ou non terminee.')
+        for pos, child_id in enumerate(children):
+            child = _record(root, child_id)
+            step = steps[pos]
+            if (child['parent_run_id'] != workflow_id or child['account_id'] != account
+                    or child['step_key'] != step['key'] or not child.get('finished_at')
+                    or (pos < count and (child['status'], child['returncode']) != ('completed', 0))
+                    or (pos == count and (child['status'] != 'failed' or child['returncode'] == 0))):
+                raise ValueError('Recu enfant incompatible ou non termine.')
+            if step['number'] >= 10 and child['command'] != step['command']:
+                raise ValueError('Commande de prédiction ou de compte différente du plan archivé.')
+        current = keys[len(children) - 1] if children else None
+        if parent['workflow_current_step_key'] != current:
+            raise ValueError('Demarrage sans recu enfant : tentative non verifiable.')
+        if not done and len(children) > count and steps[count]['number'] >= 11:
+            raise ValueError(f'{account} : etape {steps[count]["number"]} deja tentee ; reconciliation requise.')
+        offsets[account] += count
+        total += count
+    if (row['persisted_count'] != total
+            or (len(workflows) < len(remaining) and workflows[-1]['status'] == 'completed')
+            or (workflows[-1]['status'] != 'completed' and details.get('failed_account_id') != workflows[-1]['account_id'])):
+        raise ValueError('Progression batch incompatible ou lancement non verifiable.')
+
+
+def _resume(root, relevant):
+    plan, groups, offsets, previous = None, {}, {}, None
+    seen_workflows = set()
+    for row, details in reversed(relevant):
+        candidate = _plan(root, row, details)
+        candidate_groups = account_steps(candidate)
+        if candidate.get('recovery'):
+            recovery = candidate['recovery']
+            if (not plan or recovery.get('previous_run_id') != previous
+                    or recovery.get('resume_offsets') != offsets
+                    or any(candidate[key] != plan[key] for key in PLAN_FIELDS
+                           if key not in {'options', 'steps', 'additional_account_workflows'})):
+                raise ValueError('Chaine de rattrapage incoherente.')
+            prediction_done = any(s['number'] == 10 for s in groups[plan['account_id']][:offsets[plan['account_id']]])
+            mutable = () if prediction_done else SELECTION_IDS
+            if ({k: v for k, v in candidate['options'].items() if k not in mutable}
+                    != {k: v for k, v in plan['options'].items() if k not in mutable}):
+                raise ValueError('Options modifiees dans la chaine de rattrapage.')
+        else:
+            if any(any(s['number'] >= 11 for s in groups[a][:offset]) for a, offset in offsets.items()):
+                raise ValueError('Nouvelle tentative sans lien avec une mutation deja validee.')
+            offsets = dict.fromkeys(candidate_groups, 0)
+        groups, plan, previous = candidate_groups, candidate, row['run_id']
+        _check_attempt(root, row, details, groups, offsets, seen_workflows)
+    return plan, offsets, previous
 
 
 def recovery_state(engine, *, now=None, calendar=None, root=None, exclude_run_id=None):
@@ -72,57 +197,41 @@ def recovery_state(engine, *, now=None, calendar=None, root=None, exclude_run_id
     for row in rows:
         if row['run_id'] == exclude_run_id:
             continue
-        details = json.loads(row['details_json'] or '{}')
         if row['status'] == 'RUNNING':
             active = True
-        if str(details.get('trade_date')) != str(target) or details.get('skip_reason') or row['status'] in {'SKIPPED','DRY_RUN'}:
+        try:
+            details = json.loads(row['details_json'] or '{}')
+            if not isinstance(details, dict):
+                raise ValueError('Invalid details')
+        except ValueError:
+            return dict(state, visible=True, reason='Historique US illisible.')
+        if details.get('skip_reason') or row['status'] in {'SKIPPED', 'DRY_RUN'}:
+            continue
+        if not details.get('trade_date') and row['status'] == 'FAILED':
+            return dict(state, visible=True, reason='Tentative US en echec sans seance verifiable.')
+        if details.get('trade_date') != str(target):
             continue
         if (row['status'] in SUCCESS and row['finished_at'] and (row['requested_count'] or 0) > 0
-                and (row['persisted_count'] or 0) == row['requested_count'] and not row['failed_count']):
-            return state  # A newer skipped/failed attempt cannot undo a completed session.
+                and row['persisted_count'] == row['requested_count'] and not row['failed_count']):
+            return state
         relevant.append((row, details))
     state['visible'] = True
     if active:
         return dict(state, reason='Un batch US est encore en cours ; aucun rattrapage concurrent.')
-    completed, frozen = set(), None
+    if not relevant:
+        return dict(state, reason='Aucun plan archive pour la seance ; reprise automatique indisponible.')
     try:
-        for row, details in relevant:
-            state['source_run_ids'].append(row['run_id'])
-            workflows = details.get('account_workflows') or []
-            if not workflows and details.get('workflow_run_id'):
-                workflows = [dict(account_id=details.get('account_id'), workflow_run_id=details['workflow_run_id'])]
-            if not workflows:
-                # Only a proved failure before the workflow starts is replayable.
-                if details.get('failed_account_id') and not row['persisted_count']:
-                    continue
-                raise ValueError('Historique incomplet : vérifier les étapes déjà tentées avant reprise.')
-            for workflow in workflows:
-                account = workflow['account_id']
-                record = _record(root, workflow['workflow_run_id'], workflow=True)
-                if record.get('account_id') != account:
-                    raise ValueError('Compte du reçu différent du batch.')
-                if record['status'] in {'starting','running','scheduled'}:
-                    raise ValueError('Un workflow est encore actif ou non réconcilié.')
-                count = record.get('workflow_total_steps') or 0
-                if record['status'] == 'completed' and record.get('returncode') == 0 and count > 0 and record.get('workflow_completed_steps') == count:
-                    completed.add(account)
-                    if account == details.get('account_id'):
-                        frozen = details.get('options')
-                    continue
-                if record.get('workflow_current_step_key') in {'risk_management','execution','corporate_actions_sync','corporate_actions_apply'}:
-                    raise ValueError(f'{account} : risque/exécution déjà tenté ; réconcilier cette tentative avant rattrapage.')
-                children = record.get('workflow_child_run_ids') or []
-                for child_id in children:
-                    child = _record(root, child_id)
-                    if child.get('step_key') in {'risk_management','execution','corporate_actions_sync','corporate_actions_apply'}:
-                        raise ValueError(f'{account} : risque/exécution déjà tenté ; réconcilier cette tentative avant rattrapage.')
-                if record.get('workflow_completed_steps') and not children:
-                    raise ValueError('Reçus des étapes manquants : reprise automatique refusée.')
-        if completed and not frozen:
-            raise ValueError('Sélection initiale introuvable ; ne pas remplacer les ordres déjà traités.')
-    except (ValueError, OSError, KeyError, TypeError) as exc:
+        if any(not row['finished_at'] for row, _ in relevant):
+            raise ValueError('Tentative sans recu de fin.')
+        plan, offsets, previous = _resume(root, relevant)
+        completed = [account for account, steps in account_steps(plan).items() if offsets[account] == len(steps)]
+        if len(completed) == len(offsets):
+            raise ValueError('Toutes les etapes sont validees ; verifier la phase finale separement.')
+    except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as exc:
         return dict(state, reason=str(exc))
-    state.update(eligible=True, completed_accounts=sorted(completed), resume_options=frozen)
+    state.update(eligible=True, completed_accounts=completed, resume_options=plan['options'], plan=plan,
+                 source_run_ids=[row['run_id'] for row, _ in relevant], previous_run_id=previous,
+                 resume_offsets=offsets)
     return state
 
 

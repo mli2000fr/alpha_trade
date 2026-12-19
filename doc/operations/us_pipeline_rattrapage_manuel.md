@@ -1,15 +1,14 @@
-# Rattrapage manuel US avant ouverture
+# Rattrapage manuel US sur la dernière séance clôturée
 
 Évolution du 19 novembre 2026, page **Batchs planifiés**, fiche `us_pipeline`.
 
 ## Bouton et séance traitée
 
 Le bouton **Rattraper le JJ/MM/AAAA** apparaît à côté de **Lancer maintenant**
-uniquement avant l'ouverture de la séance US du jour, lorsque la dernière
-séance de bourse clôturée n'a pas de batch entièrement finalisé. Le calendrier
-US qualifié détermine les jours fériés, demi-séances et changements d'heure.
-Le lundi, la séance à rattraper est normalement celle du vendredi. Les jours
-sans séance US, ce bouton n'est pas proposé.
+le samedi, le dimanche ou avant l'ouverture d'un jour de séance US, si le batch
+de la dernière séance clôturée n'est pas finalisé. Le calendrier NYSE détermine
+la séance réelle, y compris lorsque le vendredi était férié. Les jours fériés
+en semaine, la disponibilité du bouton ne change pas.
 
 Le 19 novembre au matin, ce bouton vise explicitement le **18 novembre**.
 Il ne désactive pas `SESSION_NOT_CLOSED` pour le 19 novembre. Le lancement
@@ -28,33 +27,43 @@ de la séance reste prioritaire sur une tentative ultérieure ignorée/échouée
 Un ancien état SQL `RUNNING` d'une autre période n'est pas assimilé au verrou
 Windows actuel et n'est pas réécrit par ce contrôle.
 
-S'il n'y a eu aucun traitement, le rattrapage construit le parcours complet
-avec la configuration actuelle. Un échec limité aux collectes, avant risque
-ou exécution, peut également repartir avec un nouveau plan tracé.
+La reprise compare le plan archivé au reçu SQL, puis vérifie la séquence et
+les reçus terminaux des workflows et de leurs étapes. Elle reprend à la
+première étape non validée pour chaque compte, dans l'ordre d'origine.
+Par exemple, un échec à **10 — ML Predict** ne rejoue pas les étapes 1 à 9 :
+le compte principal reprend 10, puis les étapes restantes du plan ; les
+comptes PAPER secondaires continuent ensuite sans refaire la prédiction.
 
-Si le compte principal a entièrement terminé mais qu'un compte suivant n'a
-pas commencé, ses reçus locaux sont vérifiés. Le compte terminé est conservé ;
-les autres réutilisent les options et l'identifiant exact de sélection initial,
-sans refaire Oracle ni les achats du compte terminé. Une incohérence de
-compte, une sélection absente ou des reçus manquants interdit cette reprise.
+La séance, le modèle, le profil, le choix LLM et les comptes restent ceux du
+plan archivé. Si la prédiction reste à faire, un nouveau run de sélection est
+alloué sans écraser la tentative précédente ; une prédiction validée garde son
+identifiant et ses artefacts scellés. Chaque rattrapage référence la tentative
+précédente et les étapes déjà validées.
 
-Si risque, exécution ou opérations sur compte ont déjà été tentés dans un
-workflow non terminé, le bouton apparaît désactivé avec un motif de
-réconciliation. Il n'efface aucun verrou ni tentative ambiguë. Les protections
-et gardes métier des étapes 11/12 restent applicables.
+Un plan absent, des reçus manquants ou incohérents, une sélection expirée ou
+inutilisable, ou un échec après lancement du risque, de l'exécution ou d'une
+opération sur compte ne déclenche pas de reprise automatique. Aucun contrôle
+de date, de validation humaine, de compte PAPER, de soumission ou de verrou
+n'est déverrouillé par le rattrapage.
 
 ## Concurrence et traçabilité
 
 La date et l'éligibilité sont revérifiées au clic puis par le runner sous le
-mutex du lanceur. Un clic après l'ouverture, une séance déjà finalisée ou une
-date autre que la dernière clôturée sont refusés avant tout workflow. Les
+mutex du lanceur. Une séance déjà finalisée, une autre date ou un clic après
+l'ouverture en semaine sont refusés avant tout workflow. Les
 verrous Windows, le registre Pipeline et les verrous des comptes restent actifs.
 Deux clics ne peuvent pas lancer deux parcours concurrents.
 
 Le run figure dans l'historique IHM avec la mention `rattrapage AAAA-MM-JJ`.
 Le plan, les compteurs SQL et les notifications du batch gardent la date
 traitée, le contexte de reprise et les comptes préservés. Les watchers sont
-vérifiés avant l'étape 12 comme dans le parcours standard.
+vérifiés avant l'étape 12 comme dans le parcours standard. Si la phase finale
+des sorties échéance était prévue, elle conserve ses règles normales, même en
+cas d'échec amont. Une sortie déjà envoyée est rapprochée avec son intention
+existante ; une annulation ou sortie encore incertaine n'est pas rejouée par
+le rattrapage. Ce blocage concerne la campagne en question, pas les calculs
+ni les autres campagnes. Si la fin du workflow n'est pas confirmée ou si le
+verrou partagé est occupé, cette phase finale ne lance aucune sortie.
 
 La commande du lanceur ajoute `-RecoverySessionDate AAAA-MM-JJ`, transmise au
 runner via `--us-pipeline-recovery-date`. Cet argument est réservé à

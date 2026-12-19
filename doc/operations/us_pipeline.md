@@ -519,7 +519,7 @@ correctif ; aucun redémarrage n'est déclenché automatiquement.
 | 13 | Synchronisation des opérations sur titres du compte PAPER, optionnelle |
 | 14 | Application des opérations qualifiées aux positions/cash PAPER à la date de séance, optionnelle |
 
-Un échec interrompt l'enchaînement : les étapes suivantes ne sont pas lancées. Les écritures des étapes déjà réussies ne sont pas annulées. La reprise reste celle des traitements concernés ; ce batch n'ajoute pas de reprise automatique à partir d'une étape arbitraire.
+Un échec interrompt l'enchaînement : les étapes suivantes ne sont pas lancées et les écritures des étapes réussies ne sont pas annulées. Le rattrapage manuel reprend à la première étape non validée quand le plan archivé et les reçus permettent une reprise sans rejouer une mutation incertaine.
 
 ## Horaire et séance
 
@@ -733,9 +733,9 @@ connexion CN/FR est refusée. Aucune nouvelle table ni migration n'est nécessai
 
 ## Suivi, concurrence et notifications
 
-Un [bouton de rattrapage manuel avant ouverture](us_pipeline_rattrapage_manuel.md)
-permet de traiter explicitement la dernière séance clôturée non finalisée,
-sans désactiver le contrôle de clôture de la séance courante.
+Un [bouton de rattrapage manuel](us_pipeline_rattrapage_manuel.md) permet, le
+week-end ou avant l'ouverture d'un jour de séance, de reprendre le plan
+archivé de la dernière séance non finalisée. Le lancement normal reste inchangé.
 
 Le workflow utilise le registre et le verrou partagés avec l'IHM : il ne contourne pas un pipeline déjà actif. Son identifiant est enregistré dans le détail du run du batch. Les journaux et l'avancement des étapes restent consultables via le registre Pipeline, et le résumé apparaît dans la page Batch.
 
