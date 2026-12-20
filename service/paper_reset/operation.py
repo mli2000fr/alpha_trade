@@ -158,7 +158,9 @@ def _stop_watchers(engine):
             raise Blocked(f"{alias} · identité du processus watcher à vérifier.")
     while any(find_running_service(a) for a in ACCOUNTS):
         if time.monotonic() >= deadline:
-            raise Blocked("Watcher encore actif. Arrêtez les anciens services locaux depuis 12.bis puis réessayez.")
+            raise Blocked("Watcher PAPER encore actif après 35 secondes. Réessayez après son arrêt. "
+                          "Le bouton de l’étape 12.bis ne contrôle que les services lancés par l’IHM ; "
+                          "un watcher démarré par un batch peut ne pas y apparaître.")
         time.sleep(0.5)
     if any(psutil.pid_exists(int(pid)) for _, pid, _ in rows):
         raise Blocked("Un processus associé à un watcher est toujours actif.")

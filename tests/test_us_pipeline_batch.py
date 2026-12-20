@@ -187,6 +187,8 @@ def test_other_database_rejected_before_workflow(monkeypatch, tmp_path):
 
 
 def test_non_trading_day_never_starts_workflow(monkeypatch, tmp_path):
+    from service.forward_pit import us_pipeline_recovery
+    monkeypatch.setattr(us_pipeline_recovery, 'recovery_state', lambda *a, **k: {'never_started': False})
     engine, cfg = setup_run(monkeypatch, tmp_path)
     monkeypatch.setattr(us_pipeline, 'session_plan', lambda now: (now.date(), 'NON_TRADING_DAY'))
     monkeypatch.setattr(process_registry, 'start_pipeline_workflow', lambda *a, **k: pytest.fail('started'))
@@ -194,6 +196,18 @@ def test_non_trading_day_never_starts_workflow(monkeypatch, tmp_path):
     assert result.details['skip_reason'] == 'NON_TRADING_DAY'
     assert result.requested == result.persisted == 0
     assert not (tmp_path / 'artifacts').exists()
+
+
+def test_missing_closed_session_builds_fresh_plan(monkeypatch, tmp_path):
+    from service.forward_pit import us_pipeline_recovery
+    engine, cfg = setup_run(monkeypatch, tmp_path)
+    monkeypatch.setattr(us_pipeline, 'load_pipeline_policy', lambda: {'steps': list(range(1, 10)), 'steps_friday': list(range(1, 10))})
+    monkeypatch.setattr(us_pipeline, 'session_plan', lambda now: (date(2026, 12, 19), 'NON_TRADING_DAY'))
+    monkeypatch.setattr(us_pipeline_recovery, 'recovery_state', lambda *a, **k: {
+        'never_started': True, 'trade_date': '2026-12-18'})
+    result = us_pipeline.execute_pipeline(engine, cfg, 'new-session', True)
+    assert result.details['trade_date'] == '2026-12-18'
+    assert result.requested > 0
 
 
 def test_busy_workflow_preserves_batch_error_counters(monkeypatch, tmp_path):
@@ -354,6 +368,8 @@ def test_friday_workflow_keeps_choice_after_midnight_and_policy_edit(monkeypatch
 
 
 def test_friday_holiday_still_skips_without_start(monkeypatch, tmp_path):
+    from service.forward_pit import us_pipeline_recovery
+    monkeypatch.setattr(us_pipeline_recovery, 'recovery_state', lambda *a, **k: {'never_started': False})
     engine, cfg = setup_run(monkeypatch, tmp_path)
     monkeypatch.setattr(us_pipeline, 'session_plan', lambda now: (date(2026,7,3),'NON_TRADING_DAY'))
     monkeypatch.setattr(process_registry, 'start_pipeline_workflow', lambda *a, **k: pytest.fail('holiday start'))

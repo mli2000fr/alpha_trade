@@ -1,0 +1,45 @@
+{
+  "accounts": [
+    "default",
+    "test1",
+    "test2"
+  ],
+  "reset_virtual": true,
+  "ignore_open_positions_orders": false,
+  "backup": "D:\\alpha_trade\\.pytest_tmp_check\\test_transaction_rollback_and_0\\backup",
+  "replace": [
+    "default"
+  ],
+  "counts": {
+    "positions": 1
+  },
+  "files": 1,
+  "restore_order": [
+    "pit_collection_runs",
+    "run_summaries",
+    "run_business_summaries",
+    "watcher_heartbeats",
+    "corporate_actions_audit_runs",
+    "execution_runs",
+    "broker_positions_snapshots",
+    "broker_account_snapshots",
+    "execution_winner_account_guards",
+    "execution_winner_campaigns",
+    "execution_kill_switch_runs",
+    "execution_positions",
+    "corporate_actions_applications",
+    "risk_decisions",
+    "portfolio_targets",
+    "portfolio_cash_ledger",
+    "account_risk_snapshots",
+    "broker_statements",
+    "execution_order_requests",
+    "execution_broker_orders",
+    "execution_broker_fills",
+    "execution_position_lots",
+    "execution_targets_snapshot",
+    "execution_reconciliation_results",
+    "execution_events"
+  ],
+  "status": "ROLLED_BACK"
+}

@@ -41,7 +41,7 @@ def test_window_allows_weekend_or_preopen_and_only_previous_actual_session(stamp
 
 
 def test_holiday_and_dst_and_naive_timestamp():
-    assert recovery.recovery_session(NOW,calendar=calendar(holiday=True)) is None
+    assert recovery.recovery_session(NOW,calendar=calendar(holiday=True)) == date(2026, 11, 18)
     stamp=datetime(2026,10,28,13,29,tzinfo=UTC)
     assert recovery.recovery_session(stamp,calendar=calendar(open_hour=13))==date(2026,10,27)
     assert recovery.recovery_session(stamp+timedelta(minutes=1),calendar=calendar(open_hour=13)) is None

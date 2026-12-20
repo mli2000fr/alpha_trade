@@ -375,6 +375,7 @@ def _execute_pipeline(engine, cfg, run_id, dry_run, *, now=None):
     if cfg.get('market_code') != 'US_EQ':
         raise ValueError('US_EQ market scope required')
     recovery = None
+    initial_catchup = False
     if cfg.get('_manual_recovery_date') is not None:
         from service.forward_pit.us_pipeline_recovery import require_recovery
         requested = cfg['_manual_recovery_date']
@@ -394,7 +395,13 @@ def _execute_pipeline(engine, cfg, run_id, dry_run, *, now=None):
         day, skip = session_plan(now or datetime.now(UTC))
         policy = load_pipeline_policy()
         if skip:
-            return Outcome(details={'skip_reason': skip, 'trade_date': str(day), 'counter_unit': 'pipeline_steps'})
+            from service.forward_pit.us_pipeline_recovery import recovery_state
+            state = recovery_state(engine, now=now, root=ROOT, exclude_run_id=run_id)
+            if not state.get('never_started') or not state.get('trade_date'):
+                return Outcome(details={'skip_reason': skip, 'trade_date': str(day), 'counter_unit': 'pipeline_steps'})
+            day = date.fromisoformat(state['trade_date'])
+            initial_catchup = True
+            LOGGER.info('Dernière séance clôturée sans exécution : lancement initial pour %s', day)
         steps_key, steps = session_steps(policy, day)
         options = fresh_pipeline_options(cfg, policy, day, steps)
         other_accounts = additional_paper_accounts(options, policy, steps)
@@ -410,7 +417,9 @@ def _execute_pipeline(engine, cfg, run_id, dry_run, *, now=None):
         'market_code': 'US_EQ', 'trade_date': str(day),
         'defaults': 'ARCHIVED_US_PIPELINE_PLAN' if recovery else 'FRESH_PIPELINE_PAGE',
         'strategy_profile': options.q051_profile_id if options.q051_paper_enabled else 'standard',
-        'date_override': 'PIN_LAST_CLOSED_SESSION_EXPLICIT_RECOVERY' if recovery else 'PIN_CURRENT_US_SESSION_NO_OLD_SNAPSHOT',
+        'date_override': ('PIN_LAST_CLOSED_SESSION_EXPLICIT_RECOVERY' if recovery else
+                          'PIN_LAST_CLOSED_SESSION_INITIAL_RUN' if initial_catchup else
+                          'PIN_CURRENT_US_SESSION_NO_OLD_SNAPSHOT'),
         'options': asdict(options),
         'steps': [{'number': s.num, 'key': s.key, 'command': build_pipeline_command(s.key, options)} for s in steps],
         'selected_step_numbers': [int(s.num) for s in steps],

@@ -280,6 +280,13 @@ def _paper_reset_preview() -> None:
         st.rerun()
     if not submit:
         return
+    import inspect
+    reset_params = inspect.signature(operation.reset).parameters
+    if "ignore_open_positions_orders" not in reset_params and not any(
+        param.kind == inspect.Parameter.VAR_KEYWORD for param in reset_params.values()
+    ):
+        st.error("La procédure chargée est une ancienne version. Redémarrez complètement l’application Streamlit, puis réessayez.")
+        return
     bar = st.progress(0., text="Vérification de la confirmation")
     try:
         result = operation.reset(code, confirmed=confirm, reset_virtual=virtual,
@@ -289,6 +296,8 @@ def _paper_reset_preview() -> None:
         bar.empty()
         st.error(str(exc))
     except Exception as exc:
+        import logging
+        logging.getLogger(__name__).exception("Erreur pendant la réinitialisation PAPER")
         bar.empty()
         st.error(f"Opération interrompue ({type(exc).__name__}). Vérifiez les verrous et le rapport avant reprise.")
     else:
