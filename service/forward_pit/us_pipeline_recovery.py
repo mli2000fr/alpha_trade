@@ -31,8 +31,6 @@ def recovery_session(now, *, calendar=None):
             raise ValueError('Ambiguous US opening')
         if now >= current[0].open_at_utc:
             return None
-    elif today.weekday() < 5:
-        return None
     closed = [s for s in sessions if s.session_date < today and s.close_at_utc <= now]
     if not closed:
         raise ValueError('Previous closed US session unavailable')
@@ -254,7 +252,7 @@ def recovery_state(engine, *, now=None, calendar=None, root=None, exclude_run_id
     if active:
         return dict(state, reason='Un batch US est encore en cours ; aucun rattrapage concurrent.')
     if not relevant:
-        return dict(state, reason='Aucun plan archive pour la seance ; reprise automatique indisponible.')
+        return dict(state, never_started=True, reason='Aucun plan archive pour la seance ; reprise automatique indisponible.')
     try:
         if any(not row['finished_at'] for row, _ in relevant):
             raise ValueError('Tentative sans recu de fin.')
