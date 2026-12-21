@@ -2508,7 +2508,13 @@ def us_watcher_services(engine, cfg, run_id, dry_run):
     return collect(engine, cfg, run_id, dry_run)
 
 
+def us_long_experimental(engine, cfg, run_id, dry_run):
+    from service.long_us.batch import collect
+    return collect(engine, cfg, run_id, dry_run)
+
+
 HANDLERS: dict[str, Callable[[Engine, dict[str, Any], str, bool], Outcome]] = {
+    "us_long_experimental": us_long_experimental,
     "us_watcher_services": us_watcher_services,
     "eodhd_news_ingestion_sync": eodhd_news_ingestion_sync,
     "eodhd_ipo_calendar_sync": eodhd_ipo_calendar_sync,
@@ -2571,7 +2577,7 @@ def execute(batch_name: str, *, dry_run: bool = False, config_path: str | None =
         raise KeyError(f"Aucun handler pour {batch_name}")
     run_id = f"{batch_name}-{datetime.now(UTC).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
     engine = get_sqlalchemy_engine(); started = _utcnow()
-    if batch_name in ('us_pipeline', 'us_watcher_services', 'public_macro_snapshot_sync', 'eodhd_consensus_snapshot', 'eodhd_ipo_calendar_sync', 'eodhd_news_ingestion_sync') and engine.url.database != 'alpha_trade':
+    if batch_name in ('us_pipeline', 'us_watcher_services', 'us_long_experimental', 'public_macro_snapshot_sync', 'eodhd_consensus_snapshot', 'eodhd_ipo_calendar_sync', 'eodhd_news_ingestion_sync') and engine.url.database != 'alpha_trade':
         raise ValueError('US pipeline/public macro requires alpha_trade; refusing cross-market run')
     if not dry_run:
         with engine.begin() as conn:
@@ -2581,7 +2587,7 @@ def execute(batch_name: str, *, dry_run: bool = False, config_path: str | None =
     try:
         outcome = handler(engine, cfg, run_id, dry_run)
         status = "DRY_RUN" if dry_run else ("COMPLETED_WITH_WARNINGS" if outcome.warnings or outcome.failed else "COMPLETED")
-        if batch_name in ('us_pipeline', 'us_watcher_services') and outcome.details.get('skip_reason'):
+        if batch_name in ('us_pipeline', 'us_watcher_services', 'us_long_experimental') and outcome.details.get('skip_reason'):
             # Stable database lifecycle status (VARCHAR(24)). The precise reason
             # remains in details_json; concatenation exceeded the column width
             # and left an already-finished, skipped run falsely RUNNING.

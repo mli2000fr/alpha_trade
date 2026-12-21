@@ -16,7 +16,7 @@ cn_db_backup:
   market_code: CN_A
   database_alias: cn_primary
   timezone: Europe/Paris
-  run_hours: "4"
+  run_hours: "5"
   run_minutes: "0"
   run_days: "0"
   description: "Sauvegarde hebdomadaire isolée de alpha_trade_cn, jamais de alpha_trade."
@@ -39,7 +39,7 @@ cn_daily_market_data_sync:
   endpoints: [daily, adj_factor, index_daily]
   lookback_days: 10
   include_inactive: false
-  run_hours: "10"
+  run_hours: "11"
   run_days: "1,2,3,4,5"
   state_key: cn_daily_market_data_sync
   execution_notice: "Ne pas activer : D9 est propriétaire unique des écritures canoniques quotidiennes CN. Ce collecteur générique ne publie pas l'Oracle et son lookback ne permet pas de reconstituer une décision PIT manquée."
@@ -65,7 +65,7 @@ cn_daily_quality_17c:
   market_code: CN_A
   database_alias: cn_primary
   timezone: Europe/Paris
-  run_hours: "20"
+  run_hours: "21"
   run_minutes: "30"
   audit_previous_day_before_open: true
   run_days: "1,2,3,4,5"

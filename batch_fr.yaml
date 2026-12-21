@@ -11,7 +11,7 @@ defaults:
   # Les chemins de ressources hérités ci-dessous sont résolus en SQL après migration ; pas de repli disque.
   enabled: false
   status: PENDING_QUALIFICATION
-  run_minutes: "0"
+  run_minutes: "30"
   run_days: "1,2,3,4,5"
   lookback_days: 7
   license: source_specific_review_required
@@ -22,7 +22,7 @@ fr_options_open_interest_sync:
   priority: P1
   provider: Euronext_public
   identities_file: artifacts/fr/sprint6c_reference/identities.jsonl.gz
-  run_hours: "6,20"
+  run_hours: "7,21"
   run_minutes: "30"
   run_days: "1,2,3,4,5,6"
   request_interval_seconds: 1.0
@@ -45,7 +45,7 @@ fr_calendar_snapshot:
   status: ACTIVE_RESEARCH
   priority: P0
   provider: local_XPAR_calendar
-  run_hours: "6"
+  run_hours: "7"
   run_days: "0"
   days_ahead: 370
   description: "Enregistrer le calendrier XPAR directement en SQL de recherche, avec source et horaires UTC. Pas une preuve officielle ni une écriture de market_sessions."
@@ -63,7 +63,7 @@ fr_security_master_sync:
   baseline_history: artifacts/fr/esma_firds/replay_2018/history_2026_observed_v2.json
   max_catchup_days: 31
   max_archive_requests: 128
-  run_hours: "5"
+  run_hours: "6"
   description: "Observer les changements ESMA ISIN/MIC des 330 identités S6C ; versions SQL, sans mise à jour canonique ni nouveaux tickers automatiques."
   tables: "fr_reference_versions_research,fr_batch_research_documents,fr_collection_versions"
   activation_requirement: "Référentiel versionné directement en SQL de recherche ; aucune promotion vers instruments canoniques ni réparation des lacunes historiques."
@@ -77,7 +77,7 @@ fr_daily_bars_sync:
   status: ACTIVE_RESEARCH
   priority: P0
   provider: EODHD
-  run_hours: "22"
+  run_hours: "23"
   universe_scope: "S6C FR avec migration PERR → ALPER ; Lhyfe exclu (LHYFE.PA, nouveau mnémonique ALHYF). Pas fichier univers US."
   description: "Collecter J-7/J des OHLCV FR puis publier les versions validées en staging SQL de recherche ; aucune barre canonique ni activation LIVE."
   publish_daily_staging: true # Publication OHLCV staging ; données brutes et checkpoints déjà en SQL. Pas une canonicalisation.
@@ -115,7 +115,7 @@ fr_corporate_actions_sync:
   lookback_days: 31 # Warmup prospectif 16-F ; conserve la limite bornée du collecteur.
   priority: P0
   provider: EODHD_public_evidence
-  run_hours: "23"
+  run_hours: "22"
   description: "Dividendes/splits et corrections fournisseur, preuves publiques et dates de disponibilité ; inconnus explicites."
   tables: "fr_corporate_actions_research,fr_batch_research_documents,fr_collection_versions"
   coverage_description: "J-31/J fournisseur pour le warmup, dividendes et splits ; deux requêtes par titre. Réponse vide = observation fournisseur, pas preuve officielle d'absence d'événement."
@@ -129,7 +129,7 @@ fr_amf_short_sync:
   identities_file: artifacts/fr/sprint6c_reference/identities.jsonl.gz
   priority: P1
   provider: AMF_public
-  run_hours: "21"
+  run_hours: "22"
   description: "Positions courtes publiques AMF : versions, seuils de publication et available_at prudent. Pas le short interest complet."
   tables: "fr_amf_positions_research,fr_batch_research_documents,fr_collection_versions"
   coverage_description: "Snapshot de l'export AMF complet courant ; historique reconstruit, pas vintage historique."
@@ -143,7 +143,7 @@ fr_dila_disclosures_sync:
   identities_file: artifacts/fr/sprint6c_reference/identities.jsonl.gz
   priority: P1
   provider: DILA_INFO_FINANCIERE
-  run_hours: "21"
+  run_hours: "22"
   run_minutes: "30"
   description: "Annonces et pièces publiques, hashes, publication/observation PIT, quota et erreurs de téléchargement visibles."
   tables: "fr_dila_disclosures_research,fr_batch_research_documents,fr_collection_versions"
@@ -168,7 +168,7 @@ fr_fundamentals_sync:
   max_archive_bytes_per_run: 134217728 # 128 Mio ; arrêt explicite, pas promotion partielle.
   username_env: INPI_USERNAME
   password_env: INPI_PASSWORD
-  run_hours: "20"
+  run_hours: "21"
   description: "Collecte sécurisée INPI étendue à toutes les identités FR S6C correctement reliées à un SIREN ; ambiguïtés exclues, archives en quarantaine, reprise et quotas."
   tables: "fr_batch_research_documents,fr_collection_versions"
   universe_scope: "330 identités FR S6C recherchées ; seules correspondances ISIN/LEI/SIREN vérifiées sont collectées. Étrangers, ambiguïtés et validations insuffisantes exclus avec motifs."
@@ -202,7 +202,7 @@ fr_consensus_snapshot:
   status: ACTIVE_RESEARCH
   priority: P3
   provider: eodhd
-  run_hours: "20"
+  run_hours: "21"
   run_days: "0,1,2,3,4,5,6" # Snapshots courants, également utiles le week-end.
   identities_file: artifacts/fr/sprint6c_reference/identities.jsonl.gz
   universe_mode: all_verified_active
@@ -237,7 +237,7 @@ fr_borrow_snapshot:
   status: PENDING_PROVIDER
   priority: P3
   provider: unqualified
-  run_hours: "20"
+  run_hours: "21"
   description: "Disponibilité et coût d'emprunt des actions FR : source non qualifiée. Les positions courtes AMF ne remplacent pas le borrow."
   activation_requirement: "Source autorisée fournissant disponibilité, coût, horodatage et identité du titre ; pas de substitution par le short interest."
   research_notice: "Aucune collecte implémentée. fr_amf_short_sync reste une famille distincte."
@@ -248,7 +248,7 @@ fr_options_mifir_trade_sync:
   status: ACTIVE_RESEARCH
   priority: P3
   provider: euronext_mifir_esma_firds
-  run_hours: "6"
+  run_hours: "5"
   run_days: "1,2,3,4,5,6"
   identities_file: artifacts/fr/sprint6c_reference/identities.jsonl.gz
   universe_scope: verified_current_active_fr_equities
@@ -269,7 +269,7 @@ fr_options_snapshot:
   status: PENDING_PROVIDER
   priority: P3
   provider: unqualified
-  run_hours: "20"
+  run_hours: "21"
   description: "Options FR/Euronext : contrats, échéances, cotations, volumes et intérêt ouvert selon source ; source/licence non qualifiées."
   activation_requirement: "Qualifier fournisseur, contrats ajustés, timestamps, bid/ask et couverture ; aucune substitution par les options US."
   research_notice: "Excel abandonné et retiré. Le nouveau batch fr_options_mifir_trade_sync collecte les trades différés Euronext + FIRDS pour tout l'univers FR vérifié. Il est partiel et en quarantaine : pas d'Open Interest ni NBBO/Greeks complets, unités et ajustements non qualifiés. Ce batch complet reste donc bloqué. Voir doc/fr/options_mifir_collecte_quotidienne.md."
@@ -280,7 +280,7 @@ fr_db_backup:
   status: ACTIVE
   priority: P0
   provider: local_mysql
-  run_hours: "3"
+  run_hours: "4"
   run_days: "0"
   db: alpha_trade_fr
   dest_dir: backups/fr/db
@@ -298,7 +298,7 @@ fr_artifacts_backup:
   status: ACTIVE
   priority: P0
   provider: local_archive
-  run_hours: "2"
+  run_hours: "3"
   run_days: "6"
   sources: [artifacts/fr, artifacts/models/fr_eq]
   dest_dir: backups/fr/artifacts

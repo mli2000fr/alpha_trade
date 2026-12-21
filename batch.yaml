@@ -40,7 +40,7 @@ us_pipeline:
   provider: internal_pipeline
   timezone: Europe/Paris
   run_hours: "23"
-  run_minutes: "05"
+  run_minutes: "50"
   run_days: "1,2,3,4,5"
   symbols_file: &us_pipeline_universe config/univers_batch/univers_filtred_tradable.txt
   bars_collection:
@@ -82,7 +82,7 @@ cn_dragon_tiger_after_close:
     - "Obtenir une confirmation écrite couvrant endpoints, fréquence, stockage privé et usages de recherche/ML/backtest ; qualifier séparément le live et la redistribution."
     - "Archiver la preuve dans doc/cn puis rétablir explicitement status: RESEARCH_ONLY et enabled: true après validation. Ne pas seulement basculer enabled."
   timezone: China Standard Time
-  run_hours: "17"
+  run_hours: "18"
   run_minutes: "30"
   description: "Observer les listes Dragon/Tiger officielles SSE/SZSE après la clôture CN ; journal de recherche uniquement."
   tables: "cn_dragon_tiger_snapshots,cn_dragon_tiger_events,cn_collection_reports,cn_collection_resources"
@@ -105,7 +105,7 @@ cn_dragon_tiger_before_open:
     - "Confirmer par écrit les droits pour les deux passages quotidiens, la conservation des snapshots et les usages envisagés, sans redistribution non autorisée."
     - "Archiver la preuve dans doc/cn puis rétablir explicitement status: RESEARCH_ONLY et enabled: true après validation."
   timezone: China Standard Time
-  run_hours: "8"
+  run_hours: "9"
   run_minutes: "30"
   description: "Réobserver avant l'ouverture CN la liste Dragon/Tiger de la précédente séance ouverte ; détecter ajouts et corrections."
   tables: "cn_dragon_tiger_snapshots,cn_dragon_tiger_events,cn_collection_reports,cn_collection_resources"
@@ -131,7 +131,7 @@ cn_oracle_prospective_daily:
     - "Qualifier séparément trading pour compte propre, usage professionnel/live et redistribution ; archiver la réponse dans doc/cn."
     - "Rétablir status: RESEARCH_ONLY et enabled: true uniquement après validation explicite ; ne pas activer un fallback non qualifié."
   timezone: China Standard Time
-  run_hours: "18"
+  run_hours: "19"
   run_minutes: "15"
   description: "Collecter la séance CN close, vérifier les 209 lots environ, puis publier Oracle TOP20 pour la prochaine ouverture avant 09:15 Shanghai."
   tables: "cn_raw_payloads,cn_staging_rows,market_sessions,stock_bars_daily,instrument_adjustment_factors,cn_oracle_prospective_candidates,cn_collection_reports,cn_collection_resources"
@@ -157,7 +157,7 @@ cn_dragon_tiger_daily_match:
   enabled: true
   status: RESEARCH_ONLY
   timezone: China Standard Time
-  run_hours: "9"
+  run_hours: "10"
   run_minutes: "30"
   description: "Apparier après 09:15 les candidats Oracle de la séance avec le dernier snapshot Dragon/Tiger officiellement observé à temps."
   tables: "cn_dragon_tiger_matches,cn_collection_reports,cn_collection_resources; aucune écriture canonique de marché"
@@ -184,7 +184,7 @@ ml_artifacts_backup:
   tables: "fichiers:backups/ml"
   provider: local_filesystem
   universe_scope: ml_serving_artifacts
-  run_hours: "1"
+  run_hours: "2"
   run_minutes: "0"
   run_days: "6"
   artifacts_dir: artifacts/models
@@ -205,7 +205,7 @@ db_core_backup:
   provider: local_mysql
   universe_scope: database_without_news_raw
   run_hours: "1"
-  run_minutes: "0"
+  run_minutes: "50"
   run_days: "0"
   host: localhost
   db: alpha_trade
@@ -231,7 +231,7 @@ db_news_raw_backup:
   provider: local_mysql
   universe_scope: database_table_news_raw
   run_hours: "20"
-  run_minutes: "0"
+  run_minutes: "50"
   run_days: "0"
   host: localhost
   db: alpha_trade
@@ -256,9 +256,9 @@ market_cap_sync:
   timezone: Europe/Paris
   description: "Calculer et enregistrer la capitalisation (actions SEC × clôture qualifiée), puis compléter avec Finnhub, sans Yahoo. Couverture mesurée sur le grand univers et sur le fichier tradable."
   tables: "stock_fundamentals_daily,stock_market_cap_daily"
-  run_hours: "20"
+  run_hours: "21"
   recovery_run_hours: "23"
-  recovery_run_minutes: "0"
+  recovery_run_minutes: "30"
   recovery_success_lookback_hours: 12
   run_days: "1,4"
   # Export statique des symboles daily ; indépendant du fichier tradable du pipeline.
@@ -294,7 +294,7 @@ earnings_calendar_sync:
   research_notice: "Planification autonome désactivée : collecte exécutée à l'étape 5 de us_pipeline, même univers, Finnhub, J-7/J+30 et reprise. Les paramètres sont partagés dans batch.yaml. Ne pas réactiver en parallèle ; le collecteur CLI reste disponible manuellement."
   timezone: Europe/Paris
   run_hours: "23"
-  run_days: "0,3,5"
+  run_days: "1,4,6"
   lookback_days: 7
   forward_days: 30
   symbols_file: config/univers_batch/univers_filtred_tradable.txt
@@ -316,7 +316,7 @@ eodhd_ipo_calendar_sync:
   forward_days: 21
   sleep_seconds: 1.1
   run_hours: "1"
-  run_minutes: "0"
+  run_minutes: "50"
   recovery_run_hours: "5"
   recovery_run_minutes: "0"
   recovery_success_lookback_hours: 6
@@ -336,7 +336,7 @@ eodhd_news_ingestion_sync:
   market_code: US_EQ
   provider: eodhd
   timezone: Europe/Paris
-  run_hours: "20"
+  run_hours: "21"
   run_minutes: "30"
   run_days: "0,1,2,3,4,5,6"
   symbols_file: config/univers_batch/stock_bars_daily.txt
@@ -397,7 +397,7 @@ eodhd_consensus_snapshot:
   coverage_symbols_file: config/univers_batch/univers_filtred_tradable.txt
   coverage_description: "Collecte sur config/univers_batch/stock_bars_daily.txt ; contrôle de consensus 95 % conservé uniquement sur config/univers_batch/univers_filtred_tradable.txt. Absences/identifiants invalides distingués des erreurs techniques ; anciennes observations conservées."
   run_hours: "22"
-  run_minutes: "15"
+  run_minutes: "50"
   recovery_run_hours: "4"
   recovery_run_minutes: "15"
   recovery_success_lookback_hours: 10
@@ -429,7 +429,7 @@ analyst_snapshot_collection:
   sleep_seconds: 0.25
   timeout_seconds: 20
   max_retries: 2
-  run_hours: "22"
+  run_hours: "23"
   recovery_run_hours: "4"
   recovery_run_minutes: "0"
   recovery_success_lookback_hours: 10
@@ -452,7 +452,7 @@ latest_quotes_sync:
   provider: alpaca_sip
   timezone: America/New_York
   run_hours: "17"
-  run_minutes: "15"
+  run_minutes: "55"
   run_days: "1,2,3,4,5"
   symbols_file: config/univers_batch/univers_filtred_tradable.txt
   lookback_days: 7
@@ -469,7 +469,7 @@ daily_bars_sync:
   provider: business_quant
   api_key_env: BUSINESS_QUANT_API_KEY
   timezone: Europe/Paris
-  run_hours: "3"
+  run_hours: "4"
   run_days: "1,2,3,4,5"
   symbols_file: config/univers_batch/univers_filtred_tradable.txt
   batch_size: 100
@@ -490,7 +490,7 @@ security_master_snapshot:
   timezone: Europe/Paris
   run_hours: "1"
   recovery_run_hours: "6"
-  recovery_run_minutes: "0"
+  recovery_run_minutes: "50"
   recovery_success_lookback_hours: 12
   run_days: "1,2,3,4,5"
   # Même convention que run_days : 1=lundi.
@@ -507,7 +507,7 @@ corporate_actions_sync:
   providers: "business_quant,alpaca"
   api_key_env: BUSINESS_QUANT_API_KEY
   timezone: Europe/Paris
-  run_hours: "0"
+  run_hours: "1"
   run_days: "1,2,3,4,5"
   lookback_days: 7
   forward_days: 30
@@ -521,7 +521,7 @@ sec_edgar_incremental:
   enabled: true
   universe_scope: market_wide_filings
   timezone: Europe/Paris
-  run_hours: "20"
+  run_hours: "21"
   run_days: "1,2,3,4,5,6"
   user_agent_env: SEC_EDGAR_USER_AGENT
   forms: "8-K,8-K/A,6-K,6-K/A,10-Q,10-Q/A,10-K,10-K/A,13F-HR,13F-HR/A,SC 13D,SC 13D/A,SC 13G,SC 13G/A"
@@ -552,9 +552,9 @@ borrow_status_snapshot:
   timezone: America/New_York
   # Snapshot du soir, plus de prétention à observer la disponibilité préouverture.
   # 15:45 NY = 21:45 Paris, ou 20:45 pendant le décalage des changements d'heure.
-  run_hours: "15"
-  run_minutes: "45"
-  recovery_run_hours: "22"
+  run_hours: "16"
+  run_minutes: "15"
+  recovery_run_hours: "23"
   recovery_run_minutes: "25"
   recovery_success_lookback_hours: 10
   run_days: "1,2,3,4,5"
@@ -579,7 +579,7 @@ business_quant_analyst_snapshot:
   provider: business_quant
   api_key_env: BUSINESS_QUANT_API_KEY
   timezone: America/New_York
-  run_hours: "16"
+  run_hours: "15"
   run_days: "1,2,3,4,5"
   symbols_file: config/univers_batch/univers_filtred_tradable.txt
   metrics: "eps"
@@ -597,7 +597,7 @@ oracle_options_indicative_snapshot:
   timezone: America/New_York
   # Passage principal vingt minutes après la clôture régulière US.
   run_hours: "16"
-  run_minutes: "20"
+  run_minutes: "50"
   recovery_run_hours: "22"
   recovery_run_minutes: "20"
   recovery_success_lookback_hours: 8
@@ -642,7 +642,7 @@ options_delayed_bars_sync:
   timezone: America/New_York
   # Passage principal après clôture et après le délai minimal Alpaca.
   run_hours: "17"
-  run_minutes: "0"
+  run_minutes: "45"
   recovery_run_hours: "23"
   recovery_run_minutes: "0"
   recovery_success_lookback_hours: 8
@@ -679,7 +679,7 @@ option_contract_adjustment_sync:
   research_notice: "Le RSS OCC fournit numéro, publication, catégorie, résumé et lien. Le détail des mémos est protégé par Cloudflare ; multiplier, cash component et deliverable détaillé restent inconnus tant qu'ils ne sont pas observés dans le catalogue de contrats Alpaca versionné."
   timezone: Europe/Paris
   run_hours: "1"
-  run_minutes: "15"
+  run_minutes: "50"
   recovery_run_hours: "6"
   recovery_run_minutes: "15"
   recovery_success_lookback_hours: 10
@@ -703,8 +703,8 @@ oracle_opening_window_sync:
   timezone: America/New_York
   # Collecte différée après le retour au domicile : fenêtre inchangée 04:00–10:30 NY.
   # 15:50 NY = 21:50 Paris, ou 20:50 pendant le décalage des changements d'heure.
-  run_hours: "15"
-  run_minutes: "50"
+  run_hours: "16"
+  run_minutes: "30"
   run_days: "1,2,3,4,5"
   symbols_file: config/univers_batch/stock_bars_daily.txt
   universe_scope: config/univers_batch/stock_bars_daily.txt
@@ -747,9 +747,27 @@ sec_institutional_ownership_normalize:
   universe_scope: raw_sec_filings
   timezone: Europe/Paris
   run_hours: "23"
-  run_days: "2,4,6"
+  run_days: "1,5,5"
   forms: "13F-HR,13F-HR/A,SC 13D,SC 13D/A,SC 13G,SC 13G/A"
   log_file: log/batch/sec_institutional_ownership_normalize.txt
+
+us_long_experimental:
+  priority: P3
+  enabled: true
+  status: ACTIVE_RESEARCH_ONLY
+  market_code: US_EQ
+  provider: internal_long_us
+  timezone: Europe/Paris
+  run_hours: "6"
+  run_minutes: "15"
+  run_days: "1,2,3,4,5"
+  description: "Détecteur LONG US à quatre dimensions et suivi prospectif à dix séances."
+  tables: "pit_collection_runs"
+  universe_scope: "Titres liquides et négociables avec IV sur trois séances."
+  output_root: artifacts/research/long-us-v1-matin
+  execution_notice: "06:15 Paris, les séances NYSE uniquement ; données arrêtées à 06:10 Paris. Calcul après ouverture classé en rejeu."
+  research_notice: "Simulation locale ; contrôle de couverture, jusqu'à 20 titres, deux classements témoins et suivi des rendements H10. Résultats accessibles dans Analyse & Recherche → Détecteur LONG US."
+  log_file: log/batch/us_long_experimental.txt
 
 public_macro_snapshot_sync:
   priority: P4
@@ -764,7 +782,7 @@ public_macro_snapshot_sync:
   timezone: Europe/Paris
   # H15 diffusé l'après-midi US : 23:15 Paris, hors absence 07:30–20:00.
   run_hours: "23"
-  run_minutes: "15"
+  run_minutes: "45"
   run_days: "1,2,3,4,5"
   bls_lookback_years: 2
   bls_series: [CUSR0000SA0, CUSR0000SA0L1E, LNS14000000, CES0000000001]
@@ -789,7 +807,7 @@ fred_alfred_vintage_sync:
   provider: fred_alfred
   api_key_env: KEY_FRED
   timezone: Europe/Paris
-  run_hours: "14"
+  run_hours: "15"
   run_days: "1,2,3,4,5"
   series: "DGS2,DGS10,DGS30,T10Y2Y,T10Y3M,FEDFUNDS,CPIAUCSL,CPILFESL,PCEPI,PCEPILFE,UNRATE,PAYEMS,INDPRO,RETAILSMSA,GDPC1,VIXCLS,BAMLH0A0HYM2"
   observation_lookback_days: 730
