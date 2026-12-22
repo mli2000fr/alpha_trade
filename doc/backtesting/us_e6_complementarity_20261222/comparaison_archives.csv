@@ -1,0 +1,3 @@
+source;n;dates;mean_abs_error;max_abs_error
+Oracle;49684;29;0,00067876;0,03435635
+B29;4724;29;0,00000199;0,00423321
