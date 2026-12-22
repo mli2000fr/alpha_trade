@@ -173,10 +173,8 @@ class TelegramNotifier:
             self.fallback = LogNotifier()
 
     def send(self, subject: str, body: str, *, severity: Severity = "warning") -> None:
-        from service.telegram import prefix_hostname
-
         emoji = {"info": "ℹ️", "warning": "⚠️", "critical": "🚨"}.get(severity, "⚠️")
-        text = prefix_hostname(f"{emoji} *{subject}*\n```\n{body}\n```", "Markdown")
+        text = f"{emoji} *{subject}*\n```\n{body}\n```"
         try:
             import requests  # type: ignore[import-untyped]
 

@@ -73,7 +73,8 @@ class CircuitBreaker:
         if state.open_until and now < state.open_until:
             remaining = max(0.0, state.open_until - now)
             raise CircuitOpenError(
-                f"Circuit ouvert pour '{host}' (reste ~{_format_remaining_duration(remaining)})"
+                f"Circuit ouvert pour '{host}' (reste ~{_format_remaining_duration(remaining)})",
+                retry_after_seconds=remaining,
             )
 
     def record_success(self, host: str) -> None:
@@ -96,6 +97,10 @@ class CircuitBreaker:
 
 class CircuitOpenError(RuntimeError):
     """Levée quand le circuit breaker refuse un appel."""
+
+    def __init__(self, message, *, retry_after_seconds=None):
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
 
 
 # Singleton par défaut, partagé par tous les clients qui n'en fournissent pas.
@@ -179,6 +184,7 @@ def request_with_retry(
     policy: RetryPolicy | None = None,
     breaker: CircuitBreaker | None = DEFAULT_CIRCUIT_BREAKER,
     retry_response: Callable[[requests.Response], bool] | None = None,
+    before_attempt: Callable[[], None] | None = None,
     **request_kwargs: Any,
 ) -> requests.Response:
     """Effectue une requête HTTP avec retry exponentiel + circuit breaker.
@@ -199,6 +205,8 @@ def request_with_retry(
     for attempt in range(1, pol.max_attempts + 1):
         if breaker is not None:
             breaker.check(host)
+        if before_attempt is not None:
+            before_attempt()
         try:
             response: requests.Response = _ensure_response(_perform_request(session, method, url, request_kwargs))
             if response.status_code in RETRYABLE_HTTP_STATUS or (retry_response is not None and retry_response(response)):

@@ -295,6 +295,12 @@ def _paper_reset_preview() -> None:
     except Blocked as exc:
         bar.empty()
         st.error(str(exc))
+    except ModuleNotFoundError as exc:
+        import logging
+        logging.getLogger(__name__).exception("Module absent pendant la réinitialisation PAPER")
+        bar.empty()
+        st.error(f"Opération interrompue : module Python absent : {exc.name or 'inconnu'}. "
+                 "Vérifiez les verrous et le rapport avant reprise ; consultez le journal de l’application.")
     except Exception as exc:
         import logging
         logging.getLogger(__name__).exception("Erreur pendant la réinitialisation PAPER")

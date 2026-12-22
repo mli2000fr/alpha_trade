@@ -80,7 +80,7 @@ oracle_backtest:
   stop_loss_pct: 0.10
 
 us_pipeline:
-  gpt_filter_enabled: true  # true = filtre GPT/DeepSeek après le classement LONG ; défaut partagé avec la page Pipeline.
+  gpt_filter_enabled: false  # true = filtre GPT/DeepSeek après le classement LONG ; défaut partagé avec la page Pipeline.
   paper_account_reset:
     enabled: true
     confirmation_code: "1234"  # À personnaliser. Confirmation locale dans la page Batch.

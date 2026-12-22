@@ -24,24 +24,6 @@ from service.telegram import (
 
 
 class TestTelegramClientSend:
-    @pytest.mark.parametrize("mode,hostname", [(None, "PC_test"), ("Markdown", r"PC\_test"),
-                                                ("MarkdownV2", r"PC\_test"), ("HTML", "PC_test")])
-    def test_computer_name_prefix_respects_format(self, monkeypatch, mode, hostname):
-        monkeypatch.setattr("socket.gethostname", lambda: "PC_test")
-        with patch("requests.post") as post:
-            post.return_value.status_code = 200
-            assert TelegramClient(bot_token="tok", default_chat_id="chat").send("Bonjour", parse_mode=mode)
-            assert post.call_args.kwargs["json"]["text"] == f"PC : {hostname}\nBonjour"
-
-    def test_alerting_notifier_also_includes_computer(self, monkeypatch):
-        from service.alerting import TelegramNotifier
-
-        monkeypatch.setattr("socket.gethostname", lambda: "PC-test")
-        with patch("requests.post") as post:
-            post.return_value.status_code = 200
-            TelegramNotifier(bot_token="tok", chat_id="chat").send("Alerte", "Détail")
-            assert post.call_args.kwargs["json"]["text"].startswith("PC : PC-test\n")
-
     def test_windows_verified_trust_retries_certifi_ssl_failure(self, monkeypatch):
         import requests
         from service import telegram
@@ -53,7 +35,7 @@ class TestTelegramClientSend:
         with patch("requests.post", side_effect=requests.exceptions.SSLError("certifi CA missing")):
             client = TelegramClient(bot_token="tok", default_chat_id="-10042")
             assert client.send("Hello") is True
-        assert observed[0][1]["text"].endswith("\nHello")
+        assert observed[0][1]["text"] == "Hello"
 
     def test_send_success_builds_url_and_payload(self):
         """URL `/bot<token>/sendMessage` + payload chat_id/text/parse_mode."""
@@ -70,8 +52,7 @@ class TestTelegramClientSend:
             args, kwargs = mock_post.call_args
             assert args[0] == f"{API_BASE_URL}/bot123:ABC/sendMessage"
             assert kwargs["json"]["chat_id"] == "-10042"
-            assert kwargs["json"]["text"].startswith("PC : ")
-            assert kwargs["json"]["text"].endswith("\nHello")
+            assert kwargs["json"]["text"] == "Hello"
             assert kwargs["json"]["parse_mode"] == "Markdown"
 
     def test_send_explicit_chat_id_overrides_default(self):

@@ -45,22 +45,6 @@ API_BASE_URL = "https://api.telegram.org"
 MAX_TEXT_LENGTH = 4096
 
 
-def prefix_hostname(text: str, parse_mode: Optional[str] = None) -> str:
-    """Identify the sending computer while preserving Telegram formatting."""
-    import html
-    import re
-    import socket
-
-    hostname = socket.gethostname()
-    if parse_mode and parse_mode.lower() == "html":
-        hostname = html.escape(hostname)
-    elif parse_mode and parse_mode.lower() == "markdownv2":
-        hostname = re.sub(r'([_\*\[\]()~`>#+\-=|{}.!\\])', r'\\\1', hostname)
-    elif parse_mode and parse_mode.lower() == "markdown":
-        hostname = re.sub(r'([_*`\[\\])', r'\\\1', hostname)
-    return f"PC : {hostname}\n{text}"
-
-
 def _windows_trust_available() -> bool:
     return os.name == "nt"
 
@@ -168,7 +152,6 @@ class TelegramClient:
         token = self._resolve_token()
         target = self._resolve_chat_id(chat_id)
 
-        text = prefix_hostname(text, parse_mode)
         if len(text) > MAX_TEXT_LENGTH:
             text = text[: MAX_TEXT_LENGTH - 20] + "\n[… tronqué]"
 

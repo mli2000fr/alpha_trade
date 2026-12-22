@@ -8,6 +8,11 @@ import requests
 from service.finnhub import clientFinnhub
 
 
+@pytest.fixture(autouse=True)
+def isolate_shared_pacing(monkeypatch):
+    monkeypatch.setattr(clientFinnhub, 'wait_request_slot', lambda interval: None)
+
+
 class _FakeResponse:
     def __init__(self, payload: Any, status_code: int = 200) -> None:
         self._payload = payload
@@ -97,6 +102,8 @@ def test_fetch_company_profile_retries_after_timeout(monkeypatch) -> None:
     monkeypatch.delenv("CLE_FINNHUB", raising=False)
     monkeypatch.setenv("FINNHUB_API_KEY", "demo-token")
     sleep_calls: list[float] = []
+    slots: list[float] = []
+    monkeypatch.setattr(clientFinnhub, 'wait_request_slot', slots.append)
     monkeypatch.setattr(clientFinnhub.time, "sleep", lambda seconds: sleep_calls.append(seconds))
     session = _FakeSession(
         [
@@ -115,6 +122,36 @@ def test_fetch_company_profile_retries_after_timeout(monkeypatch) -> None:
     assert len(sleep_calls) == 1
     assert 0 < sleep_calls[0] <= clientFinnhub._FINNHUB_RETRY_POLICY.max_delay_seconds
     assert len(session.calls) == 2
+    assert slots == [clientFinnhub.MIN_REQUEST_INTERVAL_SECONDS] * 2
+
+
+def test_shared_finnhub_pacing_persists_between_calls(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from service import _finnhub_cache as cache
+    monkeypatch.setenv('FINNHUB_CACHE_DIR', str(tmp_path))
+    clock = [100.]
+    waits = []
+    def sleep(delay):
+        waits.append(delay)
+        clock[0] += delay
+    monkeypatch.setattr(cache, 'time', SimpleNamespace(time=lambda: clock[0], sleep=sleep))
+    cache.wait_request_slot(1.1)
+    cache.wait_request_slot(1.1)
+    assert waits == pytest.approx([1.1])
+    clock[0] += 3
+    cache.wait_request_slot(1.1)
+    assert len(waits) == 1
+
+
+def test_fundamental_snapshot_requests_fresh_profile(monkeypatch):
+    calls = []
+    def profile(symbol, session=None, *, use_cache=True):
+        calls.append(use_cache)
+        return {'marketCapitalization': 123, 'finnhubIndustry': 'Technology'}
+    monkeypatch.setattr(clientFinnhub, 'fetch_company_profile', profile)
+    result = clientFinnhub.fetch_symbol_fundamentals_record('AAPL')
+    assert calls == [False]
+    assert result['market_cap'] == 123_000_000
 
 
 def test_fetch_multiple_symbol_sector_records_continues_on_error(monkeypatch) -> None:
