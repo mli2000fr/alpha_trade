@@ -10,8 +10,9 @@ from service._finnhub_cache import (
     DEFAULT_CACHE_TTL_DAYS,
     get_cached_profile,
     store_profile,
+    wait_request_slot,
 )
-from service._http_retry import RetryPolicy, request_with_retry
+from service._http_retry import RetryPolicy, request_with_retry, _redact_sensitive_text
 from service._telemetry import bump as _telemetry_bump
 
 DEFAULT_TIMEOUT_SECONDS = 10
@@ -34,6 +35,10 @@ _FINNHUB_RETRY_POLICY = RetryPolicy(
 )
 
 LOGGER = logging.getLogger(__name__)
+
+
+class FinnhubPermissionError(RuntimeError):
+    """Le token ou les droits Finnhub doivent être vérifiés avant une reprise."""
 
 
 def get_finnhub_token() -> str:
@@ -78,6 +83,7 @@ def _request_json(
         response = request_with_retry(
             client, "GET", endpoint,
             params=params, policy=_FINNHUB_RETRY_POLICY,
+            before_attempt=lambda: wait_request_slot(MIN_REQUEST_INTERVAL_SECONDS),
         )
         data = response.json()
         if not isinstance(data, dict):
@@ -92,9 +98,10 @@ def _request_json(
             _telemetry_bump("finnhub", "429_total")
         elif status and 500 <= status < 600:
             _telemetry_bump("finnhub", "5xx_total")
-        raise RuntimeError(
-            f"Finnhub HTTP {status} pour {params.get('symbol') or endpoint}: {exc}"
-        ) from exc
+        error = FinnhubPermissionError if status in (401, 403) else RuntimeError
+        raise error(
+            f"Finnhub HTTP {status} pour {params.get('symbol') or endpoint}: {_redact_sensitive_text(str(exc))}"
+        ) from None
     finally:
         if owned_session:
             client.close()
@@ -163,7 +170,8 @@ def fetch_symbol_sector_record(symbol: str, session: Optional[requests.Session] 
 def fetch_symbol_fundamentals_record(symbol: str, session: Optional[requests.Session] = None) -> dict[str, Any]:
     """Retourne un enregistrement normalisé contenant le secteur et la market cap Finnhub."""
     normalized_symbol = _normalize_symbol(symbol)
-    profile = fetch_company_profile(normalized_symbol, session=session)
+    # A new PIT market-cap observation requires a new provider response.
+    profile = fetch_company_profile(normalized_symbol, session=session, use_cache=False)
     sector = profile.get("finnhubIndustry")
     market_cap_raw = profile.get("marketCapitalization")
     market_cap = float(market_cap_raw) * 1_000_000.0 if market_cap_raw not in (None, "") else None
