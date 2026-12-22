@@ -1,5 +1,6 @@
 """Consultation des sélections et performances du détecteur expérimental."""
 
+import json
 import logging
 from pathlib import Path
 
@@ -118,6 +119,53 @@ def _show_selection(key: Path) -> None:
             st.dataframe(results[results.detector], width="stretch")
 
 
+def _show_e6_forward() -> None:
+    root = PROJECT_ROOT / "artifacts/research/us_e6_forward/20261223-v1"
+    if not (root / "protocol.json").is_file():
+        return
+    with st.expander("E6 — Fusion B29 + IV · suivi prospectif", expanded=False):
+        try:
+            status_path = root / "status.json"
+            status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
+            path = root / "summary.json"
+            if not path.exists():
+                st.info(f"État {status.get('status', 'EN ATTENTE')} · première séance en attente.")
+                return
+            summary = json.loads(path.read_text(encoding="utf-8"))
+            if status.get("status") == "BLOCKED":
+                st.warning(f"Valorisation suspendue à la séance {status.get('focus')} ({status.get('reason')}).")
+            st.caption(
+                f"Du {summary['start']} au {summary['end']} · {summary['sessions']}/{summary['total_sessions']} "
+                f"séances valorisées · {summary['status']} · actualisé {summary['updated']} UTC"
+            )
+            cols = st.columns(3)
+            cols[0].metric("Séances communes éligibles", summary["common_eligible_days"])
+            cols[1].metric("Abstentions IV", summary["iv_abstentions"])
+            cols[2].metric("Sources manquées", sum(summary["missing_sources"].values()))
+            bp = st.radio("Frais par côté (pb)", [8, 18], horizontal=True, key="e6_forward_fee")
+            accounts = pd.DataFrame(summary["accounts"])
+            accounts = accounts.loc[accounts.bp.eq(bp), ["profile", "capital", "return_pct", "max_dd_pct",
+                                                       "closed", "stops", "positions", "mixed_active"]]
+            st.dataframe(accounts.rename(columns={"profile": "Portefeuille", "capital": "Capital USD",
+                         "return_pct": "Rendement (%)", "max_dd_pct": "Drawdown (%)", "closed": "Clôturés",
+                         "stops": "Stops", "positions": "Positions", "mixed_active": "Protection active"}),
+                         hide_index=True, width="stretch")
+            daily_path = root / "daily.csv"
+            if daily_path.is_file():
+                daily = pd.read_csv(daily_path)
+                selected = daily[daily.bp.eq(bp)]
+                chart = go.Figure()
+                for mode, group in selected.groupby("profile"):
+                    chart.add_trace(go.Scatter(x=group.day, y=group.capital, mode="lines+markers", name=mode))
+                chart.update_layout(yaxis_title="Capital USD", height=350, margin={"t": 15, "b": 15})
+                st.plotly_chart(chart, width="stretch")
+                st.download_button("Télécharger le suivi E6", daily.to_csv(index=False), "suivi_e6.csv", "text/csv")
+            st.caption("Comptes virtuels de 4 000 USD. Cibles B29 du pilote P2-P4, top20 IV + repli et cinq places partagées.")
+        except (OSError, ValueError, KeyError) as exc:
+            logger.exception("Lecture du suivi E6 impossible")
+            st.error(f"Suivi E6 indisponible ({type(exc).__name__}).")
+
+
 def render() -> None:
     st.title("Détecteur LONG US")
     st.caption("Simulation à dix séances · Qualité 15 % · Rebond 35 % · Maîtrise du risque 35 % · Contexte 15 %")
@@ -162,6 +210,7 @@ def render() -> None:
             ]
             st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
             st.caption(f"{len(valid)} dates avec sélection. Étude exploratoire sur les données du 20 décembre 2026.")
+    _show_e6_forward()
 
 
 run_page_if_standalone(__name__, render)
