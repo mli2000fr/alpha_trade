@@ -126,6 +126,8 @@ def report():
             results.append(dict(date=day,arm=arm,n=len(selected),valid=selected.net10.count(),
                                 net10=selected.net10.mean(),net3=selected.net3.mean(),
                                 win10=selected.net10.dropna().gt(0).mean(),pairs=selected.pairs.mean(),
+                                gain5=selected.net10.dropna().ge(.05).mean(),
+                                loss5=selected.net10.dropna().le(-.05).mean(),
                                 members=" ".join(selected.symbol)))
         common.loc[g.index,"high_change"]=g.high_change
     result=pd.DataFrame(results)
@@ -137,13 +139,29 @@ def report():
             table[h+"_"+arm]=daily[h][arm].values-daily[h]["base"].values
     export(table,"ecarts_quotidiens")
     summary=result.groupby("arm").agg(dates=("date","size"),n=("n","sum"),valid=("valid","sum"),
-                           net10=("net10","mean"),net3=("net3","mean"),win10=("win10","mean")).reset_index()
+                           net10=("net10","mean"),net3=("net3","mean"),win10=("win10","mean"),
+                           gain5=("gain5","mean"),loss5=("loss5","mean")).reset_index()
     export(summary,"synthese")
     export(pd.concat([bootstrap(table,cal.date,["net10_change_score","net10_level_score","net3_change_score"],b)
                       for b in (5,10,20)]),"incertitude")
     monthly=result.assign(month=result.date.dt.month).groupby(["month","arm"]).agg(dates=("date","size"),
                           net10=("net10","mean"),net3=("net3","mean")).reset_index()
     export(monthly,"mensuel")
+    # Calendar-based offsets keep the ten-session windows disjoint.
+    metrics=["net10_change_score","net10_level_score","net3_change_score"]
+    lookup={d:i for i,d in enumerate(cal.date)}
+    complete=result.assign(ok=result.n.eq(result.valid)).query("arm!='universe'").groupby("date").ok.all()
+    members=result.pivot(index="date",columns="arm",values="members")
+    checks=[]
+    for arm in ["change_score","level_score"]:
+        overlap=[len(set(a.split())&set(b.split())) for a,b in zip(members.base,members[arm])]
+        checks.append(dict(arm=arm,common_buys=sum(overlap),different_dates=sum(n<20 for n in overlap)))
+    export(pd.DataFrame(checks),"achats_communs")
+    cuts=[("dates_completes",table[table.date.map(complete)]),
+          ("hors_octobre",table[table.date.dt.month.ne(10)])]
+    cuts.extend((f"decalage_{i}",table[table.date.map(lookup).mod(10).eq(i)]) for i in range(10))
+    export(pd.DataFrame([dict(sample=name,n=len(g),**g[metrics].mean().to_dict()) for name,g in cuts]),
+           "sensibilite")
     common["high_change"]=common.high_change.astype(bool)
     pairs=matches(common)
     export(pairs,"appariement")

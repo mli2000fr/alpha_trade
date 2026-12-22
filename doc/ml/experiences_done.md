@@ -10302,3 +10302,15 @@ Protocole et résultats : [chevauchement des labels](../backtesting/protocole_b_
 ## 2026-12-22 — E4 · Vitesse de rebond du détecteur LONG — FAIT_INFO_INSUFFISANTE
 
 [Étude E4](../backtesting/us_e4_rebound_20261222/README.md). Volatilité réalisée 20 séances, repli sectoriel et IV comparables. 13 642 observations de replis sur 40 dates, 557 strates mesurables. Haute moins basse volatilité, +0,24 point sur trois séances puis −0,70 point sur les sept suivantes, intervalles incluant zéro. Appariement fin, 1 131 paires sur 39 dates, +0,28 puis −1,03 point. Le témoin IV + repli top20 produit +0,81 % net à dix séances contre +0,17 % à trois. Couverture des actions en circulation de 36 observations sur 13 642, maximum quatre par date. Volet rotation suspendu. Aucune modification de l'horizon.
+
+## 2026-12-22 — E5 · Variation de l'écart d'IV call-put — FAIT_NO_GO
+
+[Étude E5](../backtesting/us_e5_iv_spread_20261222/README.md). Paires de même strike, échéance, taille et multiplicateur, sur trois séances consécutives, cotations proches de la clôture et métadonnées confirmées. 3 733 triplets qualifiés, 26 dates avec 50 titres ou plus (27 abstentions), 2 960 observations communes. À dix séances, IV faible + repli top20 +0,24 %, ajout variation IV call-put −0,38 %, ajout niveau −0,03 %. Contraste principal −0,62 point, intervalle descriptif [−1,04 ; −0,13]. Appariement de 109 paires titre-date à secteur, IV moyenne et repli comparables, +0,62 point pour les variations hautes, intervalle [−0,57 ; +2,59]. Le signal reste incertain et son ajout au classement n'est pas retenu.
+
+## 2026-12-22 — E6 · Complémentarité B29 et IV + repli — FAIT_OBSERVATION
+
+[Rapport E6](../backtesting/us_e6_complementarity_20261222/README.md). Sur 50 dates communes, 499 signaux B29 et 1 000 signaux IV + repli, aucun titre partagé. B29 ancien lot 2f6a31 reconstitué, règles fixes identiques à cinq places, stop 5 %, H10 et frais 8/18 pb. 80 trajectoires principales et 30 sensibilités d'ordre d'achat. À 4 000 USD, fusion partagée +3,21 % / +1,97 %, IV seule +2,05 % / +0,78 %, B29 −19,51 % / −20,98 %, deux comptes indépendants 50/50 −9,26 % / −9,77 %. Fusion supérieure en rendement aux deux références dans 10 comparaisons sur 10. Avantage vs IV +1,92 pb par jour à 8 pb, intervalle [−14,62 ; +19,78], drawdown −6,34 % vs −5,42 %. Piste de validation prospective, avec distinction entre sélection B29 et profil P2-P4 mixte actif.
+
+## 2026-12-22 — E6 prospectif · Fusion P2-P4 mixte et IV + repli — EN_COURS
+
+[Protocole de suivi](../backtesting/us_e6_forward_20261223.md). Cohorte gelée 60 séances, du 23/12/2026 au 22/03/2027. Sept profils à 8 et 18 pb, 4 000 USD chacun, cinq places maximum. Comparaison principale FUSION-P2-P4-MIXED face à B29-P2-P4-MIXED et IV-MIXED, contrôles E6 historiques à tailles fixes, cibles réellement scellées avant ouverture et valorisation SIP. Tâche Windows AlphaTrade-E6-Forward-20261223 installée, cinq passages quotidiens, code 0 au contrôle. Statut WAITING_FOR_WINDOW le 22/12, 0/60 séances.
