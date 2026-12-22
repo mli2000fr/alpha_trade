@@ -533,7 +533,6 @@ def fetch_and_store_fundamentals(
         with suppress(ValueError):
             max_date = _date_cls.fromisoformat(end_date)
 
-    now_utc = _dt_cls.now(UTC).replace(tzinfo=None)
     stored = 0
     failed = 0
     errors: list[str] = []
@@ -546,6 +545,7 @@ def fetch_and_store_fundamentals(
             if provider == "eodhd":
                 from service.eodhd.clientEodhd import fetch_fundamentals
                 raw = fetch_fundamentals(normalized, session=session)
+                now_utc = _dt_cls.now(UTC).replace(tzinfo=None)
 
                 # Try to extract historical quarterly data (paid subscription)
                 quarterly_rows = _extract_quarterly_fundamentals(normalized, raw)
@@ -575,6 +575,7 @@ def fetch_and_store_fundamentals(
                 else:
                     # Fallback: no Financials data → snapshot mode
                     record = _fetch_fundamentals_record(normalized, session=session)
+                    now_utc = _dt_cls.now(UTC).replace(tzinfo=None)
                     _upsert_fundamentals_row(
                         resolved_engine,
                         symbol=normalized,
@@ -594,6 +595,7 @@ def fetch_and_store_fundamentals(
                 from service.sec.xbrl_mapper import extract_fundamentals_from_sec
 
                 raw = sec_record(normalized)
+                now_utc = _dt_cls.now(UTC).replace(tzinfo=None)
                 raw_facts = raw.get("raw_facts", {})
                 if raw_facts:
                     quarterly_rows = extract_fundamentals_from_sec(raw_facts, normalized)
@@ -632,6 +634,7 @@ def fetch_and_store_fundamentals(
             else:
                 # Finnhub / Yahoo / FMP → single snapshot
                 record = _fetch_fundamentals_record(normalized, provider=provider, session=session)
+                now_utc = _dt_cls.now(UTC).replace(tzinfo=None)
                 # Vérifier que le record contient au moins une donnée utile
                 meaningful_fields = [
                     record.get("sector"), record.get("market_cap"),

@@ -35,4 +35,9 @@
 /backtesting/research_intraday_native.py text eol=lf
 /scripts/research/us_intraday_fidelity*.py text eol=lf
 /tests/test_research_intraday_native.py text eol=lf
+# P5 and P4 prospective protocols seal these exact source bytes.
+/scripts/research/us_p5_forward.py text eol=lf
+/scripts/research/us_p5_inputs.py text eol=lf
+/scripts/research/us_p5_book.py text eol=lf
+/scripts/research/us_p4_observe.py text eol=lf
 /tests/test_us_intraday_fidelity*.py text eol=lf

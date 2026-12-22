@@ -49,10 +49,12 @@ def _passages(cfg):
 def test_every_active_us_batch_is_checked_except_unchanged_pipeline():
     active = {name for name, cfg in CONFIG.items()
               if cfg.get("enabled") and not name.startswith(("cn_", "fr_"))}
-    assert active == set(BUDGET_MINUTES) | {"us_pipeline"}
+    # Watchers run during the regular US session, independently of the night budget.
+    budgeted = {name for name in BUDGET_MINUTES if CONFIG[name]['enabled']}
+    assert active == budgeted | {"us_pipeline", "us_watcher_services"}
     pipeline = CONFIG["us_pipeline"]
     assert pipeline["timezone"] == "Europe/Paris"
-    assert pipeline["run_hours"] == "23" and pipeline["run_minutes"] == "05"
+    assert pipeline["run_hours"] == "23" and pipeline["run_minutes"] == "50"
     assert pipeline["run_days"] == "1,2,3,4,5"
     assert "recovery_run_hours" not in pipeline
 
@@ -60,6 +62,8 @@ def test_every_active_us_batch_is_checked_except_unchanged_pipeline():
 @pytest.mark.parametrize("name", BUDGET_MINUTES)
 def test_principal_and_recovery_fit_paris_night_with_runtime_margin(name):
     cfg = CONFIG[name]
+    if not cfg['enabled']:
+        pytest.skip('Collecte suspendue')
     timezone = ZoneInfo(cfg["timezone"])
     weekdays = {int(day) for day in cfg["run_days"].split(",")}
     day = date(2025, 1, 1)
@@ -111,13 +115,14 @@ def test_friday_ny_recovery_is_saturday_paris_without_losing_us_session(name, fr
 
 
 def test_windows_trigger_minutes_unchanged_no_reinstall_needed():
-    # Installed hourly triggers were inspected read-only on 2026-10-10.
+    # Installed hourly trigger minutes were verified on 2026-12-22.
     installed = {
-        "market_cap_sync": {0}, "security_master_snapshot": {0},
-        "sec_edgar_incremental": {0}, "db_news_raw_backup": {0},
-        "borrow_status_snapshot": {25, 45}, "option_contract_adjustment_sync": {15},
-        "oracle_opening_window_sync": {50}, "sec_corporate_events_normalize": {0},
+        "market_cap_sync": {0, 30}, "security_master_snapshot": {0, 50},
+        "sec_edgar_incremental": {0}, "db_news_raw_backup": {50},
+        "borrow_status_snapshot": {15, 25}, "option_contract_adjustment_sync": {15, 50},
+        "oracle_opening_window_sync": {30}, "sec_corporate_events_normalize": {0},
         "sec_institutional_ownership_normalize": {0},
+        "options_delayed_bars_sync": {0, 45}, "oracle_options_indicative_snapshot": {20, 50},
     }
     for name, minutes in installed.items():
         assert {minute for _, _, minute in _passages(CONFIG[name])} == minutes

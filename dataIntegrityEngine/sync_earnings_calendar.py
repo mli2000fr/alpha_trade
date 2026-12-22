@@ -15,7 +15,8 @@ from common.utils import configure_root_logging
 from common.verified_http import verified_session
 from database.cleaning_audits import record_earnings_audit_run
 from database.selector_reference import list_symbols_for_source, normalize_symbol_source, upsert_earnings_calendar
-from service.finnhub.clientFinnhub import MIN_REQUEST_INTERVAL_SECONDS, fetch_earnings_calendar
+from service._http_retry import CircuitOpenError
+from service.finnhub.clientFinnhub import FinnhubPermissionError, MIN_REQUEST_INTERVAL_SECONDS, fetch_earnings_calendar
 from service.sec.clientEdgar import fetch_company_facts, ticker_to_cik
 
 LOGGER = logging.getLogger(__name__)
@@ -25,6 +26,7 @@ MIN_BATCH_SIZE = 25
 MAX_BATCH_SIZE = 100
 DEFAULT_BATCH_SIZE = 50
 DEFAULT_RESUME = True
+MAX_CIRCUIT_WAIT_SECONDS = 65.0
 DEFAULT_BOOKMARK_PATH = PROJECT_ROOT / "artifacts" / "finnhub_cache" / "sync_earnings_calendar_bookmark.json"
 
 
@@ -32,6 +34,21 @@ class SyncEarningsCalendarError(RuntimeError):
     def __init__(self, message: str, *, summary: dict[str, object]) -> None:
         super().__init__(message)
         self.summary = dict(summary)
+
+
+def _fetch_finnhub_with_cooldown(symbol, start, end, session):
+    """Retry this same symbol once after the host's bounded cooldown."""
+    kwargs = dict(from_date=start.isoformat(), to_date=end.isoformat(), session=session)
+    try:
+        return fetch_earnings_calendar(symbol, **kwargs)
+    except CircuitOpenError as exc:
+        remaining = exc.retry_after_seconds
+        if remaining is None or not 0 <= remaining < MAX_CIRCUIT_WAIT_SECONDS - 1:
+            raise
+        delay = remaining + 1
+        LOGGER.warning('Finnhub earnings: circuit ouvert, attente %.1fs puis reprise %s', delay, symbol)
+        time.sleep(delay)
+        return fetch_earnings_calendar(symbol, **kwargs)
 
 
 def _utc_now_naive() -> datetime:
@@ -395,6 +412,7 @@ def sync_earnings_calendar(
     try:
         total_pending = len(pending_symbols)
         total_batches = (total_pending + batch_size - 1) // batch_size
+        stop_reason = None
         for batch_index, batch_start in enumerate(range(0, total_pending, batch_size), start=1):
             batch_symbols = pending_symbols[batch_start:batch_start + batch_size]
             batch_rows: list[dict[str, object]] = []
@@ -409,16 +427,17 @@ def sync_earnings_calendar(
                         fetched_rows = _fetch_sec_earnings(symbol, from_date=start, to_date=end)
                     else:
                         fetched_rows = _normalize_rows(
-                            fetch_earnings_calendar(
-                                symbol,
-                                from_date=start.isoformat(),
-                                to_date=end.isoformat(),
-                                session=session,
-                            )
+                            _fetch_finnhub_with_cooldown(symbol, start, end, session)
                         )
                     batch_raw_rows += len(fetched_rows)
                     batch_rows.extend(fetched_rows)
                     batch_successful_symbols.append(symbol)
+                except (CircuitOpenError, FinnhubPermissionError) as exc:
+                    batch_failed_symbols.append(symbol)
+                    stop_reason = type(exc).__name__
+                    LOGGER.warning('Earnings interrompu à %s (%s), reprise sur signet après rétablissement',
+                                   symbol, stop_reason)
+                    break
                 except Exception:
                     batch_failed_symbols.append(symbol)
                     LOGGER.exception(
@@ -483,6 +502,10 @@ def sync_earnings_calendar(
                 summary["rows_upserted"],
                 resolved_bookmark_path,
             )
+            if stop_reason:
+                summary['stop_reason'] = stop_reason
+                summary['deferred_symbols'] = max(0, int(summary['symbols_remaining'])-int(summary['failed_symbols']))
+                break
     except Exception as exc:
         raise SyncEarningsCalendarError(repr(exc), summary=summary) from exc
     finally:

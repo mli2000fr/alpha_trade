@@ -899,7 +899,6 @@ def market_cap_sync(
     cap_calculations.require_schema(engine)
 
     today = date.today()
-    target_date = today + timedelta(days=1)
     sec_start = today - timedelta(days=sec_lookback_days)
     provider_details: dict[str, dict[str, Any]] = {}
 
@@ -926,6 +925,9 @@ def market_cap_sync(
         start_date=sec_start.isoformat(), end_date=today.isoformat(),
     )
     calculated_at = datetime.now(UTC)
+    # The provider passes may span UTC midnight. A prospective observation
+    # becomes available on the UTC day after its actual calculation.
+    target_date = calculated_at.date() + timedelta(days=1)
     price_date = cap_calculations.reference_session(calculated_at,
         delay_minutes=int(cfg.get("close_confirmation_delay_minutes", 30)))
     sec_caps = cap_calculations.calculate_sec(engine, symbols, as_of=target_date,
@@ -949,8 +951,10 @@ def market_cap_sync(
     _run_provider("finnhub", finnhub_candidates,
                   sleep_seconds=float(cfg.get("finnhub_request_interval_seconds", 1.1)),
                   stop_on_circuit_open=True)
+    finished_at = datetime.now(UTC)
+    target_date = finished_at.date() + timedelta(days=1)
     fh_caps = cap_calculations.calculate_finnhub(engine, finnhub_scope, as_of=target_date,
-        max_age_days=max_age_days, now=datetime.now(UTC), run_id=run_id)
+        max_age_days=max_age_days, now=finished_at, run_id=run_id)
     finnhub_covered = fh_caps["symbols"]
     outcome.persisted += fh_caps["persisted"]
 

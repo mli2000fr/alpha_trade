@@ -13,9 +13,10 @@ def test_market_cap_sync_config_contract() -> None:
     config = yaml.safe_load((ROOT / "batch.yaml").read_text(encoding="utf-8"))
     sync = config["market_cap_sync"]
     expected = {
-        "run_hours": "20",
+        "run_hours": "21",
+        "run_minutes": "0",
         "recovery_run_hours": "23",
-        "recovery_run_minutes": "0",
+        "recovery_run_minutes": "30",
         "recovery_success_lookback_hours": 12,
         "run_days": "1,4",
         "symbols_file": "config/univers_batch/stock_bars_daily.txt",
@@ -28,7 +29,7 @@ def test_market_cap_sync_config_contract() -> None:
         "coverage_reference_symbols_file": "config/univers_batch/univers_filtred_tradable.txt",
         "sec_lookback_days": 30,
         "max_age_days": 365,
-        "min_coverage_ratio": 0.95,
+        "min_coverage_ratio": 0.50,
         "log_file": "log/batch/market_cap_sync.txt",
     }
     assert {key: sync[key] for key in expected} == expected

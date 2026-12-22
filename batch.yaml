@@ -35,6 +35,7 @@ us_pipeline:
   enabled: true
   # Suivi P5 indépendant du pipeline et de P4. false suspend les prochains passages.
   p5_forward_enabled: true
+  p5_forward_version: 2  # Nouvelle cohorte prospective avec le modèle B29 actif.
   status: ACTIVE
   market_code: US_EQ
   provider: internal_pipeline
@@ -257,6 +258,7 @@ market_cap_sync:
   description: "Calculer et enregistrer la capitalisation (actions SEC × clôture qualifiée), puis compléter avec Finnhub, sans Yahoo. Couverture mesurée sur le grand univers et sur le fichier tradable."
   tables: "stock_fundamentals_daily,stock_market_cap_daily"
   run_hours: "21"
+  run_minutes: "0"
   recovery_run_hours: "23"
   recovery_run_minutes: "30"
   recovery_success_lookback_hours: 12
@@ -274,8 +276,8 @@ market_cap_sync:
   sec_lookback_days: 30
   max_age_days: 365
   min_coverage_ratio: 0.50
-  execution_notice: "Principal 20:00 Paris lundi/jeudi ; secours 23:00 le même jour uniquement sans succès récent. Les fallbacks observent l'état courant, pas un état préouverture reconstitué."
-  research_notice: "SEC × dernière clôture NYSE confirmée (30 min) → stock_market_cap_daily, puis Finnhub si le calcul n'est pas qualifié. Cours absents/remplis/IEX, ADR/classes ambiguës ou split connu depuis la mesure des actions : pas de produit inventé. Observations UTC datées du calcul et disponibles J+1, jamais antidatées au dépôt SEC. Les appels Finnhub sont espacés ; circuit ouvert → reliquat différé. Seuil 95 % sur le grand fichier inchangé."
+  execution_notice: "Principal 21:00 Paris lundi/jeudi ; secours 23:30 le même jour uniquement sans succès récent. Les observations sont datées de leur réception effective."
+  research_notice: "SEC × dernière clôture NYSE confirmée (30 min) → stock_market_cap_daily, puis Finnhub si le calcul n'est pas qualifié. Cours absents/remplis/IEX, ADR/classes ambiguës ou split connu depuis la mesure des actions écartés. Observations UTC datées du calcul et disponibles J+1. Espacement Finnhub partagé entre collecteurs ; circuit ouvert, reliquat différé. Seuil de couverture du grand fichier 50 %."
   log_file: log/batch/market_cap_sync.txt
 
 # Synchronisation du calendrier earnings Finnhub.
@@ -304,8 +306,8 @@ eodhd_ipo_calendar_sync:
   priority: P2
   description: "Archiver le calendrier IPO EODHD (dates prévues/réalisées, prix, statut) pour les titres du fichier stock_bars_daily.txt. Recherche et suivi du référentiel ; aucun signal D1/D10 démontré."
   tables: "pit_collection_runs,pit_raw_payloads,stock_ipo_eodhd_history,eodhd_ipo_collection_windows"
-  enabled: true
-  status: RESEARCH_ONLY
+  enabled: false  # Abonnement EODHD arrêté.
+  status: DISABLED_NO_SUBSCRIPTION
   market_code: US_EQ
   provider: eodhd
   timezone: Europe/Paris
@@ -382,8 +384,8 @@ eodhd_consensus_snapshot:
   priority: P1
   description: "Archiver chaque jour le consensus EPS/revenus et les tendances/révisions EPS EODHD pour construire un historique prospectif de recherche directionnelle."
   tables: "pit_collection_runs,pit_raw_payloads,stock_analyst_consensus_eodhd_history"
-  enabled: true
-  status: RESEARCH_ONLY
+  enabled: false  # Abonnement EODHD arrêté.
+  status: DISABLED_NO_SUBSCRIPTION
   market_code: US_EQ
   provider: eodhd
   timezone: Europe/Paris
@@ -489,13 +491,14 @@ security_master_snapshot:
   api_key_env: BUSINESS_QUANT_API_KEY
   timezone: Europe/Paris
   run_hours: "1"
-  recovery_run_hours: "6"
+  run_minutes: "0"
+  recovery_run_hours: "5"
   recovery_run_minutes: "50"
   recovery_success_lookback_hours: 12
   run_days: "1,2,3,4,5"
   # Même convention que run_days : 1=lundi.
   business_quant_weekdays: "1"
-  execution_notice: "Principal 01:00 Paris ; secours conditionnel 06:00 le même jour. Le snapshot décrit l'état réellement observé ; les états intermédiaires ne sont pas reconstruits."
+  execution_notice: "Principal 01:00 Paris ; secours conditionnel 05:50 le même jour. Le snapshot décrit l'état réellement observé."
   log_file: log/batch/security_master_snapshot.txt
 
 corporate_actions_sync:
@@ -641,7 +644,8 @@ options_delayed_bars_sync:
   research_notice: "La provenance n'est pas attestée dans le payload historique Alpaca : les lignes sont marquées UNVERIFIED_OPRA. Elles servent uniquement à la recherche, jamais à simuler un NBBO ou un prix d'exécution live. Historique disponible depuis février 2024."
   timezone: America/New_York
   # Passage principal après clôture et après le délai minimal Alpaca.
-  run_hours: "17"
+  # Répartir les appels avec la collecte indicative de 16h50 NY.
+  run_hours: "20"
   run_minutes: "45"
   recovery_run_hours: "23"
   recovery_run_minutes: "0"
@@ -665,7 +669,7 @@ options_delayed_bars_sync:
   max_bar_pages: 20
   min_underlying_coverage: 0.20
   fail_on_quality_gate: false
-  request_interval_seconds: 0.0
+  request_interval_seconds: 0.35
   use_system_trust_store: true
   log_file: log/batch/options_delayed_bars_sync.txt
 
