@@ -1,0 +1,9 @@
+rule;bp;buys;qualified;label_gaps;label_tail;retained;lost;added
+events;8;880;849;59;83;37;57;46
+prices;8;866;833;53;91;38;56;53
+reference;8;858;828;44;94;94;0;0
+scores;8;869;838;52;88;41;53;47
+events;18;875;844;59;83;37;57;46
+prices;18;862;829;53;91;38;56;53
+reference;18;858;828;44;94;94;0;0
+scores;18;863;832;52;86;41;53;45

@@ -10294,3 +10294,11 @@ Protocole et résultats : [chevauchement des labels](../backtesting/protocole_b_
 ## 2026-12-22 — E2 · Prix d’une place occupée — FAIT_NO_GO
 
 [Étude E2 et résultats](../backtesting/us_e2_capacity_20261222/README.md). Cinq positions encore détenues après les sorties d’ouverture. Remplacer la plus proche de l’échéance par le meilleur nouveau candidat P2 brut + P4 mixte coûte en moyenne 12,65 pb sur 563 fenêtres à 8 pb par côté et 12,14 pb sur 562 à 18 pb. Horizon dix séances, chaque branche repart du même état du témoin. Écart négatif dans les dix combinaisons de capital et de frais, ainsi que sur les 115 fenêtres sans chevauchement. Intervalles incluant zéro. Condition d’apprentissage non remplie. Aucun modèle de rotation entraîné ni activé.
+
+## 2026-12-22 — E3 · Décomposition du risque de gap et des grandes hausses — FAIT_NO_GO
+
+[Étude et résultats](../backtesting/us_e3_tails_20261222/README.md). Labels reproduits sur 245 818 lignes Oracle, 17 275 gaps de stop, dont 727 sur les 10 054 candidats B29 qualifiés. Entraînement annuel expansif, validation 2022–2026 sur 202 608 observations (9 072 B29), prévisions à quatre classes et sévérité conditionnelle. Version v2 avec disponibilité SEC corrigée à la première sélection B29. Brier gap et hausse de la variante prix + scores + SEC 0,065164 et 0,080602 sur B29, contre 0,065784 et 0,081312 pour les fréquences historiques. 40 trajectoires complètes, P2 brut + P4 mixte. À 4 000 USD et 8 pb, référence +279,02 %, prix +116,25 %, prix + scores +119,74 %, avec SEC +102,38 %. Trois variantes en retrait dans les dix configurations chacune. Aucun remplacement de l'espérance actuelle.
+
+## 2026-12-22 — E4 · Vitesse de rebond du détecteur LONG — FAIT_INFO_INSUFFISANTE
+
+[Étude E4](../backtesting/us_e4_rebound_20261222/README.md). Volatilité réalisée 20 séances, repli sectoriel et IV comparables. 13 642 observations de replis sur 40 dates, 557 strates mesurables. Haute moins basse volatilité, +0,24 point sur trois séances puis −0,70 point sur les sept suivantes, intervalles incluant zéro. Appariement fin, 1 131 paires sur 39 dates, +0,28 puis −1,03 point. Le témoin IV + repli top20 produit +0,81 % net à dix séances contre +0,17 % à trois. Couverture des actions en circulation de 36 observations sur 13 642, maximum quatre par date. Volet rotation suspendu. Aucune modification de l'horizon.
