@@ -1,0 +1,23 @@
+{
+  "approved": false,
+  "paths": 214,
+  "first": "2022-01-04",
+  "last": "2026-10-01",
+  "hashes": {
+    "doc/backtesting/us_e11_early_20261223/bootstrap.csv": "35a174341624056911cf5b741cce1c6ed8b6e289d363daf0b6f43416ace35c71",
+    "doc/backtesting/us_e11_early_20261223/episodes.csv": "e5a0d418d41607adb73bb43e29fd28a4ef75ece43b925e615fb4a13ef265a276",
+    "doc/backtesting/us_e11_early_20261223/monitor.csv": "7af06bb7b460f1e6de7e6506b45b60752b7ec2276c83e28b64042864d149916c",
+    "doc/backtesting/us_e11_early_20261223/paired.csv": "a219da8d2f6a52fd6ac31622212de89100081e4c533cd338e9cfbc3109b802e9",
+    "doc/backtesting/us_e11_early_20261223/portfolios.csv": "b3c9ad48d84ad0f46b40cd731ec51410f9abff9a6f8bf878af22926d9e32c1de",
+    "doc/backtesting/us_e11_early_20261223/returns_Q.csv": "6fa3955bc2ba8f074ac26c9b38d7981a198ca62e00b149f089fe64c6b84e3278",
+    "doc/backtesting/us_e11_early_20261223/returns_Y.csv": "baeb182a58d3a5c9daaea9ff3173fbbddf34063bd1f1c694fd2c1dc54856896e",
+    "doc/backtesting/us_e11_early_20261223/shifts.csv": "f89af4e756e15259c3f5d98eb851640792f84284325668438908f8b3627cf7ab",
+    "doc/backtesting/us_e11_early_20261223/protocole.md": "a19fcef61a0c25cb8af83f19340d3c8da1f70c3c45e73b56f92f2435b6d0068f",
+    "doc/backtesting/us_e11_early_20261223/fits.json": "8a122b0cd0685aaa075b3e4cf2eb77679cf29d61f67ba40131d9143ce3ad640d",
+    "artifacts/research/us_e11_early/20261223-v1/daily.csv": "52b39f7419fb8a42a5ab2f3d3ca81290175b3b48e552f0574995a2fd9f4f8565",
+    "artifacts/research/us_e11_early/20261223-v1/equity.csv": "8d888d47446c70cf06220a04970ef37f9f8c9a2735b738b0e4d92914a3ab1b22",
+    "artifacts/research/us_e11_early/20261223-v1/features.csv": "189f93e68ca2690646093ed4a011cd1291657bc5329dcdd3f3600ec9ae9f4b38",
+    "artifacts/research/us_e11_early/20261223-v1/orders.csv": "c4e61d353840b28e7798dd00247de9823b88c7fcfd1562a023e8a04340c0e32c",
+    "artifacts/research/us_e11_early/20261223-v1/protocol.json": "8c7f1bf2c1f1132c9cd2db1e8e2c9147f10346c4163a7fd7c513722f0b918026"
+  }
+}

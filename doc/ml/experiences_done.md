@@ -10314,3 +10314,75 @@ Protocole et résultats : [chevauchement des labels](../backtesting/protocole_b_
 ## 2026-12-22 — E6 prospectif · Fusion P2-P4 mixte et IV + repli — EN_COURS
 
 [Protocole de suivi](../backtesting/us_e6_forward_20261223.md). Cohorte gelée 60 séances, du 23/12/2026 au 22/03/2027. Sept profils à 8 et 18 pb, 4 000 USD chacun, cinq places maximum. Comparaison principale FUSION-P2-P4-MIXED face à B29-P2-P4-MIXED et IV-MIXED, contrôles E6 historiques à tailles fixes, cibles réellement scellées avant ouverture et valorisation SIP. Tâche Windows AlphaTrade-E6-Forward-20261223 installée, cinq passages quotidiens, code 0 au contrôle. Statut WAITING_FOR_WINDOW le 22/12, 0/60 séances.
+
+## 2026-12-23 — E7 · Calibration partagée après Oracle — FAIT_NO_GO
+
+[Rapport E7](../backtesting/us_e7_calibration_20261223/README.md). À nombre de candidats identique, 1 115 séances communes de 2022 à septembre 2026, 8 951 signaux par variante. Gain net moyen pondéré également par date à 8 pb par côté, B29 +0,462 %, fréquence historique +0,323 %, brut et commun +0,214 %, partagée −0,079 %. Le Brier de la variante partagée s’améliore sur les cinq années mais son rendement recule chaque année. T1 2025 −1,61 % contre −2,43 %, puis T2 +2,08 % contre +2,73 %. Aucune admission au replay, aucun changement de production.
+
+## 2026-12-23 — E8 · Risque collectif et classement relatif après Oracle — FAIT_NO_GO
+
+[Rapport E8](../backtesting/us_e8_collectif_20261223/README.md). 282 alertes sur 1 190 jours de signal, zéro au T1 2025, première alerte de l’année le 9 avril. Sur 206 simulations, à 4 000 USD et 8 pb, référence 15 160,96 USD contre 12 393,60 USD avec E8 et 13 207,55 USD avec réduction uniforme. T2 2025 +24,64 % contre +15,51 % avec E8. Sur 1 116 séances de sélection, gain moyen B29 +0,481 %, régression relative +0,509 %, comparaison par paires +0,272 %. Aucun classement admis au replay, protection mixte inchangée.
+
+## 2026-12-23 — E9 · Modèle commun et corrections par action — FAIT_NO_GO
+
+[Rapport E9](../backtesting/us_e9_hierarchy_20261223/README.md). 4 483 044 lignes reconstruites sur 1 790 actions. Sur 1 115 dates comparables de 2022 à septembre 2026 et 8 951 signaux par bras, gain net moyen par panier B29 +0,460 %, commun +0,105 %, hiérarchique +0,231 %, individuel linéaire −0,122 %. Le hiérarchique devance B29 deux années sur cinq et le commun en 2023 seulement. Au T1 2025 −2,01 % contre −2,43 % pour B29, puis +1,65 % contre +2,73 % au T2. En transfert sur titres exclus, Brier commun 0,22400 contre 0,23764 pour la fréquence générale et 0,22211 pour la fréquence Oracle ajoutée en diagnostic. Aucun replay admis ni changement du batch.
+
+## 2026-12-23 — E10 · Dégradation de B29 à échéance J+11 — FAIT_NO_GO
+
+[Rapport E10](../backtesting/us_e10_suivi_20261223/README.md). 431 alertes sur 1 190 séances. En 2025, 36 au T1 et aucune au T2. À 8 pb et 4 000 USD initiaux, le T1 passe de −9,72 % à −8,75 % et le T2 de +24,64 % à +24,54 %. Capital final 13 485,75 USD contre 15 160,96 USD pour B29. À 18 pb, recul maximal −22,93 % contre −25,54 %, capital final 10 738,81 USD contre 10 803,00 USD. Parmi 100 décalages, 69 et 27 atteignent le rendement d’E10. 208 simulations, indicateur de recherche conservé sans activation.
+
+## 2026-12-23 — E11 · Détection précoce des pertes LONG — FAIT_NO_GO
+
+[Rapport E11](../backtesting/us_e11_early_20261223/README.md). 214 simulations. Sur 1 190 séances, 500 alertes et 18 épisodes détectés sur 21, avance médiane nulle sur les 15 épisodes communs à E10. À 8 pb par côté et 4 000 USD initiaux, E11 termine à 14 100,09 USD contre 15 160,96 USD pour B29. Au T1 2025, −9,48 % contre −9,72 %, puis +21,83 % contre +24,64 % au T2. À 18 pb, 10 799,55 USD contre 10 803,00 USD. Aucune activation.
+
+## 2026-12-23 — E12 · Régimes de marché avant la sélection LONG — FAIT_NO_GO
+
+[Rapport E12](../backtesting/us_e12_regimes_20261223/README.md). 218 simulations, 469 alertes sur 1 190 dates dont 247 sans achat B29 le lendemain. Aucune alerte en février 2025 malgré 22 gains sur 188 signaux. À 8 pb par côté et 4 000 USD initiaux, E12 termine à 14 564,56 USD contre 15 160,96 USD pour B29. À 18 pb, 10 651,94 USD contre 10 803,00 USD. Sous alerte, le panier moyen perd 0,20 % mais les 344 positions B29 clôturées gagnent en moyenne 0,65 % à 8 pb. Aucune activation.
+
+## 2026-12-23 — E13 · Trajectoires individuelles et risque avant achat — FAIT_NO_GO
+
+[Rapport E13](../backtesting/us_e13_trajectoires_20261223/README.md) et [audit des historiques E1 à E12](../backtesting/us_e13_trajectoires_20261223/audit_e1_e12.md). 226 simulations sur des fenêtres de 5, 10, 20 et 60 séances. Sur 848 achats comparables, meilleure prévision des stops à J+2 et J+3 face au jour seul. Aucun gain démontré de la chronologie détaillée face aux résumés. À 8 pb, E13 termine à 14 673,48 USD contre 15 160,96 USD pour B29, recul maximal −20,84 % contre −22,61 %. Résumé à dix séances à 15 529,42 USD, exploratoire. Aucune activation.
+
+## 2026-12-23 — E14 · Formes des trajectoires et scores LONG — FAIT_NO_GO
+
+[Rapport E14](../backtesting/us_e14_formes_20261223/README.md) et [retour sur E1 à E12](../backtesting/us_e14_formes_20261223/retour_e1_e12.md). Sur 47 dates, la moyenne de volatilité implicite sur trois séances déjà utilisée dans la branche options d’E6 devance la dernière observation de 0,39 point par panier à dix séances. E14, 216 simulations. À 8 pb sur 4 000 USD initiaux, 15 158,69 USD contre 15 160,96 USD pour B29, recul maximal −22,03 % contre −22,61 %. Aucun achat réduit sur les 54 signaux effectivement achetés du T1 2025. Aucune activation.
+
+## 2026-12-23 — E15 · Fiabilité LONG par version et par titre — FAIT_NO_GO
+
+[Rapport E15](../backtesting/us_e15_fiabilite_20261223/README.md) et [chronologie](../backtesting/us_e15_fiabilite_20261223/diagnostic/periode.png). B29 perd 20,57 % du 27 novembre 2024 au 8 avril 2025. En décembre, le panier perd déjà de l’argent, puis le classement LONG s’inverse en janvier et février. Sur 214 simulations, E15 réduit cinq des quinze achats de décembre et aucun des 54 achats du premier trimestre 2025. À 8 pb par côté, E15 termine à 13 901,85 USD contre 15 160,96 USD pour B29. Aucune activation.
+
+## 2026-12-23 — E16 · Dégradation collective à 1, 3 et 5 séances — FAIT_NO_GO
+
+[Rapport E16](../backtesting/us_e16_collectif_20261223/README.md) et [graphique](../backtesting/us_e16_collectif_20261223/diagnostic/e16.png). Sur 222 simulations, E16 repère 20 des 21 épisodes difficiles. Première alerte de décembre le 13, premiers achats concernés le 17. Du 27 novembre 2024 au 8 avril 2025, perte de 19,90 % contre 20,57 % pour B29. À 8 pb par côté, E16 termine 772,14 USD devant B29 après un retard de 126,04 USD fin 2025. Les tests de précision et de rendement ne valident pas le gain. Aucune activation.
+
+## 2026-12-23 — E17 · Vitesse, persistance et retournement des pertes — FAIT_NO_GO
+
+[Rapport E17](../backtesting/us_e17_propagation_20261223/README.md) et [graphique](../backtesting/us_e17_propagation_20261223/diagnostic/e17.png). Sur 218 simulations, E17 détecte 20 épisodes sur 21 en 2,43 séances en moyenne contre 3,29 pour E16. À 8 pb par côté, E17 termine à 15 519,24 USD, soit 358,28 USD devant B29 et 413,85 USD derrière E16. Autour de 70 % de titres perdants, le sens de la trajectoire apporte une information descriptive qui ne se généralise pas aux tranches voisines. Aucune activation.
+
+## 2026-12-23 — E18 · Maintien de l’alerte et reprise progressive — FAIT_NO_GO
+
+[Rapport E18](../backtesting/us_e18_etats_20261223/README.md) et [graphique](../backtesting/us_e18_etats_20261223/diagnostic/e18.png). Sur 218 simulations, la mémoire réduit les interruptions d’une séance de 67 à 11. Du 27 novembre 2024 au 8 avril 2025, E18 perd 15,33 % contre 20,57 % pour B29. La réduction des achats se prolonge jusqu’au 9 juin. À 8 pb par côté, E18 termine à 13 047,26 USD contre 15 160,96 USD pour B29 et 15 228,15 USD pour les mêmes signaux sans mémoire. Aucune activation.
+
+## 2026-12-23 — E19 · Rotation des leaders et sélection LONG — FAIT_NO_GO
+
+[Rapport E19](../backtesting/us_e19_rotation_20261223/README.md) et [graphique](../backtesting/us_e19_rotation_20261223/diagnostic/e19.png). Sur 208 simulations, E19 termine à 13 681,67 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Le recul maximal atteint 29,20 % contre 22,61 %. Sur 617 dates comparables de la sélection LONG, les nouveaux leaders rapportent en moyenne 1,36 point de moins que les anciens. Les ETF servent à estimer une proximité de comportement à partir d’avril 2023. Aucune activation.
+
+## 2026-12-23 — E20 · Rebond des anciens leaders — FAIT_NO_GO
+
+[Rapport E20](../backtesting/us_e20_rebond_20261223/README.md) et [graphique](../backtesting/us_e20_rebond_20261223/diagnostic/e20.png). Sur 214 simulations principales, E20 termine à 10 651,55 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Le recul maximal atteint 26,88 % contre 22,61 %. Le classement modifie directement les achats sur 28 séances à portefeuille identique. Du 8 avril au 30 juin 2025, +21,65 % contre +32,32 % pour B29 sur le parcours continu. Aucune activation.
+
+## 2026-12-23 — E21 · Grands gagnants et risque de stop — FAIT_NO_GO
+
+[Rapport E21](../backtesting/us_e21_gagnants_20261223/README.md) et [graphique](../backtesting/us_e21_gagnants_20261223/diagnostic/e21.png). Sur 9 324 signaux évaluables, 1 538 touchent +15 % nets et 838 les conservent. Sur les achats B29, l’avantage prédictif des trajectoires reste incertain après correction de Holm. Sur 214 simulations, E21 termine à 8 714,04 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Il capture 88 gains d’au moins 15 % contre 95 avec un recul maximal de 33,20 % contre 22,61 %. Aucune activation.
+
+## 2026-12-23 — E22 · Ventes partielles et stops évolutifs — FAIT_NO_GO
+
+[Rapport E22](../backtesting/us_e22_sorties_20261223/README.md) et [graphique](../backtesting/us_e22_sorties_20261223/diagnostic/e22.png). Les six variantes réduisent les bénéfices à entrées B29 identiques et terminent derrière B29 aux deux tarifs en simulation autonome. Vendre la moitié après +15 % nets en clôture coûte 560,05 USD sur 90 positions modifiées à achats imposés et 921,85 USD sur le compte autonome à 8 pb par côté. Le stop au prix de revient limite légèrement la baisse de fin 2024 à début 2025, mais ne change que 14 sorties à achats imposés. Aucune activation.
+
+## 2026-12-23 — E23 · Détection précoce des perdants à J2 et J3 — FAIT_NO_GO
+
+[Rapport E23](../backtesting/us_e23_perdants_20261223/README.md) et [graphique](../backtesting/us_e23_perdants_20261223/diagnostic/e23.png). À la troisième clôture, 262 des 457 stops B29 ont déjà eu lieu. Le modèle de risque à J3 anticipe 61 stops sur 101 ventes modifiant le résultat, mais coûte 915,43 USD à entrées fixes. La règle principale avec protection des grands gagnants ne modifie que 13 positions clôturées et termine à 14 584,03 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Aucune activation.
+
+## 2026-12-23 — E24 · Sélection LONG sur 3, 7 et 15 séances — FAIT_NO_GO
+
+[Rapport E24](../backtesting/us_e24_horizons_20261223/README.md) et [graphique](../backtesting/us_e24_horizons_20261223/diagnostic/e24.png). Les 70 modèles mutualisés ont été vérifiés sur les mêmes candidats que le score LONG individuel. Après correction des égalités de rang, E24 termine à 11 943,70 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Les stops précoces concernent 30,78 % des clôtures contre 30,68 %. L’avantage du premier trimestre 2025 passe de 9,16 à 1,11 point à portefeuille initial identique. Aucune activation.

@@ -1,0 +1,23 @@
+{
+  "approved_risk": false,
+  "approved_rank": [],
+  "start": "2022-01-04",
+  "end": "2026-10-01",
+  "days": 1190,
+  "hashes": {
+    "doc\\backtesting\\us_e8_collectif_20261223\\folds.csv": "8ea4c0ad8c8d24d89f994501e1af78516f843466a66aff6b234d03ad24e85e9a",
+    "doc\\backtesting\\us_e8_collectif_20261223\\portfolios.csv": "860f57c5dbef3171eeb4ea9c4fc72e5b38e71393cb6d526cd1cab98bd6a66efb",
+    "doc\\backtesting\\us_e8_collectif_20261223\\portfolio_tests.csv": "99b6d33d79dae78346b541513177d500085ec28c0edfbe93eb8d5240fc08e907",
+    "doc\\backtesting\\us_e8_collectif_20261223\\quarters.csv": "78578a344717db747f76af92ddc5edf119aeb7a142a672119d5131c62629aeee",
+    "doc\\backtesting\\us_e8_collectif_20261223\\ranking.csv": "8b83cb778b5e91680383049d272617bed060b12d43161c3cc6acd1d1ef734ff4",
+    "doc\\backtesting\\us_e8_collectif_20261223\\ranking_tests.csv": "1b2d9c9a7984107742dc7e512fa85d125522e5ef5349ef27da9909ed3f247db0",
+    "doc\\backtesting\\us_e8_collectif_20261223\\risk.csv": "6e1671fa21b92253dde9160e4b5328f4c2bc458705b88c2dcd5a143f8527399a",
+    "doc\\backtesting\\us_e8_collectif_20261223\\shifts.csv": "db4be7f16121c2b32cfa35b8dec047bf62c14915015f954624963b00e123fcef",
+    "artifacts\\research\\us_e8_collectif\\20261223-v1\\daily.csv": "a54eb78abc292f28d848dab6a57a15d944aa75d03d3797fa853b3c50323d9575",
+    "artifacts\\research\\us_e8_collectif\\20261223-v1\\equity.csv": "3cddb2e7f467342d59c9c15b38de95519dfe37b00a25d5e2f1f554a13b775cdd",
+    "artifacts\\research\\us_e8_collectif\\20261223-v1\\orders.csv": "3777ea42b8fbe0aaa514c0746efe351c5ecbef40bc247da34cbfa848ee9caf52",
+    "artifacts\\research\\us_e8_collectif\\20261223-v1\\protocol.json": "2fe65afa420f71c42fc6630350c0f3d554d933c6e65fc35dfa0fa74d3688beb5",
+    "artifacts\\research\\us_e8_collectif\\20261223-v1\\slates.parquet": "80a10743c327ae94258d34a42cc2e10dd8e9b414a48471892bf1d537754a5c36",
+    "doc\\backtesting\\us_e8_collectif_20261223\\protocole.md": "573b4d15bb60f281eddc182e611103d2a3aa75a2172e0544d108b518f0416e68"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "admitted": [],
+  "days": 1190,
+  "scored": 156216,
+  "qualified": 149281,
+  "selected": 9472,
+  "selected_qualified": 9072,
+  "k_zero": 12,
+  "comparable": 1115,
+  "fully_covered": 1082,
+  "hashes": {
+    "bootstrap.csv": "44bb41a3a88ae901e32d280614de72de3eb608272c8b6d671e0ac37db5147f7d",
+    "brier.csv": "724ff8ea3cce3e8f34592db9f6ba646db1f282e357a71ea4ea46e11e80acf89e",
+    "folds.csv": "502b9965013901b092700e31e3187330bbdd2ed10068e34dd78ab546b59bfc4e",
+    "placebo.csv": "099e6ba2367be579e5657b4c56729f13d3db857e0ec7bf6473fb43a3750f2334",
+    "results.csv": "380f7eeaaf8abb515e2190e7c93a327068d5e833f04d2b15917b08b30cf04170",
+    "stability.csv": "ca5d41f37bf342458bed3d0f225e1e32e47600311e6c368e07f711fccc65eef6",
+    "tuning.csv": "bb9ffd890b8b4815c61e5240ebbcd4ba97665d28989be1e31ec1b2891c03ef2d",
+    "protocol.json": "cd0f77d2df000c1748f8a298d0540f0dd6698f1745abcbb1b115fd52921b53f4",
+    "daily.csv": "1f81ca5d53e1f1334353230aa3a869135222275a9e56603e4bfbe470c949e623",
+    "predictions.parquet": "e7accbc3fa4049bf9cb5781b7e113a0695afcd6e85a6c73c65274702a9e3560c",
+    "paired_auc.csv": "855ce762585ad0b4f7d3d35b802fa491be7ad851dbcc67be7e64af06b24f15d2"
+  }
+}
