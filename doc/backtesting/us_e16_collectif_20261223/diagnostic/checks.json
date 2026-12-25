@@ -1,0 +1,9 @@
+{
+  "doc/backtesting/us_e16_collectif_20261223/diagnostic/alert_shifts.csv": "9ad867e91429b2e384a54eb48cf8c44e6857205a665c96ef1482cbd9659a835d",
+  "doc/backtesting/us_e16_collectif_20261223/diagnostic/balances.csv": "6fa214c00c535d674e1ebf41d3fce6ac06e61497fc2648715a0346881e07b281",
+  "doc/backtesting/us_e16_collectif_20261223/diagnostic/daily.csv": "e7211302074e7a10861277c2191b221068b35ed8c8393adac4871a6e99749fb6",
+  "doc/backtesting/us_e16_collectif_20261223/diagnostic/windows.csv": "487e41b4be3f9fa066f35d8e6904b75c93e3200902afaa709819eb6b04cb6b48",
+  "doc/backtesting/us_e16_collectif_20261223/diagnostic/e16.png": "0aee6174e57d7ed9879f52f4b267ee6ccfc0e1697f04159eed345114230e2fef",
+  "scripts/research/us_e16_review.py": "c42a4c0365823cb9ba0e17737d7cb7587de2f33f7070e705f8e2ca97bb979d56",
+  "doc/backtesting/us_e16_collectif_20261223/manifest.json": "52cfebef66a666ac5974c5cd104c5e00c598c8d4129b5867800380758da3d0a3"
+}

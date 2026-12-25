@@ -1,0 +1,24 @@
+{
+  "approved": false,
+  "paths": 218,
+  "first": "2022-01-04",
+  "last": "2026-10-01",
+  "hashes": {
+    "doc/backtesting/us_e17_propagation_20261223/bootstrap.csv": "711e3f43e9bd151d296e8f47d7f0398f1cd71247163414ee61e61d3922fd61c5",
+    "doc/backtesting/us_e17_propagation_20261223/episodes.csv": "a89aabd6e13b3dd92b2a1cb1202e6247b7bd6c798cf798063866c6877e8299f0",
+    "doc/backtesting/us_e17_propagation_20261223/monitor.csv": "c82b871525d0c5425e66657701ad1ffa912bffd4d3f7d21b4a7bacb8ba518da9",
+    "doc/backtesting/us_e17_propagation_20261223/portfolios.csv": "ead3f0beeb5bc4e7980f15cfba384ff9b8322133cba7d3b715c2675f36e69c22",
+    "doc/backtesting/us_e17_propagation_20261223/predictive_bootstrap.csv": "b643ba588958b96894722d14f5bd188a5afadab7c6c5bf42916b838a20520a13",
+    "doc/backtesting/us_e17_propagation_20261223/returns_Q.csv": "61ddc85a480985945aedc3292d9e3ea7c4291641762da7f8f588430ddadd295a",
+    "doc/backtesting/us_e17_propagation_20261223/returns_Y.csv": "fe6ec360b2d68642218c81d4bc51dadc401f0140a414eb8456da34575b03acb5",
+    "doc/backtesting/us_e17_propagation_20261223/shifts.csv": "d4b5d1e3c2c8b142888383560eebf25619faa43b3310efc88f4a29f6dbeeb4b5",
+    "doc/backtesting/us_e17_propagation_20261223/timing.csv": "2aa547a242dca389af56fe14c6fc089a00461a9c7afcae7c57333b40bd1c27b0",
+    "doc/backtesting/us_e17_propagation_20261223/protocole.md": "ee1ac206fced86ee8c4686700ff995cfddd3e4ad69cd492230180f5b4cd9567e",
+    "doc/backtesting/us_e17_propagation_20261223/fits.json": "1e65e6b2690c64fa3c7910dd178366b422d71e361b3d2125d1a29e13e97d9419",
+    "artifacts/research/us_e17_propagation/20261223-v1/daily.csv": "666e03d1f3ad102900f217a4745ab3f0fd747bc845475ae0bfd47fc1a8b262ce",
+    "artifacts/research/us_e17_propagation/20261223-v1/equity.csv": "98c4e605e226120c34d8960e831bc6d921d16f5eafdb5d1562d5964d7faddc05",
+    "artifacts/research/us_e17_propagation/20261223-v1/features.csv": "002aa4e097cc9b802c77c3f64b6a7e351f836545a4a458e41c292c8821bc0576",
+    "artifacts/research/us_e17_propagation/20261223-v1/orders.csv": "5f3beffa41803239173f3db785c35e8fea01f9bfcce76cfeb50f40332ac78445",
+    "artifacts/research/us_e17_propagation/20261223-v1/protocol.json": "03cafdf8d47683f6cc9e95fa770f7c66fd4930f6801aa5db585e8b72ff0ef7ce"
+  }
+}

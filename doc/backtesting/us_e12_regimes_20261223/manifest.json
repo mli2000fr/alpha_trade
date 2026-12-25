@@ -1,0 +1,26 @@
+{
+  "approved": false,
+  "paths": 218,
+  "first": "2022-01-04",
+  "last": "2026-10-01",
+  "hashes": {
+    "doc/backtesting/us_e12_regimes_20261223/bootstrap.csv": "704e0cb2cdd89566b1c98dec5a84cb55ea7b94adeaba184ab6b5b8e909b0c44b",
+    "doc/backtesting/us_e12_regimes_20261223/episodes.csv": "2dfe9390853bbbd5c62ba7dc353d886a90c98695ea2e3be3dc8b3d89b7f3e461",
+    "doc/backtesting/us_e12_regimes_20261223/monitor.csv": "e145cf0e77d552e9ae426368e1e2b74eb9d0ef403e5a0d66be5c5bf787a1d2b3",
+    "doc/backtesting/us_e12_regimes_20261223/portfolios.csv": "8cdc2f18e2842b35e59766938f99567991c73e3d278a5ebd15817955b20ee959",
+    "doc/backtesting/us_e12_regimes_20261223/predictive_bootstrap.csv": "0f53ef4da91d88e555c07810e34dbc063741fde8fc0416f48866081499b7ff98",
+    "doc/backtesting/us_e12_regimes_20261223/regimes.csv": "d6a3e70ffcaeb3093c5e4702c6b9114d7cfe899ecf2d08db732ec4a8cab5a09c",
+    "doc/backtesting/us_e12_regimes_20261223/returns_Q.csv": "0a71254233bc76fc6829334daa4653296fbf261943ccaca96268be1938ecd497",
+    "doc/backtesting/us_e12_regimes_20261223/returns_Y.csv": "05f67dda69f23dd8e13d17a155584c7f14242c4ca5445c8a5b2e2a738f200af8",
+    "doc/backtesting/us_e12_regimes_20261223/shifts.csv": "814a00e9179d434bfa890eacdf5b092aee8eed0b7a7ba4a604ba8f45c45aa6b9",
+    "doc/backtesting/us_e12_regimes_20261223/protocole.md": "9f65c4e7efcab47b309356c4d78f2815a876c55811889f716eff30fd1bf7be46",
+    "doc/backtesting/us_e12_regimes_20261223/fits.json": "bfd018a02eb658115b52a5fafc8bd75f3c354b4a81317912bfbd2dc893a7adfa",
+    "artifacts/research/us_e12_regimes/20261223-v1/coverage.csv": "b91147bef586ee25fb78a1e93696e4fde00b1a88b6493f9f99ca74c811641684",
+    "artifacts/research/us_e12_regimes/20261223-v1/daily.csv": "fd2ecfc224fed96df261975912611ce118411bfd3cc1bf84c99a6a0a83a93ba7",
+    "artifacts/research/us_e12_regimes/20261223-v1/equity.csv": "10d43fde9024e91f8f6a289677ff7a8a4ece94b5696e1b678bfaa8864cf92961",
+    "artifacts/research/us_e12_regimes/20261223-v1/features.csv": "dfa94dcb01ad0a3dad13a3b529a6b406922b484cb3429b190b280e3231511c2a",
+    "artifacts/research/us_e12_regimes/20261223-v1/orders.csv": "bc86dcfd8a693d3ecbdbcc6ec9fdfe2d439ab2bb40757261714e55c754018483",
+    "artifacts/research/us_e12_regimes/20261223-v1/protocol.json": "4e42df0829748e4db3defcdaa1569931274028ec9db840eeee68b27dd7fce91c",
+    "artifacts/research/us_e12_regimes/20261223-v1/regimes.csv": "d6ec46c1b7605dc5e5b9b8ba967e4b020acd4a65cca5f7778c43f8a532e2113a"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "approved": false,
+  "paths": 218,
+  "first": "2022-01-04",
+  "last": "2026-10-01",
+  "hashes": {
+    "doc/backtesting/us_e18_etats_20261223/bootstrap.csv": "1276d7e517c7f0d94cde188b67af5e19b8eb30f7fb0e1e2f1d47778125be0c69",
+    "doc/backtesting/us_e18_etats_20261223/episodes.csv": "a4b59deceb6221e86c603c36f2c15dadf20b65ed6b702e3ceac2e93846a65b58",
+    "doc/backtesting/us_e18_etats_20261223/monitor.csv": "e2d0ec9b7f5f25549d1e28df60b7c8ebc2f42045fe39c682bf93c8bdeca034d2",
+    "doc/backtesting/us_e18_etats_20261223/portfolios.csv": "378953238fce4e07176fa8ada6cb842fe8e2b03656a57ae3e52f6d4a135f1e9e",
+    "doc/backtesting/us_e18_etats_20261223/returns_Q.csv": "ee4e188141a4e81086aa1c2f6997ab2360554d8aaffd77c2fdd992425a88eb14",
+    "doc/backtesting/us_e18_etats_20261223/returns_Y.csv": "a5f42290d912bdd70710279dd2868889421b6bfd2f02dd44ae0074e65e7f340b",
+    "doc/backtesting/us_e18_etats_20261223/shifts.csv": "003bef54da453489703078a94e0aaf0b145a7d64e84e6b856014956a5bbb9a33",
+    "doc/backtesting/us_e18_etats_20261223/timing.csv": "3dc4c77c5fd6c75876184a38f34897ae2b582ede89d1d3a70dbe2cd42f267fa8",
+    "doc/backtesting/us_e18_etats_20261223/protocole.md": "cf60758cde5c4b9f18de4ebacbddbb3fbdd58499e474ac026d5c7a0443498f92",
+    "artifacts/research/us_e18_etats/20261223-v1/daily.csv": "24e6fc34e0c381896ad4f5d8960e9200b3ba7a2bfb4252e5584f76324c2aa322",
+    "artifacts/research/us_e18_etats/20261223-v1/equity.csv": "c18b1a252c8079d590b15343a32c7458eed47804e5d8761b7a2dec87546ae7f8",
+    "artifacts/research/us_e18_etats/20261223-v1/orders.csv": "d52674b9fb16b8dec97fd80f6af4a2d05bb7489640876087bfa8f8f55696a5d1",
+    "artifacts/research/us_e18_etats/20261223-v1/protocol.json": "fd8b2edb477ba547687ec6154f8eb0da08e738434c5d59342a8ff8c655660ac8"
+  }
+}

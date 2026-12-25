@@ -1,0 +1,6 @@
+{
+  "scripts/research/us_e24_sensitivity.py": "26c5afc7dfbfdc4ba6d938bdd58d11315da9d19bd82683402a7f03bb1737c84e",
+  "doc/backtesting/us_e24_horizons_20261223/manifest.json": "e2accca2b2ba982f5e845c16fe13290b0c7bdad86e5888c2ce56ddc27b46edff",
+  "doc/backtesting/us_e24_horizons_20261223/diagnostic/sensitivity/common_starts.csv": "1d5efc81f66129be837d93eb530b01f00e095c165f401ed7cae6113594eeff94",
+  "doc/backtesting/us_e24_horizons_20261223/diagnostic/sensitivity/weights.csv": "1ca2f961fa32064221a2d9383edf199b64bc76ad3d67e9f6bba2270c99b6c2a0"
+}

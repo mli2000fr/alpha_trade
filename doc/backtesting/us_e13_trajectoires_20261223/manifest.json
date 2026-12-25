@@ -1,0 +1,30 @@
+{
+  "approved": false,
+  "paths": 226,
+  "first": "2022-01-04",
+  "last": "2026-10-01",
+  "hashes": {
+    "doc/backtesting/us_e13_trajectoires_20261223/bootstrap.csv": "7e7863984bb8e3deaf7951f8fbd0579b4ac25a8644c7f5bd46aab1572ffcd14c",
+    "doc/backtesting/us_e13_trajectoires_20261223/coverage.csv": "087df322ca6904ac48a209f99ab9b5b0c69e62417e900da167e37b1885133b60",
+    "doc/backtesting/us_e13_trajectoires_20261223/fits.csv": "2338d29f2d7e8d95714bda33c65f948cfcd1ba3e0e67a13d4bd8ed6376e11ead",
+    "doc/backtesting/us_e13_trajectoires_20261223/metrics.csv": "6fc416d5e0e89217b4ef5bbe21116da39a4fd6b6c5dc1756ed3ab3fed6af25f2",
+    "doc/backtesting/us_e13_trajectoires_20261223/portfolios.csv": "cd2eb815f1e93f54ab1a93f3c7819e94bfeea9e1a9409dbf75f46de73be98d83",
+    "doc/backtesting/us_e13_trajectoires_20261223/predictive_bootstrap.csv": "f59b0b2a26a218b8e78655d7813d8915a144d2692d3f727fee9b3e13f6a1b5a1",
+    "doc/backtesting/us_e13_trajectoires_20261223/returns_Q.csv": "9b1e1b09699e30e9d7d85ba6e994ca1aeb124a5b8eb127b85514189663f7b691",
+    "doc/backtesting/us_e13_trajectoires_20261223/returns_Y.csv": "b7aab8a90de4b2c8c5557b8e20a3574de71ebbf77dd3bc98ee0c03e8b3cf7a5a",
+    "doc/backtesting/us_e13_trajectoires_20261223/risk.csv": "dbc7d99f2d8ad0e17f491d8f23b8e5809cc1d2e10f54983fdada9ca7dfbeaac6",
+    "doc/backtesting/us_e13_trajectoires_20261223/shifts.csv": "31f80a4722d49bacffa22e79bfa4aa9063c8943ce264f268ee840c2b187b9dbe",
+    "doc/backtesting/us_e13_trajectoires_20261223/protocole.md": "5a0b4b198b12980ba7a0dc0d9c5ab19c8be3bf26622f4faf11a603ccf864aa98",
+    "artifacts/research/us_e13_trajectoires/20261223-v1/buys.csv": "5e76c7aca48e42a9d7d4b18632a0c578f561f593b4b31f556888ff97af10914b",
+    "artifacts/research/us_e13_trajectoires/20261223-v1/equity.csv": "47c3b3309ac2a161a85329cbdfb47d23f19c9893e0e300364201a05092f301da",
+    "artifacts/research/us_e13_trajectoires/20261223-v1/orders.csv": "17a9098f822c82128cea16ec38eb5fce7de4e9dc1592bd98c9f4da4a843cc76b",
+    "artifacts/research/us_e13_trajectoires/20261223-v1/pilot.parquet": "5e9736e805d982e094a9cd1bd14b81c9ab9b4ee2c1f8728d572d5c64462da945",
+    "artifacts/research/us_e13_trajectoires/20261223-v1/protocol.json": "b4f7907ea18e6c429619cf2b1edb350b91bfb4113dd69665f8c9d441b8dc8377",
+    "artifacts/research/us_e13_trajectoires/20261223-v1/scores.parquet": "444a3bcb595cc9b8747597df07a91c16b4cf61b008b1670a2bfaef0f12b9dbb5",
+    "artifacts/research/us_e13_trajectoires/20261223-v1/weights-2022.npz": "3568466aa664ee4f4810875fddd9d19526a949dbd8fd67b64861359e82ee23b0",
+    "artifacts/research/us_e13_trajectoires/20261223-v1/weights-2023.npz": "222c96bac9765b7a215690f8c07c048972328b5b5ebb2199c2e1b86de61bc464",
+    "artifacts/research/us_e13_trajectoires/20261223-v1/weights-2024.npz": "1b4b5b4fa26a595d31952fee30defed8a935033f842358fb623be3ac189326d0",
+    "artifacts/research/us_e13_trajectoires/20261223-v1/weights-2025.npz": "dee63146b3141782558dc169b9099328e103386b3996367604a9edd457afe582",
+    "artifacts/research/us_e13_trajectoires/20261223-v1/weights-2026.npz": "9b9ddd4a565504bc9fb344ec275e8fa7f89a4ff2c46ce5fc20947efff1df7460"
+  }
+}

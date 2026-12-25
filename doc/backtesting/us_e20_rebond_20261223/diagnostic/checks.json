@@ -1,0 +1,14 @@
+{
+  "doc/backtesting/us_e20_rebond_20261223/diagnostic/changes.csv": "437ddf3721571f7c830e317fed676e58bb6c641df6f87064e7d75c628ebd4aa8",
+  "doc/backtesting/us_e20_rebond_20261223/diagnostic/common_starts.csv": "4b3d4323a0312d4600e69cbdd7fd3fd20835ad86e8a24b2176bba474fd9b30ca",
+  "doc/backtesting/us_e20_rebond_20261223/diagnostic/coverage.csv": "06e6aacdf4b4f512048c8cbb310c75ecbedd1a2eeda03e2e94f9262a9edc9bd7",
+  "doc/backtesting/us_e20_rebond_20261223/diagnostic/direct.csv": "8dc941d172f2e7d0f8d5c4bd41da88eb2ce0da394681c2b184a747d1c9191a6c",
+  "doc/backtesting/us_e20_rebond_20261223/diagnostic/matched.csv": "2cfd40442876d67efa2ff15dd2c81942ebbcb23210ea262a130995b2501d5594",
+  "doc/backtesting/us_e20_rebond_20261223/diagnostic/profiles.csv": "8f42a387dd774f706bbc65a51eda6101e1eb02c68b4c248d414e7cf39c12ade9",
+  "doc/backtesting/us_e20_rebond_20261223/diagnostic/sensitivity.csv": "7d8d6005907687224d8f48fc0e552f111e945756a401386fa22ee98f9281b985",
+  "doc/backtesting/us_e20_rebond_20261223/diagnostic/windows.csv": "040983a2ab077336b6f2517d355f2595e0c710db2beadb40388f2f495beb378f",
+  "doc/backtesting/us_e20_rebond_20261223/diagnostic/e20.png": "b41969845fe4ad2864f35e1402af79b90ea72582c0b21eacf1b08c3bc2370e41",
+  "scripts/research/us_e20_review.py": "490ab1f051696352d035db717525d8d79e05bf5ce94cb5b2790859550038ac89",
+  "doc/backtesting/us_e20_rebond_20261223/manifest.json": "0ac2429aaf6d5d78c2401c0fa683e35ada01edbb9a4486ce49b3fdda3eb99695",
+  "artifacts/research/us_e9_hierarchy/20261223-v1/panel.json": "d688dafd84ccfb3697eb6cfcce3669312565abce46a5a15f74e9b86f89a01018"
+}

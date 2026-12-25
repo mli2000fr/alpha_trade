@@ -1,0 +1,20 @@
+{
+  "approved": false,
+  "paths": 208,
+  "first": "2022-01-04",
+  "last": "2026-10-01",
+  "hashes": {
+    "doc/backtesting/us_e19_rotation_20261223/bootstrap.csv": "a4ab16f94c6ac8380ae5ff2320a5ae8940692fef937c4ef23be5cc752eccb020",
+    "doc/backtesting/us_e19_rotation_20261223/permutations.csv": "a92d30624d36589a3fcddaa0a39d3b562a1af8a393d3f7fc632d7891c0706431",
+    "doc/backtesting/us_e19_rotation_20261223/portfolios.csv": "872119a09e539a18b304842e1c2935751655e7d48b0487e8411db932f3b9d32e",
+    "doc/backtesting/us_e19_rotation_20261223/returns_Q.csv": "38ccffde243b80282c293b89b87ac9d22531303c1faaf7a1209efcfdcd822392",
+    "doc/backtesting/us_e19_rotation_20261223/returns_Y.csv": "4862740b9533a22f8742dd0cf673ea13a7ec9746a05b4962033234c015f615be",
+    "doc/backtesting/us_e19_rotation_20261223/sectors.csv": "bb6d27db323c644f28b7f2f499f14ca34bb86ea89b4a6511c272e6ab16ba06fe",
+    "doc/backtesting/us_e19_rotation_20261223/protocole.md": "fbf169a6ac879b31762812f600d053613c95edb0de4a6bb12411e0eb35cb045a",
+    "artifacts/research/us_e19_rotation/20261223-v1/candidates.parquet": "c3b8c4cc4b386c90829061d91dc9810fcfb001ab57ec421cf94867d07dd713b1",
+    "artifacts/research/us_e19_rotation/20261223-v1/decisions.csv": "49152cc020014d53b032c559b9009c37271e110f3d3329eb6e6381f77f90b681",
+    "artifacts/research/us_e19_rotation/20261223-v1/equity.csv": "1c781ea27f0a3672f7019c12fe7ffedc4d039c2383044f0eef95db2a43680ec9",
+    "artifacts/research/us_e19_rotation/20261223-v1/orders.csv": "cf35bb1e5c98d8eb8ac034a2e5f1e8903b623f4bba2af8c233a07da98e7833f7",
+    "artifacts/research/us_e19_rotation/20261223-v1/protocol.json": "30904a3b2cd8e57cfa06dd042c042dbf9b921e6ff30672bcd57abdc8d83cf69b"
+  }
+}

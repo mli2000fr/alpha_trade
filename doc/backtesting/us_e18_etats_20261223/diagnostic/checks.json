@@ -1,0 +1,11 @@
+{
+  "doc/backtesting/us_e18_etats_20261223/diagnostic/alert_shifts.csv": "9bbe441dd9bbd00acdd09df4fca818cb0374ccf635ea663347e401fd3e5eaa4e",
+  "doc/backtesting/us_e18_etats_20261223/diagnostic/balances.csv": "5018f61b5f31de1ab305b3144e43294f14e15a076b5d6b42c655cd822d48ca8f",
+  "doc/backtesting/us_e18_etats_20261223/diagnostic/daily.csv": "6d56fa0690d51e4db42b5175284398290e5f80489f1a058d557923149bc0a368",
+  "doc/backtesting/us_e18_etats_20261223/diagnostic/runs.csv": "7831a62b2cab099f5ae356944f8636d8b607dd3b8165aef69ec7db11ab84e0c6",
+  "doc/backtesting/us_e18_etats_20261223/diagnostic/states.csv": "ba6485bc52c8a993e37422c8b922eb1c70f91728ef9a5a3671db981ebae71665",
+  "doc/backtesting/us_e18_etats_20261223/diagnostic/windows.csv": "d7d51c101268175ad26427d8f31d00046c055a367e815dd9e6ac563228227ca3",
+  "doc/backtesting/us_e18_etats_20261223/diagnostic/e18.png": "27eb37f9275a48bd210411a84dc26e454f6fe607add2b0239c9de493f9a819fa",
+  "scripts/research/us_e18_review.py": "e1f928297245985483aa40014f148f7d1956c19d83567dc0dff7daa4d5fd605f",
+  "doc/backtesting/us_e18_etats_20261223/manifest.json": "5533f59438328cc665abac596ce4ded51c613935618d504737134d2407f55a3f"
+}
