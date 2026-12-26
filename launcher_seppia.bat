@@ -8,21 +8,21 @@ cls
 echo =========================================================
 echo               Choisir le profil a lancer
 echo =========================================================
-echo  1. Q4_K_M  (128k, 10gb VRAM, moe 24gb, mmap, port 8003)
-echo  2. Q6_K    (128k, 10gb VRAM, moe 24gb, mmap, port 8003)
+echo  1. Q4_K_M  (100k, 10gb VRAM, moe 24gb, mmap, port 8003)
+echo  2. Q6_K    (100, 10gb VRAM, moe 24gb, mmap, port 8003)
 echo  3. Quitter
 echo =========================================================
 set /p choice="Votre choix (1, 2 ou 3) : "
 
 if "%choice%"=="1" (
     set "MODEL=Qwen4-35B-A3B-Q4_K_M.gguf"
-    set "SERVER_ARGS=--ctx 131072 --quant kv=seal2 --vram-budget 10gb --moe-host-budget 26gb --kv-host-budget off --no-embed-host --ple-io mmap --port 8003"
+    set "SERVER_ARGS=--ctx 98304 --quant kv=bf16 --vram-budget 10gb --moe-host-budget 26gb --kv-host-budget 18gb --no-embed-host --ple-io mmap --port 8003 --max-batch 1"
     set "TARGET_PORT=8003"
     goto start_server
 )
 if "%choice%"=="2" (
     set "MODEL=Qwen4-35B-A3B-Q6_K.gguf"
-    set "SERVER_ARGS=--ctx 131072 --quant kv=seal2 --vram-budget 10gb --moe-host-budget 26gb --kv-host-budget off --no-embed-host --ple-io mmap --port 8003"
+    set "SERVER_ARGS=--ctx 98304 --quant kv=bf16 --vram-budget 10gb --moe-host-budget 26gb --kv-host-budget 18gb --no-embed-host --ple-io mmap --port 8003 --max-batch 1"
     set "TARGET_PORT=8003"
     goto start_server
 )
