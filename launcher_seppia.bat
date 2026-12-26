@@ -16,13 +16,13 @@ set /p choice="Votre choix (1, 2 ou 3) : "
 
 if "%choice%"=="1" (
     set "MODEL=Qwen4-35B-A3B-Q4_K_M.gguf"
-    set "SERVER_ARGS=--ctx 98304 --quant kv=bf16 --vram-budget 10gb --moe-host-budget 26gb --kv-host-budget 18gb --no-embed-host --ple-io mmap --port 8003 --max-batch 1"
+    set "SERVER_ARGS=--ctx 65536 --quant kv=bf16 --vram-budget 9gb --moe-host-budget 26gb --kv-host-budget 8gb --no-embed-host --ple-io mmap --port 8003 --max-batch 1"
     set "TARGET_PORT=8003"
     goto start_server
 )
 if "%choice%"=="2" (
     set "MODEL=Qwen4-35B-A3B-Q6_K.gguf"
-    set "SERVER_ARGS=--ctx 98304 --quant kv=bf16 --vram-budget 10gb --moe-host-budget 26gb --kv-host-budget 18gb --no-embed-host --ple-io mmap --port 8003 --max-batch 1"
+    set "SERVER_ARGS=--ctx 65536 --quant kv=bf16 --vram-budget 9gb --moe-host-budget 26gb --kv-host-budget 8gb --no-embed-host --ple-io mmap --port 8003 --max-batch 1"
     set "TARGET_PORT=8003"
     goto start_server
 )
