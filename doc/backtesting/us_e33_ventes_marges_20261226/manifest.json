@@ -1,0 +1,47 @@
+{
+  "approved": false,
+  "criteria": {
+    "8": {
+      "capital": true,
+      "drawdown": true,
+      "large": true,
+      "median": 457440.7171724149,
+      "ge": 22
+    },
+    "18": {
+      "capital": true,
+      "drawdown": true,
+      "large": true,
+      "median": 340142.944891516,
+      "ge": 27
+    }
+  },
+  "sessions": 1190,
+  "rising": 161,
+  "proposals": 860,
+  "hashes": {
+    "scripts/research/us_e33_controls.py": "27eb94f4715fe09acf1548aa9fbc7e3c8ce89f70ef1007296c8f9e5aaca973c0",
+    "scripts/research/us_e33_review.py": "6ea0a1a2b6fad0ebd108e0d5ab7205e064831b4efaae803c8d72fe03eb0fa004",
+    "scripts/research/us_e33_ventes_marges.py": "d96a3be675f291474e8b929aef16342359b69ebbef66d0993111fa3d6c676ec3",
+    "doc/backtesting/us_e33_ventes_marges_20261226/protocole.md": "70d4742fe30c5dc189c2a8a107410d025a68b9b2bb9087c84dcf66dacbb6901e",
+    "doc/backtesting/us_e33_ventes_marges_20261226/diagnostic.md": "63b6477305fbbf11141414c7d654316128d78f3379aed322a63b281a377759df",
+    "artifacts/research/us_e33_ventes_marges/20261226-v1/equity.csv": "155236133bc1e1b0b5f35c2d56da7a18e99545235eed0398748152722ca190bc",
+    "artifacts/research/us_e33_ventes_marges/20261226-v1/matched_trades.csv": "ce7e2814aedb59aa830e4680cdb544444fcec5e6980edc49601eb1a85a6c3b08",
+    "artifacts/research/us_e33_ventes_marges/20261226-v1/models.json": "6afe1c0094373c56af312c3c82cb9e3a42d838a59da87e00906a921149fcf5b9",
+    "artifacts/research/us_e33_ventes_marges/20261226-v1/orders.csv": "a2a1ecfee3c6b219dabee5e36fa1635a5d2f0a9da30e2cf5699c3a0576ee47db",
+    "artifacts/research/us_e33_ventes_marges/20261226-v1/protocol.json": "639ed0ad9db489c2d71057ddf64c956d198b45c3e8d4dc1f1abe86db498b65e6",
+    "artifacts/research/us_e33_ventes_marges/20261226-v1/signals.parquet": "039bdfacab82c7537a6ed398c734fc8ba780859a4b7a0fda2a7615045eee030c",
+    "doc/backtesting/us_e33_ventes_marges_20261226/bootstrap.csv": "057b166c507dca5123587cadc3e340b489b86c24b8d01ab8dbad3af5d728864a",
+    "doc/backtesting/us_e33_ventes_marges_20261226/cohorts.csv": "8a1000c19c41537a4f251c2cdd51becaae102222484006af8cfe26b8fea78ceb",
+    "doc/backtesting/us_e33_ventes_marges_20261226/controls.csv": "a7459ba7eeb1439dd7d006ea0518e636fc2e28bb8ef81c496fc6e10789d99a13",
+    "doc/backtesting/us_e33_ventes_marges_20261226/decisions.csv": "92a0b449d04b6dd19066df5ed2dfc7ad4e26d63831a0d918852dec3f36783ec8",
+    "doc/backtesting/us_e33_ventes_marges_20261226/diagnostics.csv": "c75730ec154631d031c600cafd5ceec970aab264f7fbfa2f361f619131c3f2c6",
+    "doc/backtesting/us_e33_ventes_marges_20261226/exploratory.csv": "47386e58b2b948567fbccd2ee39edfa344db1706cd0728dcca655583175ce3aa",
+    "doc/backtesting/us_e33_ventes_marges_20261226/periods.csv": "568761e54d1552eedb06012eee728bd254c70f712f6a7cc1170957857d5036dd",
+    "doc/backtesting/us_e33_ventes_marges_20261226/portfolios.csv": "314b93f8ad7d84725503a95e0842432c68336d6bdd92c19c7f6f94ce3301d148",
+    "doc/backtesting/us_e33_ventes_marges_20261226/prediction.csv": "778fd454bd62b0e6a20e0733e1404d1b81391b8874d4e4828ab1a206b6fd9a12",
+    "doc/backtesting/us_e33_ventes_marges_20261226/training.csv": "d03f91e50fad26ad09a2d39c4c8769a695889e24665daac08ed16e93234090d9",
+    "doc/backtesting/us_e33_ventes_marges_20261226/winners.csv": "e181ecff5c2d3c7325a4c1bb10bc500289efeae064ccc6e7bda90d78cce93148",
+    "doc/backtesting/us_e33_ventes_marges_20261226/e33.png": "9dcda38b97e4e57c45ea6b984524d1c5f14c90f68dda7256ed3a1fe92c239d04"
+  }
+}

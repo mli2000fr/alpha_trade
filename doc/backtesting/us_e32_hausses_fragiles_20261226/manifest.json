@@ -1,0 +1,50 @@
+{
+  "approved": false,
+  "criteria": {
+    "8": {
+      "capital": true,
+      "drawdown": true,
+      "median": 442596.11815723067,
+      "ge": 83,
+      "safer": 23,
+      "both": 15,
+      "titles": 38,
+      "below_e26": 17,
+      "below_e31cap": 1
+    },
+    "18": {
+      "capital": true,
+      "drawdown": true,
+      "median": 328354.37196164706,
+      "ge": 70,
+      "safer": 34,
+      "both": 14,
+      "titles": 38,
+      "below_e26": 0,
+      "below_e31cap": 0
+    }
+  },
+  "sessions": 1190,
+  "fragile_signals": 1261,
+  "proposals": 860,
+  "hashes": {
+    "scripts/research/us_e32_hausses_fragiles.py": "be5f8b19bbecb39561982f81748f84ff9bb33293e6a6a4c6b3141463345f4a73",
+    "scripts/research/us_e32_influence.py": "1af80148775ae382c871d8877f17e0c0ac1e57fbf8e6a9c8fa14ebff2e8cbfe0",
+    "scripts/research/us_e32_review.py": "85140f26d44100f65e9cc7494755c751be3934c5322972f98125fe7afef0d258",
+    "doc/backtesting/us_e32_hausses_fragiles_20261226/protocole.md": "b3a5c20e78982be37f8246ace9df5438a84ed5f83c564a6db33649041ecae370",
+    "doc/backtesting/us_e32_hausses_fragiles_20261226/diagnostic.md": "2f9e57d2b62eff59dded9c73a52560fff1cdab9a7fc47d8639e6bed86f101881",
+    "artifacts/research/us_e32_hausses_fragiles/20261226-v3/equity.csv": "f3041ff1442e278e7366f878e9b900325c746db1a6f62244116db848899421a1",
+    "artifacts/research/us_e32_hausses_fragiles/20261226-v3/orders.csv": "c9fdfda01e048b48d33c02f5176c178df54fbbbab3e59928e3a0e36ea38161db",
+    "artifacts/research/us_e32_hausses_fragiles/20261226-v3/protocol.json": "605e4f8b4def2b16f972e633c74c4182b0ab0ba710d0e70e7501ef0f1551a501",
+    "artifacts/research/us_e32_hausses_fragiles/20261226-v3/signals.parquet": "d3437ac69d4ac9f0e53382ac0674ef3043e400f1efe01cdc7c67b04be70a6051",
+    "doc/backtesting/us_e32_hausses_fragiles_20261226/bootstrap.csv": "57f94914a9d869fb9e7cc6b4db2fa7afb303aba42130ec974a8ce2b84c0395e4",
+    "doc/backtesting/us_e32_hausses_fragiles_20261226/cohorts.csv": "cd8b4914108cb631545718aaa3f200e0b230505956314e2c8d6595cd50787909",
+    "doc/backtesting/us_e32_hausses_fragiles_20261226/controls.csv": "00dcb1ddc6fb071eb5b5a0bc2e6925401dfba4c344b09d5d92617f8a48a7ffe3",
+    "doc/backtesting/us_e32_hausses_fragiles_20261226/decisions.csv": "a50ff4123054e8c62a56c7002d0489c55d85de345303e1549fdfb8a0faaa2310",
+    "doc/backtesting/us_e32_hausses_fragiles_20261226/influence.csv": "1490671ec509f9694b967c800cf70e7e0d681a9967b10e855b5fb228eb3593df",
+    "doc/backtesting/us_e32_hausses_fragiles_20261226/periods.csv": "87eb73d526154886af6c4f4c814043caf18da1182c472b7545c1d0c981e1cae4",
+    "doc/backtesting/us_e32_hausses_fragiles_20261226/portfolios.csv": "decf0543906bc015624c121bdd2b3ee6c860b2899ccf2ff20d2369859d866fd3",
+    "doc/backtesting/us_e32_hausses_fragiles_20261226/trades.csv": "243b58b35ed68b7f0c952b579777873195895d8bc83cda53c36c54f2102c3084",
+    "doc/backtesting/us_e32_hausses_fragiles_20261226/e32.png": "40338c17e88e881f91f4a4dd638cb4b499e5548ccb4e2dae81d3de7342905302"
+  }
+}
