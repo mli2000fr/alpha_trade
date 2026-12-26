@@ -10402,3 +10402,19 @@ Protocole et résultats : [chevauchement des labels](../backtesting/protocole_b_
 ## 2026-12-26 — E28 · Comparaison virtuelle prospective B29 et E26 — SUIVI_ACTIF
 
 [Guide E28](../backtesting/us_e28_virtuel_20261226/README.md). Deux comptes simulés de 100 000 USD ont été initialisés à partir de la sélection du 24 décembre avant l’ouverture du 28 décembre. Mise à jour à l’étape 10 du parcours B29. Les onze portefeuilles se comparent sur la seule période commune à compter de la clôture du 24 décembre 2026. La fenêtre Backtest reprend séparément les courbes historiques à 4 000 USD. Aucun ordre Alpaca généré par E28.
+
+## 2026-12-26 — E30 · Trajectoires du marché et taille des achats E26 — FAIT_NO_GO
+
+[Rapport E30](../backtesting/us_e30_trajectoires_20261226/README.md) et [graphique](../backtesting/us_e30_trajectoires_20261226/e30.png). Six votes sur les trajectoires conservent 47 des 97 réductions E26. Au départ de 100 000 USD et à 8 points de base par côté, E30 termine à 403 841 USD contre 380 035 USD pour B29 et 444 389 USD pour E26. Du 26 novembre 2024 au 8 avril 2025, E30 perd 20,60 % et E26 perd 19,75 %. Aucun avantage statistiquement établi. Suivi E28 inchangé, aucune activation.
+
+## 2026-12-26 — E31 · Divergences entre comptes publiés et cours — FAIT_NO_GO
+
+[Rapport E31](../backtesting/us_e31_divergences_20261226/README.md) et [graphique](../backtesting/us_e31_divergences_20261226/e31.png). Trois trimestres et les variations sur 5, 20 et 60 séances modifient 116 des 860 propositions. À partir de 100 000 USD et à 8 points de base par côté, E31 termine à 431 729 USD contre 444 389 USD pour E26, avec un recul maximal de 20,81 % contre 22,29 %. Plafonner uniquement les hausses malgré des comptes en dégradation donne 441 094 USD et 20,38 % de recul. Cette variante reste exploratoire. Aucun avantage statistiquement établi, aucune activation.
+
+## 2026-12-26 — E32 · Plafond progressif des hausses fragiles — FAIT_NO_GO
+
+[Rapport E32](../backtesting/us_e32_hausses_fragiles_20261226/README.md) et [graphique](../backtesting/us_e32_hausses_fragiles_20261226/e32.png). Le plafond progressif modifie 50 des 89 hausses fragiles face au plafond fixe E31. À partir de 100 000 USD et à 8 points de base par côté, E32 termine à 444 569 USD, seulement 179 USD devant E26 avant arrondi, avec un recul maximal de 20,38 % comme le plafond E31. Le secteur n’est exploitable que dans une variante rétrospective. Aucun avantage statistiquement établi, aucune activation.
+
+## 2026-12-26 — E33 · Trajectoires des ventes, marges et grands gagnants — FAIT_NO_GO
+
+[Rapport E33](../backtesting/us_e33_ventes_marges_20261226/README.md) et [graphique](../backtesting/us_e33_ventes_marges_20261226/e33.png). Sur 161 propositions en hausse documentées, 110 montants sont réduits. Au départ de 100 000 USD et à 8 points de base par côté, E33 avec modèles termine à 460 977 USD. La règle des trajectoires seules atteint 465 989 USD contre 444 389 USD pour E26, avec un recul maximal de 20,08 % contre 22,29 %. Les mêmes 95 grands gains sont conservés, mais leurs profits cumulés baissent de 20 194 USD. Avantage statistique non établi, suivi E28 inchangé et aucune activation.
