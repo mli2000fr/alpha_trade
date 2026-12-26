@@ -7,6 +7,8 @@ import streamlit as st
 
 from common.virtual_portfolios import DEFAULT_CAPITAL, MIXED, P2_MODES, P4_MODES, settings
 from ihm.services.pilot_performance import load_pilot_history, load_b_history, load_virtual_history
+from ihm.services.pilot_performance import common_period, load_e28
+from service.q051_paper import e28
 
 T3 = "Pilote T3"
 B = "B témoin sans GPT"
@@ -16,7 +18,7 @@ P1A_P3B = "P1-A + P3-B"
 P2_P4 = "P2 brut + P4"
 MIXED_LABEL = "P2 brut + P4 mixte 10/5/6/75"
 LABELS = {"T3": T3, "B": B, "P1-A": "P1-A", "P1-B": "P1-B", "P2": P2, "P4": P4,
-          "P1-A-P3B": P1A_P3B, "P2-P4": P2_P4, MIXED: MIXED_LABEL}
+          "P1-A-P3B": P1A_P3B, "P2-P4": P2_P4, MIXED: MIXED_LABEL, **e28.LABELS}
 
 
 def _money(amount):
@@ -40,16 +42,19 @@ def _series(history, dollars):
 
 
 def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=None, p2=None, p4=None,
-                       p1_a_p3_b=None, p2_p4=None, mixed=None):
-    baseline = next(x for x in (history, witness, p1_a, p1_b, p2, p4, p1_a_p3_b, p2_p4, mixed) if x is not None)
+                       p1_a_p3_b=None, p2_p4=None, mixed=None, pair=None, capital=DEFAULT_CAPITAL):
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[.65, .35],
                         vertical_spacing=.09)
     label = "Capital ($)" if dollars else "Rendement cumulé (%)"
-    for frame, name, color in [(history, T3, "#0d9488"), (witness, B, "#2563eb"),
+    series = [(history, T3, "#0d9488"), (witness, B, "#2563eb"),
                                (p1_a, "P1-A", "#d97706"), (p1_b, "P1-B", "#9333ea"),
                                (p2, P2, "#e11d48"), (p4, P4, "#0874a3"),
                                (p1_a_p3_b, P1A_P3B, "#7050bf"), (p2_p4, P2_P4, "#448304"),
-                               (mixed, MIXED_LABEL, "#be185d")]:
+                               (mixed, MIXED_LABEL, "#be185d")]
+    if pair:
+        series.extend((pair[m][0], name, color) for (m, name), color in
+                      zip(e28.LABELS.items(), ("#334b69", "#008574"), strict=True))
+    for frame, name, color in series:
         if frame is None:
             continue
         x, returns, dd = _series(frame, dollars)
@@ -61,7 +66,7 @@ def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=
                 hovertemplate="%{y:,.2f}" + unit + "<extra>%{fullData.name}</extra>"), row=r, col=1)
     for r, title in enumerate((label, "Drawdown (%)"), 1):
         fig.update_yaxes(title_text=title, tickformat=",.1f", row=r, col=1)
-        fig.add_hline(y=baseline.nav.iloc[0] if dollars and r == 1 else 0,
+        fig.add_hline(y=capital if dollars and r == 1 else 0,
                       line_color="#94a3b8", line_dash="dot", row=r, col=1)
     fig.update_xaxes(type="date", tickformat="%d/%m/%y", hoverformat="%d/%m/%Y")
     fig.update_layout(height=490, hovermode="x unified", legend=dict(orientation="h"), separators=", ",
@@ -86,10 +91,15 @@ def render_pilot_performance():
                    "et le rang Oracle reculent depuis la dernière apparition du titre dans le TOP10 B sur cinq séances.")
         st.caption("P1-A + P3-B réduit la priorité des gains espérés quand la durée perdante estimée augmente. "
                    "P2 brut + P4 applique la réduction de moitié après le calcul du montant P2 brut.")
-        st.caption("Suivi activé pour " + (", ".join(LABELS[m] for m in cfg.enabled) or "aucun profil") +
+        active = list(cfg.enabled)
+        if cfg.e28_enabled and "P2-P4" in active:
+            active.extend(e28.LABELS)
+        st.caption("Suivi activé pour " + (", ".join(LABELS[m] for m in active) or "aucun profil") +
                    " · config.yaml → us_pipeline.virtual_portfolios")
         books = {}
         for mode, name in LABELS.items():
+            if mode in e28.LABELS:
+                continue
             try:
                 if cfg.capital == DEFAULT_CAPITAL and mode in ("T3", "B"):
                     frame, latest = load_pilot_history() if mode == "T3" else load_b_history()
@@ -100,40 +110,108 @@ def render_pilot_performance():
                 st.warning(f"{name} · historique indisponible. {detail}")
                 continue
             if not frame.empty:
-                books[name] = (frame, latest)
+                books[mode] = (frame, latest)
             elif mode in cfg.enabled:
                 st.caption(f"{name} activé · en attente de la première sélection de l’étape 10.")
+        comparison = None
+        if cfg.e28_enabled is not None:
+            try:
+                comparison = load_e28(capital=cfg.capital)
+                pair = comparison[0]
+                for mode, (frame, latest) in pair.items():
+                    if not frame.empty:
+                        books[mode] = (frame, latest)
+                    elif mode in active:
+                        st.caption(f"{LABELS[mode]} activé · en attente de la première sélection LONG.")
+            except (OSError, ValueError, KeyError, TypeError, OverflowError):
+                st.warning("Historique E28 indisponible ou incohérent. Les autres portefeuilles restent accessibles.")
         if not books:
             st.info("Aucune clôture enregistrée pour ce capital. " +
                     (f"L’étape 10 fixera le point de départ à {_money(cfg.capital)} par profil actif."
-                     if cfg.enabled else "Le suivi virtuel est désactivé."))
+                     if active else "Le suivi virtuel est désactivé."))
             return
-        if len({tuple(pair[0].day) for pair in books.values()}) > 1:
-            st.warning("Périodes différentes. Chaque rendement part de la première clôture de son portefeuille.")
-        if max(len(pair[0]) for pair in books.values()) > 1:
+        try:
+            shared = common_period(books)
+        except (OSError, ValueError, TypeError, KeyError):
+            st.warning("Impossible de vérifier les journaux à la dernière clôture commune.")
+            return
+        if not shared:
+            st.info("Aucune clôture commune aux portefeuilles. Comparaison en attente de la prochaine valorisation.")
+            return
+        pair = {m: shared[m] for m in e28.LABELS if m in shared}
+        sample = next(iter(shared.values()))[0]
+        start, end = sample.day.iloc[0], sample.day.iloc[-1]
+        dates = f"du {start:%d/%m/%Y} au {end:%d/%m/%Y}" if start != end else f"au {end:%d/%m/%Y}"
+        st.markdown(f"**Période commune {dates} · {len(books)} portefeuille{'s' if len(books) > 1 else ''}**")
+        st.caption(f"Capital initial par compte {_money(cfg.capital)}. Rendements et reculs repartent de zéro "
+                   "à la première clôture commune. Les soldes en dollars conservent les opérations antérieures.")
+        if len(sample) == 1 and len(books) > 1:
+            st.caption("Une seule clôture commune. Les points à 0 % se superposent jusqu’à la prochaine clôture.")
+        if len(shared) > 1:
+            st.dataframe([{"Portefeuille": LABELS[m], "Capital au départ de la période ($)": round(f.nav.iloc[0], 2),
+                           "Capital ($)": round(f.nav.iloc[-1], 2), "Rendement (%)": round(f.return_pct.iloc[-1], 2),
+                           "Recul maximal (%)": round(f.dd_pct.min(), 2), "Positions": int(f.positions.iloc[-1])}
+                          for m, (f, _) in shared.items()], hide_index=True, width="stretch")
+        if len(sample) > 1 or len(shared) > 1:
             view = st.radio("Courbe du pilote", ["Rendement (%)", "Capital ($)"],
                             horizontal=True, key="paper_pilot_view")
-            figure = build_pilot_figure(books[T3][0] if T3 in books else None,
-                                        witness=books[B][0] if B in books else None,
-                                        p1_a=books["P1-A"][0] if "P1-A" in books else None,
-                                        p1_b=books["P1-B"][0] if "P1-B" in books else None,
-                                        p2=books[P2][0] if P2 in books else None,
-                                        p4=books[P4][0] if P4 in books else None,
-                                        p1_a_p3_b=books[P1A_P3B][0] if P1A_P3B in books else None,
-                                        p2_p4=books[P2_P4][0] if P2_P4 in books else None,
-                                        mixed=books[MIXED_LABEL][0] if MIXED_LABEL in books else None,
-                                        dollars=view == "Capital ($)")
-            st.plotly_chart(figure, key="paper_pilot_chart", use_container_width=True)
+            frames = {m: f for m, (f, _) in shared.items()}
+            figure = build_pilot_figure(
+                frames.get("T3"), witness=frames.get("B"), p1_a=frames.get("P1-A"),
+                p1_b=frames.get("P1-B"), p2=frames.get("P2"), p4=frames.get("P4"),
+                p1_a_p3_b=frames.get("P1-A-P3B"), p2_p4=frames.get("P2-P4"),
+                mixed=frames.get(MIXED), pair=pair, dollars=view == "Capital ($)", capital=cfg.capital)
+            st.plotly_chart(figure, key="paper_pilot_chart", width="stretch")
         for mode, name in LABELS.items():
-            if name not in books:
+            if mode not in shared:
                 continue
-            frame, latest = books[name]
-            status = "" if mode in cfg.enabled else " · suivi désactivé, historique conservé"
+            frame, latest = shared[mode]
+            status = "" if mode in active else " · suivi désactivé, historique conservé"
             st.markdown(f"**{name}**{status}")
             try:
                 _render_history(frame, latest, mode=mode)
-            except (KeyError, ValueError, TypeError, OverflowError):
+                if mode == "E28-E26":
+                    _render_decisions(cfg, pair, comparison, start, end)
+            except (KeyError, ValueError, TypeError, OverflowError, OSError):
                 st.warning(f"Détails de {name} incomplets pour la dernière clôture.")
+
+
+def _render_decisions(cfg, pair, comparison, start, end):
+    from ihm.services.pilot_performance import BASE
+    from common.virtual_portfolios import journal
+    source = max(journal(BASE, "P2-P4", cfg.capital).glob("????-??-??.json"), default=None)
+    if cfg.e28_enabled and source and source.stem > comparison[2]["day"]:
+        st.warning(f"E28 en retard sur le pilote du {source.stem}. Vérifiez le journal de l’étape 10.")
+    b, e = (pair[m][0] for m in e28.LABELS)
+    if comparison[2]["day"] != str(end) or comparison[0]["E28-B29"][0].day.iloc[0] != start:
+        comparison = load_e28(capital=cfg.capital, period=(start, end))
+    _, decisions, latest, (closed, avoided, sacrificed) = comparison
+    scores = latest["decisions"]
+    delta = (e.nav.iloc[-1]-e.nav.iloc[0]) - (b.nav.iloc[-1]-b.nav.iloc[0])
+    st.caption(f"Écart de résultat E26 − B29 sur la période {_money(delta)}"
+               f" · {sum(a['reason']=='SCORED' for a in scores.values())} corrections classées sur "
+               f"{len(scores)} candidats · {b.proposals.iloc[-1]} achat(s) proposé(s) par le pilote.")
+    with st.expander("Décisions de taille et candidats E26"):
+        st.caption("Même pilote P2 brut + P4, sans GPT. Chaque compte gère sa protection mixte. "
+                   "E26 conserve 25 %, 75 % ou 100 % du montant proposé.")
+        if closed:
+            st.caption(f"Sur {closed} achats B29 clôturés, pertes évitées estimées {_money(avoided)} "
+                       f"et gains sacrifiés estimés {_money(sacrificed)}. Calcul proportionnel avant arrondis, "
+                       "réinvestissement et différences de protection.")
+        if not decisions.empty:
+            st.dataframe(decisions.iloc[::-1], hide_index=True)
+            st.download_button("Décisions E28 (CSV)", decisions.to_csv(index=False,sep=";",decimal=",").encode("utf-8-sig"),
+                               file_name="e28_decisions.csv",key="e28_decisions_csv",on_click="ignore")
+        if scores:
+            from ihm.services.pilot_performance import E28_REASONS
+            with st.container():
+                st.caption("Le coefficient est théorique. Seules les propositions du pilote peuvent devenir des achats.")
+                rows = [{"Titre": s, "État": E28_REASONS.get(a["reason"], a["reason"]),
+                         "Repli (%)": round(a["drop"]*100,2) if a.get("drop") is not None else None,
+                         "Dépôt SEC": a.get("filed"), "Rang relatif (%)": round(100*a["rank"],2) if "rank" in a else None,
+                         "Taille conservée (%)": 100*a["factor"]}
+                        for s,a in sorted(scores.items(), key=lambda item:item[1].get("rank", 2))]
+                st.dataframe(rows, hide_index=True)
 
 
 def _render_history(frame, latest, *, mode):
@@ -144,7 +222,7 @@ def _render_history(frame, latest, *, mode):
     cols[1].metric("Rendement cumulé", f"{last.return_pct:+.2f} %".replace(".", ","))
     cols[2].metric("DD max aux clôtures", f"{frame.dd_pct.min():.2f} %".replace(".", ","))
     cols[3].metric("Positions à la clôture", f"{last.positions} / {20 if witness else 5}")
-    if mode == MIXED:
+    if mode == MIXED or mode in e28.LABELS:
         protection = latest["state"]["mixed"]
         status = "active : achats à 75 %" if protection["active"] else "inactive"
         st.caption(f"Protection mixte {status} · {sum(protection['stops'])} stops sur "
@@ -152,7 +230,7 @@ def _render_history(frame, latest, *, mode):
         if protection["pending"]:
             st.write("Ajustements prévus à la prochaine ouverture (quantités indicatives)", protection["pending"])
     st.caption(f"Du {frame.day.iloc[0]:%d/%m/%Y} au {last.day:%d/%m/%Y} · "
-               f"{len(frame)} clôture(s) publiée(s) · capital initial de {_money(frame.nav.iloc[0])}.")
+               f"{len(frame)} clôture(s) commune(s) · solde au début de la période {_money(frame.nav.iloc[0])}.")
     if len(frame) == 1:
         st.info("Point de départ enregistré. La prochaine clôture permettra de mesurer la première variation.")
     else:
@@ -177,6 +255,10 @@ def _render_history(frame, latest, *, mode):
                            "Clôture ($)": t["close"], "Montant indicatif ($)": t["close"]*t["shares"]}
                           for t in latest["targets"]], hide_index=True)
             st.caption("Achats simulés à l’ouverture suivante, en actions entières et sous réserve du capital disponible.")
+        elif latest["targets"] and mode in e28.LABELS:
+            st.dataframe([{"Titre":t["symbol"], "Taille conservée (%)":100*t["factor"],
+                           "Poids cible (%)":100*t["weight"],"Montant indicatif ($)":last.nav*t["weight"]}
+                          for t in latest["targets"]], hide_index=True)
         elif latest["targets"] and mode in P4_MODES:
             st.dataframe([{"Titre": t["symbol"], "Signal précédent": t["p4_previous_date"],
                            "LONG précédent": t["p4_previous_long"], "LONG actuel": t["long_probability"],
@@ -221,6 +303,7 @@ def _render_history(frame, latest, *, mode):
         daily = frame.drop(columns="index").rename(columns={
             "day": "Clôture", "nav": "Capital ($)", "cash": "Liquidités ($)", "positions": "Positions",
             "proposals": "Propositions J+1", "return_pct": "Rendement (%)", "dd_pct": "Drawdown (%)"})
+        daily.attrs.clear()
         st.dataframe(daily.iloc[::-1], hide_index=True)
         st.download_button(f"Télécharger l’historique {mode} (CSV)",
                            daily.to_csv(index=False, sep=";", decimal=",").encode("utf-8-sig"),

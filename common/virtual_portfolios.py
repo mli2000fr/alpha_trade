@@ -17,6 +17,8 @@ DEFAULT_CAPITAL = 100000.
 class VirtualPortfolios:
     capital: float
     enabled: tuple[str, ...]
+    # E28 follows the same capital but publishes both accounts together, outside the single-book loop.
+    e28_enabled: bool | None = None
 
 
 def settings(config=None):
@@ -38,7 +40,14 @@ def settings(config=None):
             raise ValueError(f'virtual_portfolios.{key}_enabled doit être un booléen')
         if flag:
             enabled.append(mode)
-    return VirtualPortfolios(float(capital), tuple(enabled))
+    if 'e28_enabled' in cfg and type(cfg['e28_enabled']) is not bool:
+        raise ValueError('virtual_portfolios.e28_enabled doit être un booléen')
+    return VirtualPortfolios(float(capital), tuple(enabled), cfg.get('e28_enabled'))
+
+
+def pair_directory(capital):
+    # The first publication at $4,000 predated capital-specific E28 directories.
+    return 'e28-pair-v1' if capital == 4000 else f'e28-pair-v1-{round(capital * 100)}c'
 
 
 def journal(base: Path, mode: str, capital: float) -> Path:

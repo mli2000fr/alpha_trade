@@ -268,7 +268,7 @@ def _paper_reset_preview() -> None:
                "Si le nettoyage échoue après l’arrêt des watchers, vérifiez leur état dans l’étape 12.bis.")
     with st.form("paper_reset_confirm", clear_on_submit=True):
         st.checkbox("Sauvegarde obligatoire avant nettoyage", value=True, disabled=True)
-        virtual = st.checkbox("Réinitialiser le pilote et tous les portefeuilles virtuels, y compris P1-A + P3-B, P2 brut + P4 et sa variante mixte",
+        virtual = st.checkbox("Réinitialiser le pilote et tous les portefeuilles virtuels, y compris P1-A + P3-B, P2 brut + P4, sa variante mixte et les deux comptes E28",
                               value=default_virtual)
         ignore_open = st.checkbox("Ignorer les positions et ordres ouverts chez Alpaca (je supprimerai moi-même les anciens comptes)", value=False)
         code = st.text_input("Code de confirmation", type="password", autocomplete="off")

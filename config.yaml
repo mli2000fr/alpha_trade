@@ -86,10 +86,11 @@ us_pipeline:
     confirmation_code: "1234"  # À personnaliser. Confirmation locale dans la page Batch.
     account_ids: [default, test1, test2]
     backup_before_reset: true  # La réinitialisation exige une sauvegarde.
-    reset_virtual_pilot: true  # Pilotes de décision et neuf portefeuilles virtuels.
+    reset_virtual_pilot: true  # Pilotes de décision et onze portefeuilles virtuels, dont la paire E28.
   # Simulations locales indépendantes à l'étape 10, sans GPT ni envoi d'ordre Alpaca.
   # Chaque capital initial a ses propres historiques. Le pilote de décision PAPER reste inchangé.
   virtual_portfolios:
+    e28_enabled: true  # Paire B29 / E26 au même capital initial, uniquement virtuelle, source P2 brut + P4
     initial_capital: 100000  # USD par portefeuille simulé
     b_enabled: true         # B témoin avant reclassement, sans anti-SL
     t3_enabled: true

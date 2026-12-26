@@ -1,0 +1,15 @@
+# E27 — Robustesse de la variante à cinq indicateurs d’E26
+
+Protocole avant les simulations de sensibilité. Étude rétrospective sur les mêmes dates, après sélection de la variante secondaire `matched` dans [E26](../us_e26_trimestres_20261226/README.md). Ni validation indépendante ni optimisation des paramètres. Conserver les modèles annuels, rangs et propositions du pilote figés. Reproduire B29 et la variante à chaque clôture du 4 janvier 2022 au 1er octobre 2026 après l’initialisation commune. Frais de 8 et 18 points de base par côté. Le batch reste inchangé.
+
+## Tests
+
+1. Rejouer les 81 combinaisons des deux seuils de rang relatif (10, 12,5 et 15 % puis 20, 25 et 30 %) et des deux fractions de taille (15, 25 et 35 % puis 65, 75 et 85 %). Inclure la règle centrale 12,5 / 25 et 25 / 75. Les autres achats conservent leur poids. Décrire toute la grille sans retenir son maximum.
+2. Désactiver les réductions pour un titre à la fois, puis pour les 3, 5 et 10 titres dont le retrait individuel réduit le plus le capital final à 8 points de base. Conserver cette liste aux deux tarifs. Ce stress rétrospectif laisse les achats B29 en place et ne réentraîne aucun modèle. Mesurer aussi la contribution directe à quantités B29 fixées, hors effets de réinvestissement.
+3. Désactiver les réductions pour un secteur à la fois, puis les appliquer uniquement à ce secteur. Refaire le diagnostic sur le premier puis le dernier classement par titre de l’archive locale Business Quant. Les secteurs sont descriptifs, sans garantie historique. Tester aussi 200 permutations de tailles dans chaque couple secteur du dernier classement et trimestre civil du signal, parmi les propositions admissibles. Graine 270027. Garder les groupes trop petits inchangés.
+4. Isoler quatre régimes connus à la clôture du signal. Combiner SPY au-dessus ou au-dessous de sa moyenne mobile à 200 séances et volatilité annualisée sur 20 rendements quotidiens inférieure ou supérieure à 20 %. Mettre les égalités dans les catégories haute et au-dessus. Compléter par la proportion de titres au-dessus de leur moyenne à 20 séances dans E12, sous 40 %, entre 40 et 60 % ou au-delà. Pour chaque groupe, examiner les achats, les réductions et les simulations avec ou sans ces réductions. Les positions continuent à vivre au-delà du régime d’entrée.
+5. Conserver la correction pour comparaisons multiples d’E26. Décrire aussi les intervalles des différences de rendement journalier par rééchantillonnage apparié de 10 000 séries en blocs de 10, 20 et 40 séances. Les observations déjà étudiées ne peuvent confirmer à elles seules un nouveau modèle.
+
+## Conditions pour retenir la piste en suivi prospectif
+
+Aux deux tarifs, vérifier un avantage de capital face à B29 sur au moins 80 % de la grille, un recul maximal intrajournalier sans aggravation sur au moins 75 % de la grille, un avantage conservé après chaque retrait individuel de titre, secteur ou régime et après le retrait des cinq titres les plus influents. Exiger moins de 5 % de permutations au moins aussi bonnes à chaque tarif. Les seuils de robustesse sont des critères de recherche. Aucune activation automatique.

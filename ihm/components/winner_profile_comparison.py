@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from service.q051_paper.e28 import LABELS as E28_LABELS
 
 PROJECT=Path(__file__).resolve().parents[2]
 STUDY=PROJECT/'artifacts/research/us_winner_q051_risk_budget/20261109-v1'
@@ -42,7 +43,7 @@ CURVE_LABELS=('Q051 témoin — TOP5','Volatilité 20 % + régime — TOP5',
               'Q051 témoin TOP10 — plafond, attente deux séances','SPY')
 CREDIBILITY_ORDER=(CURVE_LABELS[8],VOL20_ONLY_LABEL,CURVE_LABELS[2],CURVE_LABELS[1],C_LABEL,CURVE_LABELS[0],
                    CURVE_LABELS[5],CURVE_LABELS[3],EV_LABEL,*PILOT_LABELS.values(),
-                   CURVE_LABELS[6],CURVE_LABELS[4],CURVE_LABELS[7])
+                   CURVE_LABELS[6],CURVE_LABELS[4],CURVE_LABELS[7],*E28_LABELS.values())
 DISPLAY_LABELS={CURVE_LABELS[1]:'Vol20 + régime — TOP5',CURVE_LABELS[2]:'Vol20 + régime — TOP10'}
 # Qualitative validation priorities, not estimated probabilities or fitted scores.
 # Core data/execution limitations apply to all ML strategies, including the top five.
@@ -96,6 +97,13 @@ PROFILE_ASSESSMENTS={
     CURVE_LABELS[7]:dict(credibility='Réserve : couverture des données qualifiée après la séance',
         feasibility='La plus complexe : plafond, attente et suivi intraday',reliability='À confirmer ; hypothèses de remplissage et DD élevé',
         reason='Dernière priorité : restriction de données connue après coup et exécution plus difficile à reproduire.')}
+for mode,label in E28_LABELS.items():
+    PROFILE_ASSESSMENTS[label]=dict(
+        credibility='Simulation historique E26, compte entier à 4 000 $',
+        feasibility='Suivi virtuel à la clôture après la sélection LONG',
+        reliability='À confirmer sur de nouvelles dates, historique déjà étudié',
+        reason=('Référence B29 avec P2 brut, P4 et protection mixte.' if mode=='E28-B29' else
+                'Même pilote que B29. Cinq indicateurs financiers modulent le montant des nouveaux achats.'))
 CREDIBILITY_REASONS={label:assessment['reason'] for label,assessment in PROFILE_ASSESSMENTS.items()}
 
 
@@ -233,10 +241,22 @@ def expected_value_archive():
                        closed_lot_trades=row.n,win_pct=row.win_pct)
 
 
+def e28_archive():
+    path=PROJECT/'doc/backtesting/us_e28_virtuel_20261226/backtest.csv'
+    if not path.is_file():
+        return {}
+    raw=path.read_bytes().replace(b'\r\n',b'\n')
+    if hashlib.sha256(raw).hexdigest()!='257855734a5fbe2faaffcc9cca6f454e3ffeb60ff9e9c49409a4ddf707ff3973':
+        raise ValueError('Courbes historiques E28 modifiées')
+    frame=pd.read_csv(BytesIO(raw),index_col=0,parse_dates=True)
+    return {label:(series,dict(final_equity=series.iloc[-1],return_pct=100*(series.iloc[-1]/4000-1)))
+            for label,series in zip(E28_LABELS.values(),(frame.reference_8,frame.matched_8),strict=True)}
+
+
 def pilot_archive():
     from backtesting.winner_pilot_data import STUDY as pilot_root, checked
     if not (PROJECT/pilot_root/'account4000.csv').is_file():
-        return {}
+        return e28_archive()
     rows=pd.read_csv(checked(pilot_root/'account4000.csv'))
     rows=rows[(rows['case']=='base') & (rows.initial==4000) & (rows.random_id==-1)]
     curves={}
@@ -283,6 +303,7 @@ def pilot_archive():
             raise ValueError(f'Courbe incompatible avec le bilan de {label}')
         curves[label]=(equity,dict(final_equity=row.final,return_pct=row.return_pct,
                        max_drawdown_pct=row.dd_pct,closed_lot_trades=row.n,win_pct=row.win_pct))
+    curves.update(e28_archive())
     return curves
 
 
@@ -319,6 +340,8 @@ def comparison_data():
     for label in pilots:
         specifications.append((label,PROJECT,None))
         metadata[label]=dict(reserve='Pilote fractionnaire, compte entier, repli OHLC et 44 signaux sans espérance')
+        if label in E28_LABELS.values():
+            metadata[label]=dict(reserve='Historique E26 avec initialisation commune en 2021. Suivi prospectif distinct.')
     rows=[];curves=[]
     for label,folder,validation in specifications:
         if validation is not None and read(validation).get('status') not in ('PASS','ARITHMETIC_CHECKS_PASS_RESEARCH_ONLY'):
@@ -363,7 +386,8 @@ def comparison_data():
             'DD intraday (%)':round(r['max_drawdown_pct'],2) if 'max_drawdown_pct' in r else None,
             'Trades clôturés':r.get('closed_lot_trades'),
             'Trades gagnants (%)':round(r['win_pct'],2) if 'win_pct' in r else None,
-            'Qualification des prix':('Rejoué — prix contrôlés' if label in metadata else
+            'Qualification des prix':('Simulation E26 — repli quotidien possible' if label in E28_LABELS.values() else
+                'Rejoué — prix contrôlés' if label in metadata else
                 'À corriger' if label in (CURVE_LABELS[2],CURVE_LABELS[3],CURVE_LABELS[7]) else 'Contrôle ciblé — recherche'),
             'Réserve principale':(metadata[label]['reserve'] if label in metadata else
                 'Bases de prix incompatibles identifiées' if label in (CURVE_LABELS[2],CURVE_LABELS[3],CURVE_LABELS[7]) else
@@ -414,6 +438,7 @@ def comparison_figure(curves, selected=None):
     palette=dict(zip(CURVE_LABELS,colors))
     palette[VOL20_ONLY_LABEL]='#df3c92'
     palette[C_LABEL]='#16704c'
+    palette.update(dict(zip(E28_LABELS.values(),['#334b69','#008574'])))
     palette[EV_LABEL]='#5625bc'
     palette.update(dict(zip(PILOT_LABELS.values(),['#315779','#a04100','#099eac','#e11d48','#0874a3','#7050bf','#448304'])))
     labels=credibility_labels(list(curves) if selected is None else selected)
@@ -450,7 +475,7 @@ def render_curve_selection(table):
             st.session_state.pop(curve_checkbox_key(label),None)
         st.session_state['bt_winner_credibility_selection_version']=revision
     st.markdown('**Variantes à afficher**')
-    st.caption('La liste reste triée par priorité de validation. Les huit portefeuilles virtuels sont '
+    st.caption('La liste reste triée par priorité de validation. Les huit profils historiques sont '
                'présélectionnés lorsque leurs archives sont disponibles. SPY reste disponible à la demande. '
                'Vos choix sont conservés pendant la session et ne modifient pas le profil du backtest.')
     st.button('Recocher les profils par défaut',key='bt_winner_compare_defaults',
@@ -561,6 +586,12 @@ def show_reference_comparison():
         st.download_button('Combinaisons P1-A + P3-B et P2 brut + P4 (.md)',cross_doc.read_bytes(),
             file_name=cross_doc.name,mime='text/markdown',key='bt_pilot_cross_guide',on_click='ignore')
     render_reconstruction_guide()
+    if set(E28_LABELS.values()) <= set(table['Courbe']):
+        st.caption('E28 · B29 et E26 sont disponibles en fin de liste. Les courbes historiques partagent '
+                   'la même initialisation en 2021. E26 module les achats à partir de 2022. '
+                   'Les nouvelles décisions quotidiennes sont présentées séparément dans Portefeuilles virtuels.')
+        st.button('Comparer B29 et E26 uniquement',key='bt_e28_pair',on_click=_reset_curve_selection,
+                  args=(table['Courbe'].tolist(),list(E28_LABELS.values())))
     selected=render_curve_selection(table)
     if selected:
         st.plotly_chart(comparison_figure(curves,selected),width='stretch',key='bt_winner_compare_interactive',

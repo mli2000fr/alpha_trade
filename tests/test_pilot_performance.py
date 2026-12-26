@@ -4,7 +4,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from ihm.components import pilot_performance as ui
-from ihm.services.pilot_performance import load_pilot_history
+from ihm.services.pilot_performance import common_period, load_pilot_history
 from service.q051_paper.pilot import publish
 
 
@@ -34,7 +34,39 @@ def test_history_and_breaks(tmp_path):
         load_pilot_history(tmp_path)
 
 
+def test_common_period_rebases_at_newest_start_and_uses_last_shared_state(tmp_path):
+    books = {}
+    for mode, dates in {
+        "T3": [(7, 100000), (8, 90000), (9, 130000), (10, 99000), (11, 70000)],
+        "B": [(8, 100000), (10, 95000)],
+    }.items():
+        folder = tmp_path / mode
+        folder.mkdir()
+        parent = None
+        for day, nav in dates:
+            parent = save(folder, f"2026-12-{day:02}", day - dates[0][0], nav, parent)
+        books[mode] = load_pilot_history(folder)
+    original = books["T3"][0]
+    original.attrs["transactions"] = [{"day": f"2026-12-{d:02}"} for d in (8, 10, 11)]
+    aligned = common_period(books)
+    for frame, latest in aligned.values():
+        assert frame.day.tolist() == [date(2026, 12, 8), date(2026, 12, 10)]
+        assert frame["index"].tolist() == [0, 2]
+        assert latest["day"] == "2026-12-10" and latest["state"]["nav"] == frame.nav.iloc[-1]
+    t3, b = aligned["T3"][0], aligned["B"][0]
+    assert t3.nav.tolist() == [90000, 99000]
+    assert t3.return_pct.tolist() == pytest.approx([0, 10])
+    assert t3.dd_pct.tolist() == [0, 0]
+    assert b.dd_pct.tolist() == pytest.approx([0, -5])
+    assert t3.attrs["transactions"] == [{"day": "2026-12-10"}]
+    assert len(original) == 5 and len(original.attrs["transactions"]) == 3
+    assert common_period({"T3": (original.iloc[:1], None), "B": books["B"]}) == {}
+
+
 def test_pilot_view_is_read_only_and_handles_first_day(tmp_path, monkeypatch):
+    # Keep other virtual journals on the workstation out of this single-book fixture.
+    monkeypatch.setattr(ui,'load_virtual_history',lambda mode,capital:load_pilot_history(tmp_path/'absent'))
+    monkeypatch.setattr('ihm.services.pilot_performance.BASE',tmp_path)
     tmp_path = tmp_path / 'pilot-v1'
     monkeypatch.setattr(ui,'load_pilot_history',lambda:load_pilot_history(tmp_path))
     monkeypatch.setattr(ui,'load_b_history',lambda:load_pilot_history(tmp_path / 'absent'))

@@ -52,7 +52,7 @@ def plan(root, run_ids, reset_virtual):
         if re.fullmatch(r"q051-[a-f0-9]{32}", path.name) or (
             reset_virtual
             and re.fullmatch(
-                r"(pilot-v1|pilot-p2-p4-v1|virtual-signals-v1|p2-signals-v1|p3b-signals-v1|(?:b-witness|t3-virtual|p1-[ab]-virtual|p[24]-virtual|p1-a-p3b-virtual|p2-p4(?:-mixed)?-virtual)-v1(?:-\d+c)?)", path.name
+                r"(e28-pair-v1(?:-\d+c)?|pilot-v1|pilot-p2-p4-v1|virtual-signals-v1|p2-signals-v1|p3b-signals-v1|(?:b-witness|t3-virtual|p1-[ab]-virtual|p[24]-virtual|p1-a-p3b-virtual|p2-p4(?:-mixed)?-virtual)-v1(?:-\d+c)?)", path.name
             )
         ):
             paths.append(path)

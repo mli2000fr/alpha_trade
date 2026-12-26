@@ -165,6 +165,12 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm
             anti_sl_automatic=reference()['selection'].get('apply_anti_sl', True))
     write(folder/'selection.json', report)
     write(folder/'seal.json', dict(report_sha256=digest(folder/'selection.json')))
+    if protocol.get('directional_contract', {}).get('feature_mode') == 'compact_volatility':
+        try:
+            from .e28 import observe as observe_e28
+            observe_e28(engine, folder)
+        except Exception:
+            LOG.warning('E28 virtuel indisponible le %s. La sélection PAPER reste inchangée.', day, exc_info=True)
     LOG.info('%s : TOP%d Oracle → %d LONG (TOP%d puis score>0.50/AUC>=0.50, sans remplissage)',
              reference()['profile_id'], policy.oracle_top_n, len(selected), policy.long_top_n)
     return report

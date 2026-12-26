@@ -10386,3 +10386,19 @@ Protocole et résultats : [chevauchement des labels](../backtesting/protocole_b_
 ## 2026-12-23 — E24 · Sélection LONG sur 3, 7 et 15 séances — FAIT_NO_GO
 
 [Rapport E24](../backtesting/us_e24_horizons_20261223/README.md) et [graphique](../backtesting/us_e24_horizons_20261223/diagnostic/e24.png). Les 70 modèles mutualisés ont été vérifiés sur les mêmes candidats que le score LONG individuel. Après correction des égalités de rang, E24 termine à 11 943,70 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Les stops précoces concernent 30,78 % des clôtures contre 30,68 %. L’avantage du premier trimestre 2025 passe de 9,16 à 1,11 point à portefeuille initial identique. Aucune activation.
+
+## 2026-12-26 — E25 · Comptes publiés et rebonds après correction — FAIT_NO_GO
+
+[Rapport E25](../backtesting/us_e25_fondamentaux_20261226/README.md) et [graphique](../backtesting/us_e25_fondamentaux_20261226/e25.png). Les comparaisons SEC couvrent 3 594 des 5 082 corrections LONG évaluables. Le veto combinant les trajectoires et les comptes termine à 11 699,43 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Réduire de moitié les achats signalés par les comptes seuls conserve les 95 grands gains et termine à 15 154,50 USD. À 18 pb, cette variante dépasse B29 de 688,16 USD, sans avantage statistiquement établi. Actualités exclues faute de versions historiques sur la période. Aucune activation.
+
+## 2026-12-26 — E26 · Taille des achats et trois trimestres de comptes — FAIT_NO_GO
+
+[Rapport E26](../backtesting/us_e26_trimestres_20261226/README.md) et [graphique](../backtesting/us_e26_trimestres_20261226/e26.png). À 8 pb par côté, E26 termine à 15 340,36 USD contre 15 160,96 USD pour B29. La variante secondaire réentraînant les cinq indicateurs E25 sur les sociétés ayant trois trimestres documentés termine à 17 169,14 USD et conserve 95 grands gains. Elle dépasse B29 sur les cinq périodes annuelles à départ identique, dont 2026 partielle. Aucun avantage statistiquement établi après correction des comparaisons multiples. Aucune activation.
+
+## 2026-12-26 — E27 · Robustesse de la variante à cinq indicateurs d’E26 — FAIT_SUIVI_PROPOSÉ
+
+[Rapport E27](../backtesting/us_e27_robustesse_20261226/README.md) et [graphique](../backtesting/us_e27_robustesse_20261226/e27.png). Les 81 combinaisons de seuils et de tailles dépassent B29 en capital final et réduisent le recul maximal aux deux tarifs. À 8 pb par côté, l’avantage de 2 008,18 USD tombe à 631,38 USD sans les réductions sur les cinq titres les plus influents et à 50,18 USD sans celles en période de faible volatilité au-dessus de la moyenne SPY à 200 séances. Même historique qu’E26, sans confirmation statistique indépendante. Suivi prospectif proposé, aucune activation.
+
+## 2026-12-26 — E28 · Comparaison virtuelle prospective B29 et E26 — SUIVI_ACTIF
+
+[Guide E28](../backtesting/us_e28_virtuel_20261226/README.md). Deux comptes simulés de 100 000 USD ont été initialisés à partir de la sélection du 24 décembre avant l’ouverture du 28 décembre. Mise à jour à l’étape 10 du parcours B29. Les onze portefeuilles se comparent sur la seule période commune à compter de la clôture du 24 décembre 2026. La fenêtre Backtest reprend séparément les courbes historiques à 4 000 USD. Aucun ordre Alpaca généré par E28.

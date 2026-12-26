@@ -93,10 +93,14 @@ def render(*, db_config, active_runs):
                 st.caption(f'Protection mixte PAPER 10/5/6/75 {status} · allègement de 50 % des perdantes.')
         from common.virtual_portfolios import settings as virtual_settings
         try:
-            active = virtual_settings().enabled
+            virtual = virtual_settings()
+            active = virtual.enabled
             if active:
                 st.caption(f"Suivi virtuel demandé pour {', '.join(active)} avec un modèle B compatible. "
                            "Courbes dans Comptes Alpaca, sans GPT ni ordre Alpaca.")
+                if 'P2-P4' in active and virtual.e28_enabled:
+                    capital = f"{virtual.capital:,.2f}".replace(",", " ").replace(".", ",")
+                    st.caption(f"E28 · B29 témoin et E26 cinq indicateurs · {capital} $ par compte virtuel.")
         except ValueError as exc:
             st.warning(f"Suivi virtuel indisponible · {exc}")
         st.write(f'TOP {selection["oracle_fraction"]:.0%} Oracle → jusqu’à {selection["long_top_n"]} LONG par titre ; '

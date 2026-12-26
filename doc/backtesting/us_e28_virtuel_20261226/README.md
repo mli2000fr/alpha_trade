@@ -1,0 +1,35 @@
+# E28 — Suivi virtuel quotidien de B29 et E26
+
+**Activé le 26 décembre 2026 pour les simulations uniquement.** Deux comptes de 100 000 $ partagent les mêmes propositions LONG. Le compte E28 · B29 témoin conserve le dimensionnement de référence. Le compte E28 · E26 cinq indicateurs applique la variante `matched` retenue pour observation dans [E27](../us_e27_robustesse_20261226/README.md). Aucun ordre n’est transmis à Alpaca par E28. Les profils PAPER et les autres simulations conservent leurs décisions et leurs paramètres.
+
+## Où consulter les résultats
+
+- Dans **Comptes Alpaca → Portefeuilles virtuels**, les deux comptes E28 figurent avec les neuf autres dans le tableau et sur le graphique. La **période commune** commence à la première clôture disponible pour tous, au plus tôt au démarrage du portefeuille le plus récent. Seules les clôtures partagées sont comparées. Le rendement et le recul de chacun repartent de 0 % à cette date. Les soldes en dollars et les positions tiennent compte des opérations antérieures. Le 24 décembre 2026 est la première clôture commune aux onze comptes.
+- Les historiques CSV affichés couvrent les mêmes clôtures. Les journaux complets restent sur disque. Le détail **Décisions de taille et candidats E26** présente les montants proposés et les titres examinés. Les pertes évitées et gains sacrifiés sont estimés sur les achats B29 clôturés, en appliquant la fraction de réduction, avant les effets des arrondis, des protections et du réinvestissement.
+- Dans **Backtest → Voir les courbes et leur comparaison**, le bouton **Comparer B29 et E26 uniquement** isole les deux séries. Les cases en fin de liste permettent d’ajouter d’autres stratégies ou SPY. Les huit choix par défaut sont conservés.
+- Cette fenêtre utilise les [courbes historiques](backtest.csv) du replay [E26](../us_e26_trimestres_20261226/README.md) à 0,08 % de frais par côté. Le capital initial est de 4 000 $, l’année 2021 est commune et les tailles divergent à partir de 2022. Au 1er octobre 2026, B29 termine à 15 160,96 $ et E26 à 17 169,14 $. La comparaison utilise les reculs aux clôtures. Aucun de ces résultats n’est injecté dans les nouveaux comptes.
+
+## Initialisation et mises à jour
+
+La sélection du 24 décembre 2026 était la dernière sélection scellée, encore antérieure à la prochaine ouverture du 28 décembre. L’initialisation a eu lieu le 26 décembre. Sur 164 candidats Oracle avec un score LONG, 65 corrections ont été classées. Le pilote n’a proposé aucun nouvel achat. Les deux comptes démarrent sans position. Les contrôles sur des séances précédentes ont été réalisés dans un dossier temporaire, hors du suivi.
+
+La mise à jour est intégrée à la fin de l’étape 10 du parcours Q051 B29 de `us_pipeline`, une fois sa sélection scellée. Elle utilise le journal virtuel P2 brut + P4, sans filtre GPT ni intervention humaine. La sélection du pilote reste inchangée. Aucun service Windows supplémentaire n’est requis. Le fonctionnement dépend de l’exécution de cette étape, des deux options `us_pipeline.virtual_portfolios.e28_enabled` et `p2_p4_enabled` et de la disponibilité du journal source du jour.
+
+1. Rapprocher la sélection et la source P2 + P4, vérifier leur date, le modèle et les empreintes des fichiers. Les décisions sont admises après la clôture du signal et avant l’ouverture de la séance suivante.
+2. Régler les ordres virtuels précédents à l’ouverture simulée et valoriser les positions jusqu’à la clôture disponible. Chaque compte a son propre capital, ses arrondis en actions entières, ses stops de 5 %, sa sortie à la onzième ouverture, ses frais de 0,08 % par côté, ses intérêts annuels de 6,5 % sur emprunt et son propre état de protection mixte. Les simulations utilisent les données intrajournalières disponibles et le repli quotidien du pilote. Un écart de liquidités ou de protection peut produire des quantités ou des exécutions différentes.
+3. Classer les corrections d’au moins 3 % sous le maximum des cinq clôtures précédentes dans le groupe Oracle disposant d’une probabilité LONG, avant restriction aux achats proposés. Vérifier 61 séances de prix et de volumes exploitables, avec continuité des cours et une source unique sur les 35 plus récentes. Ce contrôle prospectif tient compte de la transition historique entre EODHD et Alpaca. Il diffère du contrôle hors ligne sur les changements de fournisseur. Aucune connexion EODHD n’est effectuée.
+4. Utiliser uniquement le cache SEC local, le dernier dépôt identifié strictement antérieur au signal et vieux d’au plus 130 jours, avec trois trimestres comparables. Les cinq variables correspondent à la croissance annuelle des ventes, à la marge opérationnelle, à sa variation annuelle, au type et à l’âge du rapport. Les trois modèles LightGBM 2026 d’E26 sont figés pour ce suivi, y compris au changement d’année. Leurs empreintes sont vérifiées. Aucune réestimation automatique ne change la règle en cours de comparaison.
+5. Conserver 25 % de la taille prévue pour le huitième le moins bien classé, 75 % pour le huitième suivant, puis 100 %. En l’absence de correction ou de données comparables pour un titre, conserver son poids. Le classement utilise la somme des probabilités de rebond et de grand gain, diminuée de celle de stop précoce. Les ex æquo reçoivent le rang moyen.
+6. Publier ensemble les deux simulations dans `artifacts/q051_paper/e28-pair-v1-10000000c/AAAA-MM-JJ.json` pour le capital commun de 100 000 $ défini par `us_pipeline.virtual_portfolios.initial_capital`. La première initialisation à 4 000 $, sans transaction, est conservée séparément dans `e28-pair-v1`. Le journal inclut les états, transactions, propositions, rangs, données financières utilisées, identifiants des rapports et empreintes des sources. Une relance à l’identique relit la décision existante. Une autre source incompatible ne peut pas écraser la décision.
+
+Une erreur E28 est journalisée sans bloquer la sélection PAPER. En cas d’interruption, les séances écoulées sont réglées au prochain passage valide sans inventer d’achats intermédiaires. L’écran signale un retard par rapport à la source P2 + P4. Les dates sans publication laissent une interruption sur les courbes. Le suivi dépend de l’actualisation du cache SEC existant. Les raisons d’exclusion sont visibles dans le détail des candidats.
+
+La réinitialisation PAPER inclut le journal E28 seulement si l’option de réinitialisation de tous les portefeuilles virtuels est sélectionnée. L’activation d’E28 n’a effectué aucune réinitialisation.
+
+## Vérifications
+
+Les tests couvrent les scores figés, les changements de source de prix, les heures de publication, la publication atomique, la relance sans doublon, l’isolation des ordres et les deux vues Streamlit. Le contrôle temporaire du 22 au 24 décembre a exercé un achat commun avec deux quantités différentes. Le prochain passage automatique en conditions réelles reste à observer.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m pytest --no-cov tests/test_us_e28_virtuel.py tests/test_pilot_performance.py tests/test_winner_comparison_interactive.py
+~~~
