@@ -1,0 +1,57 @@
+{
+  "utc": "2026-12-22T18:31:14.559324+00:00",
+  "plan": {
+    "period": [
+      "2026-09-21",
+      "2026-12-03"
+    ],
+    "cutoff": "13 UTC, frozen previous LONG audit",
+    "features": "21 consecutive closes (20 daily returns), 20 positive volumes; latest decision-qualified raw prices; known breaks excluded; no extrapolation; price date identical to original detector",
+    "population": "original IV-qualified LONG candidates with sector, vol20 and negative relative five-session return",
+    "rotation": "mean daily share volume / reported shares known by the decision; coverage upper bound only if fewer than original detector minimum of 50 common titles/day; fresh basis <=200d and filing <=150d, valid filing lag 0..120d; confirmed completed SEC derived cap observations counted separately",
+    "matching": "daily median vol20 on the full common population, negative relative dip; within day, sector, relative dip tertile, IV level tertile; minimum two in each arm, weight by smaller group count, every qualified date equal",
+    "horizons": "open of entry to close third session; close third to close tenth; gross intervals, subtract 0.20 percentage points once for standalone exit comparisons",
+    "primary": "high-minus-low volatility in early and late return, compare log-return per session; early positive, difference early minus late positive for faster reversal; stable subperiods and block confidence intervals required for proposed horizon rule",
+    "reference": "IV + dip on identical common universe, rerank top 20; no portfolio or stop replay",
+    "inference": "5000 stationary bootstrap draws on sequential exchange sessions, block 10 (5/20 sensitivity), seed 20261222; equal-weight dates, missing match dates not zeros"
+  },
+  "sha256": {
+    "scripts/research/us_e4_rebound.py": "372dde37cd5075983b9c4f18731ace4bd147781167d03c42f738e0de638399fc",
+    "scripts/research/us_long_replay_audit.py": "0d4ee3673236414163731764e781b1ec09cdef2fb188671a294265a9c885085d",
+    "service/long_us/data.py": "d519be08b9c71b92cf7186e8af566b2055a8dcdad31ab767e05eaa3c0c3a1d86",
+    "service/long_us/detector.py": "241cafd2003ffe69b4da8574f1fd13aeb60185a25752120c9889953771145d43",
+    "service/long_us/monitor.py": "a7a6e4a466355373ab4a18c2dddb89851087444c9ddd4e4b9908cc95ed31804f",
+    "artifacts/research/us_batch_long_20261220/runs.parquet": "c31cb233211cd9338f59c57ce6ef681236f1121644643f037b74b419de1291f7",
+    "artifacts/research/us_batch_long_20261220/bars.parquet": "e397579a9e29bac06c6e9cb4006264ec8ed44fc5e3f4afa442ff2b69c707a024",
+    "artifacts/research/us_batch_long_20261220/borrow.parquet": "9cda0d3b305a00f1a1464411a1ac25e168892324beef76311556356522578d4c",
+    "artifacts/research/us_batch_long_20261220/sector.parquet": "a6850a8ad96844178fa23c9a01d4da042899a232df8c7446a474b50678b7894d",
+    "artifacts/research/us_batch_long_20261220/macro.parquet": "57558af040b35ef6d54969aae37f803d6d44654b212860ce50ed4e43b5be02ef",
+    "artifacts/research/us_batch_long_20261220/snap.parquet": "bc4eed42144d24a48a436b3308570022d8fb0b76307e777f3017f117c2d67f92",
+    "artifacts/research/us_batch_long_20261220/opening.parquet": "7dabcc79d1ce4a7e2ccb7f643591841b1bf16d38465949203f7418dc4b36cf5d",
+    "artifacts/research/us_batch_long_20261220/events.parquet": "ffec57356db4c607882a4fa215e7b489e8f8ffd163cbaa51851d04aed2fed150",
+    "artifacts/research/us_batch_long_20261220/fund.parquet": "3db733fcd02ee73859ec93999fc7f1347d7455ceeb5cd2c36b022c6567cb6e96",
+    "artifacts/research/us_e4_rebound/20261222-v1/reported_shares.parquet": "cf3ae20abe765f04f7685e419c8accf1f3e2678b9c4d1375dd32006813f40302",
+    "artifacts/research/us_e4_rebound/20261222-v1/derived_shares.parquet": "b7b59f2e7a4c5df8a4cb791dbc0b07ddce4e5e69c21fcf4b09d9455cc35cda95"
+  },
+  "rotation": "ABSTENTION_COUVERTURE",
+  "results_sha256": {
+    "artifacts/research/us_e4_rebound/20261222-v1/panel.parquet": "ca259855b704df7dc2bb8fed956197d99204354e4de5fef50990ec2f58f071e3",
+    "artifacts/research/us_e4_rebound/20261222-v1/coverage.csv": "802ab6148126bfe009a581bba1154e0d447e9b2f547ac1f56cf66efa3fb1aea4",
+    "doc/backtesting/us_e4_rebound_20261222/couverture.csv": "49ef54bb63394e535a6ac6fb8b9920a82ea519c29ea3238ef643abe9a820b8e7",
+    "doc/backtesting/us_e4_rebound_20261222/incertitude.csv": "c877d5c04e2f9e161391b17ee97595198f75eab00d0695d8e0760011eb2abb91",
+    "doc/backtesting/us_e4_rebound_20261222/non_chevauchement.csv": "80271f4b1504eb86a897f9e09ae8be764a55435ee7fd760d343685199c446fbe",
+    "doc/backtesting/us_e4_rebound_20261222/periodes.csv": "715ab599301141d53fd61ddeb197c694d07d0eb6ec75d78ea9f5a9fa3c7858dc",
+    "doc/backtesting/us_e4_rebound_20261222/quotidien.csv": "0dcbe47bb93d1ee966d51f23775d317636c510115e99a381b46e29c410144930",
+    "doc/backtesting/us_e4_rebound_20261222/strates.csv": "6a8f77eb6410873ab8c53483ff750df05f224567385ad3c95f0d1b955ceec620",
+    "doc/backtesting/us_e4_rebound_20261222/temoins.csv": "e7fa5638e10fc87395a8f65b1b58ab9a64f4fc76fc596f2c60ba3ffa1540ce26",
+    "doc/backtesting/us_e4_rebound_20261222/temoins_synthese.csv": "d49ae725b23b545c60dfc238af938ec889787ac23716e739d4656748150fe4bd",
+    "doc/backtesting/us_e4_rebound_20261222/paires_fines.csv": "583399d327fcd9f83e9cd4349dcbbb57142dd899e71598e25314524bae00a4b9",
+    "doc/backtesting/us_e4_rebound_20261222/paires_fines_incertitude.csv": "0231a63bf7081dba48984bd82afc4a9861348390fe1bb8bfc8882975650bfd17",
+    "doc/backtesting/us_e4_rebound_20261222/paires_fines_periodes.csv": "35547be6a23a528814e89e10720313e87b1b6bdc7f8ed47819db20bf425b725b",
+    "doc/backtesting/us_e4_rebound_20261222/paires_fines_quotidien.csv": "bfd7c2cae0674027912a923d4d71d7ac6fcf1604ef10b7d84e905a628caaf219"
+  },
+  "sensitivity": {
+    "method": "same-date and sector one-to-one assignment, abs relative dip <=0.5pp and IV <=3pp; selected after primary balance diagnostic, descriptive",
+    "source_sha256": "9ec276850350648d9cc215a470abe9c4f29d4c6b9d950cf6353e7455970cc43c"
+  }
+}

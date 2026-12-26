@@ -24,6 +24,7 @@ def test_navigation_sidebar_order_matches_pipeline_then_support_pages() -> None:
         "ml_diagnostics",
         "fundamentals",
         "intraday_bars",
+        "long_us",
         "db_admin",
         "settings",
         # Sprint S19.4 / S19.5 — nouvelles pages institutionnelles

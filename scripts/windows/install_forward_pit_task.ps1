@@ -39,11 +39,15 @@ $powershellExe=(Get-Command 'powershell.exe' -ErrorAction Stop).Source
 $wscriptExe=Join-Path $env:WINDIR 'System32\wscript.exe'
 if (-not (Test-Path -LiteralPath $wscriptExe)) { throw "Windows Script Host absent: $wscriptExe" }
 # Un trigger horaire par minute utile; le launcher applique heure/jour/timezone.
-$minutesRaw=[string](Get-ConfigValue $cfg 'run_minutes' '')
+$minutesRaw=[string](Get-ConfigValue $cfg 'run_minutes' '0')
 $minutes=@($minutesRaw -split ',' | ForEach-Object {$_.Trim()} | Where-Object {$_})
-$recoveryMinutesRaw=[string](Get-ConfigValue $cfg 'recovery_run_minutes' '')
-$minutes += @($recoveryMinutesRaw -split ',' | ForEach-Object {$_.Trim()} | Where-Object {$_})
 if ($minutes.Count -eq 0) { $minutes=@(0) }
+if ([string](Get-ConfigValue $cfg 'recovery_run_hours' '')) {
+    $recoveryMinutesRaw=[string](Get-ConfigValue $cfg 'recovery_run_minutes' '0')
+    $recoveryMinutes=@($recoveryMinutesRaw -split ',' | ForEach-Object {$_.Trim()} | Where-Object {$_})
+    if ($recoveryMinutes.Count -eq 0) { $recoveryMinutes=@(0) }
+    $minutes += $recoveryMinutes
+}
 $triggers=@()
 foreach ($minute in ($minutes | Sort-Object -Unique)) {
     $at=(Get-Date).Date.AddMinutes([int]$minute)

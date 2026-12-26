@@ -1,5 +1,15 @@
 # P5 — Validation prospective des portefeuilles T3, P1-A et P1-B
 
+## Cohorte active v2 (23 décembre 2026 – 22 mars 2027)
+
+Depuis le 22 décembre, `batch.yaml` contient `p5_forward_enabled: true` et `p5_forward_version: 2`. La tâche Windows existante lance [le moteur v2](../../scripts/research/us_p5_forward_v2.py) à 6 h 45, 11 h 15, 15 h 10 et 22 h 40 Paris, avec un délai de rattrapage jusqu'au 29 mars. La première exécution a retourné le code 0 et attend la décision pour le 23 décembre.
+
+La nouvelle validation compare P1-A, P2 brut + P4 et P2 brut + P4 avec protection mixte sur 60 séances. Chaque livre commence à 4 000 USD en espèces. Les cibles proviennent des deux journaux virtuels P1-A et P2-P4 de 100 000 USD, liés à la sélection scellée du lot `model-factory-20261213163023-2320eb`. Le compte mixte applique sa propre protection aux cibles P2-P4. La capacité du pilote source peut empêcher des achats même si un compte de 4 000 USD dispose de liquidités. Les décisions sont capturées avant l'ouverture suivante, puis valorisées avec les données SIP cinq minutes. Un jour manqué est comptabilisé sans reconstruire un signal passé. Les cohortes v1 et v2 ont des fichiers distincts. La commande de contrôle `--check` reste réservée à v1.
+
+[Bilan P5 v2](../../artifacts/research/us_p5_forward/20261223-v2/forward/summary.json) · [Protocole v2](../../artifacts/research/us_p5_forward/20261223-v2/forward/protocol.json) · [Journal](../../artifacts/research/us_p5_forward/20261223-v2/forward/run.log)
+
+## Cohorte v1 archivée
+
 La validation est programmée pour les 60 séances du 14 décembre 2026 au 11 mars 2027 inclus. Le [protocole figé](../../artifacts/research/us_p5_forward/20261213-v1/forward/protocol.json) conserve les empreintes des programmes et des modèles utilisés. Les trois comptes virtuels démarrent à 4 000 $ chacun sans position. Le passage au 1er janvier conserve positions, capital et historique.
 
 **Comparaison principale** — Sur les mêmes décisions du pilote T3, mesurer le rendement et le drawdown maximal intraday de P1-A face à T3. P1-B sert de variante défensive. Le seuil de 30 % de drawdown est un critère d’observation. Aucune liquidation automatique n'est ajoutée à ce niveau. Observer aussi le nombre de clôtures, le taux gagnant net, les frais et l’exposition moyenne. SPY est suivi en variation du prix entre la première ouverture et la dernière clôture, hors dividendes et frais.
@@ -20,6 +30,8 @@ Repasser à `true` permet la reprise au prochain passage. La durée de l’étud
 ## Avant l’ouverture
 
 La tâche locale Windows `AlphaTrade-P5-Forward-20261214` tourne en session utilisateur à 6 h 45, 11 h 15, 15 h 10 et 22 h 40, heure du PC. Elle reste indépendante du batch et des trois comptes Alpaca. Les passages jusqu’au 18 mars inclus permettent de rattraper les valorisations. Le compte Windows doit être connecté et le PC allumé lors d’au moins un passage entre la publication et l’ouverture.
+
+Le 22 décembre 2026, son exécutable a été corrigé vers `E:\projets\.venv\Scripts\pythonw.exe` et son répertoire de travail vers `E:\projets`. Les quatre horaires ont été conservés. Les sources scellées utilisent des fins de ligne LF imposées par `.gitattributes` pour conserver les empreintes après un checkout Windows. Le lancement de contrôle a réussi (code 0) et valorisé six séances jusqu'au 21 décembre, toutes marquées `NO_PREOPEN_SNAPSHOT`. Le suivi attend toujours une sélection compatible avec son protocole v1.
 
 1. Lire la dernière sélection B disponible au premier passage admissible. Contrôler date de séance précédente, heure de publication, empreintes et modèle `model-factory-20261118172104-2f6a31`. Conserver les candidats avant GPT. Un nouveau batch modèle ne doit pas être mélangé silencieusement au suivi.
 2. Oracle H10 sur 1 790 titres, TOP 10 %, puis B LONG per-symbol, score > 0,50 et AUC ≥ 0,50. Au maximum 10 candidats. Pas de veto anti-SL ni de filtre humain. Le suivi mesure la stratégie et peut donc diverger des positions des comptes PAPER.

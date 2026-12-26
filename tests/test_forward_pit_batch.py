@@ -47,6 +47,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_all_enabled_forward_batches_have_handlers() -> None:
     expected = {
         "us_watcher_services",
+        "us_long_experimental",
         "eodhd_news_ingestion_sync",
         "eodhd_ipo_calendar_sync",
         "eodhd_consensus_snapshot",
@@ -228,6 +229,36 @@ def test_market_cap_sync_uses_targeted_sec_finnhub_fallback_only(monkeypatch) ->
     assert outcome.warnings == []
     assert outcome.details["strategy"] == "sec_edgar_then_finnhub"
     assert outcome.details["providers"]["sec"]["eligible_symbols"] == 2
+
+
+def test_market_cap_date_follows_actual_calculation_across_midnight(monkeypatch):
+    from datetime import UTC, datetime
+    from modelFactory import fundamental_features
+    from service.forward_pit import market_cap_calculations as calc
+
+    times = iter([datetime(2026, 12, 21, 23, 55, tzinfo=UTC), datetime(2026, 12, 22, 7, tzinfo=UTC)])
+    class Clock:
+        @staticmethod
+        def now(tz):
+            return next(times)
+
+    monkeypatch.setattr(batch_module, 'datetime', Clock)
+    monkeypatch.setattr(batch_module, '_symbols', lambda cfg: ['A', 'B'])
+    monkeypatch.setattr(batch_module, '_market_cap_covered_symbols', lambda *a: set())
+    monkeypatch.setattr(fundamental_features, 'fetch_and_store_fundamentals', lambda *a, **k: {})
+    monkeypatch.setattr(calc, 'require_schema', lambda e: None)
+    monkeypatch.setattr(calc, 'reference_session', lambda *a, **k: date(2026, 12, 21))
+
+    def calculated(symbol, engine, scope, *, as_of, now, **kwargs):
+        from datetime import timedelta
+        assert as_of == now.date() + timedelta(days=1)
+        return dict(symbols={symbol}, persisted=1, details={})
+
+    monkeypatch.setattr(calc, 'calculate_sec', lambda *a, **k: calculated('A', *a, **k))
+    monkeypatch.setattr(calc, 'calculate_finnhub', lambda *a, **k: calculated('B', *a, **k))
+    outcome = batch_module.market_cap_sync(object(), {'min_coverage_ratio': 1.0}, 'test', False)
+    assert outcome.received == 2 and outcome.failed == 0
+    assert outcome.details['target_available_date'] == '2026-12-23'
 
 
 def test_market_cap_accepted_coverage_keeps_gaps_as_diagnostics_only() -> None:

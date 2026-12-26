@@ -15,10 +15,13 @@ auditer (un humain peut ouvrir/supprimer un fichier à la main).
 """
 from __future__ import annotations
 
+from contextlib import closing
 import json
 import logging
 import os
 import re
+import sqlite3
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Mapping
@@ -35,6 +38,25 @@ def _cache_root() -> Path:
     root = Path(override) if override else _DEFAULT_CACHE_ROOT
     root.mkdir(parents=True, exist_ok=True)
     return root
+
+
+def wait_request_slot(interval_seconds: float) -> None:
+    """Share the Finnhub request interval across local collectors and retries."""
+    if interval_seconds <= 0:
+        raise ValueError('Intervalle Finnhub strictement positif requis')
+    path = _cache_root() / 'request-pacing.sqlite3'
+    with closing(sqlite3.connect(path, timeout=30)) as conn, conn:
+        conn.execute('BEGIN IMMEDIATE')
+        conn.execute('CREATE TABLE IF NOT EXISTS pacing (id INTEGER PRIMARY KEY, next_at REAL NOT NULL)')
+        row = conn.execute('SELECT next_at FROM pacing WHERE id=1').fetchone()
+        if row:
+            # A wall-clock correction must not block a collector for hours.
+            delay = min(interval_seconds, max(0., row[0] - time.time()))
+            if delay:
+                time.sleep(delay)
+        conn.execute('INSERT INTO pacing(id,next_at) VALUES (1,?) '
+                     'ON CONFLICT(id) DO UPDATE SET next_at=excluded.next_at',
+                     (time.time() + interval_seconds,))
 
 
 def _cache_path(symbol: str) -> Path:

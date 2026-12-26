@@ -5,6 +5,7 @@ from datetime import date
 from unittest.mock import Mock
 
 from dataIntegrityEngine import sync_earnings_calendar
+from service._http_retry import CircuitOpenError
 
 
 def test_collector_passes_verified_https_session_and_closes_it(tmp_path,monkeypatch):
@@ -18,6 +19,30 @@ def test_collector_passes_verified_https_session_and_closes_it(tmp_path,monkeypa
     assert result['completed_symbols']==1 and result['failed_symbols']==0
     assert seen==[session]
     session.close.assert_called_once()
+
+
+def test_circuit_cooldown_retries_same_symbol_then_preserves_remaining(tmp_path, monkeypatch):
+    calls, waits = [], []
+    monkeypatch.setattr(sync_earnings_calendar, 'verified_session', lambda: Mock())
+    monkeypatch.setattr(sync_earnings_calendar, 'list_symbols_for_source', lambda *args, **kw: ['A', 'B', 'C', 'D'])
+    monkeypatch.setattr(sync_earnings_calendar.time, 'sleep', waits.append)
+    monkeypatch.setattr(sync_earnings_calendar, 'upsert_earnings_calendar', lambda rows: len(rows))
+
+    def fetch(symbol, **kwargs):
+        calls.append(symbol)
+        if symbol == 'C' or (symbol == 'B' and calls.count('B') == 1):
+            raise CircuitOpenError('cooldown', retry_after_seconds=7)
+        return [{'symbol': symbol, 'date': '2026-04-15'}]
+
+    monkeypatch.setattr(sync_earnings_calendar, 'fetch_earnings_calendar', fetch)
+    bookmark = tmp_path / 'bookmark.json'
+    result = sync_earnings_calendar.sync_earnings_calendar(from_date=date(2026, 4, 1), to_date=date(2026, 4, 30),
+        sleep_seconds=0, batch_size=25, bookmark_path=bookmark)
+    assert calls == ['A', 'B', 'B', 'C', 'C']
+    assert waits.count(8) == 2
+    assert result['completed_symbols'] == 2 and result['failed_symbols'] == 1
+    assert result['symbols_remaining'] == 2 and result['deferred_symbols'] == 1
+    assert json.loads(bookmark.read_text())['completed_symbols'] == ['A', 'B']
 
 
 def _context(

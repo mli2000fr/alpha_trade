@@ -32,9 +32,17 @@ def run(check=False):
     if not active:
         record('P5 DISABLED — us_pipeline.p5_forward_enabled=false')
         return
-    from scripts.research import us_p5_forward
-    record('P5 CONTROL' if check else 'P5 FORWARD')
-    us_p5_forward.run(check=check)
+    version = load_batch_config()['us_pipeline'].get('p5_forward_version', 1)
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError('us_pipeline.p5_forward_version doit valoir 1 ou 2')
+    if check or version == 1:
+        from scripts.research import us_p5_forward
+        record('P5 CONTROL' if check else 'P5 FORWARD v1')
+        us_p5_forward.run(check=check)
+    else:
+        from scripts.research import us_p5_forward_v2
+        record('P5 FORWARD v2')
+        us_p5_forward_v2.run()
 
 
 if __name__ == '__main__':

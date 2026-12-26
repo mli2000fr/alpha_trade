@@ -35,6 +35,7 @@ us_pipeline:
   enabled: true
   # Suivi P5 indépendant du pipeline et de P4. false suspend les prochains passages.
   p5_forward_enabled: true
+  p5_forward_version: 2  # Nouvelle cohorte prospective avec le modèle B29 actif.
   status: ACTIVE
   market_code: US_EQ
   provider: internal_pipeline
@@ -257,6 +258,7 @@ market_cap_sync:
   description: "Calculer et enregistrer la capitalisation (actions SEC × clôture qualifiée), puis compléter avec Finnhub, sans Yahoo. Couverture mesurée sur le grand univers et sur le fichier tradable."
   tables: "stock_fundamentals_daily,stock_market_cap_daily"
   run_hours: "20"
+  run_minutes: "0"
   recovery_run_hours: "23"
   recovery_run_minutes: "0"
   recovery_success_lookback_hours: 12
@@ -304,8 +306,8 @@ eodhd_ipo_calendar_sync:
   priority: P2
   description: "Archiver le calendrier IPO EODHD (dates prévues/réalisées, prix, statut) pour les titres du fichier stock_bars_daily.txt. Recherche et suivi du référentiel ; aucun signal D1/D10 démontré."
   tables: "pit_collection_runs,pit_raw_payloads,stock_ipo_eodhd_history,eodhd_ipo_collection_windows"
-  enabled: true
-  status: RESEARCH_ONLY
+  enabled: false  # Abonnement EODHD arrêté.
+  status: DISABLED_NO_SUBSCRIPTION
   market_code: US_EQ
   provider: eodhd
   timezone: Europe/Paris
@@ -489,6 +491,7 @@ security_master_snapshot:
   api_key_env: BUSINESS_QUANT_API_KEY
   timezone: Europe/Paris
   run_hours: "1"
+  run_minutes: "0"
   recovery_run_hours: "6"
   recovery_run_minutes: "0"
   recovery_success_lookback_hours: 12
@@ -641,8 +644,9 @@ options_delayed_bars_sync:
   research_notice: "La provenance n'est pas attestée dans le payload historique Alpaca : les lignes sont marquées UNVERIFIED_OPRA. Elles servent uniquement à la recherche, jamais à simuler un NBBO ou un prix d'exécution live. Historique disponible depuis février 2024."
   timezone: America/New_York
   # Passage principal après clôture et après le délai minimal Alpaca.
-  run_hours: "17"
-  run_minutes: "0"
+  # Répartir les appels avec la collecte indicative de 16h50 NY.
+  run_hours: "20"
+  run_minutes: "15"
   recovery_run_hours: "23"
   recovery_run_minutes: "0"
   recovery_success_lookback_hours: 8
@@ -665,7 +669,7 @@ options_delayed_bars_sync:
   max_bar_pages: 20
   min_underlying_coverage: 0.20
   fail_on_quality_gate: false
-  request_interval_seconds: 0.0
+  request_interval_seconds: 0.35
   use_system_trust_store: true
   log_file: log/batch/options_delayed_bars_sync.txt
 
@@ -750,6 +754,24 @@ sec_institutional_ownership_normalize:
   run_days: "2,4,6"
   forms: "13F-HR,13F-HR/A,SC 13D,SC 13D/A,SC 13G,SC 13G/A"
   log_file: log/batch/sec_institutional_ownership_normalize.txt
+
+us_long_experimental:
+  priority: P3
+  enabled: true
+  status: ACTIVE_RESEARCH_ONLY
+  market_code: US_EQ
+  provider: internal_long_us
+  timezone: Europe/Paris
+  run_hours: "6"
+  run_minutes: "15"
+  run_days: "1,2,3,4,5"
+  description: "Détecteur LONG US à quatre dimensions et suivi prospectif à dix séances."
+  tables: "pit_collection_runs"
+  universe_scope: "Titres liquides et négociables avec IV sur trois séances."
+  output_root: artifacts/research/long-us-v1-matin
+  execution_notice: "06:15 Paris, les séances NYSE uniquement ; données arrêtées à 06:10 Paris. Calcul après ouverture classé en rejeu."
+  research_notice: "Simulation locale ; contrôle de couverture, jusqu'à 20 titres, deux classements témoins et suivi des rendements H10. Résultats accessibles dans Analyse & Recherche → Détecteur LONG US."
+  log_file: log/batch/us_long_experimental.txt
 
 public_macro_snapshot_sync:
   priority: P4

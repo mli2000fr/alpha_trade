@@ -1,0 +1,73 @@
+{
+  "utc": "2026-12-22T16:03:18.205268+00:00",
+  "plan": {
+    "dates": [
+      "2021-01-04",
+      "2026-10-01"
+    ],
+    "capital": 4000,
+    "capitals": [
+      4000,
+      2000,
+      6000,
+      8000,
+      10000
+    ],
+    "fees_bp": [
+      8,
+      18
+    ],
+    "pilot": "100000 at 8bp, unchanged P2-P4, mixed follower, E1 off",
+    "eligibility": "5 seats in pilot and follower after horizon and opening stops, oldest pilot lot in insertion order also held by follower since same day; first eligible new P2 name",
+    "intervention": "one paired switch at open, no further forced sales, discard both legs if infeasible",
+    "horizon": "10 open-to-open returns including mandatory exits at final open, no new orders there",
+    "primary": "paired net value delta divided by identical opening equity, bp, per executable event",
+    "robustness": "10-session close, all capitals, nonoverlap, calendar cohorts, variable cost overlay",
+    "gate": "minimum 50 decisions, positive arithmetic mean at both costs, reproducible with one-sided Holm adjusted p<=0.05 at both costs and joint SPA <=0.05 before training",
+    "inference": "5000 paired stationary resamples of calendar, mean length 20 (10,40 checks), seed 20261222",
+    "continuous": "conditional only, daily paired net difference, at most one switch/day, extra cost+20bp"
+  },
+  "sha256": {
+    "scripts/research/us_e2_capacity.py": "65f8078fe44c44d1ccfb1fc2815b903c296466fa534ae7bfbfca2a1381ac9d90",
+    "scripts/research/us_e1_inputs.py": "f3bd93c4ff95e64fd9ffd5aa2f2079f9cbf00d7420d2452da050b289ccf665b6",
+    "scripts/research/us_e1_b29.py": "c2622fc18aadcefc6a5e5f7aa683e8dcf9f80de4b0ea5450a765da71d3c9c254",
+    "scripts/research/us_p5_execution_costs_20261214.py": "71d2100368ac098b6710d81085addc8ba71d1fd92ceda6f73308224cfba72c52",
+    "risk_management/concentration.py": "4f000ee0048b81551042c38f86364f512adc1335c9c5f4dba26a73e8786d30b9",
+    "common/mixed_protection.py": "9be5e51eb73150c29b815da936489b82ad746a00350cb8cced55dc1bd8cf905b",
+    "common/p4_signal_decay.py": "62d1ad9f35c58eb0cadaa6c21b88d631d521ce88848bd0376f1db19b25febd3a",
+    "service/q051_paper/virtual_p2.py": "635cebd73dedb2c2ad89c9c391d6f88028b7255ebc8aa99baa0689839d78346a",
+    "backtesting/winner_mixed.py": "29e7182e755e32d4988c9810e968d6312b3e08a150bc6b44fc71d802bc851dc3",
+    "backtesting/winner_pilot_hashes.json": "4c609b3012d831eb832f45ffff073b7a18afc40db39210e112f58807b8b2adfa",
+    "backtesting/winner_pilot.py": "4c3b9c1941e30e1f4c1293dc8e18c55300d033d50c58c645b11ef7fa0dbd175c",
+    "backtesting/winner_pilot_book.py": "30de2001862e868dd658aeb4f83dbe41a62236d89a06a6f0e4cdaa7e545cb856",
+    "backtesting/winner_pilot_data.py": "ca96b50841b0989b4edc027134455db5d238a02c285fafb3b30e85b604da577d",
+    "backtesting/winner_pilot_intraday.py": "fd02a033bd3fc7b7bcf944563182a0a67add160ed4177452f8c4adea2b0149d0",
+    "backtesting/winner_pilot_sql.py": "73a41182544b67fa0d746aa8c98412f6f30a762d799b82e0961f4daee5f4b0f9",
+    "artifacts/research/us_b_allocation/20261213-v1/cache.json": "18798a0864673fca666d9cfd0508e3571637bd9425615798e4078d33bbed3499",
+    "doc/ml/oracle_split_quarantine_20260930.csv": "ba993f773e12a619b7b5cab823953cb8ce055a64d815efbb902bccb177828fb9",
+    "artifacts/research/us_q051_price_repair/20261129-v1/inputs/volume.parquet": "200910fe98e042e4b0eb41a67a2feaa70cf493e3d550df9dd371b16e82f57727",
+    "artifacts/research/us_p2_joint/20261213-v1/uncalibrated-order/signals.parquet": "bacf87aef77dae747650225a50833dc20b4072bda18837406fb0c4b9067a735e",
+    "artifacts/research/us_e1_b29/20261222-v1/verified.json": "6693616612f9c43460b82ea75de76d322a13803107a7767487ab65cb8260d02f",
+    "artifacts/research/us_e1_b29/20261222-v1/equity.csv": "836ce2152b264f7cbf66234eb7c4ec7a76fdfddf12d832865b7e3e18b7daec5d",
+    "artifacts/research/us_e1_b29/20261222-v1/reference_daily.csv": "24308815a67e91695a1c88c9eee9dd9964915a4f4966c450d36d925b3029fa61",
+    "artifacts/research/us_e1_b29/20261222-v1/results.csv": "56dfe48c9c81b85d3dd9eb59d400516061bb7f8671fe843508886bc212e547b7"
+  },
+  "training_gate": false,
+  "results_sha256": {
+    "artifacts/research/us_e2_capacity/20261222-v1/decisions.csv": "1d69825f525c7beaa754fe458511de19c50692aa8e62ca3aa32651e2d8f87902",
+    "artifacts/research/us_e2_capacity/20261222-v1/orders.csv": "99b3d4fd91e1b5f439437cdeb3d435306661b376465179280976e5b5fe2efae9",
+    "artifacts/research/us_e2_capacity/20261222-v1/paths.csv": "1fc643b27b653f79b7e1a91dc7be3827b1fa4282cf48576ce27e875b66e35d6d",
+    "doc/backtesting/us_e2_capacity_20261222/annees.csv": "f6c43626efd0d660dbf0d6bac9ac519aef3ea718a27eab85f7d4e84c3df56da0",
+    "doc/backtesting/us_e2_capacity_20261222/campagnes.csv": "d9cabcc1c76e6a1cbd3ba1cdad5e65deabd5cf89f9d7d488f26fee55106b9302",
+    "doc/backtesting/us_e2_capacity_20261222/capitaux.csv": "b190783e22bd15d6c183266b3b82688a783fd90f23405d72ba5ad9e7e6f6a875",
+    "doc/backtesting/us_e2_capacity_20261222/decisions.csv": "83e0b7b3f4387df1917b768f5dd2c63ba7354718a78fa7699f6faa948eaf16ef",
+    "doc/backtesting/us_e2_capacity_20261222/duree.csv": "771ea3b3869ac9f80b1fe8a6547fa8253b3e19216ba6c6840ce91922245a2579",
+    "doc/backtesting/us_e2_capacity_20261222/incertitude.csv": "16415a8a43992a40bdac26e6c2f384e7c824ab2bb0762ff4ee236c43ad2044f6",
+    "doc/backtesting/us_e2_capacity_20261222/rapprochement.csv": "a3b2c2a8cd3a6a6ba97056e7ed3bdce8be95a2a0bd23b0bc474f28c5f0fd244f",
+    "doc/backtesting/us_e2_capacity_20261222/risque.csv": "ad8651fc7bcc6979b5c06434e0a96b36b560041127478233e66a2759bca32ee6",
+    "doc/backtesting/us_e2_capacity_20261222/selection.csv": "84480032ef04de99d0cb9b41d270ce363c39674a1741b99e681153e46bee5538",
+    "doc/backtesting/us_e2_capacity_20261222/sensibilite.csv": "7db350fdf59b560977f278b66d0fe5d085f313356600d20cca8420015bceecc2",
+    "doc/backtesting/us_e2_capacity_20261222/trajectoire.csv": "9be467c1a752a18f1fedae33d77b0f3b1e88a68f885977f0293b7a6d9b844b38",
+    "scripts/research/us_e2_report.py": "ea97f3affd0fbba8901b8da7427fa503ee5abe35684b7748d75e4111a189ed26"
+  }
+}
