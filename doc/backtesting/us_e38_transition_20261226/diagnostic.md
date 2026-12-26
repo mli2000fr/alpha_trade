@@ -1,0 +1,3 @@
+# Contrôles complémentaires après la première simulation
+
+La transition brute de 40 séances améliore le panier de janvier 2025 tandis que le parcours complet du portefeuille se dégrade. Vérifier deux sources possibles d’écart. Premièrement, recalculer les classements à taille fixe des transitions brutes avec la version la plus fréquente de l’année précédente. Deuxièmement, repartir du même état complet de B29 le premier soir de chaque année et comparer les 60 prochaines séances d’exécution, sans héritage des choix expérimentaux passés. Conserver les positions, les liquidités, l’historique des risques et les exclusions. Tester aussi les transitions brutes de la version dominante sur ces mêmes départs. Aucun choix de règle après ces diagnostics.

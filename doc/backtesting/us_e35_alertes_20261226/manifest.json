@@ -1,0 +1,39 @@
+{
+  "eligible": false,
+  "criteria": {
+    "early": false,
+    "risk": false,
+    "capital_8": false,
+    "risk_reduction_8": true,
+    "stress_8": true,
+    "placebo_8": false,
+    "capital_18": false,
+    "risk_reduction_18": true,
+    "stress_18": true,
+    "placebo_18": false
+  },
+  "sessions": 1190,
+  "proposals": 860,
+  "hashes": {
+    "scripts/research/us_e35_alertes.py": "e5a48aadfe3cd5416a220259b60aa6e9a978a0124cd75ce09d35ac93b8c842b1",
+    "scripts/research/us_e35_episodes.py": "fbaf56450aa5260a0b415fe8310c159720cee8b8876f8ae31038b3cab5af643e",
+    "scripts/research/us_e35_review.py": "1d88682deddaa3e13f918d51d184d8a60635496106cd6f36fcf1c3ee39019cc4",
+    "doc/backtesting/us_e35_alertes_20261226/protocole.md": "4b38cc2756690b90c24194b98a7e19a9a7c1ee99138b2d2413b1ada44e7d0eab",
+    "doc/backtesting/us_e35_alertes_20261226/diagnostic.md": "a54e788b79b9236d81e6a43acaaf06bf3e0b05a68d125805f5f984b48ba0a4f2",
+    "artifacts/research/us_e35_alertes/20261226-v1/equity.csv": "759477bd4546e354c160e6dcc514ed921704734167688dd8a4fde3b1680a56c4",
+    "artifacts/research/us_e35_alertes/20261226-v1/protocol.json": "843b5032b5ad9f639ecf3d343ab998ba261510df904f137cccfe897b97c45d5a",
+    "doc/backtesting/us_e35_alertes_20261226/controls.csv": "416546cd3727ae8562d75cbe63a48dc49367053624891980c7b3724b91366ab8",
+    "doc/backtesting/us_e35_alertes_20261226/decisions.csv": "71c5ba6ac577c63f70bb955758ed6fcc247a5c5f0811f086f8116d32436394f0",
+    "doc/backtesting/us_e35_alertes_20261226/detection.csv": "a34c0553fead07aa0ccb23fe82d685ef5464118686f0482634f422537a476814",
+    "doc/backtesting/us_e35_alertes_20261226/drawdowns.csv": "63bc87d39faaae5d2ebe99e58cb1ca7acba88af412c57aee67bb8aae12aa49a5",
+    "doc/backtesting/us_e35_alertes_20261226/episodes.csv": "47848dc63dc218b31bae9efa387d6de4c0a6c92bfa42fe0a28aad0fad5ded589",
+    "doc/backtesting/us_e35_alertes_20261226/influence.csv": "4f8af4b2d6f3ee4668bd1419d61e3acca6468114b4e0539ce0443ff7d6f60e03",
+    "doc/backtesting/us_e35_alertes_20261226/intervals.csv": "24557cc0c35dcd5280c763cc919b70a6c964bcdb82746f4be7bc36fa00b801cd",
+    "doc/backtesting/us_e35_alertes_20261226/outcomes.csv": "49afdd7713928b4d1f0c26fa29ea3fc75c6166d1d1f43c29cd9cd4cbf84441c2",
+    "doc/backtesting/us_e35_alertes_20261226/periods.csv": "2a5c68f5b578f6e4c81778bdded08af96e05ac4c293ad48b84f0a87cb848d314",
+    "doc/backtesting/us_e35_alertes_20261226/portfolios.csv": "68af5924d6c35baf85a7045962ed24818a6ca6c1243c59b44d2388f2fb29b158",
+    "doc/backtesting/us_e35_alertes_20261226/rotations.csv": "a082399a853e4c33e73c817ef5e93fda3c8bf15fb9779dcfcc561be3ab66047b",
+    "doc/backtesting/us_e35_alertes_20261226/signals.csv": "f857b56d2ba264223498a482e222a74d5955402890af920a8fcda9deea9c4927",
+    "doc/backtesting/us_e35_alertes_20261226/e35.png": "21a06d11f35b544453f1937568d18a1f467039d3add468681387bd5782441d87"
+  }
+}

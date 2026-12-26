@@ -1,3 +1,6 @@
 irm https://raw.githubusercontent.com/sfumato-ai/seppia/main/install.ps1 | iex
 seppia doctor
-seppia serve "C:\Users\PC ming\.lmstudio\models\lmstudio-community\Qwen4-35B-A3B-GGUF\Qwen4-35B-A3B-Q4_K_M.gguf" --ctx 1048576 --quant kv=seal2
+
+
+set SEPPIA_HOST_PIN_HEADROOM_MB=2048
+seppia serve "C:\Users\PC ming\.lmstudio\models\lmstudio-community\Qwen4-35B-A3B-GGUF\Qwen4-35B-A3B-Q6_K.gguf" --ctx 65536 --quant kv=bf16 --vram-budget 14gb --moe-host-budget 30gb --kv-host-budget 10gb --no-embed-host --ple-io mmap --port 8003 --max-batch 1

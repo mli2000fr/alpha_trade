@@ -1,0 +1,48 @@
+{
+  "eligibility": {
+    "selection": false,
+    "priority": false
+  },
+  "criteria": {
+    "selection": {
+      "positive": false,
+      "years": false,
+      "large": false,
+      "statistical": false
+    },
+    "priority": {
+      "statistical": false,
+      "capital_8": false,
+      "dd_8": false,
+      "capital_18": false,
+      "dd_18": false
+    }
+  },
+  "sessions": 1190,
+  "scores": 156216,
+  "selected": 9472,
+  "hashes": {
+    "scripts/research/us_e37_permutations.py": "5a157c4282a6b483a3c76d409cf91430596d79b15a4cc523cb42272525b81a04",
+    "scripts/research/us_e37_replay.py": "9e808d807f8ef2349d2ec5be6654ca605b62d6e82a8430f76529eb1b2e9dbfc9",
+    "scripts/research/us_e37_review.py": "d306f6cc6ca77117a0b96da8189bb843b92d7ea89d5d27ce718e591ec8a919c4",
+    "scripts/research/us_e37_scores.py": "c870646677a57676b887835e14c8e8f6e93218227db4f3a47dc88207fa310ad7",
+    "doc/backtesting/us_e37_scores_20261226/protocole.md": "276054e50695a7deca2c8c0a31c3b0b48b2e7bf0bc9ff8c9d2a97675d1234aed",
+    "doc/backtesting/us_e37_scores_20261226/diagnostic.md": "68602f2f0a76d135c4f76e3e168ba030be50dab7848750b1a03940ade6cada23",
+    "doc/backtesting/us_e37_scores_20261226/e37.png": "2c188d02b677c606063bb6590e8fb295aa674eddacad8d0536329e104a29bc4a",
+    "artifacts/research/us_e37_scores/20261226-v1/equity.csv": "eb23c3efd94cf8e5d97be2419c2b2c5abd846b515b533b780ba5bcbd52aefbfb",
+    "artifacts/research/us_e37_scores/20261226-v1/features.parquet": "462f087fd04cf6eddbf8ca00c837c20ad506199f803a828241878077d4fe91d4",
+    "artifacts/research/us_e37_scores/20261226-v1/orders.csv": "7bbd2bc3f9962cfcc10bcdd272ce88ae526b568b80f3a8f717e3bd022da5e41e",
+    "artifacts/research/us_e37_scores/20261226-v1/protocol.json": "174a31f61a928df1562f3281862c406d52bafb8bcab55d00b4bccba8367d972e",
+    "artifacts/research/us_e37_scores/20261226-v1/replay.json": "ab1f4e76ab465e0b1dcbffc572322bc37fdc9a266ee97d38dd08b9cf7f876a63",
+    "doc/backtesting/us_e37_scores_20261226/annual.csv": "f98894d66b9090c54f0a9dfabd112c888d6c4a97ce0741141dc53ca54e65afca",
+    "doc/backtesting/us_e37_scores_20261226/baskets.csv": "1613ec9983a4f8c1c1b085736234e44dfd384030c869d6ed49063161588a500b",
+    "doc/backtesting/us_e37_scores_20261226/choices.csv": "ee07218ce4011cf047c5c8d426f9344b22801b203529a194e895ee5309e61706",
+    "doc/backtesting/us_e37_scores_20261226/daily.csv": "1034ae9a69355562593f418e3a75fb9244e385a9b4806c75b10f7ed22615dba2",
+    "doc/backtesting/us_e37_scores_20261226/overlap.csv": "a6380ee02e732a1d6c36accd4a12c43b8da4da559d25e40fb4cf5b6b3efd1c9c",
+    "doc/backtesting/us_e37_scores_20261226/permutations.csv": "18764fb4c6dcd9b8f68243cf54c44914d5e6bee4475fb87dc9c545ef19246f47",
+    "doc/backtesting/us_e37_scores_20261226/portfolios.csv": "ffe8b6f2561e2898414de4348da8a61ade412b65a65ace54c3516ea905e23045",
+    "doc/backtesting/us_e37_scores_20261226/priority.csv": "a45ced1adb88ffa6b4e9cf3a935c252210c815a9cca45c9b43ec042a300bb5a6",
+    "doc/backtesting/us_e37_scores_20261226/reconstruction.csv": "3fa09a937c3a03f5eae7be674612c71b7108900be20548f8b3ad99b557ee8963",
+    "doc/backtesting/us_e37_scores_20261226/tests.csv": "013f1e5822a0fa4bbd58f04408cd0d43d31a68e9cc51b9f697aa8124017e2798"
+  }
+}

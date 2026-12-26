@@ -10418,3 +10418,23 @@ Protocole et résultats : [chevauchement des labels](../backtesting/protocole_b_
 ## 2026-12-26 — E33 · Trajectoires des ventes, marges et grands gagnants — FAIT_NO_GO
 
 [Rapport E33](../backtesting/us_e33_ventes_marges_20261226/README.md) et [graphique](../backtesting/us_e33_ventes_marges_20261226/e33.png). Sur 161 propositions en hausse documentées, 110 montants sont réduits. Au départ de 100 000 USD et à 8 points de base par côté, E33 avec modèles termine à 460 977 USD. La règle des trajectoires seules atteint 465 989 USD contre 444 389 USD pour E26, avec un recul maximal de 20,08 % contre 22,29 %. Les mêmes 95 grands gains sont conservés, mais leurs profits cumulés baissent de 20 194 USD. Avantage statistique non établi, suivi E28 inchangé et aucune activation.
+
+## 2026-12-26 — E34 · Robustesse des trajectoires simples E33 — FAIT_NO_GO
+
+[Rapport E34](../backtesting/us_e34_validation_20261226/README.md) et [graphique](../backtesting/us_e34_validation_20261226/e34.png). Les 25 couples de plafonds et les cinq profondeurs trimestrielles finissent devant E26 aux deux niveaux de frais. À 8 points de base par côté, rétablir les montants E26 sur ARLO, ATRO, ON, PBF et OUT transforme une avance de 21 599 USD en retard de 11 634 USD. Le critère de concentration échoue aux deux tarifs. Sept critères sur huit sont satisfaits sur le même historique qu’E33. Ajout du portefeuille virtuel différé, suivi E28 inchangé.
+
+## 2026-12-26 — E35 · Alerte de dégradation des LONG — FAIT_NO_GO
+
+[Rapport E35](../backtesting/us_e35_alertes_20261226/README.md) et [graphique](../backtesting/us_e35_alertes_20261226/e35.png). Le sommet de clôture d’E26 date du 27 novembre 2024. La première alerte arrive le 28 février 2025, après 61 séances et une perte de 11,90 %. Sur 82 journées d’alerte, 28 précèdent une perte moyenne des dix prochains paniers. À 8 points de base par côté, réduire les nouveaux achats de moitié termine à 395 468 USD contre 444 389 USD pour E26. Le recul maximal en séance passe de 22,29 % à 21,99 %. Aucune activation.
+
+## 2026-12-26 — E36 · Perte de compétence collective des modèles LONG — FAIT_NO_GO
+
+[Rapport E36](../backtesting/us_e36_competence_20261226/README.md) et [graphique](../backtesting/us_e36_competence_20261226/e36.png). La première alerte après le sommet survient le 9 décembre 2024, sept séances après le 27 novembre. Le classement mensuel s’inverse en janvier et février. À 8 points de base par côté, E36 atténue le repli du sommet au creux de 19,87 % à 17,47 %, mais réduit les montants de 39 grands gagnants et termine à 317 608 USD contre 444 389 USD pour E26. Aucune capacité prédictive démontrée face à Oracle. Aucune activation.
+
+## 2026-12-26 — E37 · Score LONG relatif à l’historique du titre — FAIT_NO_GO
+
+[Rapport E37](../backtesting/us_e37_scores_20261226/README.md) et [graphique](../backtesting/us_e37_scores_20261226/e37.png). Le percentile seul change à peine le rendement moyen des paniers. En priorité d’achat sur les mêmes sélections LONG, il termine à 422 365 USD contre 380 035 USD pour B29 à 8 points de base par côté. Le recul maximal passe de 23,34 % à 25,44 %. Aucune des 198 sélections de janvier 2025 ne dispose des vingt observations antérieures requises. Avantage statistique non établi, aucune activation.
+
+## 2026-12-26 — E38 · Continuité entre les versions annuelles des modèles LONG — FAIT_NO_GO
+
+[Rapport E38](../backtesting/us_e38_transition_20261226/README.md) et [graphique](../backtesting/us_e38_transition_20261226/e38.png). Sur 33 630 comparaisons titre-date, les versions divergent au seuil de 50 % dans 18,9 % des cas. En janvier 2025, la transition brute de 40 séances améliore le panier moyen de −1,90 % à −0,59 %. L’avantage disparaît sur les autres débuts d’année regroupés. Les percentiles couvrent 188 des 198 sélections de janvier. Toutes les transitions de priorité terminent derrière B29 aux deux tarifs. Aucune activation.

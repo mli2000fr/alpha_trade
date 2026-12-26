@@ -1,0 +1,5 @@
+# Contrôles supplémentaires après le premier rejeu
+
+Second contrôle après les retraits individuels. Pour mesurer la dépendance à deux dates sans choisir uniquement celles de CEVA et BL, rejouer les quinze paires possibles de dates neutralisées. Le pilote reste libre d’acheter un titre différent les jours suivants.
+
+La divergence sur cinq séances est la seule famille qui dépasse B29 en capital au tarif usuel. Sur les mêmes observations couvertes, elle donne aussi le même capital malgré moins de refus. À chaque date de refus, comparer le panier ordonné du pilote E39 au panier qu’il aurait acheté sans ce refus, à positions, historique et liquidités identiques ce matin-là. Refaire le parcours en retirant tour à tour chacune des dates qui modifient effectivement le panier, puis en ne gardant que cette date. Examiner aussi une version limitée à l’année précédente sans saut d’année, et les 99 permutations sur la population commune. Ces expériences servent uniquement au diagnostic, sans modifier la règle principale ni ses critères.

@@ -1,0 +1,75 @@
+{
+  "eligibility": {
+    "pair": false,
+    "majority": false,
+    "stable": false,
+    "divergence": false
+  },
+  "criteria": {
+    "pair": {
+      "statistical": false,
+      "winners": false,
+      "years": false,
+      "capital_8": false,
+      "risk_8": false,
+      "capital_18": false,
+      "risk_18": false
+    },
+    "majority": {
+      "statistical": false,
+      "winners": false,
+      "years": false,
+      "capital_8": false,
+      "risk_8": false,
+      "capital_18": false,
+      "risk_18": false
+    },
+    "stable": {
+      "statistical": false,
+      "winners": false,
+      "years": false,
+      "capital_8": false,
+      "risk_8": false,
+      "capital_18": false,
+      "risk_18": false
+    },
+    "divergence": {
+      "statistical": false,
+      "winners": true,
+      "years": false,
+      "capital_8": true,
+      "risk_8": true,
+      "capital_18": true,
+      "risk_18": false
+    }
+  },
+  "sessions": 1190,
+  "signals": 9472,
+  "hashes": {
+    "scripts/research/us_e39_consensus.py": "575606eb5cfd82ee354a9e18a1abc3fdebd80c9b6e1e6007de4f3b0627c5c3da",
+    "scripts/research/us_e39_influence.py": "ccbad1a1c1671ae64f0c3e41e86f9b321e7f96046571b1c8cc09b675254b080c",
+    "scripts/research/us_e39_pairs.py": "8e339c8169622063fc1eacf0f58b7373a599da019571eb0d2b3aaef6bbaeaeef",
+    "scripts/research/us_e39_replay.py": "6c6bcd842aa38a4b091c4409d43b3b544adf7e09532878768bbde2be5c783246",
+    "scripts/research/us_e39_review.py": "7acdb97b95d0081083f44df1b41e58fd4f8ea809c1f96ab2f8128eca2c1c22d2",
+    "doc/backtesting/us_e39_consensus_20261226/protocole.md": "0c3d857b205d8764ab9f3673fc4786b1584cd7d6734370e7562ee566bbe098a5",
+    "doc/backtesting/us_e39_consensus_20261226/diagnostic.md": "4b911fcc5ff60d572e5cf04e2db406ce0da8048928c6c03b727558f0cd4c38f3",
+    "doc/backtesting/us_e39_consensus_20261226/e39.png": "a3d479d6771be34e62fcfe4cbf16ac2703c8de6adf9efbea6bab067c407f7d23",
+    "artifacts/research/us_e39_consensus/20261226-v1/equity.csv": "8f94f1b6de5544bf0fe4d511b94b9d647d411ac806120796ea202e25bb23b0a7",
+    "artifacts/research/us_e39_consensus/20261226-v1/orders.csv": "c142cb04e5e9b3c6462fcb9cc54e73665969406a01bd93dbc08fcce64c159e3f",
+    "artifacts/research/us_e39_consensus/20261226-v1/protocol.json": "0c490cbf675fba43d432550f1ce1e62318913efa363fe08241492fcebb07f986",
+    "artifacts/research/us_e39_consensus/20261226-v1/replay.json": "76bab3703c8f5fb660a9ebee23038bc70f09355e43e8d53474167437bf997a37",
+    "doc/backtesting/us_e39_consensus_20261226/annual.csv": "8f20c3e8ff47718728ba18d322ef4a6e9c6bf2e69fd8f7a98e93b3b40c534b87",
+    "doc/backtesting/us_e39_consensus_20261226/baskets.csv": "178ad5749f3eb0820f07778159103df0962b8b4790807711c5a6db72b40f7352",
+    "doc/backtesting/us_e39_consensus_20261226/choices.csv": "03134e8f8ae23519cd9c89da9fd88d89ee8f7e1e880cd57fffba6a70b3454321",
+    "doc/backtesting/us_e39_consensus_20261226/daily.csv": "fb6747218baa9c34b484b37c39c49e13be9a62903ada1e0886951501d41b5997",
+    "doc/backtesting/us_e39_consensus_20261226/direct.csv": "86a41f351a1e9f219f0f690763fa9dd19e2e431334c5e8d745a09cd29b3039f1",
+    "doc/backtesting/us_e39_consensus_20261226/guides.csv": "bbbf7ed8a11412964893c68ba372277d5c2bc0b2d608415d58f74ad3c657ef5a",
+    "doc/backtesting/us_e39_consensus_20261226/influence.csv": "4e811d4107bfbfc4b664c59f90da3e1d750069ba4f339fded8d33a156c8c23be",
+    "doc/backtesting/us_e39_consensus_20261226/models.csv": "de09e093c5bc5478eb5ae636c0550a5f3b854ba6edb94f15def1a141e5f0aac1",
+    "doc/backtesting/us_e39_consensus_20261226/overlap.csv": "9400118edd95e51ced1f3580f7e81ee17d9bbfa37a89b5b7f2670ad3ad5635bf",
+    "doc/backtesting/us_e39_consensus_20261226/pairs.csv": "68bbe4af8b723bd119b7ec1ec7b78ddd92b28cf89a6d4e857e195f4cddce789f",
+    "doc/backtesting/us_e39_consensus_20261226/permutations.csv": "2aebbcda5ee495bae5388849c2cb0b8567f3df83449196aad536e181e2e48dfc",
+    "doc/backtesting/us_e39_consensus_20261226/portfolios.csv": "b5fcfb32d438da1b4f0463808927e3f5f8a780c53c0330370448c37a35834cec",
+    "doc/backtesting/us_e39_consensus_20261226/tests.csv": "687da07f384ff930052d48f55b3a59f367be937b1eea952de566781e68aa1dc3"
+  }
+}
