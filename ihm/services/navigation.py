@@ -55,6 +55,7 @@ PIPELINE_NAVIGATION_PAGES: tuple[NavigationPage, ...] = (
     NavigationPage("📊 Régime Marché", "market_regime", "ihm.pages.market_regime", "pipeline"),
     NavigationPage("🚀 Execution", "execution", "ihm.pages.execution", "pipeline"),
     NavigationPage("🏦 Comptes Alpaca", "alpaca_accounts", "ihm.pages.alpaca_accounts", "pipeline"),
+    NavigationPage("💼 Portefeuilles virtuels", "virtual_portfolios", "ihm.pages.virtual_portfolios", "pipeline"),
     NavigationPage("📑 Corporate Actions", "corporate_actions", "ihm.pages.corporate_actions", "pipeline"),
 )
 
@@ -133,6 +134,7 @@ def get_navigation_sections() -> tuple[NavigationSection, ...]:
                 _get_page("risk"),
                 _get_page("market_regime"),
                 _get_page("alpaca_accounts"),
+                _get_page("virtual_portfolios"),
             ),
         ),
         NavigationSection(
@@ -199,7 +201,8 @@ def get_navigation_page_imports() -> dict[str, str]:
 def build_primary_navigation_caption() -> str:
     return (
         "Flux quotidien du haut vers le bas : "
-        "Vue d'ensemble → Pipeline → Screening → ML / Prédictions → Risk → Execution → Comptes Alpaca → Corporate Actions"
+        "Vue d'ensemble → Pipeline → Screening → ML / Prédictions → Risk → Execution → "
+        "Comptes Alpaca → Portefeuilles virtuels → Corporate Actions"
     )
 
 

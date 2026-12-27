@@ -79,33 +79,33 @@ def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=
 
 def render_pilot_performance():
     with st.container(border=True):
-        st.subheader("Portefeuilles virtuels")
         try:
             cfg = settings()
         except ValueError as exc:
             st.warning(str(exc))
             return
-        st.caption("Simulations sans GPT, anti-SL ni ordre Alpaca. B utilise le TOP10 LONG. "
-                   "T3, P1-A et P1-B partagent les mêmes signaux et dimensionnent leurs achats séparément. "
-                   "Les courbes P1-A et P1-B peuvent se superposer pendant les 60 premiers achats du pilote.")
-        st.caption("P2 brut reclasse les candidats B avant les cinq places disponibles et ajuste les montants "
-                   "de P1-A selon le risque de stop précoce et le potentiel de gain. Son pilote est indépendant.")
-        st.caption("P4 reprend les cibles de P1-A. Il divise le montant du nouvel achat par deux si le score LONG "
-                   "et le rang Oracle reculent depuis la dernière apparition du titre dans le TOP10 B sur cinq séances.")
-        st.caption("P1-A + P3-B réduit la priorité des gains espérés quand la durée perdante estimée augmente. "
-                   "P2 brut + P4 applique la réduction de moitié après le calcul du montant P2 brut.")
         active = list(cfg.enabled)
         if cfg.e28_enabled and "P2-P4" in active:
             active.extend(e28.LABELS)
         active.extend(cfg.followups)
-        if {"E33", "E37"}.intersection(cfg.followups):
-            st.caption("E33 limite les montants E26 selon les ventes et les marges sur trois trimestres. "
-                       "E37 classe séparément les LONG B29 selon la rareté du score de chaque titre.")
-        if {"E42", "E43"}.intersection(cfg.followups):
-            st.caption("E42 et E43 évaluent les mêmes achats B29. E42 conserve 100 %, 75 % ou 50 % du montant. "
-                       "E43 ne réduit que les achats les plus risqués, à 50 %.")
-        st.caption("Suivi activé pour " + (", ".join(LABELS[m] for m in active) or "aucun profil") +
-                   " · config.yaml → us_pipeline.virtual_portfolios")
+        with st.expander("Profils suivis et règles de simulation"):
+            st.caption("Simulations sans GPT ni anti-SL. B utilise le TOP10 LONG. "
+                       "T3, P1-A et P1-B partagent les mêmes signaux et dimensionnent leurs achats séparément. "
+                       "Les courbes P1-A et P1-B peuvent se superposer pendant les 60 premiers achats du pilote.")
+            st.caption("P2 brut reclasse les candidats B avant les cinq places disponibles et ajuste les montants "
+                       "de P1-A selon le risque de stop précoce et le potentiel de gain. Son pilote est indépendant.")
+            st.caption("P4 reprend les cibles de P1-A. Il divise le montant du nouvel achat par deux si le score LONG "
+                       "et le rang Oracle reculent depuis la dernière apparition du titre dans le TOP10 B sur cinq séances.")
+            st.caption("P1-A + P3-B réduit la priorité des gains espérés quand la durée perdante estimée augmente. "
+                       "P2 brut + P4 applique la réduction de moitié après le calcul du montant P2 brut.")
+            if {"E33", "E37"}.intersection(cfg.followups):
+                st.caption("E33 limite les montants E26 selon les ventes et les marges sur trois trimestres. "
+                           "E37 classe séparément les LONG B29 selon la rareté du score de chaque titre.")
+            if {"E42", "E43"}.intersection(cfg.followups):
+                st.caption("E42 et E43 évaluent les mêmes achats B29. E42 conserve 100 %, 75 % ou 50 % du montant. "
+                           "E43 ne réduit que les achats les plus risqués, à 50 %.")
+            st.caption("Suivi activé pour " + (", ".join(LABELS[m] for m in active) or "aucun profil") +
+                       " · config.yaml → us_pipeline.virtual_portfolios")
         books = {}
         for mode, name in LABELS.items():
             if mode in e28.LABELS or mode in FOLLOWUPS:

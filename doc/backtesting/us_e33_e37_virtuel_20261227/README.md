@@ -4,7 +4,7 @@
 
 ## Consultation
 
-Dans **Comptes Alpaca → Portefeuilles virtuels**, E33 et E37 figurent à la suite des deux comptes E28. Le tableau, le graphique, les positions et les fichiers CSV utilisent la période commune. Les performances repartent de zéro à la première clôture partagée. Les montants conservent les opérations antérieures. Le détail de chaque profil montre les décisions de la dernière clôture commune. Les courbes à zéro se superposent au démarrage.
+Dans **Trading → Portefeuilles virtuels**, E33 et E37 figurent à la suite des deux comptes E28. Le tableau, le graphique, les positions et les fichiers CSV utilisent la période commune. Les performances repartent de zéro à la première clôture partagée. Les montants conservent les opérations antérieures. Le détail de chaque profil montre les décisions de la dernière clôture commune. Les courbes à zéro se superposent au démarrage.
 
 Dans **Backtest → Voir les courbes et leur comparaison**, le bouton **Comparer B29, E26, E33 et E37** isole les quatre historiques. Les cases permettent une sélection libre. Le [rejeu historique](backtest.csv) utilise les 4 000 $ de départ de la fenêtre existante, une année 2021 commune et les frais de 0,08 % à chaque achat ou vente. E33 termine à 17 982,71 $ et E37 à 16 619,33 $ au 1er octobre 2026. Ce sont des comptes en actions entières. Leurs soldes et positions ne sont jamais repris par le suivi virtuel.
 

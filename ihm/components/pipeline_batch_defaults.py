@@ -97,7 +97,7 @@ def render(*, db_config, active_runs):
             active = virtual.enabled
             if active:
                 st.caption(f"Suivi virtuel demandé pour {', '.join(active)} avec un modèle B compatible. "
-                           "Courbes dans Comptes Alpaca, sans GPT ni ordre Alpaca.")
+                           "Courbes dans Trading → Portefeuilles virtuels, sans GPT ni ordre Alpaca.")
                 if 'P2-P4' in active and virtual.e28_enabled:
                     capital = f"{virtual.capital:,.2f}".replace(",", " ").replace(".", ",")
                     st.caption(f"E28 · B29 témoin et E26 cinq indicateurs · {capital} $ par compte virtuel.")

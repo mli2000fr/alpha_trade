@@ -4,7 +4,7 @@
 
 ## Où les retrouver
 
-- **Comptes Alpaca → Portefeuilles virtuels**. E42 et E43 figurent après E37. Tableau, courbes, positions et exports suivent la période commune. Les points à zéro se superposent au début. Le détail de chaque profil indique le score de risque, le nombre de variables disponibles, le pourcentage du montant conservé et les achats réellement proposés par le pilote.
+- **Trading → Portefeuilles virtuels**. E42 et E43 figurent après E37. Tableau, courbes, positions et exports suivent la période commune. Les points à zéro se superposent au début. Le détail de chaque profil indique le score de risque, le nombre de variables disponibles, le pourcentage du montant conservé et les achats réellement proposés par le pilote.
 - **Backtest → Voir les courbes et leur comparaison → Comparer B29, E42 et E43**. Le [rejeu historique](backtest.csv) conserve les 4 000 $ initiaux de cette fenêtre, en actions entières. La trajectoire reste commune jusqu’au 3 janvier 2023. À 0,08 % de frais par côté, les soldes au 1ᵉʳ octobre 2026 atteignent 15 160,96 $ pour B29, 16 515,72 $ pour E42 et 16 718,61 $ pour E43. Ils sont indépendants des journaux virtuels à 100 000 $.
 
 ## Décisions et capital

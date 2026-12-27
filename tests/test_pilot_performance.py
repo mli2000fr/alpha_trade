@@ -70,7 +70,8 @@ def test_pilot_view_is_read_only_and_handles_first_day(tmp_path, monkeypatch):
     tmp_path = tmp_path / 'pilot-v1'
     monkeypatch.setattr(ui,'load_pilot_history',lambda:load_pilot_history(tmp_path))
     monkeypatch.setattr(ui,'load_b_history',lambda:load_pilot_history(tmp_path / 'absent'))
-    app = AppTest.from_string('from ihm.components.pilot_performance import render_pilot_performance\nrender_pilot_performance()').run(timeout=20)
+    app = AppTest.from_string('from ihm.pages.virtual_portfolios import render\nrender()').run(timeout=20)
+    assert [h.value for h in app.header] == ["💼 Portefeuilles virtuels"]
     assert not app.exception and not app.get('plotly_chart') and 'Aucune clôture' in app.info[0].value
     assert not tmp_path.exists()
     tmp_path.mkdir()
