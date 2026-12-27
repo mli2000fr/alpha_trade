@@ -10470,3 +10470,7 @@ Protocole et résultats : [chevauchement des labels](../backtesting/protocole_b_
 ## 2026-12-27 — E45 · Retour anticipé vers E43 après une chute — FAIT_NO_GO
 
 [Rapport E45](../backtesting/us_e45_rebond_20261227/README.md) et [graphique](../backtesting/us_e45_rebond_20261227/e45.png). Le signal augmente 13 achats sur 657 et termine à 388 034 USD contre 389 821 USD pour E44 à 0,08 % par côté. Le recul maximal passe de 18,98 % à 18,78 %. Le SPY restait en baisse sur trois séances au moment des 16 signaux ayant donné de grands gagnants en marché très dégradé. Aucun de ces achats n’a été augmenté. Aucune activation.
+
+## 2026-12-27 — E46 · Résistance du titre face au SPY et à un fonds sectoriel — FAIT_NO_GO
+
+[Rapport E46](../backtesting/us_e46_resistance_20261227/README.md) et [graphique](../backtesting/us_e46_resistance_20261227/e46.png). Sur 96 propositions admissibles, 74 ont un fonds sectoriel estimé et cinq achats sont renforcés, dont un des seize grands gagnants. E46 termine à 393 921 USD contre 389 821 USD pour E44 et 423 070 USD pour la bascule simple à 0,08 % par côté. Le recul maximal atteint 18,86 %. Avantage insuffisamment régulier pour une activation.
