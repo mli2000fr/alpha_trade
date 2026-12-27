@@ -10438,3 +10438,11 @@ Protocole et résultats : [chevauchement des labels](../backtesting/protocole_b_
 ## 2026-12-26 — E38 · Continuité entre les versions annuelles des modèles LONG — FAIT_NO_GO
 
 [Rapport E38](../backtesting/us_e38_transition_20261226/README.md) et [graphique](../backtesting/us_e38_transition_20261226/e38.png). Sur 33 630 comparaisons titre-date, les versions divergent au seuil de 50 % dans 18,9 % des cas. En janvier 2025, la transition brute de 40 séances améliore le panier moyen de −1,90 % à −0,59 %. L’avantage disparaît sur les autres débuts d’année regroupés. Les percentiles couvrent 188 des 198 sélections de janvier. Toutes les transitions de priorité terminent derrière B29 aux deux tarifs. Aucune activation.
+
+## 2026-12-26 — E39 · Consensus entre générations des modèles LONG — FAIT_NO_GO
+
+[Rapport E39](../backtesting/us_e39_consensus_20261226/README.md) et [graphique](../backtesting/us_e39_consensus_20261226/e39.png). Après trois accords sur cinq séances, bloquer les divergences donne 471 972 USD contre 380 035 USD pour B29 à 8 points de base par côté. Seules six dates changent directement les achats. Le contrôle sur dix séances termine à 340 596 USD et la perte de fin 2024 à début 2025 reste proche de 20 %. Les quatre règles échouent aux critères de validation. Aucune activation.
+
+## 2026-12-27 — E40 · Vitesse de dégradation du score LONG — FAIT_NO_GO
+
+[Rapport E40](../backtesting/us_e40_degradation_20261227/README.md) et [graphique](../backtesting/us_e40_degradation_20261227/e40.png). Les quatre filtres sur 3, 5, 10 et 20 variations quotidiennes terminent derrière B29 aux deux tarifs avec un recul maximal plus important. Sur dix variations, la perte de fin 2024 à début 2025 passe de 20,43 % à 19,55 % à positions initiales identiques. Le capital final atteint 338 154 USD contre 380 035 USD pour B29 à 8 points de base par côté. Aucune activation.
