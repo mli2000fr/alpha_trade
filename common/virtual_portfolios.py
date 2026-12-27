@@ -11,6 +11,8 @@ MODES = {'b': 'B', 't3': 'T3', 'p1_a': 'P1-A', 'p1_b': 'P1-B', 'p2': 'P2', 'p4':
 P2_MODES = ('P2', 'P2-P4', MIXED)
 P4_MODES = ('P4', 'P2-P4', MIXED)
 DEFAULT_CAPITAL = 100000.
+FOLLOWUPS = {"E33": "E33 · Trajectoires ventes et marges", "E37": "E37 · Priorité par rareté",
+             "E42": "E42 · Risque LONG à trois tailles", "E43": "E43 · Risque LONG à deux tailles"}
 
 
 @dataclass(frozen=True)
@@ -19,6 +21,7 @@ class VirtualPortfolios:
     enabled: tuple[str, ...]
     # E28 follows the same capital but publishes both accounts together, outside the single-book loop.
     e28_enabled: bool | None = None
+    followups: tuple[str, ...] = ()
 
 
 def settings(config=None):
@@ -42,7 +45,14 @@ def settings(config=None):
             enabled.append(mode)
     if 'e28_enabled' in cfg and type(cfg['e28_enabled']) is not bool:
         raise ValueError('virtual_portfolios.e28_enabled doit être un booléen')
-    return VirtualPortfolios(float(capital), tuple(enabled), cfg.get('e28_enabled'))
+    followups = []
+    for mode in FOLLOWUPS:
+        key = mode.lower() + '_enabled'
+        if type(cfg.get(key, False)) is not bool:
+            raise ValueError(f'virtual_portfolios.{key} doit être un booléen')
+        if cfg.get(key):
+            followups.append(mode)
+    return VirtualPortfolios(float(capital), tuple(enabled), cfg.get('e28_enabled'), tuple(followups))
 
 
 def pair_directory(capital):
@@ -51,7 +61,7 @@ def pair_directory(capital):
 
 
 def journal(base: Path, mode: str, capital: float) -> Path:
-    if mode not in MODES.values():
+    if mode not in MODES.values() and mode not in FOLLOWUPS:
         raise ValueError('Portefeuille virtuel inconnu')
     name = 'b-witness-v1' if mode == 'B' else f'{mode.lower()}-virtual-v1'
     if capital != DEFAULT_CAPITAL:

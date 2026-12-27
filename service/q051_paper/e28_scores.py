@@ -41,7 +41,7 @@ def predict(frame):
     return scores
 
 
-def statement(facts, day, floor, symbol):
+def statement(facts, day, floor, symbol, *, include_path=False):
     # Reuse the comparison and continuity checks of the offline training set.
     from scripts.research.us_e25_sec import comparisons
     from scripts.research.us_e26_quarters import cumulative, trajectories
@@ -64,8 +64,13 @@ def statement(facts, day, floor, symbol):
     quarters = list(trajectories(reports, dict(cumulative(facts, reports, floor))))
     if not quarters or quarters[-1]["accn"] != last.accn or "accn_lag2" not in quarters[-1]:
         return {**meta, "reason": "INCOMPLETE_SERIES"}
+    series = {}
+    if include_path:
+        for key in ("growth", "op_change"):
+            series[key] = [float(quarters[-1][key + lag]) for lag in ("_lag2", "_lag1", "")]
     return {
         **meta,
+        **series,
         "reason": "SCORED",
         "annual": int(last.form == "10-K"),
         "sales_yoy": float(last.sales_yoy),
@@ -88,15 +93,36 @@ def correction(prices, symbol):
     return float(adj[-1] / adj[:-1].max() - 1)
 
 
-def evaluate(day, names, prices, bars):
+def sec_index():
     from modelFactory.oracle.security_continuity import load_security_discontinuities
 
-    if day < date(2026, 1, 1) or prices.dates[-1].date() != day:
-        raise ValueError("Date hors périmètre E28")
-    breaks = load_security_discontinuities()
     ciks = defaultdict(set)
     for x in orjson.loads((CACHE / "company_tickers.json").read_bytes()).values():
         ciks[x["ticker"]].add(int(x["cik_str"]))
+    return ciks, load_security_discontinuities()
+
+
+def filing(s, day, index, *, include_path=False):
+    ciks, breaks = index
+    if len(ciks[s]) != 1:
+        return {"reason": "NO_CIK"}
+    cik = next(iter(ciks[s]))
+    path = CACHE / f"companyfacts/CIK{cik:010d}.json"
+    if not path.is_file():
+        return {"reason": "NO_CACHE"}
+    raw = path.read_bytes()
+    facts = orjson.loads(raw)
+    if int(facts["cik"]) != cik:
+        raise ValueError("Identité SEC incorrecte")
+    floor = breaks[s][-1].first_successor_date.date().isoformat() if s in breaks else "1900-01-01"
+    values = statement(facts["facts"].get("us-gaap", {}), day, floor, s, include_path=include_path)
+    return {"cik": cik, "sha256": hashlib.sha256(raw).hexdigest(), **values}
+
+
+def evaluate(day, names, prices, bars):
+    if day < date(2026, 1, 1) or prices.dates[-1].date() != day:
+        raise ValueError("Date hors périmètre E28")
+    index = sec_index()
     recent = bars[bars.date.isin(prices.dates[-61:]) & bars.volume.gt(0)].groupby("symbol")
     # The canonical feed changed in October 2026. Preserve 61 valid sessions
     # and keep the E24 correction window entirely on a single adjusted feed.
@@ -109,21 +135,7 @@ def evaluate(day, names, prices, bars):
         decisions[s] = a
         if drop is None or drop > -0.03 + 1e-12:
             continue
-        if len(ciks[s]) != 1:
-            a["reason"] = "NO_CIK"
-            continue
-        cik = next(iter(ciks[s]))
-        path = CACHE / f"companyfacts/CIK{cik:010d}.json"
-        if not path.is_file():
-            a["reason"] = "NO_CACHE"
-            continue
-        raw = path.read_bytes()
-        facts = orjson.loads(raw)
-        if int(facts["cik"]) != cik:
-            raise ValueError("Identité SEC incorrecte")
-        floor = breaks[s][-1].first_successor_date.date().isoformat() if s in breaks else "1900-01-01"
-        a.update(cik=cik, sha256=hashlib.sha256(raw).hexdigest())
-        a.update(statement(facts["facts"].get("us-gaap", {}), day, floor, s))
+        a.update(filing(s, day, index))
     ready = {s: a for s, a in decisions.items() if a["reason"] == "SCORED"}
     if ready:
         for s, values in predict(pd.DataFrame.from_dict(ready, orient="index")).to_dict("index").items():

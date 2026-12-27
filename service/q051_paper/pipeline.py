@@ -171,6 +171,11 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm
             observe_e28(engine, folder)
         except Exception:
             LOG.warning('E28 virtuel indisponible le %s. La sélection PAPER reste inchangée.', day, exc_info=True)
+        try:
+            from .virtual_followups import observe
+            observe(engine, folder, root)
+        except Exception:
+            LOG.warning('Suivis virtuels indépendants indisponibles le %s. Sélection PAPER inchangée.', day, exc_info=True)
     LOG.info('%s : TOP%d Oracle → %d LONG (TOP%d puis score>0.50/AUC>=0.50, sans remplissage)',
              reference()['profile_id'], policy.oracle_top_n, len(selected), policy.long_top_n)
     return report

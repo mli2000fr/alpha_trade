@@ -10446,3 +10446,27 @@ Protocole et résultats : [chevauchement des labels](../backtesting/protocole_b_
 ## 2026-12-27 — E40 · Vitesse de dégradation du score LONG — FAIT_NO_GO
 
 [Rapport E40](../backtesting/us_e40_degradation_20261227/README.md) et [graphique](../backtesting/us_e40_degradation_20261227/e40.png). Les quatre filtres sur 3, 5, 10 et 20 variations quotidiennes terminent derrière B29 aux deux tarifs avec un recul maximal plus important. Sur dix variations, la perte de fin 2024 à début 2025 passe de 20,43 % à 19,55 % à positions initiales identiques. Le capital final atteint 338 154 USD contre 380 035 USD pour B29 à 8 points de base par côté. Aucune activation.
+
+## 2026-12-27 — E33 simple et E37 rareté — SUIVI_VIRTUEL_ACTIF
+
+[Suivi et comparaison](../backtesting/us_e33_e37_virtuel_20261227/README.md). Deux comptes indépendants de 100 000 USD ont été initialisés sur la clôture commune du 24 décembre. Le calcul suit la sélection scellée de l’étape 10. Les deux profils figurent dans Portefeuilles virtuels et dans la comparaison historique à 4 000 USD. Aucun ordre Alpaca ni combinaison E33 et E37.
+
+## 2026-12-27 — E41 · Réduction des achats signalés sans remplacement — FAIT_NO_GO
+
+[Rapport E41](../backtesting/us_e41_tailles_20261227/README.md) et [graphique](../backtesting/us_e41_tailles_20261227/e41.png). À 8 points de base par côté, les tailles de 75 % et 50 % conservent les 95 grands gagnants de B29. Avec E40 sur dix variations à 50 %, les pertes diminuent de 26 494 USD et les bénéfices de 27 563 USD. E39 en liquidités termine à 396 105 USD contre 380 035 USD pour B29, sur quatre achats concernés et aucun pendant la baisse étudiée. Aucune des quinze règles principales ne satisfait tous les critères. Aucune activation.
+
+## 2026-12-27 — E42 · Dimensionner les achats LONG selon le risque commun aux titres — FAIT_NO_GO
+
+[Rapport E42](../backtesting/us_e42_risque_20261227/README.md) et [graphique](../backtesting/us_e42_risque_20261227/e42.png). Sur 657 propositions depuis janvier 2023, 105 passent à 75 % et 82 à 50 %. À 0,08 % par côté, E42 termine à 422 200 USD contre 380 035 USD pour B29. Le recul maximal passe de 23,34 % à 20,57 %. Les 65 grands gagnants conservent 97,1 % de leurs gains. Le test principal manque le seuil prévu avec p = 0,109. La variante limitée aux réductions de moitié reste exploratoire. Aucune activation.
+
+## 2026-12-27 — E43 · Deux tailles pour les achats LONG — FAIT_NO_GO
+
+[Rapport E43](../backtesting/us_e43_deux_tailles_20261227/README.md) et [graphique](../backtesting/us_e43_deux_tailles_20261227/e43.png). E43 garde les 82 réductions de moitié et supprime les 105 réductions à 75 %. À partir de janvier 2023, elle termine à 429 994 USD contre 422 200 USD pour E42 et 380 035 USD pour B29 à 0,08 % par côté. À 0,18 %, elle termine 6 589 USD derrière E42. Sur quinze fenêtres de quatre trimestres, E43 devance E42 huit fois puis cinq fois selon le tarif. L’extension historique ajoute 150 propositions de 2022. La supériorité sur E42 reste incertaine. Aucune activation.
+
+## 2026-12-27 — E44 · Adapter la taille des achats au régime de marché — FAIT_NO_GO
+
+[Rapport E44](../backtesting/us_e44_regime_20261227/README.md) et [graphique](../backtesting/us_e44_regime_20261227/e44.png). À 0,08 % par côté, E44 termine à 389 821 USD avec un recul maximal de 18,98 %. La seule alternance entre E43 et E42 termine à 423 070 USD avec un recul de 20,45 %. La réduction supplémentaire de 25 % à partir de trois alertes protège pendant la baisse de fin 2024 à début 2025 mais laisse seulement 88,47 % des gains des grands gagnants B29. E44 devance E43 sur une des quinze fenêtres annuelles. Aucune activation.
+
+## 2026-12-27 — E45 · Retour anticipé vers E43 après une chute — FAIT_NO_GO
+
+[Rapport E45](../backtesting/us_e45_rebond_20261227/README.md) et [graphique](../backtesting/us_e45_rebond_20261227/e45.png). Le signal augmente 13 achats sur 657 et termine à 388 034 USD contre 389 821 USD pour E44 à 0,08 % par côté. Le recul maximal passe de 18,98 % à 18,78 %. Le SPY restait en baisse sur trois séances au moment des 16 signaux ayant donné de grands gagnants en marché très dégradé. Aucun de ces achats n’a été augmenté. Aucune activation.

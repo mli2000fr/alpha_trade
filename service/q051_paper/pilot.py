@@ -148,7 +148,7 @@ def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,c
     return book,index,history,trace
 
 
-def forecast(book,index,prices,entry,scored,history,*,p2_scores=None):
+def forecast(book,index,prices,entry,scored,history,*,p2_scores=None,rarity=None):
     """Estimate the next open with J closes. P1 never changes the pilot itself."""
     names = scored.sort_values('rank').symbol.tolist()
     ev = dict(zip(names,scored.sort_values('rank').ev))
@@ -168,6 +168,9 @@ def forecast(book,index,prices,entry,scored,history,*,p2_scores=None):
     if p2_scores is not None:
         from .virtual_p2 import order
         ordered = order(ordered, p2_scores)
+    if rarity is not None:
+        from .e37 import prioritize
+        ordered = prioritize(ordered, rarity)
     indicative = {s:np.array([[v,v,v]]) for s,v in px.items()}
     buys = deepcopy(book).settle(entry,index+1,px,indicative,1,[],dict.fromkeys(ordered,.2))
     past = [v for _,v in history]
