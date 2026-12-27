@@ -13,6 +13,9 @@ P4_MODES = ('P4', 'P2-P4', MIXED)
 DEFAULT_CAPITAL = 100000.
 FOLLOWUPS = {"E33": "E33 · Trajectoires ventes et marges", "E37": "E37 · Priorité par rareté",
              "E42": "E42 · Risque LONG à trois tailles", "E43": "E43 · Risque LONG à deux tailles"}
+# Only the single-pilot profiles have a matching legacy 4,000 USD replay.
+TRACKED = {**FOLLOWUPS, "E53": "E53 · Hybride à quatre pilotes",
+           "E55": "E55 · Consensus E49 à deux tailles", "E56": "E56 · Accord en progression"}
 
 
 @dataclass(frozen=True)
@@ -46,7 +49,7 @@ def settings(config=None):
     if 'e28_enabled' in cfg and type(cfg['e28_enabled']) is not bool:
         raise ValueError('virtual_portfolios.e28_enabled doit être un booléen')
     followups = []
-    for mode in FOLLOWUPS:
+    for mode in TRACKED:
         key = mode.lower() + '_enabled'
         if type(cfg.get(key, False)) is not bool:
             raise ValueError(f'virtual_portfolios.{key} doit être un booléen')
@@ -61,7 +64,7 @@ def pair_directory(capital):
 
 
 def journal(base: Path, mode: str, capital: float) -> Path:
-    if mode not in MODES.values() and mode not in FOLLOWUPS:
+    if mode not in MODES.values() and mode not in TRACKED:
         raise ValueError('Portefeuille virtuel inconnu')
     name = 'b-witness-v1' if mode == 'B' else f'{mode.lower()}-virtual-v1'
     if capital != DEFAULT_CAPITAL:

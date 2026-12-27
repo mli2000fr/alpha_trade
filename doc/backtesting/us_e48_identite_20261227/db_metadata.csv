@@ -1,0 +1,3 @@
+symbol,instrument_id,status,tradable,history_status,is_active,listing_date,delisting_date,provider,valid_from,valid_to
+AGNT,1090,active,1,pending,1,,,legacy_us_symbol,1900-01-01,
+EXPI,10246,active,1,suspended_or_stale,1,,,legacy_us_symbol,1900-01-01,

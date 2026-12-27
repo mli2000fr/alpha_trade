@@ -95,6 +95,9 @@ us_pipeline:
     e37_enabled: true  # Priorité par rareté, pilote indépendant sans ajustement E33
     e42_enabled: true  # Même pilote B29, tailles 100 %, 75 % ou 50 %
     e43_enabled: true  # Même score de risque, tailles 100 % ou 50 %
+    e53_enabled: true  # E49 avec espérance et P2 précédents, quatre parts espacées de cinq séances
+    e55_enabled: true  # Un compte E49, quatre pilotes décalés. 4 votes à 100 %, 3 à 50 %.
+    e56_enabled: true  # Mêmes quatre pilotes qu’E55, taille modulée selon la progression de l’accord.
     initial_capital: 100000  # USD par portefeuille simulé
     b_enabled: true         # B témoin avant reclassement, sans anti-SL
     t3_enabled: true
@@ -128,23 +131,23 @@ us_pipeline:
   # Pilote PAPER commun aux comptes. Un seul profil PAPER actif à la fois.
   # Le filtre GPT et les simulations virtual_portfolios restent indépendants.
   # B29 → espérance nette → risque marginal T3 → pilote 100 000 $, 5 titres, 20 % maximum.
-  # Batch B actuel : poids d’espérance de recherche vérifiés, signaux 2026 uniquement.
-  # Nouveau batch : entraîner B H10 avec reclassement par espérance et indiquer son identifiant.
+  # E49 : Oracle H10, B29, espérance et P2 du même entraînement sur 1 788 titres.
+  # Les backtests Winner suivent par défaut le profil actif de ce bloc.
   t3:
     enabled: false  # 100 % des poids du pilote
-    model_batch_id: model-factory-20261213163023-2320eb
+    model_batch_id: model-factory-20261227104347-f84316
     artifacts_dir: artifacts/models
     entry_time_in_force: day
     exit_time_in_force: day
   p1_a:
     enabled: false  # 70 à 100 % selon le recul intraday sur 20 séances
-    model_batch_id: model-factory-20261213163023-2320eb
+    model_batch_id: model-factory-20261227104347-f84316
     artifacts_dir: artifacts/models
     entry_time_in_force: day
     exit_time_in_force: day
   p1_b:
     enabled: false  # 50 à 100 % selon les trois risques sur 20 et 60 séances
-    model_batch_id: model-factory-20261213163023-2320eb
+    model_batch_id: model-factory-20261227104347-f84316
     artifacts_dir: artifacts/models
     entry_time_in_force: day
     exit_time_in_force: day
@@ -152,16 +155,16 @@ us_pipeline:
   # Demi-poids si le score LONG baisse et le rang Oracle recule sur 5 séances.
   p4:
     enabled: false
-    model_batch_id: model-factory-20261213163023-2320eb
+    model_batch_id: model-factory-20261227104347-f84316
     artifacts_dir: artifacts/models
     entry_time_in_force: day
     exit_time_in_force: day
   # P2 brut + P4 — reclassement T3/P2 puis modulation P2 et demi-poids P4.
-  # Poids P2 externes vérifiés pour ce batch B29 (2026 et 2027).
+  # Poids P2 intégrés au batch pour 2026 et 2027.
   p2_p4:
     enabled: true
     mixed_protection_enabled: true  # PAPER uniquement : 10/5/6/75, allègement de 50 % des perdantes
-    model_batch_id: model-factory-20261213163023-2320eb
+    model_batch_id: model-factory-20261227104347-f84316
     artifacts_dir: artifacts/models
     entry_time_in_force: day
     exit_time_in_force: day
@@ -194,7 +197,7 @@ options_directional_filter:
   min_covered: 4  # Moins de 4 titres avec volume ET OI frais : aucun retenu, sans fallback.
   min_oracle_coverage_ratio: 0.90
   max_age_hours: 72  # Fenêtre clôture J -> ouverture J+1 toujours obligatoire, week-end inclus.
-  default_oracle_batch_id: model-factory-20261016180250-3b0515
+  default_oracle_batch_id: model-factory-20261227104347-f84316
 
 llm_directional_filter:
   scoring_mode: direction_1_10  # Prochaines analyses ; archives anciennes inchangées.
@@ -237,7 +240,7 @@ llm_directional_filter:
   deepseek_fetch_pages: 2
   deepseek_web_text_chars: 6000
   default_symbol_source: universe-file:univers_filtred_tradable.txt
-  default_oracle_batch_id: model-factory-20261016180250-3b0515  # Aucun modèle US après remise à zéro ; remplacer par le nouvel ID entraîné.
+  default_oracle_batch_id: model-factory-20261227104347-f84316
   oracle_top_n: 20  # Nombre de premiers scores Oracle à analyser (1–100), dans l'ordre du score prédit.
   max_selected: 10   # Plafond, jamais un quota obligatoire ; 0 candidat reste possible.
   min_oracle_coverage_ratio: 0.90  # Bloque un classement issu d’une prédiction partielle.
@@ -812,7 +815,7 @@ batch_diagnostics:
   # Batch de diagnostics à utiliser pour le live (étape 11 Risk).
   # Laisser vide (ou absent) pour utiliser automatiquement le dernier batch.
   # Renseigner un batch_id explicite permet de figer les filtres (ex: batch promu).
-  live_batch_id: ""  # Modèles US supprimés : aucun batch figé, nouvel entraînement nécessaire.
+  live_batch_id: model-factory-20261227104347-f84316
 
   # Horizon de la cascade ML à utiliser en LIVE (colonne global_rank_{H} du
   # filtre TOP/BOTTOM). null/vide = best_horizon du batch (metadata, calculé à
@@ -825,7 +828,10 @@ batch_diagnostics:
   # Laisser vide pour utiliser automatiquement le dernier batch (⚠️ look-ahead
   # si le dernier batch est postérieur à la période backtestée).
   # Renseigner un batch_id explicite pour un backtest PIT-safe.
-  backtest_batch_id: ""  # À sélectionner explicitement après le nouvel entraînement.
+  backtest_batch_id: model-factory-20261227104347-f84316
+  # Période continue qualifiée, dates des entrées Winner (signaux dès la séance précédente).
+  winner_dates:
+    model-factory-20261227104347-f84316: ["2026-01-05", "2026-06-17"]
 
   # Horizon de la cascade ML à utiliser en BACKTEST (même logique que
   # live_horizon). null/vide = best_horizon du batch ; explicite = force H.

@@ -108,6 +108,17 @@ def publish(engine, folder, root, mode, *, now=None):
         ):
             raise ValueError("E33 requiert la décision E26 du même pilote")
         inputs["pair_sha256"] = pair["sha256"]
+    if mode == "E56":
+        from . import e55, e56
+
+        if "E55" not in cfg.followups or inputs["batch"] != e55.ACTIVE:
+            raise ValueError("E56 attend les quatre pilotes E55 sur E49")
+        shared = journal(folder.parent, "E55", cfg.capital)
+        receipt = read_record(shared / f"{day}.json")
+        votes = receipt["data"]
+        if votes["inputs"] != dict(inputs, mode="E55") or votes["entry"] != source["entry"]:
+            raise ValueError("E56 requiert les votes E55 de la même sélection")
+        inputs["e55_sha256"] = receipt["sha256"]
     base = journal(folder.parent, mode, cfg.capital)
     base.mkdir(exist_ok=True)
     path = base / f"{day}.json"
@@ -139,14 +150,28 @@ def publish(engine, folder, root, mode, *, now=None):
         return stamp.isoformat()
 
     guard()
+    if mode == "E53":
+        from . import e53
+
+        data = e53.build(engine, root, folder, day, source, prior, sessions, dates[:i+1], inputs)
+        data.update(version=1, day=str(day), entry=source["entry"], inputs=inputs, run_id=folder.name,
+                    parent=previous["sha256"] if previous else None, frozen_at=guard())
+        return pilot.publish(path, data)
     names = [t["symbol"] for t in source["targets"]]
     symbols = {"SPY", *names}
-    if mode == "E37":
+    if mode == "E56":
+        symbols.update(votes["decisions"])
+    if mode in ("E37", "E55"):
         symbols.update(t["symbol"] for t in json.loads(source["inputs"]["candidates"]))
-        if not prior:
+        if mode == "E37" and not prior:
             symbols.update(read_record(folder.parent / "p2-signals-v1" / path.name)["data"]["state"]["held"])
     if prior:
-        for last in [prior] + ([prior["guide"]] if mode == "E37" else []):
+        books = [prior]
+        if mode == "E37":
+            books.append(prior["guide"])
+        if mode == "E55":
+            books.extend(g for g in prior["guides"] if g)
+        for last in books:
             symbols.update(last["state"]["held"])
             symbols.update(t["symbol"] for t in last["targets"])
     labels = sorted(symbols)
@@ -163,7 +188,15 @@ def publish(engine, folder, root, mode, *, now=None):
         book, index, _, trace = pilot.advance(
             conn, prior, sessions, prices, daily["high"].values, simulation=MIXED, capital=cfg.capital
         )
-        if mode in e42.MODES:
+        if mode == "E55":
+            from . import e55
+
+            decisions, proposed, extra = e55.evaluate(
+                folder, day, source, prior, index, conn, sessions, prices, daily["high"].values
+            )
+        elif mode == "E56":
+            decisions, proposed, extra = e56.evaluate(shared, votes, dates[:i])
+        elif mode in e42.MODES:
             decisions, extra = e42.evaluate(engine, root, folder, day, source, inputs, guard)
             proposed, checks = source["targets"], {}
         elif mode == "E33":
@@ -176,7 +209,10 @@ def publish(engine, folder, root, mode, *, now=None):
             )
             proposed = guide["targets"]
             extra.update(guide=guide, ranking=guide["ranking"], reference_ranking=source["ranking"])
-    targets = _targets(mode, proposed, book, decisions, checks)
+    if mode in ("E55", "E56"):
+        targets = [dict(t, weight=t["weight"] * book.mixed.factor) for t in proposed]
+    else:
+        targets = _targets(mode, proposed, book, decisions, checks)
     row = {
         "version": 1,
         "day": str(day),

@@ -1,0 +1,20 @@
+{
+  "sha256": {
+    "doc/backtesting/us_e55_force_consensus_20261227/manifest.json": "0b9e00cfe921777f2a0592e4e3de5a8b6f5c530b7bf6606b60264ea94ef5a0ec",
+    "doc/backtesting/us_e56_collectif_20261227/complement.md": "ff6a07924c77fcfe03b540abb1883a9c349375b9f0ef069a4fd5c0b6340bdde1",
+    "doc/backtesting/us_e56_collectif_20261227/e56.png": "2a2e4c70ffe7e9cff52d00f251a07ecc84001e690e666bb67babab8b0a5082d7",
+    "doc/backtesting/us_e56_collectif_20261227/equity.csv": "d35edff8fd7dd48947574fba9e768f96c3447c3f434134fa236f5b7b5880a570",
+    "doc/backtesting/us_e56_collectif_20261227/omissions.csv": "017c75c1dfaf957a9d423efec2fcd32b40258e559b87307bc90b9a3f8b4c63a4",
+    "doc/backtesting/us_e56_collectif_20261227/orders.csv": "e8a49ed80d12ae8ed29ce15e579ad5fbf2bb7500f3a08c44cbe8f895860e1a70",
+    "doc/backtesting/us_e56_collectif_20261227/pilot_starts.csv": "b5179d02c683244c6a175d075a752b5ee301a97b23e445333d6808950085459f",
+    "doc/backtesting/us_e56_collectif_20261227/probe_days.csv": "53776dd3ba83ba8f86b71dc5416d00397b502133d26c1f0c82699cd8301191f9",
+    "doc/backtesting/us_e56_collectif_20261227/protocole.md": "b53b2b5e28f163a3009fec4c793a880ec0e0bc27ef45b73ffcfb8c18a7dded2e",
+    "doc/backtesting/us_e56_collectif_20261227/runs.csv": "cb3fa9babb4b82a0af63765cec954c88423799851f96495d6eb4c24dd9c74cee",
+    "doc/backtesting/us_e56_collectif_20261227/signals.csv": "2cccf70f353d473c323bbae7825b79abed42de87003c3a871d73624ee5963927",
+    "doc/backtesting/us_e56_collectif_20261227/starts.csv": "f632e13f632c4301c73e667d7cbfbe673ac8519bda7da0345e1abbdb4b474796",
+    "doc/backtesting/us_e56_collectif_20261227/warm.csv": "3df6b4b6ae707947f252f3864750dd5f14990c9556ba6684fdaf2afdcbb499d4",
+    "scripts/research/us_e56_collective.py": "7cc91fc1d6421f3531c2ae3817c47c6679362caee15bfcdbfbd0e4bd2aeb9c7b",
+    "scripts/research/us_e56_review.py": "07ed9d34d99e47212abde5a965af41c5f11b089fc62d14d482060ed009a1c3ae",
+    "scripts/research/us_e56_warm.py": "9cc2adcea50c515c506564afeb2fc579bf1d67028f964cfe034a61a595d4a0eb"
+  }
+}

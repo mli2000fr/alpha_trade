@@ -1,0 +1,23 @@
+{
+  "sha256": {
+    "scripts/research/us_e58_accord.py": "37a086783b45bd52e8853be0db64cc29e4d9cdba40ad5afd500bf7bbad8af6c0",
+    "scripts/research/us_e58_inputs.py": "42c968dd429a20851fbf5472d2997a1359418a045d747119b04681b9df51aed6",
+    "scripts/research/us_e58_review.py": "d5ba7a4753fc544d53c4ad539cd9eeff481fec65408a46c56cae4c7c0ca433f3",
+    "doc/backtesting/us_e58_accord_20261227/e58.png": "c6b2c7188fa5d4e687c52f238e63513d497c1187cdee2804ebe1b757fb161e3d",
+    "doc/backtesting/us_e58_accord_20261227/protocole.md": "feb8a60333aa7d04224875974710235800da8a68de8d21a39191f2237e3fab7e",
+    "doc/backtesting/us_e54_consensus_20261227/eligibility.csv": "66d9a441c4b1f981ae0dd9a28f5f7084ac03a44e9aa2432ab8dfd30b00c16e59",
+    "artifacts/research/us_e57_pilotes/20261227-v1/E49.json.gz": "30340e56aa2f74e4a22c357233ffb31682e0a27f3467fe34bf76e99203e22f60",
+    "artifacts/research/us_e52_hybride/20261227-v1/ranks.parquet": "4b31409c095cdc50e8cb993cc9bdb9cbb3fea39049c0f799bfcbc35984b50878",
+    "doc/backtesting/us_e52_hybride_20261227/manifest.json": "f1e13cb10bb876ae4f5f051633dd06ed7f1ac6b2628f1c108a77f2fd4cad50b0",
+    "doc/backtesting/us_e57_pilotes_20261227/manifest.json": "642c2622bf3b3f11315d7188d358ff3dfdaeccfb6ace53b6ebd8b38c7255b5c2",
+    "doc/backtesting/us_e50_combinaison_20261227/choices.csv": "0714274ac8b7ede49f488b7bfc07589bce5b3f6dbfb060444f791f2cc1af8b8d",
+    "artifacts/research/us_e49_univers/20261227-v1/risk.csv": "83285a6f580adda84dd825780621a5bd6609af46367b410f8d860571c64d3f2f",
+    "artifacts/research/us_e58_accord/20261227-v1/choices.csv": "e0b3dcf34a20e23817566e4d7812795e98cda30b226a2956ba3aaad05fb813a6",
+    "artifacts/research/us_e58_accord/20261227-v1/risk.csv": "6a13f76d20595003b01b552c4fb584c45304f1baf1b7d8ea3d18f4968560ed7e",
+    "doc/backtesting/us_e58_accord_20261227/choices.csv": "c8c9376e0870bb9c6d5c8953853eeb12f867989c2c709fee48018dcfa023387e",
+    "doc/backtesting/us_e58_accord_20261227/equity.csv": "a084f997acf7d854e0af8b1a786c8a891a0458b024210eb53bbc031abd266a72",
+    "doc/backtesting/us_e58_accord_20261227/omissions.csv": "e790e356fb6d307b7ad0740163eeed0ed3dcabb7d9340a858612c6f5199b517a",
+    "doc/backtesting/us_e58_accord_20261227/proposals.csv": "b4490065a309646cadd5c8ffd94a42568b2f0fb463def8946930cb20a1f4aef2",
+    "doc/backtesting/us_e58_accord_20261227/runs.csv": "9d507f6a89b050aff82612b90197ce291da206907ed15526fbccb6b248350ead"
+  }
+}

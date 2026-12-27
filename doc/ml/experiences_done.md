@@ -10474,3 +10474,63 @@ Protocole et résultats : [chevauchement des labels](../backtesting/protocole_b_
 ## 2026-12-27 — E46 · Résistance du titre face au SPY et à un fonds sectoriel — FAIT_NO_GO
 
 [Rapport E46](../backtesting/us_e46_resistance_20261227/README.md) et [graphique](../backtesting/us_e46_resistance_20261227/e46.png). Sur 96 propositions admissibles, 74 ont un fonds sectoriel estimé et cinq achats sont renforcés, dont un des seize grands gagnants. E46 termine à 393 921 USD contre 389 821 USD pour E44 et 423 070 USD pour la bascule simple à 0,08 % par côté. Le recul maximal atteint 18,86 %. Avantage insuffisamment régulier pour une activation.
+
+## 2026-12-27 — E47 · Ralentissement de la baisse du SPY — FAIT_NO_GO
+
+[Rapport E47](../backtesting/us_e47_essoufflement_20261227/README.md) et [graphique](../backtesting/us_e47_essoufflement_20261227/e47.png). E47 renforce 22 achats dont un seul des seize grands gagnants. Aucun renforcement pendant les 60 séances de reprise après le 4 avril 2025. Le pilote historique achète à la fois EXPI et AGNT le 8 avril 2026, avant le changement de symbole du 8 mai. À 0,08 % par côté, conserver uniquement EXPI le 8 avril réduit l’avance d’E47 sur E44 de 11 750 à 3 509 USD. Contrôle sans remplacement, sélection amont inchangée. Aucune activation.
+
+## 2026-12-27 — E48 · Identité des titres US — AUDIT_TERMINÉ
+
+[Rapport E48](../backtesting/us_e48_identite_20261227/README.md) et [liste des vérifications](../backtesting/us_e48_identite_20261227/review.csv). EXPI et AGNT apparaissent ensemble dans le TOP10 LONG historique à trois dates. Le retrait du doublon avant le pilote ramène l’écart E47 moins E44 à 3 612 USD à frais usuels. SATS relie deux émetteurs sous le même identifiant interne. Aucun ordre conservé sur ces trois symboles. Les divergences d’identifiant comme NAVI nécessitent une qualification distincte. Aucune modification opérationnelle.
+
+## 2026-12-27 — E49 · Univers US et modèle B29 — DÉPLOYÉ EN PAPER
+
+[Rapport E49](../backtesting/us_e49_univers_20261227/README.md). EXPI et SATS retirés, AGNT conservé. Le batch US et le backtest Winner utilisent par défaut `model-factory-20261227104347-f84316` sur 1 788 titres. Le replay du 5 janvier au 17 juin 2026 couvre 114 séances avec des limites de couverture intrajournalière. À 8 points de base par côté et 100 000 USD au départ, B29 termine à 115 560 USD, E42 à 108 492 USD et E43 à 108 079 USD. Les deux variantes restent virtuelles.
+
+## 2026-12-27 — E50 · Rareté E37 et trajectoires E33 — COMBINAISON ÉCARTÉE
+
+[Rapport E50](../backtesting/us_e50_combinaison_20261227/README.md) et [courbes](../backtesting/us_e50_combinaison_20261227/courbes.png). Du 5 janvier au 17 juin 2026, sur 100 000 USD avec 0,08 % de frais par côté, E37 + E33 termine à 107 597 USD avec un repli maximal de 12,86 %. E33 seule termine à 111 315 USD avec un repli de 12,22 %. La combinaison dépasse B29 dans 12 des 70 exclusions individuelles. Les comptes virtuels restent séparés.
+
+## 2026-12-27 — E51 · Ancien lot et E49 — COMPARAISON TERMINÉE
+
+[Rapport E51](../backtesting/us_e51_modeles_20261227/README.md) et [courbes](../backtesting/us_e51_modeles_20261227/courbes.png). Sur les mêmes 114 séances, E49 termine à 115 560 USD contre 110 127 USD. Les 1 719 modèles LONG 2026 communs sont identiques. Les candidats et les décisions du pilote changent. Une variante exploratoire utilisant le nouvel Oracle avec les anciens modèles d’espérance et P2 atteint 131 780 USD et dépasse E49 dans 69 des 77 exclusions individuelles. La période est courte et la couverture intrajournalière partielle. Aucune modification du batch.
+
+## 2026-12-27 — E52 · Validation de l’hybride E49 — AVANTAGE NON CONFIRMÉ
+
+[Rapport E52](../backtesting/us_e52_hybride_20261227/README.md) et [courbes](../backtesting/us_e52_hybride_20261227/e52.png). Du 18 juin au 16 octobre, sur 100 000 USD au départ et avec 0,08 % de frais par côté, E49 termine à 94 282 USD et l’hybride à 83 943 USD. L’hybride perd davantage dans les 18 combinaisons de capital et de frais testées à cette date de départ. Avec les comptes ouverts en janvier, il reste devant. Le résultat dépend de la date de départ et de l’historique du pilote. Après le 16 octobre, la couverture est insuffisante pour continuer les sélections. E49 conservé, aucun changement du batch ou des portefeuilles.
+
+## 2026-12-27 — E53 · Quatre départs décalés — STABILITÉ ACCRUE, RENDEMENT VARIABLE
+
+[Rapport E53](../backtesting/us_e53_decalage_20261227/README.md) et [courbes](../backtesting/us_e53_decalage_20261227/e53.png). Quatre parts indépendantes de 25 000 USD lancées toutes les cinq séances réduisent la dispersion du capital à 40 séances de 41 % pour E49 et de 39 % pour l’hybride sur 45 départs d’été. Le contrôle exploratoire de 75 départs du premier semestre confirme une baisse de 31 à 32 %. Du 5 janvier au 16 octobre, les deux stratégies finissent derrière leurs comptes uniques. Intérêt pour une comparaison prospective de l’hybride avec un pilote commun. Aucune activation.
+
+Mise à jour après E54. Suivi virtuel E53 activé à l’étape 10 avec 100 000 USD répartis en quatre parts. La nouvelle référence rétrospective hybride avec décisions figées à la clôture et contrôle des rendements termine à 96 582 USD du 5 janvier au 16 octobre. Aucun historique simulé injecté.
+
+## 2026-12-27 — E54 · Votes de quatre pilotes — RÉSULTATS SENSIBLES AU MODÈLE ET AU DÉPART
+
+[Rapport E54](../backtesting/us_e54_consensus_20261227/README.md) et [courbes](../backtesting/us_e54_consensus_20261227/e54.png). Du 5 janvier au 16 octobre, le vote du jour E49 termine à 110 063 USD contre 97 926 USD pour le pilote unique, avec un repli maximal de 12,10 % contre 21,80 %. Avec l’hybride il termine à 88 920 USD contre 96 267 USD. Sur 40 séances, le vote E49 dépasse le compte unique dans 34 des 75 départs du premier semestre et 30 des 45 départs de l’été. E54 reste en recherche.
+
+## 2026-12-27 — E55 · Force du consensus — RÉSULTAT CONCENTRÉ SUR QUELQUES TITRES
+
+[Rapport E55](../backtesting/us_e55_force_consensus_20261227/README.md) et [courbes](../backtesting/us_e55_force_consensus_20261227/e55.png). Sur E49 du 5 janvier au 16 octobre, investir à pleine taille avec quatre voix et à demi-taille avec trois donne 112 526 USD contre 110 063 USD pour E54. Sans VSEC, TER et ZS, les comptes finissent à 91 593 USD et 93 387 USD. Les titres unanimes ne devancent les autres que 19 fois sur les 46 séances comparables. Sur 16 séances où toute la liste fait l’unanimité, 20 propositions isolées donnent +8,20 % en moyenne. Cette piste exploratoire reste à valider. Aucune activation.
+
+Mise à jour après l’étude. E55 à deux tailles est activé dans les portefeuilles virtuels. Il suit quatre pilotes E49 décalés de cinq séances, un compte de 100 000 USD et un minimum de trois voix dès la première sélection E49 scellée.
+
+## 2026-12-27 — E56 · Accord collectif — SIGNAL RARE ET SENSIBLE AU DÉMARRAGE
+
+[Rapport E56](../backtesting/us_e56_collectif_20261227/README.md) et [courbes](../backtesting/us_e56_collectif_20261227/e56.png). Du 5 janvier au 16 octobre, l’unanimité des listes E49 laisse 121 129 USD avec un repli maximal de 3,60 %, 17 séances d’achats et 12,11 % d’exposition moyenne. Sur 120 démarrages de 40 séances, 90 comptes restent inactifs. Sur les mêmes 84 séances de juin à octobre, le capital médian de 25 démarrages de pilotes est de 100 000 USD. E56 reste en recherche.
+
+## 2026-12-27 — E57 · 4, 8, 12 et 20 pilotes — LE CALENDRIER RESTE DÉTERMINANT
+
+[Rapport E57](../backtesting/us_e57_pilotes_20261227/README.md) et [courbes](../backtesting/us_e57_pilotes_20261227/e57.png). Avec E49, douze départs consécutifs donnent 113 821 USD sur le parcours continu E55, mais aucun gain sur les 25 historiques testés à compte neuf de juin à octobre. Vingt pilotes ne produisent en moyenne que 3,22 listes distinctes les jours de proposition. L’unanimité collective tombe à une séance d’achats. Pour un éventuel suivi complémentaire, priorité à E56 à quatre pilotes avec accord de 75 % en progression, comme comparaison de risque avec E55. Aucune activation.
+
+### Mise à jour du 27 décembre 2026 · E56 Accord en progression · SUIVI VIRTUEL ACTIVÉ
+
+E56 reprend les quatre pilotes E49 d’E55, lancés à cinq séances d’intervalle. Son compte virtuel distinct de 100 000 USD reçoit la moitié de la proposition E55 avant protection, sauf si l’accord collectif atteint 75 % et dépasse la moyenne d’au moins deux observations valides sur les cinq séances précédentes. E56 applique ensuite sa propre protection. Affichage dans Trading → Portefeuilles virtuels sur la période commune. Démarrage à la prochaine sélection E49 scellée de l’étape 10, sans reprise de l’historique de simulation. Aucun ordre Alpaca.
+
+## 2026-12-27 — E58 · Rareté, comptes publiés et risque LONG — SUIVI ÉCARTÉ
+
+[Rapport E58](../backtesting/us_e58_accord_20261227/README.md) et [courbes](../backtesting/us_e58_accord_20261227/e58.png). E58 module les propositions E49 selon la confirmation d’E37 et les tailles E33 et E42. À 0,08 % par côté sur 198 séances, E58 termine à 100 546 USD avec un recul de 15,63 %, contre 97 926 USD et 21,80 % pour E49. E58 bat la taille fixe de 75 % sur 15 départs sur 25 mais reste derrière aux deux tarifs dans le test de juin à octobre avec un compte neuf. Aucune activation d’E58.
+
+## 2026-12-27 — E59 · Confiance progressive dans Per Symbol — SUIVI ÉCARTÉ
+
+[Rapport E59](../backtesting/us_e59_confiance_20261227/README.md) et [chronologie](../backtesting/us_e59_confiance_20261227/e59.png). L’indice associe la compétence du modèle, la compétence collective, la trajectoire LONG et les distances aux données d’entraînement. Première alerte le 11 décembre 2024, aucune pendant l’inversion de janvier et février 2025. Sur le lot historique B29, à 0,08 % par côté, E59 termine à 181 945 USD contre 204 388 USD pour la taille fixe de 50 %, avec un recul maximal de 15,59 % contre 13,23 %. Le test de compétence échoue et E59 ne dépasse que deux des quarante permutations. Aucune activation.

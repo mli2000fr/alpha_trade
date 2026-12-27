@@ -65,6 +65,8 @@ def test_common_period_rebases_at_newest_start_and_uses_last_shared_state(tmp_pa
 
 def test_pilot_view_is_read_only_and_handles_first_day(tmp_path, monkeypatch):
     # Keep other virtual journals on the workstation out of this single-book fixture.
+    cfg = ui.settings({"us_pipeline": {"virtual_portfolios": {"t3_enabled": True}}})
+    monkeypatch.setattr(ui, 'settings', lambda: cfg)
     monkeypatch.setattr(ui,'load_virtual_history',lambda mode,capital:load_pilot_history(tmp_path/'absent'))
     monkeypatch.setattr('ihm.services.pilot_performance.BASE',tmp_path)
     tmp_path = tmp_path / 'pilot-v1'

@@ -16,6 +16,14 @@ GPT_KEY = 'pipeline_q051_manual_llm_filter'
 GPT_DEFAULT_KEY = 'pipeline_q051_gpt_config_default'
 
 
+def sync_model_default(state, key, configured):
+    marker = f'_{key}_deployment'
+    if configured and state.get(marker) != configured:
+        state[key] = configured
+        state[marker] = configured
+    state.setdefault(key, configured)
+
+
 def sync_gpt_default(state, configured):
     """A config change updates the widget; ordinary reruns preserve explicit edits."""
     if state.get(GPT_DEFAULT_KEY) is not configured:
@@ -102,8 +110,8 @@ def render(*, db_config, active_runs):
                     capital = f"{virtual.capital:,.2f}".replace(",", " ").replace(".", ",")
                     st.caption(f"E28 · B29 témoin et E26 cinq indicateurs · {capital} $ par compte virtuel.")
                 if virtual.followups:
-                    from common.virtual_portfolios import FOLLOWUPS
-                    st.caption("Suivis virtuels indépendants · " + " / ".join(FOLLOWUPS[m] for m in virtual.followups))
+                    from common.virtual_portfolios import TRACKED
+                    st.caption("Suivis virtuels indépendants · " + " / ".join(TRACKED[m] for m in virtual.followups))
         except ValueError as exc:
             st.warning(f"Suivi virtuel indisponible · {exc}")
         st.write(f'TOP {selection["oracle_fraction"]:.0%} Oracle → jusqu’à {selection["long_top_n"]} LONG par titre ; '
