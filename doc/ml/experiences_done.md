@@ -10386,3 +10386,11 @@ Protocole et résultats : [chevauchement des labels](../backtesting/protocole_b_
 ## 2026-12-23 — E24 · Sélection LONG sur 3, 7 et 15 séances — FAIT_NO_GO
 
 [Rapport E24](../backtesting/us_e24_horizons_20261223/README.md) et [graphique](../backtesting/us_e24_horizons_20261223/diagnostic/e24.png). Les 70 modèles mutualisés ont été vérifiés sur les mêmes candidats que le score LONG individuel. Après correction des égalités de rang, E24 termine à 11 943,70 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Les stops précoces concernent 30,78 % des clôtures contre 30,68 %. L’avantage du premier trimestre 2025 passe de 9,16 à 1,11 point à portefeuille initial identique. Aucune activation.
+
+## 2026-12-26 — E39 · Consensus entre générations des modèles LONG — FAIT_NO_GO
+
+[Rapport E39](../backtesting/us_e39_consensus_20261226/README.md) et [graphique](../backtesting/us_e39_consensus_20261226/e39.png). Après trois accords sur cinq séances, bloquer les divergences donne 471 972 USD contre 380 035 USD pour B29 à 8 points de base par côté. Seules six dates changent directement les achats. Le contrôle sur dix séances termine à 340 596 USD et la perte de fin 2024 à début 2025 reste proche de 20 %. Les quatre règles échouent aux critères de validation. Aucune activation.
+
+## 2026-12-27 — E40 · Vitesse de dégradation du score LONG — FAIT_NO_GO
+
+[Rapport E40](../backtesting/us_e40_degradation_20261227/README.md) et [graphique](../backtesting/us_e40_degradation_20261227/e40.png). Les quatre filtres sur 3, 5, 10 et 20 variations quotidiennes terminent derrière B29 aux deux tarifs avec un recul maximal plus important. Sur dix variations, la perte de fin 2024 à début 2025 passe de 20,43 % à 19,55 % à positions initiales identiques. Le capital final atteint 338 154 USD contre 380 035 USD pour B29 à 8 points de base par côté. Aucune activation.
