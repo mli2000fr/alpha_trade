@@ -5,9 +5,9 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
-from common.virtual_portfolios import DEFAULT_CAPITAL, MIXED, P2_MODES, P4_MODES, TRACKED, settings
+from common.virtual_portfolios import DEFAULT_CAPITAL, E74, MIXED, P2_MODES, P4_MODES, TRACKED, settings
 from ihm.services.pilot_performance import load_pilot_history, load_b_history, load_virtual_history
-from ihm.services.pilot_performance import common_period, load_e28
+from ihm.services.pilot_performance import common_period, load_e28, load_e74
 from service.q051_paper import e28
 
 T3 = "Pilote T3"
@@ -43,7 +43,7 @@ def _series(history, dollars):
 
 def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=None, p2=None, p4=None,
                        p1_a_p3_b=None, p2_p4=None, mixed=None, pair=None, e33=None, e37=None, e42=None, e43=None,
-                       e53=None, e55=None, e56=None, capital=DEFAULT_CAPITAL):
+                       e53=None, e55=None, e56=None, e74=None, capital=DEFAULT_CAPITAL):
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[.65, .35],
                         vertical_spacing=.09)
     label = "Capital ($)" if dollars else "Rendement cumulé (%)"
@@ -59,6 +59,9 @@ def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=
                    (e42, TRACKED["E42"], "#006ea8"), (e43, TRACKED["E43"], "#bd491e"),
                    (e53, TRACKED["E53"], "#156349"), (e55, TRACKED["E55"], "#a32857"),
                    (e56, TRACKED["E56"], "#007c99")])
+    if e74:
+        series.extend((e74.get(mode), name, color) for (mode, name), color in
+                      zip(E74.items(), ("#6483a8", "#1844ae", "#c3854b", "#952848"), strict=True))
     for frame, name, color in series:
         if frame is None:
             continue
@@ -111,6 +114,11 @@ def render_pilot_performance():
                            "L’accord mesure la part des votes obtenus sur tous les titres proposés, y compris "
                            "ceux qui ne seront pas achetés. E56 investit la moitié du montant prévu par E55 "
                            "sauf si cet accord atteint 75 % et progresse par rapport aux cinq séances précédentes.")
+            if set(E74).intersection(active):
+                st.caption("E74 · Deux pilotes à cinq places. C5 récompense la progression du rang Oracle "
+                           "sur cinq séances. B5 pénalise aussi les dégradations. Chaque témoin partage les "
+                           "propositions de sa variante. E68-C réduit les achats selon le recul du compte. "
+                           "E71-D peut lever la réduction quand la probabilité LONG remonte pendant une baisse.")
             st.caption("Suivi activé pour " + (", ".join(LABELS[m] for m in active) or "aucun profil") +
                        " · config.yaml → us_pipeline.virtual_portfolios")
         books = {}
@@ -142,13 +150,22 @@ def render_pilot_performance():
                         st.caption(f"{LABELS[mode]} activé · en attente de la première sélection LONG.")
             except (OSError, ValueError, KeyError, TypeError, OverflowError):
                 st.warning("Historique E28 indisponible ou incohérent. Les autres portefeuilles restent accessibles.")
+        try:
+            quartet = load_e74(cfg.capital)
+        except (OSError, ValueError, KeyError, TypeError, OverflowError):
+            quartet = {}
+            st.warning("Journal E74 incohérent. Vérifiez le suivi de l’étape 10.")
         for mode, name in TRACKED.items():
             try:
-                frame, latest = load_virtual_history(mode, cfg.capital)
+                if mode in E74 and not quartet:
+                    continue
+                frame, latest = quartet[mode] if mode in E74 else load_virtual_history(mode, cfg.capital)
                 if not frame.empty:
                     books[mode] = (frame, latest)
                     if mode in active and "P2-P4" in books and frame.day.iloc[-1] < books["P2-P4"][0].day.iloc[-1]:
                         st.warning(f"{name} en retard. Vérifiez le journal de l’étape 10.")
+                elif mode in E74 and mode in active:
+                    st.info(f"{name} activé · {_money(cfg.capital)} · en attente de la première sélection E49 à l’étape 10.")
                 elif mode == "E53" and mode in active:
                     st.info(f"{name} activé · {_money(cfg.capital)} en attente de la première sélection E49 "
                             "à l’étape 10. Les quatre parts démarreront à cinq séances d’intervalle.")
@@ -196,7 +213,7 @@ def render_pilot_performance():
                 p1_a_p3_b=frames.get("P1-A-P3B"), p2_p4=frames.get("P2-P4"),
                 mixed=frames.get(MIXED), pair=pair, e33=frames.get("E33"), e37=frames.get("E37"),
                 e42=frames.get("E42"), e43=frames.get("E43"), e53=frames.get("E53"), e55=frames.get("E55"),
-                e56=frames.get("E56"),
+                e56=frames.get("E56"), e74={m: frames[m] for m in E74 if m in frames},
                 dollars=view == "Capital ($)", capital=cfg.capital)
             st.plotly_chart(figure, key="paper_pilot_chart", width="stretch")
         for mode, name in LABELS.items():
@@ -315,7 +332,19 @@ def _render_history(frame, latest, *, mode):
         else:
             st.caption("Aucune position virtuelle ouverte.")
         st.write(f"**Propositions pour le {date.fromisoformat(latest['entry']):%d/%m/%Y}**")
-        if latest["targets"] and mode == "E53":
+        if mode in E74:
+            if mode in ("E74-C5-D", "E74-B5-C"):
+                risk = latest["risk"]
+                st.caption(f"Montant conservé avant exception et protection mixte {1-risk['cut']/4:.0%} "
+                           f"· Séances de confirmation restantes {risk['wait']}")
+            if latest["targets"]:
+                st.dataframe([{"Titre": t["symbol"], "Poids proposé (%)": 100*t["base"],
+                               "Taille conservée (%)": 100*t["factor"], "Exception E71-D": t["exception"],
+                               "Poids cible (%)": 100*t["weight"], "Montant indicatif ($)": last.nav*t["weight"]}
+                              for t in latest["targets"]], hide_index=True)
+            else:
+                st.caption("Aucun achat proposé par le pilote.")
+        elif latest["targets"] and mode == "E53":
             st.dataframe([{"Part":t["sleeve"],"Titre":t["symbol"], "Poids dans la part (%)":100*t["weight"],
                            "Montant indicatif ($)":latest["sleeves"][t["sleeve"]-1]["state"]["nav"]*t["weight"]}
                           for t in latest["targets"]], hide_index=True)

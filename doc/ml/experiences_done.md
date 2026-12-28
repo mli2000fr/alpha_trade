@@ -10534,3 +10534,63 @@ E56 reprend les quatre pilotes E49 d’E55, lancés à cinq séances d’interva
 ## 2026-12-27 — E59 · Confiance progressive dans Per Symbol — SUIVI ÉCARTÉ
 
 [Rapport E59](../backtesting/us_e59_confiance_20261227/README.md) et [chronologie](../backtesting/us_e59_confiance_20261227/e59.png). L’indice associe la compétence du modèle, la compétence collective, la trajectoire LONG et les distances aux données d’entraînement. Première alerte le 11 décembre 2024, aucune pendant l’inversion de janvier et février 2025. Sur le lot historique B29, à 0,08 % par côté, E59 termine à 181 945 USD contre 204 388 USD pour la taille fixe de 50 %, avec un recul maximal de 15,59 % contre 13,23 %. Le test de compétence échoue et E59 ne dépasse que deux des quarante permutations. Aucune activation.
+
+## 2026-12-28 — E60 · Changements de régime de Per Symbol — SUIVI ÉCARTÉ
+
+[Rapport E60](../backtesting/us_e60_regimes_20261227/README.md) et [courbes](../backtesting/us_e60_regimes_20261227/e60.png). Sur 52 débuts d’épisode évaluables, 22 précèdent une inversion moyenne du classement sur dix sélections. Avec les candidats Oracle élargis et les cours quotidiens, la pondération progressive termine à 543 546 USD contre 377 805 USD au tarif de 0,08 %. Elle dépasse 27 des 29 décalages du calendrier. Dans la liste déjà filtrée du pilote historique, elle finit à 367 354 USD contre 385 096 USD. Vérifier séparément l’élargissement de la liste et les changements de priorité sur E49. Aucune activation.
+
+## 2026-12-28 — E61 · Sélection élargie avant le filtre LONG sur E49 — SUIVI ÉCARTÉ
+
+[Rapport E61](../backtesting/us_e61_selection_20261228/README.md) et [courbes](../backtesting/us_e61_selection_20261228/e61.png). Sur 198 séances, E61-B combine les rangs Oracle et LONG à parts égales en maintenant la probabilité LONG au-dessus de 50 %. À 0,08 % par côté, elle termine à 132 360 USD contre 97 926 USD pour E49. Parmi les 50 achats absents de la sélection initiale, 12 gagnent au moins 15 % et se situent entre les rangs LONG 11 et 18. B ne dépasse E49 que sur 19 des 45 fenêtres de 40 séances de juin à octobre. Aucune variante ne valide tous les critères et aucun suivi supplémentaire n’est activé.
+
+## 2026-12-28 — E62 · Élargissement du top 10 LONG sur E49 — SUIVI ÉCARTÉ
+
+[Rapport E62](../backtesting/us_e62_top_long_20261228/README.md) et [courbes](../backtesting/us_e62_top_long_20261228/e62.png). Sur 198 séances avec 0,08 % de frais par côté, les limites de 15, 20 et 25 titres terminent respectivement à 118 201, 109 242 et 113 884 USD contre 97 926 USD pour le top 10. En combinant les rangs Oracle et LONG au sein du top 20, F atteint 130 045 USD contre 132 360 USD pour E61-B. F bat le témoin sur 68 des 75 fenêtres de la première période et 19 des 45 de la seconde. Aucune variante ne satisfait tous les critères de suivi. Aucune activation.
+
+## 2026-12-28 — E63 · Trajectoires Oracle et Per Symbol sur E62-F — SUIVI ÉCARTÉ
+
+[Rapport E63](../backtesting/us_e63_trajectoires_20261228/README.md) et [courbes](../backtesting/us_e63_trajectoires_20261228/e63.png). La trajectoire du rang Oracle sur cinq séances termine à 138 078 USD contre 130 045 USD pour E62-F sur 198 séances à 0,08 % par côté. Le recul maximal passe de 19,70 % à 16,04 %. Sans TSEM, GFI et TENB, cette variante termine à 107 054 USD contre 113 666 USD pour le témoin. Les 42 achats clôturés absents de la liste de référence cumulent −4 091 USD. Séparer le bonus de progression et la pénalité de recul dans une prochaine expérience. Aucune activation.
+
+## 2026-12-28 — E64 · Bonus et pénalité du rang Oracle — SUIVI ÉCARTÉ
+
+[Rapport E64](../backtesting/us_e64_oracle_20261228/README.md) et [comparaison des durées](../backtesting/us_e64_oracle_20261228/e64.png). Sur 25 configurations, B5 reproduit E63-C et obtient le meilleur résultat à 138 078 USD contre 130 045 USD pour E62-F. D5, la pénalité seule à cinq séances, termine à 132 390 USD avec le plus faible recul maximal de 14,84 %. Les 24 règles avec trajectoire échouent aux deux tarifs après retrait de leurs trois principaux contributeurs. Les achats de titres présents sur les deux listes mais exécutés par un seul portefeuille expliquent une grande partie des écarts. Aucun changement de configuration.
+
+## 2026-12-28 — E65 · Capacité et occasions manquées — SUIVI ÉCARTÉ
+
+[Rapport E65](../backtesting/us_e65_capacite_20261228/README.md) et [courbes](../backtesting/us_e65_capacite_20261228/e65.png). Avec la sélection E64-B5 et 0,08 % de frais par côté, cinq positions terminent à 138 078 USD contre 113 845 USD à sept et 95 573 USD à dix. La première occasion écartée pour capacité perd 1,10 % en moyenne sur 188 séances à montant fixe. Les allocations à 75 % réduisent le pire recul sur les quatre listes mais aussi leur capital final. Aucun changement de gestion ne valide les critères de suivi. Aucune activation.
+
+## 2026-12-28 — E66 · Réduction progressive des achats — SUIVI ÉCARTÉ
+
+[Rapport E66](../backtesting/us_e66_allocation_20261228/README.md) et [courbes](../backtesting/us_e66_allocation_20261228/e66.png). À cinq places sur E64-B5 et 0,08 % de frais par côté, E66-E réduit les achats selon la baisse du compte sur dix séances. Elle conserve 96,7 % du gain du témoin et réduit le pire recul de 16,04 % à 14,64 %. Au départ du 18 juin, elle termine 53 USD derrière. Sur l’ancien B29, elle limite la baisse de novembre 2024 à avril 2025 mais aggrave le recul maximal de l’historique complet. Aucune règle dynamique ne remplit tous les critères sur B5. Aucune activation.
+
+## 2026-12-28 — E67 · Reprise des achats après une alerte — SUIVI ÉCARTÉ
+
+[Rapport E67](../backtesting/us_e67_reprise_20261228/README.md) et [courbes](../backtesting/us_e67_reprise_20261228/e67.png). Sur E64-B5 à 0,08 % de frais par côté, revenir à 100 % au premier allègement de l’alerte du compte donne 139 567 USD et −13,00 % de recul maximal. Cette règle bat E66-E sur seulement 8 des 45 dernières fenêtres. En conservant E66-E en septembre, son avance tombe de 2 756 à 124 USD. La reprise anticipée sur la liste secondaire C5 satisfait la grille mais dépend fortement de juillet. Aucun changement dans le batch ou les portefeuilles virtuels.
+
+## 2026-12-28 — E68 · Confirmation des rebonds — SUIVI ÉCARTÉ
+
+[Rapport E68](../backtesting/us_e68_confirmations_20261228/README.md) et [graphique](../backtesting/us_e68_confirmations_20261228/e68.png). Sur E64-B5 à 0,08 % de frais par côté, la hausse conjointe du compte et de SPY donne 140 419 USD et −12,31 % de recul maximal. Cette règle confirme six rebonds sur six et écarte un faux rebond sur quatre à dix séances. Son avance de 852 USD sur E67-EA disparaît en réappliquant la reprise immédiate en septembre. Elle échoue au départ de juin aux deux tarifs. Trois hausses consécutives écartent trois faux rebonds sur quatre et manquent deux reprises. Aucune activation.
+
+## 2026-12-28 — E69 · Deux confirmations pour reprendre les achats — SUIVI ÉCARTÉ
+
+[Rapport E69](../backtesting/us_e69_reprise_20261228/README.md) et [graphique](../backtesting/us_e69_reprise_20261228/e69.png). Sur E64-B5 à 0,08 % de frais par côté, E69-A et la pente de SPY sur trois clôtures terminent à 139 634 USD contre 140 419 USD pour E68-C. Les deux achats dont le pourcentage change face à E68-C sont W et SANM. La réduction économise 331 USD sur W et coûte 1 127 USD sur SANM. Aucune des six combinaisons ne satisfait les critères de suivi. Aucune activation.
+
+## 2026-12-28 — E70 · Reconnaître les grands gagnants avant l’achat — SUIVI ÉCARTÉ
+
+[Rapport E70](../backtesting/us_e70_gagnants_20261228/README.md) et [graphique](../backtesting/us_e70_gagnants_20261228/e70.png). Sur E64-B5 à 0,08 % de frais par côté, le consensus de trois indicateurs sur quatre manque les 19 grands gagnants du témoin. Sa seule exception sur ALNY donne un solde final de 139 835 USD contre 140 419 USD pour E68-C. Les trois grands gagnants réduits par E68-C étaient en retard sur SPY à cinq et vingt séances. Cette observation après calcul reste à tester séparément. Aucune activation.
+
+## 2026-12-28 — E71 · Reconnaître les rebonds après une baisse — SUIVI ÉCARTÉ
+
+[Rapport E71](../backtesting/us_e71_rebonds_20261228/README.md) et [graphique](../backtesting/us_e71_rebonds_20261228/e71.png). Sur E64-B5 à 0,08 % par côté, E71-F repère 4 des 40 achats réduits clôturés et manque les trois grands gagnants. Solde de 139 818 USD contre 140 419 USD pour E68-C. Le double retard sur SPY et la progression Per Symbol donnent respectivement 141 422 et 141 296 USD. Leur avance disparaît au départ de janvier quand on conserve la taille protégée sur STX. Aucune activation.
+
+## 2026-12-28 — E72 · Reprise partielle du montant sur signal Per Symbol — SUIVI ÉCARTÉ
+
+[Rapport E72](../backtesting/us_e72_progression_20261228/README.md) et [graphique](../backtesting/us_e72_progression_20261228/e72.png). Sur E64-B5 au départ de janvier à 0,08 % par côté, restituer 75 % de la réduction donne 142 039 USD contre 140 419 USD pour E68-C. Les trois variantes repassent derrière E68-C en gardant STX au montant protégé. Sur la sélection secondaire C5, elles résistent à toutes les suspensions individuelles, tout en restant derrière le compte habituel de janvier à octobre. Aucune activation.
+
+## 2026-12-28 — E73 · Résistance de C5 aux suspensions par paire — SUIVI ÉCARTÉ
+
+[Rapport E73](../backtesting/us_e73_duos_20261228/README.md) et [graphique](../backtesting/us_e73_duos_20261228/e73.png). Les 5 720 suspensions par paire donnent un solde supérieur à E68-C et un recul maximal plus faible que le compte habituel de C5. En janvier à 0,08 % par côté, E71-D termine 315 USD derrière le compte habituel, écart porté à 4 776 USD en laissant VSEC et CIEN au montant protégé. Du 18 juin au 16 octobre, E71-D perd 1,83 % en poursuivant le compte de janvier et gagne 2,00 % avec un départ en liquidités. Aucun changement opérationnel.
+
+## 2026-12-28 — E74 · Efficacité des montants à exposition comparable — SUIVI COMPARATIF PROPOSÉ
+
+[Rapport E74](../backtesting/us_e74_exposition_20261228/README.md), [graphique](../backtesting/us_e74_exposition_20261228/e74.png) et [bilan E60 à E73](../backtesting/us_e74_exposition_20261228/bilan_e60_e73.md). Sur les 84 séances après le 17 juin avec positions conservées et 0,08 % de frais, C5 + E71-D conserve 1 768 USD de plus que le coefficient fixe choisi après coup à exposition voisine. Son recul maximal est plus profond de 0,23 point. Les critères historiques sont remplis aux deux tarifs pour C5. B5 + E68-C échoue sur les fenêtres au tarif élevé. Suivi proposé avec témoin C5 habituel. Aucune activation.

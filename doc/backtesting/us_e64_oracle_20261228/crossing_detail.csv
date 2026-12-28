@@ -1,0 +1,2 @@
+period,start,last,bp,pilot,account,day,symbol,side,qty,price,minute,reason,entry,pnl,entry_price,holding_days,dividend
+winter_spring,2026-03-19,2026-05-14,8,True,True,2026-05-05,STRL,sell,19,727.45,0,HORIZON_OPEN,2026-04-21,4732.4461280000005,477.41,10,0.0

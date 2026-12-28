@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 import pandas as pd
 
 from common.p4_signal_decay import evaluate as decay
-from common.virtual_portfolios import MIXED, journal, pair_directory, settings
+from common.virtual_portfolios import E74, MIXED, journal, pair_directory, settings
 
 from . import e28, e33, e37, e42, pilot, virtual_p2
 from .pilot_journal import read_record
@@ -94,7 +94,7 @@ def publish(engine, folder, root, mode, *, now=None):
     day, _, record, selection_hash = e28.selection(folder, cfg.capital)
     source = record["data"]
     inputs = {
-        "mode": mode,
+        "mode": "E74" if mode in E74 else mode,
         "capital": cfg.capital,
         "batch": source["inputs"]["batch"],
         "source_sha256": record["sha256"],
@@ -129,7 +129,7 @@ def publish(engine, folder, root, mode, *, now=None):
         if prior["inputs"] != inputs:
             raise ValueError(f"{mode} déjà figé avec une autre sélection")
         return previous
-    if prior and (latest > path or prior["inputs"]["capital"] != cfg.capital or prior["inputs"]["mode"] != mode):
+    if prior and (latest > path or prior["inputs"]["capital"] != cfg.capital or prior["inputs"]["mode"] != inputs["mode"]):
         raise ValueError("Journal incompatible ou retour dans le temps")
     start = date.fromisoformat(prior["day"]) if prior else day
     cal = pilot.get_market_calendar("US_EQ", allow_us_weekday_fallback=False)
@@ -150,6 +150,13 @@ def publish(engine, folder, root, mode, *, now=None):
         return stamp.isoformat()
 
     guard()
+    if mode in E74:
+        from . import e74
+
+        data = e74.build(engine, root, folder, day, source, prior, sessions, dates[:i+1], inputs)
+        data.update(version=1, day=str(day), entry=source["entry"], inputs=inputs, run_id=folder.name,
+                    parent=previous["sha256"] if previous else None, frozen_at=guard())
+        return pilot.publish(path, data)
     if mode == "E53":
         from . import e53
 
@@ -234,8 +241,13 @@ def publish(engine, folder, root, mode, *, now=None):
 
 def observe(engine, folder, root):
     for mode in settings().followups:
+        if mode in E74 and mode != next(iter(E74)):
+            continue
         try:
             row = publish(engine, folder, root, mode)["data"]
+            if mode in E74:
+                LOG.info("E74 · quatre comptes virtuels publiés le %s · aucun ordre", row["day"])
+                continue
             LOG.info("%s virtuel %s · %d propositions · aucun ordre", mode, row["day"], len(row["targets"]))
         except Exception:
             LOG.warning("%s virtuel indisponible. Les autres comptes continuent.", mode, exc_info=True)
@@ -260,6 +272,8 @@ def initialize():
     engine = get_sqlalchemy_engine(db_name="alpha_trade")
     for mode in cfg.followups:
         row = publish(engine, folder, root, mode)["data"]
+        if mode in E74:
+            row = row["books"][mode]
         print(mode, row["day"], row["entry"], row["state"]["nav"], len(row["targets"]), len(row["decisions"]))
 
 

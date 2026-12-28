@@ -105,7 +105,7 @@ def dividends(conn,day,held):
     return out
 
 
-def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,capital=DEFAULT_CAPITAL):
+def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,capital=DEFAULT_CAPITAL,on_close=None):
     """Settle only completed sessions. Missing launches never create synthetic buy signals."""
     book = restore(previous['state'] if previous else None,witness=witness,
                    simulation=simulation,capital=capital)
@@ -128,6 +128,8 @@ def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,c
         if not symbols and not book.claims:
             if book.mixed:
                 book.mixed.observe(book, prices.close[i,prices.cols['SPY']], {}, decide=step==len(sessions)-1)
+            if on_close is not None:
+                on_close(i, book.nav)
             continue
         n = int((session.close_at_utc-session.open_at_utc)/STEP)
         data = daily_tape(source,prices,high,session,i,symbols)
@@ -142,6 +144,8 @@ def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,c
         if book.mixed:
             book.mixed.observe(book, prices.close[i,prices.cols['SPY']],
                                {s:data[s][1][-1,2] for s in book.held}, decide=step==len(sessions)-1)
+        if on_close is not None:
+            on_close(i, book.nav)
         if not witness and not simulation:
             history.extend([str(day),o['raw']] for o in orders if o['symbol'] in bought)
         trace.append(dict(date=str(day),bought=list(bought),daily_fallback=[s for s,v in data.items() if v[0]]))

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from common.virtual_portfolios import DEFAULT_CAPITAL, journal, pair_directory, settings
+from common.virtual_portfolios import DEFAULT_CAPITAL, E74, journal, pair_directory, settings
 from service.q051_paper.pilot_journal import read_record
 
 BASE = Path(__file__).resolve().parents[2] / "artifacts" / "q051_paper"
@@ -24,7 +24,23 @@ E28_REASONS = {
 
 
 def load_virtual_history(mode, capital):
+    if mode in E74:
+        return load_e74(capital)[mode]
     return load_pilot_history(journal(BASE, mode, capital))
+
+
+def load_e74(capital):
+    folder = journal(BASE, next(iter(E74)), capital)
+    paths = sorted(folder.glob("????-??-??.json"))
+    records = {p: read_record(p) for p in paths}
+    for record in records.values():
+        row = record["data"]
+        if row["inputs"]["capital"] != capital or set(row["books"]) != set(E74):
+            raise ValueError("Groupe E74 incomplet")
+        for mode, book in row["books"].items():
+            if book["inputs"]["mode"] != mode or any(book[k] != row[k] for k in ("day", "entry", "index")):
+                raise ValueError("Séances E74 incompatibles")
+    return {mode: _history(paths, records, mode) for mode in E74}
 
 
 def load_b_history():
