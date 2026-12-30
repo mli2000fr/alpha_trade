@@ -265,22 +265,23 @@ def observe(base, root, day, cfg):
 
 
 def initialize():
-    """Seal the latest already shared close as the starting observation, with no backfill."""
+    """Seal only the latest shared close, using the same protocol as step 10."""
     from common.q051_paper import settings as policy
 
+    from . import e110_panel
     from .virtual_reset import BASE, exclusive
 
     with exclusive(BASE):
         cfg = settings()
         config = policy()
-        left, right = (
-            {p.stem for p in journal(BASE, m, cfg.capital).glob("????-??-??.json")} for m in ("E87-B", REFERENCE)
-        )
-        if not left & right:
-            raise ValueError("Aucune clôture commune.")
-        day = max(left & right)
+        if not e110_panel.enabled(cfg):
+            raise ValueError("La validation E110 exige les 30 portefeuilles actifs.")
+        folders = e110_panel.sources(BASE, cfg.capital)
+        day = max((p.stem for folder in folders for p in folder.glob("????-??-??.json")), default="")
+        if not day or not all((folder / f"{day}.json").is_file() for folder in folders):
+            raise ValueError("La dernière clôture est incomplète.")
         root = ROOT / config["artifacts_dir"] / config["model_batch_id"] / "oracle_path"
-        row = observe(BASE, root, day, cfg)
+        row = e110_panel.observe(BASE, root, day, cfg)
         if row:
             print(row["day"], row["remaining"], row["sessions"], {m: v["nav"] for m, v in row["books"].items()})
 

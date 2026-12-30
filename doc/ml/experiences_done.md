@@ -10762,3 +10762,11 @@ Paire activée sur la sélection scellée du 29 décembre, à 100 000 $ par comp
 ## 2026-12-30 — Suivi prospectif E110 activé
 
 E98-B sert de référence pour E105-B, E96-C et E87-B. Les quatre comptes sont à 100 000 $ à la clôture du 29 décembre, avec vingt séances de préparation restantes. Les [bilans E110](../backtesting/us_e110_robustesse_20261230/README.md) sont calculés à l’étape 10 après 60 et 120 séances communes observées hors préparation. Consultation et téléchargement CSV dans la page Portefeuilles virtuels. Aucune réinitialisation ni modification des paramètres de trading.
+
+## 2026-12-30 — Extension du suivi prospectif E110 aux 30 portefeuilles
+
+Une première comparaison descriptive des 30 comptes virtuels complétait le suivi à quatre. Le protocole ci-dessous remplace cette organisation.
+
+## 2026-12-30 — E110, validation prospective commune des 30 portefeuilles
+
+Le [protocole de validation E110 des 30 portefeuilles](../backtesting/us_e110_robustesse_20261230/validation_30.md) fixe le groupe et les règles avant la première observation. L’étape 10 publie un bilan intermédiaire à 60 séances communes puis compare les 29 stratégies à E98-B à 120 séances avec la correction de Romano-Wolf au seuil de 5 %. Les résultats et les CSV sont accessibles dans Portefeuilles virtuels. Aucune promotion automatique ni modification des ordres.

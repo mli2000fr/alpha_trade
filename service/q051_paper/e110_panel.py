@@ -1,4 +1,4 @@
-"""Descriptive E110 comparison on shared virtual closes, independent of the four-book study."""
+"""Prospective E110 validation of all 30 virtual books on one shared calendar."""
 
 import hashlib
 import logging
@@ -9,12 +9,15 @@ from datetime import date
 from common.q051_paper import ROOT
 from common.virtual_portfolios import MIXED, MODES, TRACKED, journal, pair_directory
 
-from . import e28, e110
+from . import e28, e110, e110_validation
 from .pilot_journal import fingerprint, read_record
 
 LOG = logging.getLogger(__name__)
 MEMBERS = tuple(dict.fromkeys((*e110.MODES, *MODES.values(), *e28.LABELS, *TRACKED)))
 EXTRA_RULES = (
+    "e110",
+    "e110_panel",
+    "e110_validation",
     "virtual_b",
     "virtual_p2",
     "virtual_p3b",
@@ -31,11 +34,11 @@ EXTRA_RULES = (
 
 
 def enabled(cfg):
-    return cfg.e28_enabled and set(MEMBERS) == {*cfg.enabled, *cfg.followups, *e28.LABELS}
+    return len(MEMBERS) == 30 and cfg.e28_enabled and set(MEMBERS) == {*cfg.enabled, *cfg.followups, *e28.LABELS}
 
 
 def directory(base, capital):
-    return base / f"e110-panel-v1-{round(capital * 100)}c"
+    return base / f"e110-validation-v1-{round(capital * 100)}c"
 
 
 def sources(base, capital):
@@ -55,6 +58,7 @@ def signature(root, group):
         {
             "core": e110.signature(root, group),
             "members": MEMBERS,
+            "protocol": e110_validation.PROTOCOL,
             "rules": {
                 k: hashlib.sha256(
                     (ROOT / "service/q051_paper" / f"{k}.py").read_bytes().replace(b"\r\n", b"\n")
@@ -114,7 +118,7 @@ def observe(base, root, day, cfg):
     groups = sources(base, capital)
     missing = [mode for path, modes in groups.items() if not (path / f"{day}.json").is_file() for mode in modes]
     if missing:
-        LOG.warning("E110 · comparaison générale en attente le %s pour %s", day, ", ".join(missing))
+        LOG.warning("E110 · validation en attente le %s pour %s", day, ", ".join(missing))
         return None
     frozen = {path: read_record(path / f"{day}.json") for path in groups}
     seals = {path.name: r["sha256"] for path, r in frozen.items()}
@@ -156,7 +160,7 @@ def observe(base, root, day, cfg):
         )
         for mode in modes:
             if mode in e110.MODES and _book(current, mode)["preparation"] != warm:
-                raise ValueError("Les quatre profils principaux ne sont pas prêts ensemble.")
+                raise ValueError("Préparation E83 et E98 désynchronisée.")
             books[mode] = _snapshot(chain, mode, previous, capital)
     # A mixed account stores SPY closes with its equity. Only prior closes define the regime.
     spy = float(frozen[journal(base, MIXED, capital)]["data"]["state"]["mixed"]["closes"][-1][1])
@@ -181,7 +185,11 @@ def observe(base, root, day, cfg):
     }
     active = [r for r in [*rows, row] if r["remaining"] == 0]
     row["sessions"] = max(0, len(active) - 1)
+    if not previous:
+        row["protocol"] = e110_validation.PROTOCOL.copy()
     if row["sessions"] in e110.MILESTONES:
-        row["report"] = e110.report(active, MEMBERS)
+        row["report"] = e110_validation.validation_report(active, MEMBERS)
     folder.mkdir(exist_ok=True)
-    return publish(folder / f"{day}.json", row)["data"]
+    published = publish(folder / f"{day}.json", row)["data"]
+    LOG.info("Validation E110 · 30 portefeuilles · %s · %d séances communes", day, row["sessions"])
+    return published

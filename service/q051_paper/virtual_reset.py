@@ -21,7 +21,7 @@ BASE = ROOT / "artifacts" / "q051_paper"
 STAGING = ".vr-pending"
 SOURCES = {"p2-signals-v1", "p3b-signals-v1", "virtual-signals-v1"}
 STEMS = {journal(Path("."), mode, DEFAULT_CAPITAL).name for mode in (*MODES.values(), *TRACKED)}
-STEMS.update({"e28-pair-v1", "e42-risk-v1", "e110-observation-v1", "e110-panel-v1"})
+STEMS.update({"e28-pair-v1", "e42-risk-v1", "e110-observation-v1", "e110-panel-v1", "e110-validation-v1"})
 LOG = logging.getLogger(__name__)
 
 

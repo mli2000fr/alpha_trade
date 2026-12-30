@@ -114,19 +114,14 @@ def test_gaps_preserve_actual_fills_without_counting_missing_close(local, monkey
     assert len(e110.history(local, CFG.capital)) == 2
 
 
-def test_step10_hook_and_isolation(local, monkeypatch):
+def test_step10_never_validates_a_reduced_group(local, monkeypatch):
     day, pair = make_day(local, 0, [None, None], warm=20)
     monkeypatch.setattr(virtual_followups, "settings", lambda: CFG)
     monkeypatch.setattr(virtual_followups, "publish", lambda engine, folder, root, mode: pair[int(mode in E98)])
     virtual_followups.observe(None, local / "run", local)
-    assert e110.history(local, CFG.capital)[0]["remaining"] == 20
-
-    def error(*args):
-        raise ValueError("unavailable")
-
-    monkeypatch.setattr(e110, "observe", error)
-    virtual_followups.observe(None, local / "run", local)
-    assert e110.history(local, CFG.capital)[0]["day"] == day
+    assert not e110.history(local, CFG.capital)
+    app = AppTest.from_string("from ihm.components.e110_observation import render\nrender()").run(timeout=20)
+    assert not app.exception and "suspendue" in app.info[0].value
     pair[1]["data"]["inputs"]["e83_sha256"] = "wrong"
     with pytest.raises(ValueError, match="sélection"):
         e110.build(local, *pair, None, 100000, "rules")

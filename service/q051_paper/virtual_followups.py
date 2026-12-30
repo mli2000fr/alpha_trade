@@ -274,19 +274,16 @@ def observe(engine, folder, root):
             continue
         if mode in E98:
             common_day = row["day"]
-            try:
-                from . import e110
-
-                e110.observe(folder.parent, root, row["day"], cfg)
-            except Exception:
-                LOG.warning("Bilan E110 indisponible. Les portefeuilles restent inchangés.", exc_info=True)
     if common_day:
         try:
             from . import e110_panel
 
-            e110_panel.observe(folder.parent, root, common_day, cfg)
+            if e110_panel.enabled(cfg):
+                e110_panel.observe(folder.parent, root, common_day, cfg)
+            else:
+                LOG.warning("Validation E110 suspendue le %s. Les 30 portefeuilles doivent être actifs.", common_day)
         except Exception:
-            LOG.warning("Comparaison générale E110 indisponible le %s. Les comptes restent indépendants.",
+            LOG.warning("Validation E110 indisponible le %s. Les comptes restent indépendants.",
                         common_day, exc_info=True)
 
 

@@ -88,15 +88,13 @@ Les simulations plus anciennes diffèrent par le modèle, les dates, les positio
 
 ## 6. Validation prospective
 
+**Protocole en vigueur** — La [validation prospective des 30 portefeuilles](validation_30.md) utilise un calendrier commun après préparation, un bilan intermédiaire à 60 séances et une seule analyse de Romano-Wolf à 120 séances. E98-B sert de référence aux 29 autres comptes. Le protocole précise les règles, les limites statistiques et le chemin du journal.
+
+### Historique avant le changement de protocole
+
 Le [relevé du 30 décembre](prospective.csv) recense 30 profils actifs. Les neuf plus anciens n’ont que six variations de clôture à clôture. E87-B, E96-C, E98-B et E105-B ont une seule clôture chacun et encore vingt séances de préparation. Aucun rendement commun exploitable pour ces quatre comptes. Les calculs ne conservent ici que les décomptes. Une réinitialisation effacera les journaux actifs et relancera cette préparation.
 
-**Suivi activé le 30 décembre 2026.** La première publication commune disponible, celle du 29 décembre, est enregistrée avec les quatre profils à 100 000 $ et vingt séances de préparation restantes. Les trente portefeuilles virtuels avaient déjà le même capital de départ. Leurs journaux sont conservés.
-
-L’étape 10 du batch US alimente le suivi après publication des groupes E83 et E98. E98-B est la référence. E105-B, E96-C et E87-B servent à comparer les résultats. Les quatre profils doivent correspondre à la même sélection. Les empreintes des fichiers de stratégie surveillés et des manifestes du lot sont enregistrées au démarrage. En cas de divergence, le suivi suspend l'ajout de clôtures et signale l’erreur dans le journal du batch. Le changement annuel de modèles déjà prévu par les mêmes manifestes reste possible. Les paramètres de trading restent inchangés.
-
-La première clôture commune hors préparation sert de point de départ. Les deux bilans cumulatifs sont enregistrés après 60 puis 120 variations entre clôtures communes publiées. Un jour manquant ne crée aucun rendement fictif. Le recul maximal ne mesure que les clôtures disponibles. Les frais simulés sont calculés à 0,08 % du montant exécuté par côté et sont déjà déduits des soldes. Les entrées différentes comparent les couples date-titre et les écarts de quantité concernent les entrées communes. La part des trois meilleurs gains utilise les ventes clôturées en gain.
-
-Les deux bilans sont consultables et téléchargeables en CSV dans **Portefeuilles virtuels → Suivi prospectif E110**. Le journal dédié se trouve dans `artifacts/q051_paper/e110-observation-v1-10000000c` pour ce capital. Le suivi E110 s’arrête au second bilan. Les portefeuilles continuent ensuite à fonctionner. Une réinitialisation des portefeuilles efface également les bilans et relance la préparation. Aucun bilan ne déclenche un passage en production, une modification de stratégie ou un ordre.
+Le premier suivi à quatre a été initialisé le 30 décembre 2026 à partir de la clôture du 29 décembre. E98-B, E105-B, E96-C et E87-B disposaient alors de 100 000 $ chacun. La comparaison descriptive élargie et le premier suivi ont depuis été remplacés par la validation commune. Les chiffres de cet audit décrivent l’état historique.
 
 ## Reproduction
 
@@ -106,7 +104,7 @@ Les deux bilans sont consultables et téléchargeables en CSV dans **Portefeuill
 .\.venv\Scripts\python.exe -X utf8 -m scripts.research.us_e110_audit
 .\.venv\Scripts\python.exe -X utf8 -m scripts.research.us_e110_stress
 .\.venv\Scripts\python.exe -X utf8 -m scripts.research.us_e110_chart
-.\.venv\Scripts\python.exe -X utf8 -m pytest --no-cov -o addopts= -q tests/test_us_e110_robustesse.py tests/test_virtual_reset.py
+.\.venv\Scripts\python.exe -X utf8 -m pytest --no-cov -o addopts= -q tests/test_us_e110_robustesse.py tests/test_virtual_reset.py tests/test_e110_observation.py tests/test_e110_panel.py
 ```
 
 [Empreintes des fichiers vérifiés](checksums.json)

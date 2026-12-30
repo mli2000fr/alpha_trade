@@ -1,4 +1,4 @@
-"""Run both E110 cohorts against synthetic signed ledgers only."""
+"""Validate all 30 E110 strategies against synthetic signed ledgers only."""
 
 import json
 from datetime import date, timedelta
@@ -107,7 +107,15 @@ def test_all_30_two_checkpoints(local):
     assert virtual_reset.virtual_directory(panel.directory(local, 5000).name)
     rows = panel.history(local, 5000)
     assert len(rows[80]["report"]["results"]) == 30
+    assert rows[0]["protocol"] == record["report"]["protocol"]
+    assert rows[80]["report"]["stage"] == "interim"
+    assert all(v["p_adjusted"] is None for v in rows[80]["report"]["results"].values())
+    assert record["report"]["stage"] == "final"
     results = record["report"]["results"]
+    assert results["E98-B"]["verdict"] == "Référence"
+    assert results["E53"]["p_adjusted"] <= 0.05
+    assert results["E53"]["positive_months"] == results["E53"]["months"] == 3
+    assert results["B"]["p_adjusted"] is None
     assert results["E98-B"]["gain"] == 0 and results["B"]["win_pct"] is None
     assert results["E53"]["gain"] == 120 and results["E53"]["win_pct"] == 50
     assert results["E53"]["fills"] == 4 and results["E53"]["fees"] == pytest.approx(0.48)
@@ -116,11 +124,13 @@ def test_all_30_two_checkpoints(local):
     assert results["E53"]["down_pct"] == pytest.approx(120 / 5020 * 100)
     app = AppTest.from_string("from ihm.components.e110_observation import render\nrender()").run(timeout=30)
     assert not app.exception and not app.warning
-    assert len(app.dataframe) == 2 and len(app.get("download_button")) == 2
-    assert len(app.dataframe[0].value) == 30
+    assert len(app.get("download_button")) == 2
+    assert [len(frame.value) for frame in app.dataframe] == [30, 30]
+    assert "p ajustée" in app.dataframe[0].value and "p ajustée" not in app.dataframe[1].value
+    assert "Conclusion" in app.dataframe[0].value
 
 
-def test_missing_day_independent_clocks_and_signature(local, monkeypatch):
+def test_missing_day_single_calendar_and_signature(local, monkeypatch):
     parents = {}
 
     def publish(engine, folder, root, mode):
@@ -130,7 +140,7 @@ def test_missing_day_independent_clocks_and_signature(local, monkeypatch):
     for i in (20, 21, 22):
         day = stage(local, i, parents, skip="B" if i == 21 else None)
         virtual_followups.observe(None, local / "run", local)
-    assert e110.history(local, 5000)[-1]["sessions"] == 2
+    assert not e110.history(local, 5000)
     records = panel.history(local, 5000)
     assert records[-1]["sessions"] == 1
     assert len(records[-1]["books"]["E53"]["transactions"]) == 4
@@ -141,7 +151,7 @@ def test_missing_day_independent_clocks_and_signature(local, monkeypatch):
     with pytest.raises(ValueError, match="Source incompatible"):
         panel.observe(local, local, day, CFG)
     virtual_followups.observe(None, local / "run", local)
-    assert len(panel.history(local, 5000)) == 2 and len(e110.history(local, 5000)) == 4
+    assert len(panel.history(local, 5000)) == 2 and not e110.history(local, 5000)
     monkeypatch.setattr(panel, "signature", lambda *_: "changed")
     with pytest.raises(ValueError, match="Version"):
         panel.observe(local, local, day, CFG)

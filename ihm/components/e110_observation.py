@@ -5,7 +5,7 @@ from datetime import date
 import pandas as pd
 import streamlit as st
 
-from common.virtual_portfolios import journal, settings
+from common.virtual_portfolios import settings
 from ihm.services import pilot_performance
 from service.q051_paper import e110, e110_panel
 
@@ -16,12 +16,24 @@ def _date(value):
 
 def _checkpoint(report, scope):
     count = report["sessions"]
-    with st.expander(f"Bilan des {count} séances · {_date(report['start'])} au {_date(report['end'])}"):
+    validation = report.get("stage")
+    title = {"final": "Validation", "interim": "Bilan intermédiaire"}.get(validation, "Archive")
+    with st.expander(f"{title} · {count} séances · {_date(report['start'])} au {_date(report['end'])}"):
+        if validation == "final":
+            st.caption(
+                "Le test de Romano-Wolf compare 29 stratégies à E98-B. "
+                "Une valeur p ajustée ≤ 0,05 indique un avantage statistique sur la période. "
+                "Un écart constant ne permet pas de conclure. Aucune mise en production automatique."
+            )
+        elif validation:
+            st.caption("Bilan descriptif. Le test statistique est réservé aux 120 séances.")
         rows = []
         for mode, stats in report["results"].items():
             rows.append(
                 {
                     "Portefeuille": mode,
+                    **({"Conclusion": stats["verdict"]} if validation else {}),
+                    **({"p ajustée": stats["p_adjusted"]} if validation == "final" else {}),
                     "Gain net ($)": stats["gain"],
                     "Rendement (%)": stats["return_pct"],
                     "Écart avec E98-B (points)": stats["gap_pct"],
@@ -42,20 +54,26 @@ def _checkpoint(report, scope):
                     "Jours avec cours quotidiens de secours": stats["fallback_days"],
                 }
             )
-            if scope == "general":
+            if validation:
                 rows[-1].update(
-                    {"Séances de baisse": stats["down_count"], "Rendement en baisse (%)": stats["down_pct"]}
+                    {
+                        "Mois positifs": stats["positive_months"],
+                        "Mois observés": stats["months"],
+                        "Séances de baisse": stats["down_count"],
+                        "Rendement en baisse (%)": stats["down_pct"],
+                    }
                 )
         frame = pd.DataFrame(rows)
-        st.dataframe(frame.round(2), hide_index=True, width="stretch")
+        st.dataframe(frame.round({c: 4 if c == "p ajustée" else 2 for c in frame}), hide_index=True, width="stretch")
         st.caption(
             "Le recul est mesuré aux clôtures communes. Une entrée différente est un achat présent dans un seul des deux comptes pour un titre et une date. Les écarts de quantité concernent les achats communs. La concentration rapporte les trois meilleurs gains réalisés à tous les gains positifs."
         )
         st.caption(
             "Le taux de réussite porte sur les positions clôturées. Le Sharpe annualisé utilise les variations entre deux séances consécutives, avec un taux sans risque nul. Une case vide indique une mesure indisponible."
         )
-        if scope == "general":
+        if validation:
             st.caption(
+                "La régularité mensuelle exclut le premier et le dernier mois. "
                 "Le rendement en baisse cumule les variations des jours où SPY avait perdu plus de 2 % sur les 20 séances précédentes. Les ordres exécutés par plusieurs sous-comptes sont comptés séparément, leurs quantités sont additionnées par date et titre."
             )
         if report["unpublished"]:
@@ -95,17 +113,12 @@ def _progress(history, scope):
             _checkpoint(row["report"], scope)
 
 
-def _track(base, capital, scope):
-    general = scope == "general"
-    records = (e110_panel if general else e110).history(base, capital)
-    _progress(records, scope)
+def _track(base, capital):
+    records = e110_panel.history(base, capital)
+    _progress(records, "validation")
     if records and records[-1]["sessions"] >= e110.MILESTONES[-1]:
         return
-    folders = (
-        e110_panel.sources(base, capital)
-        if general
-        else {journal(base, m, capital): [m] for m in ("E87-B", e110.REFERENCE, "P2-P4")}
-    )
+    folders = e110_panel.sources(base, capital)
     dates = {path: max((p.stem for p in path.glob("????-??-??.json")), default="") for path in folders}
     latest = max(dates.values())
     if not latest:
@@ -122,32 +135,23 @@ def render():
         cfg = settings()
     except ValueError:
         return
-    if not set(e110.MODES).issubset(cfg.followups):
+    if not cfg.followups:
         return
     with st.container(border=True):
-        st.markdown("**Suivi prospectif E110 · E98-B comme référence**")
+        st.markdown("**E110 · Validation prospective des 30 portefeuilles**")
         st.caption(
-            "Chaque portefeuille gère ses liquidités, ses positions et ses ordres simulés. Des signaux peuvent être partagés. Bilans à 60 et 120 séances communes après préparation."
+            "Chaque portefeuille conserve ses ordres simulés. E98-B sert de référence aux 29 autres. "
+            "Après préparation, bilan intermédiaire à 60 séances communes et test de Romano-Wolf à 120 séances. "
+            "Le classement ne modifie aucune stratégie."
         )
-        tracks = [
-            (
-                "principal",
-                "Validation principale · 4 portefeuilles",
-                "E98-B, E105-B, E96-C et E87-B. Ce bilan continue même si un autre profil manque une clôture.",
-            )
-        ]
-        if e110_panel.enabled(cfg):
-            tracks.append(
-                (
-                    "general",
-                    f"Comparaison · {len(e110_panel.MEMBERS)} portefeuilles",
-                    "Toutes les stratégies actives sur la même période. Aucun changement automatique de stratégie selon le classement.",
-                )
-            )
-        for scope, title, description in tracks:
-            st.markdown(f"**{title}**")
-            st.caption(description)
-            try:
-                _track(pilot_performance.BASE, cfg.capital, scope)
-            except (OSError, ValueError, TypeError, KeyError):
-                st.warning("Suivi E110 indisponible. Vérifiez les clôtures et le journal de l’étape 10.")
+        try:
+            if not e110_panel.enabled(cfg):
+                st.info("Validation suspendue. Les 30 portefeuilles doivent être actifs.")
+                archived = e110.history(pilot_performance.BASE, cfg.capital)
+                if archived:
+                    with st.expander("Ancien suivi à quatre · archives"):
+                        _progress(archived, "archive")
+                return
+            _track(pilot_performance.BASE, cfg.capital)
+        except (OSError, ValueError, TypeError, KeyError):
+            st.warning("Suivi E110 indisponible. Vérifiez les clôtures et le journal de l’étape 10.")
