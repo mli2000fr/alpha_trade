@@ -80,7 +80,7 @@ oracle_backtest:
   stop_loss_pct: 0.10
 
 us_pipeline:
-  gpt_filter_enabled: false  # true = filtre GPT/DeepSeek après le classement LONG ; défaut partagé avec la page Pipeline.
+  gpt_filter_enabled: true  # true = filtre GPT/DeepSeek après le classement LONG ; défaut partagé avec la page Pipeline.
   paper_account_reset:
     enabled: true
     confirmation_code: "1234"  # À personnaliser. Confirmation locale dans la page Batch.
@@ -90,6 +90,7 @@ us_pipeline:
   # Simulations locales indépendantes à l'étape 10, sans GPT ni envoi d'ordre Alpaca.
   # Chaque capital initial a ses propres historiques. Le pilote de décision PAPER reste inchangé.
   virtual_portfolios:
+    initial_capital: 5000.00  # USD par portefeuille simulé
     e28_enabled: true  # Paire B29 / E26 au même capital initial, uniquement virtuelle, source P2 brut + P4
     e33_enabled: true  # E26 plafonné par les trajectoires des ventes et marges
     e37_enabled: true  # Priorité par rareté, pilote indépendant sans ajustement E33
@@ -102,7 +103,6 @@ us_pipeline:
     e83_enabled: true  # E83-A et E83-D, puis E87-B et E96-C après 20 séances de préparation, uniquement en virtuel.
     e98_enabled: true  # E98-B et E105-B en virtuel, mêmes cinq pilotes et même préparation qu’E96-C.
     e74_enabled: true  # Deux pilotes E49 indépendants, C5 témoin et E71-D, B5 témoin et E68-C.
-    initial_capital: 5000.00  # USD par portefeuille simulé
     b_enabled: true         # B témoin avant reclassement, sans anti-SL
     t3_enabled: true
     p1_a_enabled: true
