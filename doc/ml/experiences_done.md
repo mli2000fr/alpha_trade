@@ -10710,3 +10710,35 @@ E96-C rejoint le groupe E83 à 100 000 $ et le comparateur Backtest en période 
 ## 2026-12-30 — E99 · Réduction uniforme à 50 % pendant les alertes
 
 [Rapport E99](../backtesting/us_e99_uniforme_20261230/README.md) et [graphique](../backtesting/us_e99_uniforme_20261230/e99.png). Sur 178 séances à 0,08 % par côté, E99 uniforme termine à 118 119,48 $ contre 119 291,60 $ pour E98-B et 114 058,88 $ pour E96-C. Le recul maximal passe de 12,43 % pour E98-B à 12,35 % pour E99 uniforme. Les 64 combinaisons de six décisions par tarif montrent que l’avantage d’E98-B dépend de CLB le 30 juillet. Sur 139 départs de quarante séances, 31 victoires, 77 égalités et 31 défaites pour E99 uniforme. Aucune variante retenue pour remplacer E98-B et aucune activation.
+
+## 2026-12-30 — E100 · Trajectoire du consensus des cinq pilotes
+
+[Rapport E100](../backtesting/us_e100_trajectoire_20261230/README.md) et [graphique](../backtesting/us_e100_trajectoire_20261230/e100.png). À 0,08 % par côté sur 178 séances, E98-B termine à 119 291,60 $. E100-B atteint 119 758,55 $ avec deux achats réduits. E100-C suit les présélections sur quatre séances et atteint 119 663,34 $ avec un recul de 12,34 % contre 12,43 % pour E98-B. Sur 139 départs de quarante séances, C obtient 51 victoires, 35 égalités et 53 défaites. Sur dix séances de présélection, E100-D termine à 115 893,30 $. Aucune règle ne passe les critères aux deux tarifs. E98-B reste la référence expérimentale, sans activation.
+
+## 2026-12-30 — E101 · Retraits de propositions et détention des pilotes
+
+[Rapport E101](../backtesting/us_e101_retraits_20261230/README.md) et [graphique](../backtesting/us_e101_retraits_20261230/e101.png). Sur 139 départs de quarante séances, les cinq pilotes perdent 25 952 voix lors des baisses de consensus. Parmi les 16 205 sorties de présélection, le pilote détient encore le titre dans 69,8 % des cas. À cinq séances, les titres toujours admissibles et détenus gagnent en moyenne 0,78 % contre 0,71 % pour les sorties. À date et transition identiques, les premiers gagnent 122 comparaisons sur 243. Aucun avantage régulier pour modifier les achats. Aucun déploiement.
+
+## 2026-12-30 — E102 · La dernière proposition d’achat
+
+[Rapport E102](../backtesting/us_e102_derniere_voix_20261230/README.md) et [graphique](../backtesting/us_e102_derniere_voix_20261230/e102.png). Sur les 139 départs glissants, aucune suite 4 → 3 → 2 → 1. Les 36 occurrences de 1 → 1 → 1 → 1 changent toutes de pilote à la dernière séance. Après une baisse à une voix, le cours gagne en moyenne 2,47 % à cinq séances contre 0,90 % pour une nouvelle proposition. À dates communes, 42 victoires sur 87. Sous alerte avec le même pilote, 15 hausses sur 17 mais seulement cinq cas achetés avec horizon complet. Aucun déploiement.
+
+## 2026-12-30 — E103 · Renforcer le dernier pilote persistant
+
+[Rapport E103](../backtesting/us_e103_renforcement_20261230/README.md) et [graphique](../backtesting/us_e103_renforcement_20261230/e103.png). Sur 178 séances à 0,08 % par côté, E98-B à 50 % termine à 119 291,60 $, E103-B à 75 % à 119 094,93 $ et E103-C à 100 % à 118 849,35 $. PLAB explique seul cet écart. Sur 139 départs de quarante séances, chaque variante gagne une fois, fait jeu égal 131 fois et perd sept fois. Sur cinq achats distincts en hausse à cinq séances dans E102, quatre ont déclenché une vente de protection. Conserver E98-B, sans activation.
+
+## 2026-12-30 — E104 · Audit des stops et de la durée de détention
+
+[Rapport E104](../backtesting/us_e104_stops_20261230/README.md) et [graphique](../backtesting/us_e104_stops_20261230/e104.png). À 0,08 % par côté sur 178 séances, E98-B à dix séances termine à 119 291,60 $ avec un recul de 12,43 %. La sortie à cinq séances termine à 113 637,13 $ avec un recul de 14,91 % et gagne 56 comparaisons sur 139 départs de quarante séances. Parmi 82 stops évaluables à l’échéance initiale, 36 cours restent sous le prix de vente et 31 dépassent le prix d’achat. Conserver dix séances comme référence. Aucune modification du batch.
+
+## 2026-12-30 — E105 · Relever le stop après la cinquième clôture
+
+[Rapport E105](../backtesting/us_e105_protection_20261230/README.md) et [graphique](../backtesting/us_e105_protection_20261230/e105.png). À 0,08 % par côté sur 178 séances, E105-B relève le stop à −2,5 % si le titre est en gain à la cinquième clôture. B termine à 133 053,52 $ avec un recul de 10,87 % contre 119 291,60 $ et 12,43 % pour E98-B. B devance le témoin sur 82 des 139 départs de quarante séances. Sans ses trois meilleurs achats supplémentaires, l’avance retombe à 259,66 $. Seule B satisfait les critères aux deux tarifs. Suivi simulé proposé avec E98-B, sans activation.
+
+## 2026-12-30 — Suivi virtuel E98-B et E105-B
+
+Paire activée sur la sélection scellée du 29 décembre, à 100 000 $ par compte. Préparation commune de vingt séances avec les pilotes E83. Journal indépendant et publication groupée à l’étape 10, sans ordre Alpaca. Les deux comptes figurent dans Portefeuilles virtuels et dans la comparaison historique à 100 000 $. Sur les archives, 37 524 propositions et 5 162 contrôles de stop concordent.
+
+## 2026-12-30 — E106 · Quand réinvestir après une vente anticipée ?
+
+[Rapport E106](../backtesting/us_e106_reinvestissement_20261230/README.md) et [graphique](../backtesting/us_e106_reinvestissement_20261230/e106.png). Sur 178 séances à 0,08 % par côté, E105-B termine à 133 053,52 $, E98-B à 119 291,60 $ et E106-C avec place et liquidités réservées à 116 556,54 $. Le réinvestissement devance l’attente sur 64 départs de quarante séances avec 23 égalités et 52 défaites. Médiane nulle aux deux tarifs. Aucun ajout d’E106-C au suivi virtuel.

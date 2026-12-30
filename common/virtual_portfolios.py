@@ -18,9 +18,10 @@ E74 = {"E74-C5": "E74 · C5 témoin", "E74-C5-D": "E74 · C5 + E71-D",
 E80 = {"E80-C": "E80 · C commun personnalisé", "E80-D": "E80 · D combinaison dynamique"}
 E83 = {"E83-A": "E83-A · Cinq pilotes diversifiés", "E83-D": "E83-D · Consensus dynamique",
        "E87-B": "E87-B · Protection progressive", "E96-C": "E96-C · Écart croissant entre pilotes"}
+E98 = {"E98-B": "E98-B · Consensus des cinq pilotes", "E105-B": "E105-B · Stop relevé après cinq séances"}
 # E74 publishes all four books atomically. Its 100,000 USD replay is separate from the legacy comparison.
 TRACKED = {**FOLLOWUPS, "E53": "E53 · Hybride à quatre pilotes",
-           "E55": "E55 · Consensus E49 à deux tailles", "E56": "E56 · Accord en progression", **E74, **E80, **E83}
+           "E55": "E55 · Consensus E49 à deux tailles", "E56": "E56 · Accord en progression", **E74, **E80, **E83, **E98}
 
 
 @dataclass(frozen=True)
@@ -55,11 +56,13 @@ def settings(config=None):
         raise ValueError('virtual_portfolios.e28_enabled doit être un booléen')
     followups = []
     for mode in TRACKED:
-        key = 'e74_enabled' if mode in E74 else 'e80_enabled' if mode in E80 else 'e83_enabled' if mode in E83 else mode.lower() + '_enabled'
+        key = 'e74_enabled' if mode in E74 else 'e80_enabled' if mode in E80 else 'e83_enabled' if mode in E83 else 'e98_enabled' if mode in E98 else mode.lower() + '_enabled'
         if type(cfg.get(key, False)) is not bool:
             raise ValueError(f'virtual_portfolios.{key} doit être un booléen')
         if cfg.get(key):
             followups.append(mode)
+    if set(E98).intersection(followups) and (not set(E83).issubset(followups) or "P2-P4" not in enabled):
+        raise ValueError("Le suivi E98-B et E105-B exige e83_enabled et p2_p4_enabled")
     return VirtualPortfolios(float(capital), tuple(enabled), cfg.get('e28_enabled'), tuple(followups))
 
 
@@ -78,6 +81,8 @@ def journal(base: Path, mode: str, capital: float) -> Path:
         name = "e80-virtual-v1"
     if mode in E83:
         name = "e83-virtual-v1"
+    if mode in E98:
+        name = "e98-virtual-v1"
     if capital != DEFAULT_CAPITAL:
         name += f'-{round(capital * 100)}c'
     return base / name

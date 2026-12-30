@@ -5,9 +5,9 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
-from common.virtual_portfolios import DEFAULT_CAPITAL, E74, E80, E83, MIXED, P2_MODES, P4_MODES, TRACKED, settings
+from common.virtual_portfolios import DEFAULT_CAPITAL, E74, E80, E83, E98, MIXED, P2_MODES, P4_MODES, TRACKED, settings
 from ihm.services.pilot_performance import load_pilot_history, load_b_history, load_virtual_history
-from ihm.services.pilot_performance import common_period, load_e28, load_e74, load_e80, load_e83
+from ihm.services.pilot_performance import common_period, load_e28, load_e74, load_e80, load_e83, load_e98
 from service.q051_paper import e28
 
 T3 = "Pilote T3"
@@ -64,7 +64,7 @@ def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=
                       zip(E74.items(), ("#6483a8", "#1844ae", "#c3854b", "#952848"), strict=True))
     if e83:
         series.extend((e83.get(mode), name, color) for (mode, name), color in
-                      zip(E83.items(), ("#027aaf", "#d05b13", "#692a59", "#186336"), strict=True))
+                      zip({**E83, **E98}.items(), ("#027aaf", "#d05b13", "#692a59", "#186336", "#375ea1", "#00776a"), strict=True))
     if e80:
         series.extend((e80.get(mode), name, color) for (mode, name), color in
                       zip(E80.items(), ("#00836d", "#6241b1"), strict=True))
@@ -127,6 +127,11 @@ def render_pilot_performance():
                 st.caption("E96-C démarre avec E87-B. Après dix séances d’observation, elle réduit les nouveaux "
                            "achats de 25 % si l’écart entre pilotes gagnants et perdants atteint cinq points "
                            "sur cinq séances et dépasse celui des cinq séances précédentes.")
+            if set(E98).intersection(active):
+                st.caption("E98-B et E105-B démarrent ensemble après les 20 séances de préparation des pilotes. "
+                           "En cas d’alerte de dispersion, ils investissent 50 % du montant prévu pour une ou deux voix, "
+                           "75 % pour trois et 100 % pour quatre ou cinq. E105-B relève le stop de −5 % à −2,5 % "
+                           "dès la sixième séance si la cinquième clôture dépasse le prix d’achat.")
             if set(E80).intersection(active):
                 st.caption("E80 · C utilise le modèle commun enrichi de l’historique de chaque titre. "
                            "D combine ses rangs avec Per Symbol selon les résultats connus sur 20 et 60 séances. "
@@ -182,14 +187,19 @@ def render_pilot_performance():
         except (OSError, ValueError, KeyError, TypeError, OverflowError):
             pilots = {}
             st.warning("Journal E83, E87 et E96 incohérent. Vérifiez le suivi de l’étape 10.")
+        try:
+            consensus = load_e98(cfg.capital)
+        except (OSError, ValueError, KeyError, TypeError, OverflowError):
+            consensus = {}
+            st.warning("Journal E98-B et E105-B incohérent. Vérifiez le suivi de l’étape 10.")
         for mode, name in TRACKED.items():
             try:
-                group = quartet if mode in E74 else duo if mode in E80 else pilots if mode in E83 else None
+                group = quartet if mode in E74 else duo if mode in E80 else pilots if mode in E83 else consensus if mode in E98 else None
                 if group == {}:
                     continue
                 frame, latest = group[mode] if group is not None else load_virtual_history(mode, cfg.capital)
                 if not frame.empty:
-                    if mode in ("E87-B", "E96-C") and latest["preparation"]:
+                    if mode in ("E87-B", "E96-C", *E98) and latest["preparation"]:
                         st.info(f"{name} · {_money(cfg.capital)} en liquidités · encore {latest['preparation']} séance(s) de préparation avant comparaison.")
                         continue
                     books[mode] = (frame, latest)
@@ -244,7 +254,7 @@ def render_pilot_performance():
                 p1_a_p3_b=frames.get("P1-A-P3B"), p2_p4=frames.get("P2-P4"),
                 mixed=frames.get(MIXED), pair=pair, e33=frames.get("E33"), e37=frames.get("E37"),
                 e42=frames.get("E42"), e43=frames.get("E43"), e53=frames.get("E53"), e55=frames.get("E55"),
-                e83={m: frames[m] for m in E83 if m in frames},
+                e83={m: frames[m] for m in (*E83, *E98) if m in frames},
                 e80={m: frames[m] for m in E80 if m in frames},
                 e56=frames.get("E56"), e74={m: frames[m] for m in E74 if m in frames},
                 dollars=view == "Capital ($)", capital=cfg.capital)
@@ -339,7 +349,11 @@ def _render_history(frame, latest, *, mode):
                        f"contre {100*dispersion['previous']:.2f} précédemment · {state}.")
             if dispersion["restored"]:
                 st.caption("Réduction partiellement compensée par E91-C · " + ", ".join(dispersion["restored"]))
-    if mode in ("E83-D", "E87-B","E96-C"):
+    if mode == "E105-B" and latest["reviews"]:
+        st.dataframe([{"Titre": r["symbol"], "Décision": r["decision"], "Achat ($)": r["buy"],
+                       "5e clôture ($)": r["close5"], "Ancien stop ($)": r["previous"], "Stop suivant ($)": r["level"]}
+                      for r in latest["reviews"]], hide_index=True)
+    if mode in ("E83-D", "E87-B", "E96-C", *E98):
         st.dataframe([{"Pilote": f"R{81+i}", "Voix (%)": round(100*v, 2),
                        "Réduction par pilote (%)": 6.25*latest["levels"][i]}
                       for i,v in enumerate(latest["voices"])], hide_index=True)
@@ -389,7 +403,7 @@ def _render_history(frame, latest, *, mode):
                               for t in latest["targets"]], hide_index=True)
             else:
                 st.caption("Aucun achat proposé par les cinq pilotes.")
-        elif mode in E80 or mode in E83:
+        elif mode in E80 or mode in E83 or mode in E98:
             if mode == "E80-D":
                 st.caption(f"Poids du classement commun personnalisé {latest['weight_C']:.1%} "
                            f"· Per Symbol {1-latest['weight_C']:.1%}")
@@ -397,6 +411,7 @@ def _render_history(frame, latest, *, mode):
                 st.caption("Présélection LONG · " + (", ".join(latest["slate"]) or "Aucun titre"))
             if latest["targets"]:
                 st.dataframe([{"Titre": t["symbol"], "Poids cible (%)": 100*t["weight"],
+                               **({"Voix": t["votes"], "Consensus (%)": 100*t["consensus"]} if mode in E98 else {}),
                                "Montant indicatif ($)": last.nav*t["weight"]} for t in latest["targets"]],
                              hide_index=True, width="stretch")
             else:

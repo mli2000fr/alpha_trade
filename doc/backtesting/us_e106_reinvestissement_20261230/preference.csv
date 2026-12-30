@@ -1,0 +1,5 @@
+arm,bp,long_wins,wins,median,passed
+B,8,2,64,0.0,False
+B,18,3,69,0.0,False
+C,8,1,52,0.0,False
+C,18,0,45,0.0,False

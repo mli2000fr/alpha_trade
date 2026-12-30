@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 import pandas as pd
 
 from common.p4_signal_decay import evaluate as decay
-from common.virtual_portfolios import E74, E80, E83, MIXED, journal, pair_directory, settings
+from common.virtual_portfolios import E74, E80, E83, E98, MIXED, journal, pair_directory, settings
 
 from . import e28, e33, e37, e42, pilot, virtual_p2
 from .pilot_journal import read_record
@@ -94,12 +94,18 @@ def publish(engine, folder, root, mode, *, now=None):
     day, _, record, selection_hash = e28.selection(folder, cfg.capital)
     source = record["data"]
     inputs = {
-        "mode": "E74" if mode in E74 else "E80" if mode in E80 else "E83" if mode in E83 else mode,
+        "mode": "E74" if mode in E74 else "E80" if mode in E80 else "E83" if mode in E83 else "E98" if mode in E98 else mode,
         "capital": cfg.capital,
         "batch": source["inputs"]["batch"],
         "source_sha256": record["sha256"],
         "selection_sha256": selection_hash,
     }
+    if mode in E98:
+        shared = read_record(journal(folder.parent, "E83-A", cfg.capital) / f"{day}.json")
+        group = shared["data"]
+        if group["inputs"] != dict(inputs, mode="E83") or group["entry"] != source["entry"]:
+            raise ValueError("E98-B exige les cinq pilotes de la même sélection")
+        inputs["e83_sha256"] = shared["sha256"]
     if mode == "E33":
         pair = read_record(folder.parent / pair_directory(cfg.capital) / f"{day}.json")
         if (
@@ -150,6 +156,13 @@ def publish(engine, folder, root, mode, *, now=None):
         return stamp.isoformat()
 
     guard()
+    if mode in E98:
+        from .e98 import build_pair
+
+        data = build_pair(engine, day, group, prior, sessions, dates[:i+1], inputs)
+        data.update(version=1, day=str(day), entry=source["entry"], inputs=inputs, run_id=folder.name,
+                    parent=previous["sha256"] if previous else None, frozen_at=guard())
+        return pilot.publish(path, data)
     if mode in E74 or mode in E80 or mode in E83:
         if mode in E83:
             from .e83 import build
@@ -246,11 +259,11 @@ def publish(engine, folder, root, mode, *, now=None):
 
 def observe(engine, folder, root):
     for mode in settings().followups:
-        if any(mode in group and mode != next(iter(group)) for group in (E74, E80, E83)):
+        if any(mode in group and mode != next(iter(group)) for group in (E74, E80, E83, E98)):
             continue
         try:
             row = publish(engine, folder, root, mode)["data"]
-            if mode in E74 or mode in E80 or mode in E83:
+            if mode in E74 or mode in E80 or mode in E83 or mode in E98:
                 LOG.info("%s · %d comptes virtuels publiés le %s · aucun ordre", row["inputs"]["mode"], len(row["books"]), row["day"])
                 continue
             LOG.info("%s virtuel %s · %d propositions · aucun ordre", mode, row["day"], len(row["targets"]))
@@ -277,7 +290,7 @@ def initialize():
     engine = get_sqlalchemy_engine(db_name="alpha_trade")
     for mode in cfg.followups:
         row = publish(engine, folder, root, mode)["data"]
-        if mode in E74 or mode in E80 or mode in E83:
+        if mode in E74 or mode in E80 or mode in E83 or mode in E98:
             row = row["books"][mode]
         print(mode, row["day"], row["entry"], row["state"]["nav"], len(row["targets"]), len(row.get("decisions", {})))
 

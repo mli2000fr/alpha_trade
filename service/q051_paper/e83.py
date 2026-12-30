@@ -104,7 +104,7 @@ def combine(plans, weights, level):
     }
 
 
-def portfolio(conn, previous, sessions, prices, high, capital, proposals):
+def portfolio(conn, previous, sessions, prices, high, capital, proposals, *, after_settle=None):
     closes = []
     book, index, _, trace = pilot.advance(
         conn,
@@ -114,6 +114,7 @@ def portfolio(conn, previous, sessions, prices, high, capital, proposals):
         high,
         simulation=MIXED,
         capital=capital,
+        after_settle=after_settle,
         on_close=lambda _, nav: closes.append(float(nav)),
     )
     targets = [dict(t, weight=float(t["weight"] * book.mixed.factor)) for t in proposals]

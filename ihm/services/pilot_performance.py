@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from common.virtual_portfolios import DEFAULT_CAPITAL, E74, E80, E83, journal, pair_directory, settings
+from common.virtual_portfolios import DEFAULT_CAPITAL, E74, E80, E83, E98, journal, pair_directory, settings
 from service.q051_paper.pilot_journal import read_record
 
 BASE = Path(__file__).resolve().parents[2] / "artifacts" / "q051_paper"
@@ -24,6 +24,8 @@ E28_REASONS = {
 
 
 def load_virtual_history(mode, capital):
+    if mode in E98:
+        return load_e98(capital)[mode]
     if mode in E83:
         return load_e83(capital)[mode]
     if mode in E74 or mode in E80:
@@ -40,8 +42,15 @@ def load_e80(capital):
 
 
 def load_e83(capital):
-    books = _group(capital, E83)
-    for mode in ("E87-B","E96-C"):
+    return _prepared(_group(capital, E83), ("E87-B", "E96-C"))
+
+
+def load_e98(capital):
+    return _prepared(_group(capital, E98), E98)
+
+
+def _prepared(books, modes):
+    for mode in modes:
         frame, latest = books[mode]
         if latest and not latest["preparation"]:
             # Start comparison only after the cash-only preparation.

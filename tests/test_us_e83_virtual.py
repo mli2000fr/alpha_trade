@@ -7,10 +7,10 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from common.virtual_portfolios import E83, journal, settings
+from common.virtual_portfolios import E83, E98, journal, settings
 from ihm.services import pilot_performance as performance
 from service.paper_reset.files import plan
-from service.q051_paper import e74, e80, e83, pilot, virtual_p2
+from service.q051_paper import e74, e80, e83, e98, pilot, virtual_p2
 from service.q051_paper import virtual_followups as live
 
 
@@ -24,6 +24,11 @@ def test_settings_and_quarantine(tmp_path):
     path.mkdir(parents=True)
     assert path.relative_to(tmp_path) in plan(tmp_path, set(), True)[0]
     assert path.relative_to(tmp_path) not in plan(tmp_path, set(), False)[0]
+    pair = journal(tmp_path / "q051_paper", "E98-B", 100000)
+    assert pair == journal(tmp_path / "q051_paper", "E105-B", 100000) and pair != path
+    pair.mkdir()
+    assert pair.relative_to(tmp_path) in plan(tmp_path, set(), True)[0]
+    assert pair.relative_to(tmp_path) not in plan(tmp_path, set(), False)[0]
 
 
 def test_archive_ui():
@@ -33,8 +38,16 @@ def test_archive_ui():
     assert not app.exception and not app.warning
     assert set(E83.values()) <= set(app.multiselect[0].value)
     df = app.dataframe[0].value
-    assert len(df) == 10 and df["Capital final ($)"].tolist()[-4:] == [128372.10, 157800.42, 111775.38, 114058.88]
-    assert df["Solde initial ($)"].iloc[-1] == 100000 and df["Solde initial ($)"].iloc[-3] != 100000
+    assert len(df) == 12 and df["Capital final ($)"].tolist()[-6:] == [
+        128372.10,
+        157800.42,
+        111775.38,
+        114058.88,
+        119291.60,
+        133053.52,
+    ]
+    assert set(E98.values()) <= set(app.multiselect[0].value)
+    assert df["Solde initial ($)"].iloc[-1] == 100000 and df["Solde initial ($)"].iloc[-5] != 100000
     assert any("178 séances" in c.value for c in app.caption)
     app.multiselect[0].set_value([E83["E83-A"], E83["E83-D"]]).run()
     assert any("198 séances" in c.value for c in app.caption)
@@ -42,15 +55,19 @@ def test_archive_ui():
 
 
 def test_publication_and_page(tmp_path, monkeypatch):
-    cfg = settings({"us_pipeline": {"virtual_portfolios": {"p2_p4_enabled": True, "e83_enabled": True}}})
-    assert cfg.followups == tuple(E83)
+    cfg = settings(
+        {"us_pipeline": {"virtual_portfolios": {"p2_p4_enabled": True, "e83_enabled": True, "e98_enabled": True}}}
+    )
+    assert cfg.followups == (*E83, *E98)
     monkeypatch.setattr(live, "settings", lambda: cfg)
     monkeypatch.setattr(performance, "BASE", tmp_path)
     monkeypatch.setattr("ihm.components.pilot_performance.settings", live.settings)
     app = AppTest.from_string(
         "from ihm.components.pilot_performance import render_pilot_performance\nrender_pilot_performance()"
     ).run(timeout=30)
-    assert not app.exception and all(any(label in note.value for note in app.info) for label in E83.values())
+    assert not app.exception and all(
+        any(label in note.value for note in app.info) for label in (*E83.values(), *E98.values())
+    )
     (tmp_path / "protocol.json").write_bytes(b"test")
     monkeypatch.setattr(e74, "PROTOCOL", sha256(b"test").hexdigest())
     monkeypatch.setattr(pilot, "weights_file", lambda *a: "ev")
@@ -113,6 +130,19 @@ def test_publication_and_page(tmp_path, monkeypatch):
         record = live.publish(*args, "E83-A", now=stamp)
         assert live.publish(*args, "E83-D") == record
         assert set(record["data"]["books"]) == set(E83)
+        pair = live.publish(*args, "E98-B", now=stamp)
+        assert live.publish(*args, "E105-B") == pair
+        assert pair["data"]["inputs"]["e83_sha256"] == record["sha256"]
+        first, second = pair["data"]["books"].values()
+        assert first["state"] == second["state"]
+        assert first["targets"] == second["targets"]
+        assert first["preparation"] == second["preparation"] == max(0, 20 - i)
+        if i <= 20:
+            assert first["state"]["cash"] == 100000
+        if i == 20:
+            assert len(first["targets"]) == 5
+        if i == 25:
+            assert len(second["reviews"]) == 5 and first["reviews"] == []
         a, d, b, c = [record["data"]["books"][m] for m in E83]
         assert a["index"] == d["index"] == b["index"] == i
         assert b["preparation"] == max(0, 20 - i)
@@ -136,10 +166,33 @@ def test_publication_and_page(tmp_path, monkeypatch):
         else:
             assert len(b["state"]["held"]) <= 5
     shared = performance.common_period(performance.load_e83(cfg.capital))
+    assert all(len(h) == 13 for h, _ in performance.load_e98(cfg.capital).values())
     assert len(shared) == 4 and all(len(h) == 13 for h, _ in shared.values())
     app.run(timeout=30)
     assert not app.exception and not app.warning
-    assert all(label in app.get("plotly_chart")[0].proto.spec for label in E83.values())
+    assert all(label in app.get("plotly_chart")[0].proto.spec for label in (*E83.values(), *E98.values()))
+
+
+def test_consensus_and_review():
+    guides = {
+        n: {"proposals": [{"symbol": str(j), "weight": 0.2} for j in range(i, 5)]} for i, n in enumerate(e83.NAMES)
+    }
+    cold = {"guides": guides, "marks": [[100] * 5] * 10 + [[97, 100, 100, 100, 103]], "levels": [0] * 5}
+    prices = SimpleNamespace(
+        cols={str(i): i for i in range(5)},
+        close=pd.DataFrame([[105, 99, 100, 100, 100]]).values,
+        dates=pd.to_datetime(["2026-03-06"]),
+    )
+    targets, status = e98.proposals(cold, [0.2] * 5, prices)
+    assert status["alert"] and [t["votes"] for t in targets] == [5, 4, 3, 2, 1]
+    assert [t["weight"] for t in targets] == pytest.approx([0.2, 0.2, 0.15, 0.1, 0.1])
+    book = SimpleNamespace(
+        held={s: {"entry": "2026-03-02", "index": 1, "price": 100, "stop": 95} for s in ("0", "1", "2")}
+    )
+    log = []
+    for i in range(1, 8):
+        e98.protect(book, i, 0, prices, log)
+    assert len(log) == 3 and [r["level"] for r in log] == [97.5, 95, 95]
 
 
 def test_reduce_without_reranking():

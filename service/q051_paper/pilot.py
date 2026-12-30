@@ -105,7 +105,7 @@ def dividends(conn,day,held):
     return out
 
 
-def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,capital=DEFAULT_CAPITAL,on_close=None):
+def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,capital=DEFAULT_CAPITAL,on_close=None,after_settle=None):
     """Settle only completed sessions. Missing launches never create synthetic buy signals."""
     book = restore(previous['state'] if previous else None,witness=witness,
                    simulation=simulation,capital=capital)
@@ -141,6 +141,8 @@ def advance(conn,previous,sessions,prices,high,*,witness=False,simulation=None,c
         bought = book.settle(day,index,px,{s:v[1] for s,v in data.items()},n,
             dividends(conn,day,book.held),{o['symbol']:o['weight'] for o in orders},
             share_caps={o['symbol']:o['shares'] for o in orders} if witness else None)
+        if after_settle is not None:
+            after_settle(book, index, i)
         if book.mixed:
             book.mixed.observe(book, prices.close[i,prices.cols['SPY']],
                                {s:data[s][1][-1,2] for s in book.held}, decide=step==len(sessions)-1)

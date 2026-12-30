@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from common.virtual_portfolios import DEFAULT_CAPITAL, E74, E80, E83
+from common.virtual_portfolios import DEFAULT_CAPITAL, E74, E80, E83, E98
 
 ARCHIVE = Path(__file__).resolve().parents[2] / "doc/backtesting/us_e72_progression_20261228"
 RULES = {"E74-C5": ("C5", "N"), "E74-C5-D": ("C5", "E71D"), "E74-B5": ("B5", "N"), "E74-B5-C": ("B5", "C")}
@@ -30,8 +30,9 @@ def historical(folder=ARCHIVE, *, pooled=False, group=None):
         "us_e83_pilotes_20261229": "E83",
         "us_e87_priorite_20261229": "E87",
         "us_e96_dispersion_20261229": "E96",
+        "us_e105_protection_20261230": "E105",
     }.get(group)
-    protected = family in ("E87", "E96")
+    protected = family in ("E87", "E96", "E105")
     curves = read("daily.csv" if pooled else "equity.csv")
     totals = read("accounts.csv")
     frames = {}
@@ -39,6 +40,8 @@ def historical(folder=ARCHIVE, *, pooled=False, group=None):
     rules = {m: (None, m[-1]) for m in E80} if pooled else RULES
     if group:
         rules = {m: (None, m[-1]) for m in E83 if m.startswith(family + "-")}
+    if family == "E105":
+        rules = {"E98-B": (None, "A"), "E105-B": (None, "B")}
     for mode, (selection, arm) in rules.items():
 
         def sample(data, selection=selection, arm=arm):
@@ -73,7 +76,7 @@ def historical(folder=ARCHIVE, *, pooled=False, group=None):
         frames[mode] = f
         rows.append(
             {
-                "Portefeuille": (E83 if group else E80 if pooled else E74)[mode],
+                "Portefeuille": ({**E83, **E98} if group else E80 if pooled else E74)[mode],
                 "Capital final ($)": round(f.nav.iloc[-1], 2),
                 "Rendement (%)": round(f.return_pct.iloc[-1], 2),
                 "Recul maximal en séance (%)": round(100 * stats.dd.iloc[0], 2),
@@ -104,19 +107,20 @@ def render(*, include_e80=False, include_e83=False):
         except (OSError, ValueError, TypeError, KeyError, IndexError):
             st.warning("Archives E80 indisponibles ou incohérentes.")
     if include_e83:
-        for folder in ("us_e83_pilotes_20261229", "us_e87_priorite_20261229", "us_e96_dispersion_20261229"):
+        for folder in ("us_e83_pilotes_20261229", "us_e87_priorite_20261229", "us_e96_dispersion_20261229",
+                       "us_e105_protection_20261230"):
             try:
                 extra, _ = historical(ARCHIVE.parent / folder, pooled=True, group=folder)
                 for curve in extra.values():
                     if curve.day.tolist() != next(iter(frames.values())).day.tolist()[-len(curve) :]:
                         raise ValueError("Dates incompatibles")
                 frames.update(extra)
-                names.update({m: E83[m] for m in extra})
+                names.update({m: {**E83, **E98}[m] for m in extra})
             except (OSError, ValueError, TypeError, KeyError, IndexError):
                 st.warning(f"Archive indisponible ou incohérente · {folder}")
         st.caption(
             "Simulation historique E49 · 100 000 $ par compte au démarrage · 0,08 % de frais par côté. "
-            "E87-B et E96-C démarrent après 20 séances. Les soldes incluent les opérations antérieures à la période commune."
+            "E87-B, E96-C, E98-B et E105-B démarrent après 20 séances. Les soldes incluent les opérations antérieures à la période commune."
         )
     else:
         st.caption(
