@@ -1,0 +1,40 @@
+{
+  "eligible": false,
+  "criteria": {
+    "early": false,
+    "predictive": false,
+    "capital_8": false,
+    "risk_reduction_8": true,
+    "stress_8": true,
+    "placebo_8": false,
+    "rebound_8": false,
+    "capital_18": false,
+    "risk_reduction_18": true,
+    "stress_18": true,
+    "placebo_18": false,
+    "rebound_18": true
+  },
+  "sessions": 1190,
+  "proposals": 860,
+  "hashes": {
+    "scripts/research/us_e36_competence.py": "806e6f7bd7fbd85b517ccab77fa4f7ae1006527d14cb80da88f7cc0f50ceb6e9",
+    "scripts/research/us_e36_review.py": "a1ed8a0d1163ea0371c1d24a633e2264b0e41b6d2d71e5fe5d53d3096cc29cb1",
+    "doc/backtesting/us_e36_competence_20261226/protocole.md": "14148cf5b0f647fc9a531cb08a539229491d05f57a1d5b778cef75ad88bbc542",
+    "doc/backtesting/us_e36_competence_20261226/diagnostic.md": "2f288b04c7a6e235a636ad0069120ef8c3dd2811149ca7e8b3bfd4002b351ff2",
+    "artifacts/research/us_e36_competence/20261226-v1/equity.csv": "96ed8ed8d0500f9863604dcb93413587642d907150f108a22596c97bf16d4bfa",
+    "artifacts/research/us_e36_competence/20261226-v1/protocol.json": "f79286f57c82b86cdd22ba971b18274cf9f8bc1aa9eb00ce4416e8b4555f6d13",
+    "doc/backtesting/us_e36_competence_20261226/cohorts.csv": "58a8ee12dc844c70cc9115beb3cbc3e1b644173dab97f75ac428de23075f7853",
+    "doc/backtesting/us_e36_competence_20261226/controls.csv": "c5bef2ddfa6b116a455552762a302c38c19548488e391c7e5dae41fec1d21a3c",
+    "doc/backtesting/us_e36_competence_20261226/decisions.csv": "46c8a7346f1622442905106b23727275f7c1974822dc5a678a6e9bfbe17e318b",
+    "doc/backtesting/us_e36_competence_20261226/detection.csv": "3cc436ecc7eebd3190bbae63f6346e935648cf4c1cf786cead966de86e85a9fc",
+    "doc/backtesting/us_e36_competence_20261226/drawdowns.csv": "8cf1fbcd6a52e17d2f389d338f7729dee7ebb39a88deea6896161b1426de0646",
+    "doc/backtesting/us_e36_competence_20261226/intervals.csv": "83044e313589fd18b3a99ff402fb70c3c2a2627817bc65efc6baf5aa561a7d35",
+    "doc/backtesting/us_e36_competence_20261226/outcomes.csv": "6352fcd3e3b368115422b6fdf50fa444c9a39a59582f7ce682b3c1c869ab3cbb",
+    "doc/backtesting/us_e36_competence_20261226/periods.csv": "efd9e44467101fa3992842b8ef8cd828fde295a80664a90f0f491d04841a4935",
+    "doc/backtesting/us_e36_competence_20261226/portfolios.csv": "31e32ea04f1c148919a009b4677529bb99377c70e823e76289892b7a1af9d09c",
+    "doc/backtesting/us_e36_competence_20261226/rotations.csv": "1a16f4ea47ae3792810e152c5fe2db60e5eb4f6881fd626c812a1f6fb0e15550",
+    "doc/backtesting/us_e36_competence_20261226/signals.csv": "50de193c5441462f1f3f9b043b87d22c874b958d60b6b84779e138a4f223d03c",
+    "doc/backtesting/us_e36_competence_20261226/trades.csv": "ecbf313ff539674b72ea224cfdaeda69d3384dd80d109a0c1facd3b108982ff2",
+    "doc/backtesting/us_e36_competence_20261226/e36.png": "f7eeba63811c6b3f4063913d038b66dd9529c3c109e301d28e4fc45e257e6092"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "eligibility": {
+    "raw": false,
+    "pct": false
+  },
+  "criteria": {
+    "raw": {
+      "years": false,
+      "selection": false,
+      "priority": false,
+      "capital_8": false,
+      "risk_8": false,
+      "winners": false,
+      "capital_18": false,
+      "risk_18": false
+    },
+    "pct": {
+      "years": true,
+      "selection": false,
+      "priority": false,
+      "capital_8": false,
+      "risk_8": false,
+      "winners": true,
+      "capital_18": false,
+      "risk_18": false
+    }
+  },
+  "pairs": 33630,
+  "sessions": 1190,
+  "hashes": {
+    "scripts/research/us_e38_controls.py": "ba785f63794d65d4513f64dd4d62a7c9cca30bbe9367c98a4507499784be51dc",
+    "scripts/research/us_e38_replay.py": "23b2745f0685efe5d970417137eab5f57124f90629d38228507770246bb705f2",
+    "scripts/research/us_e38_review.py": "3dff7a137d0008900385ebbb718988b3e11d37c60ee5dc5fd8cb928b2f6231e6",
+    "scripts/research/us_e38_transition.py": "eeac4ec8290acae4084418ea2722133e5889abcabbeb35f8a58b56e76bf5dab9",
+    "doc/backtesting/us_e38_transition_20261226/protocole.md": "44ae4039ca8ecfa624c4b3b25419a50a0c39a9ca5ba569b0a6bf75bf70a0f669",
+    "doc/backtesting/us_e38_transition_20261226/diagnostic.md": "118750c04bc98fa188f78fd89317b3a8ad31cf0607fd045feb4c2a23bf087766",
+    "doc/backtesting/us_e38_transition_20261226/e38.png": "03add5b0188953f414abaa19542d2a0fcaf03ca757ee6f68b82c8a2039b88b4b",
+    "artifacts/research/us_e38_transition/20261226-v1/equity.csv": "b3ee7e17a827fb29ee6aa93358e885091158f42040c1a4e642f4cbcd75ff5e04",
+    "artifacts/research/us_e38_transition/20261226-v1/orders.csv": "478da23d83a43be2132636da1c87c2120b303a79aca2c8a1c724b33b3e31fef4",
+    "artifacts/research/us_e38_transition/20261226-v1/protocol.json": "adf56b5e39b4af4552d0ab57f1d491cc249ff9a48ff63b46fc7947dd57922c81",
+    "artifacts/research/us_e38_transition/20261226-v1/replay.json": "8a2556df4afa8c067cf761251cd52cfa3e3805b1cf5072a0f0e243689787b220",
+    "artifacts/research/us_e38_transition/20261226-v1/scores.parquet": "7e4df04dd42d1a4464522b545920f5dbde63fa2c81e7d4f5976460c12bcff2e3",
+    "artifacts/research/us_e38_transition/20261226-v1/screen.parquet": "ef8eed6ec1facb149ae34489be4369efad15dfd1eef0f73efffe2b7c602350b9",
+    "doc/backtesting/us_e38_transition_20261226/baskets.csv": "49f3ad2bc60111b185020b46275cbd192895b496e54e987c110ea2ab8e15a844",
+    "doc/backtesting/us_e38_transition_20261226/checks.csv": "f532e6874ef235a5e414924956ddc3f0d5d49f56f8ef804a8981c0acb5abd381",
+    "doc/backtesting/us_e38_transition_20261226/choices.csv": "f9368a6dc12d68d19961d29c11985d7f7ed3581396c478071d0bb1f9c6f9f376",
+    "doc/backtesting/us_e38_transition_20261226/common_start.csv": "4b8c896dd89130c37c06fd1b40ef83a49a0a409b15883b0fbefc024179933045",
+    "doc/backtesting/us_e38_transition_20261226/diagnostic.csv": "c19e25fb2315cc671885d1a9b70d00f48763a8e7ee196006da48847934186f0e",
+    "doc/backtesting/us_e38_transition_20261226/paired_daily.csv": "fc0c2cb4e9a3fe2171215169fe09b6a65f0511e1a4eb2237bc3e214aed806b30",
+    "doc/backtesting/us_e38_transition_20261226/portfolios.csv": "623564963cfdc54ac2fdc3bb4cd470cb26a9ca84594877b828033eb81857aeae",
+    "doc/backtesting/us_e38_transition_20261226/priority.csv": "3737f06b9a7745c6f5fb8df7bc16bdd9874306feb1eb0591d5ee5e3b746fa9f6",
+    "doc/backtesting/us_e38_transition_20261226/sensitivity.csv": "e3a4c60ffe88c21d593c4fc3adea825f24a07aaacf2830c87a56b5ddb48d7cea",
+    "doc/backtesting/us_e38_transition_20261226/tests.csv": "c8e03a06a4598be018d4da23503be2c94d19b1668f04e1b6693806e91a894702"
+  }
+}

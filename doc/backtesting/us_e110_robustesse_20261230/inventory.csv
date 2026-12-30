@@ -1,0 +1,110 @@
+id,title,folders,panel
+1, · Consensus B29 au dernier rang achetable — FAIT_NO_GO,us_e1_b29_20261222,
+2, · Prix d’une place occupée — FAIT_NO_GO,us_e2_capacity_20261222,
+3, · Décomposition du risque de gap et des grandes hausses — FAIT_NO_GO,us_e3_tails_20261222,
+4, · Vitesse de rebond du détecteur LONG — FAIT_INFO_INSUFFISANTE,us_e4_rebound_20261222,
+5, · Variation de l'écart d'IV call-put — FAIT_NO_GO,us_e5_iv_spread_20261222,
+6, prospectif · Fusion P2-P4 mixte et IV + repli — EN_COURS,us_e6_complementarity_20261222 us_e6_forward_20261223.md,
+7, · Calibration partagée après Oracle — FAIT_NO_GO,us_e7_calibration_20261223,
+8, · Risque collectif et classement relatif après Oracle — FAIT_NO_GO,us_e8_collectif_20261223,
+9, · Modèle commun et corrections par action — FAIT_NO_GO,us_e9_hierarchy_20261223,
+10, · Dégradation de B29 à échéance J+11 — FAIT_NO_GO,us_e10_suivi_20261223,
+11, · Détection précoce des pertes LONG — FAIT_NO_GO,us_e11_early_20261223,
+12, · Régimes de marché avant la sélection LONG — FAIT_NO_GO,us_e12_regimes_20261223,
+13, · Trajectoires individuelles et risque avant achat — FAIT_NO_GO,us_e13_trajectoires_20261223,
+14, · Formes des trajectoires et scores LONG — FAIT_NO_GO,us_e14_formes_20261223,
+15, · Fiabilité LONG par version et par titre — FAIT_NO_GO,us_e15_fiabilite_20261223,
+16," · Dégradation collective à 1, 3 et 5 séances — FAIT_NO_GO",us_e16_collectif_20261223,
+17," · Vitesse, persistance et retournement des pertes — FAIT_NO_GO",us_e17_propagation_20261223,
+18, · Maintien de l’alerte et reprise progressive — FAIT_NO_GO,us_e18_etats_20261223,
+19, · Rotation des leaders et sélection LONG — FAIT_NO_GO,us_e19_rotation_20261223,
+20, · Rebond des anciens leaders — FAIT_NO_GO,us_e20_rebond_20261223,
+21, · Grands gagnants et risque de stop — FAIT_NO_GO,us_e21_gagnants_20261223,
+22, · Ventes partielles et stops évolutifs — FAIT_NO_GO,us_e22_sorties_20261223,
+23, · Détection précoce des perdants à J2 et J3 — FAIT_NO_GO,us_e23_perdants_20261223,
+24," · Sélection LONG sur 3, 7 et 15 séances — FAIT_NO_GO",us_e24_horizons_20261223,
+25, · Comptes publiés et rebonds après correction — FAIT_NO_GO,us_e25_fondamentaux_20261226,
+26, · Taille des achats et trois trimestres de comptes — FAIT_NO_GO,us_e26_trimestres_20261226,
+27, · Robustesse de la variante à cinq indicateurs d’E26 — FAIT_SUIVI_PROPOSÉ,us_e27_robustesse_20261226,
+28, · Comparaison virtuelle prospective B29 et E26 — SUIVI_ACTIF,us_e28_virtuel_20261226,
+29,,,
+30, · Trajectoires du marché et taille des achats E26 — FAIT_NO_GO,us_e30_trajectoires_20261226,
+31, · Divergences entre comptes publiés et cours — FAIT_NO_GO,us_e31_divergences_20261226,
+32, · Plafond progressif des hausses fragiles — FAIT_NO_GO,us_e32_hausses_fragiles_20261226,
+33, simple et E37 rareté — SUIVI_VIRTUEL_ACTIF,us_e33_e37_virtuel_20261227 us_e33_ventes_marges_20261226,
+34, · Robustesse des trajectoires simples E33 — FAIT_NO_GO,us_e34_validation_20261226,
+35, · Alerte de dégradation des LONG — FAIT_NO_GO,us_e35_alertes_20261226,
+36, · Perte de compétence collective des modèles LONG — FAIT_NO_GO,us_e36_competence_20261226,
+37, · Score LONG relatif à l’historique du titre — FAIT_NO_GO,us_e37_scores_20261226,
+38, · Continuité entre les versions annuelles des modèles LONG — FAIT_NO_GO,us_e38_transition_20261226,
+39, · Consensus entre générations des modèles LONG — FAIT_NO_GO,us_e39_consensus_20261226,
+40, · Vitesse de dégradation du score LONG — FAIT_NO_GO,us_e40_degradation_20261227,
+41, · Réduction des achats signalés sans remplacement — FAIT_NO_GO,us_e41_tailles_20261227,
+42, · Dimensionner les achats LONG selon le risque commun aux titres — FAIT_NO_GO,us_e42_e43_virtuel_20261227 us_e42_risque_20261227,
+43, · Deux tailles pour les achats LONG — FAIT_NO_GO,us_e43_deux_tailles_20261227,
+44, · Adapter la taille des achats au régime de marché — FAIT_NO_GO,us_e44_regime_20261227,
+45, · Retour anticipé vers E43 après une chute — FAIT_NO_GO,us_e45_rebond_20261227,
+46, · Résistance du titre face au SPY et à un fonds sectoriel — FAIT_NO_GO,us_e46_resistance_20261227,
+47, · Ralentissement de la baisse du SPY — FAIT_NO_GO,us_e47_essoufflement_20261227,
+48, · Identité des titres US — AUDIT_TERMINÉ,us_e48_identite_20261227,
+49, · Univers US et modèle B29 — DÉPLOYÉ EN PAPER,us_e49_univers_20261227,
+50, · Rareté E37 et trajectoires E33 — COMBINAISON ÉCARTÉE,us_e50_combinaison_20261227,
+51, · Ancien lot et E49 — COMPARAISON TERMINÉE,us_e51_modeles_20261227,
+52, · Validation de l’hybride E49 — AVANTAGE NON CONFIRMÉ,us_e52_hybride_20261227,
+53," · Quatre départs décalés — STABILITÉ ACCRUE, RENDEMENT VARIABLE",us_e53_decalage_20261227,
+54, · Votes de quatre pilotes — RÉSULTATS SENSIBLES AU MODÈLE ET AU DÉPART,us_e54_consensus_20261227,
+55, · Force du consensus — RÉSULTAT CONCENTRÉ SUR QUELQUES TITRES,us_e55_force_consensus_20261227,
+56, · Accord collectif — SIGNAL RARE ET SENSIBLE AU DÉMARRAGE,us_e56_collectif_20261227,
+57," · 4, 8, 12 et 20 pilotes — LE CALENDRIER RESTE DÉTERMINANT",us_e57_pilotes_20261227,
+58," · Rareté, comptes publiés et risque LONG — SUIVI ÉCARTÉ",us_e58_accord_20261227,
+59, · Confiance progressive dans Per Symbol — SUIVI ÉCARTÉ,us_e59_confiance_20261227,
+60, · Changements de régime de Per Symbol — SUIVI ÉCARTÉ,us_e60_regimes_20261227,
+61, · Sélection élargie avant le filtre LONG sur E49 — SUIVI ÉCARTÉ,us_e61_selection_20261228,
+62, · Élargissement du top 10 LONG sur E49 — SUIVI ÉCARTÉ,us_e62_top_long_20261228,
+63, · Trajectoires Oracle et Per Symbol sur E62-F — SUIVI ÉCARTÉ,us_e63_trajectoires_20261228,
+64, · Bonus et pénalité du rang Oracle — SUIVI ÉCARTÉ,us_e64_oracle_20261228,
+65, · Capacité et occasions manquées — SUIVI ÉCARTÉ,us_e65_capacite_20261228,
+66, · Réduction progressive des achats — SUIVI ÉCARTÉ,us_e66_allocation_20261228,
+67, · Reprise des achats après une alerte — SUIVI ÉCARTÉ,us_e67_reprise_20261228,
+68, · Confirmation des rebonds — SUIVI ÉCARTÉ,us_e68_confirmations_20261228,
+69, · Deux confirmations pour reprendre les achats — SUIVI ÉCARTÉ,us_e69_reprise_20261228,
+70, · Reconnaître les grands gagnants avant l’achat — SUIVI ÉCARTÉ,us_e70_gagnants_20261228,
+71, · Reconnaître les rebonds après une baisse — SUIVI ÉCARTÉ,us_e71_rebonds_20261228,
+72, · Reprise partielle du montant sur signal Per Symbol — SUIVI ÉCARTÉ,us_e72_progression_20261228,
+73, · Résistance de C5 aux suspensions par paire — SUIVI ÉCARTÉ,us_e73_duos_20261228,
+74, · Suivi virtuel activé,us_e74_exposition_20261228,
+75, · Sensibilité à la suspension des ajustements pendant un mois,us_e75_mois_20261228,
+76, · Combinaison de C5 + E71-D et B5 + E68-C,us_e76_combinaison_20261229,
+77, · Renforcer la stratégie en retard,us_e77_retournements_20261229,
+78, · Fiabilité du modèle Per Symbol,us_e78_fiabilite_20261229,
+79, · Reclasser les LONG par probabilité et espérance de gain,us_e79_esperance_20261229,
+80, · Mutualiser l’apprentissage LONG sur 1 788 titres,us_e80_mutualisation_20261229,
+81, · Apprendre par familles de titres,us_e81_familles_20261229,
+82, · Consensus de cinq répartitions,us_e82_consensus_20261229,
+83, · Cinq pilotes pour choisir les achats LONG,us_e83_pilotes_20261229,
+84, · Préparation des pilotes d’E83-D,us_e84_preparation_20261229,
+85, · Transfert progressif des voix des pilotes,us_e85_transition_20261229,us_e85_transition_20261229
+86, · Repérer la baisse de fiabilité d’un pilote,us_e86_fiabilite_20261229,us_e86_fiabilite_20261229
+87, · Montant et priorité des achats LONG,us_e87_priorite_20261229,us_e87_priorite_20261229
+88, · Réduire les achats en cas de faiblesse collective,us_e88_collectif_20261229,us_e88_collectif_20261229
+89, · Rétablir les montants lors d’une reprise,us_e89_reprise_20261229,us_e89_reprise_20261229
+90, · Investir dès le ralentissement des pertes,us_e90_ralentissement_20261229,us_e90_ralentissement_20261229
+91, · Confirmer la reprise des pilotes par la trajectoire du titre,us_e91_confirmation_20261229,us_e91_confirmation_20261229
+92, · Amélioration du titre et force relative,us_e92_composantes_20261229,us_e92_composantes_20261229
+93,,,
+94, · Persistance de la force relative face à SPY ou aux pilotes,us_e94_persistance_20261229,us_e94_persistance_20261229
+95, · Du retard à l’avance sur les pilotes,us_e95_retournement_20261229,us_e95_retournement_20261229
+96, · Dispersion des cinq pilotes,us_e96_dispersion_20261229,us_e96_dispersion_20261229
+97, · Accélération de l’écart entre pilotes,us_e97_acceleration_20261229,us_e97_acceleration_20261229
+98, · Dimensionner les achats selon le nombre de pilotes,us_e98_consensus_20261229,us_e98_consensus_20261229
+99, · Réduction uniforme à 50 % pendant les alertes,us_e99_uniforme_20261230,us_e99_uniforme_20261230
+100, · Trajectoire du consensus des cinq pilotes,us_e100_trajectoire_20261230,us_e100_trajectoire_20261230
+101, · Retraits de propositions et détention des pilotes,us_e101_retraits_20261230,
+102, · La dernière proposition d’achat,us_e102_derniere_voix_20261230,
+103, · Renforcer le dernier pilote persistant,us_e103_renforcement_20261230,us_e103_renforcement_20261230
+104, · Audit des stops et de la durée de détention,us_e104_stops_20261230,us_e104_stops_20261230
+105, · Relever le stop après la cinquième clôture,us_e105_protection_20261230,us_e105_protection_20261230
+106, · Quand réinvestir après une vente anticipée ?,us_e106_reinvestissement_20261230,us_e106_reinvestissement_20261230
+107, · Filtrer les remplacements anticipés,us_e107_remplacement_20261230,us_e107_remplacement_20261230
+108, · Trajectoire des présélections et taille des remplacements,us_e108_reapparition_20261230,us_e108_reapparition_20261230
+109, · Trajectoire du cours au retour en présélection,us_e109_rebond_20261230,us_e109_rebond_20261230

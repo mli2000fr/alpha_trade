@@ -1,0 +1,3 @@
+# Contrôles exploratoires après lecture des résultats principaux
+
+La méthode progressive termine en tête sur l’univers élargi, mais le détecteur ne valide pas le test prévu. Pour distinguer la combinaison des classements de la capacité à changer de régime au bon moment, appliquer en permanence les deux pondérations déjà employées, 50 % et 75 % de rang Oracle. Comparer aux deux tarifs et sur 25 démarrages espacés d’une séance à partir du premier départ avec une fin identique au 1er octobre 2026. Vérifier également l’effet du retrait des trois premiers contributeurs réalisés de la méthode progressive, sans ajout à la liste quotidienne. Retirer les mêmes symboles de tous les comptes. Ces contrôles dépendent des résultats déjà observés et ne remplacent pas le test initial.

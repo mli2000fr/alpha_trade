@@ -1,0 +1,13 @@
+{
+  "closed_checked": 23897,
+  "hashes": {
+    "scripts/research/us_e22_review.py": "72f83bff87a7a6b20abcb9720b8662f212ba53e60438e5ad1c50910e67797c05",
+    "doc/backtesting/us_e22_sorties_20261223/manifest.json": "b33e818285c7150c883b90ab0fee4e0b4ac37e2a89127270f896c05a3159bd76",
+    "doc/backtesting/us_e22_sorties_20261223/diagnostic/attribution.csv": "c4cb92508198675a44f28b046f348b53103778d6fa965f9a94c80780037c894f",
+    "doc/backtesting/us_e22_sorties_20261223/diagnostic/changes.csv": "fc4028b79e5e19b737cd6d2695323621977bca6f3605a3f3082ef18c9b40907c",
+    "doc/backtesting/us_e22_sorties_20261223/diagnostic/outcomes.csv": "512ff17a38355d1ad7be6186ccac8d6edbe15f8b08949adf7b7d5c9e2a8f4bee",
+    "doc/backtesting/us_e22_sorties_20261223/diagnostic/touch15.csv": "a1de702c020fb3dfccd808b19370bfc75305ad9321c7c706609f1ef2d0d04602",
+    "doc/backtesting/us_e22_sorties_20261223/diagnostic/windows.csv": "ab396aa1da767d8865d169a190ef62ce6155eca3d41b0abfcd55414ef4df11c1",
+    "doc/backtesting/us_e22_sorties_20261223/diagnostic/e22.png": "29383441afddb0e2d22023515b9b673c4ade254d3921e182af18f56dd4a4dfc7"
+  }
+}

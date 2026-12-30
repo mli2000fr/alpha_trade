@@ -1,0 +1,26 @@
+{
+  "matched": 4104,
+  "sha256": {
+    "doc/backtesting/us_e83_pilotes_20261229/manifest.json": "b157fe6e566ab94a51dd4f58813a8ea5400086f2a5cef068aad58438a97b18dd",
+    "doc/backtesting/us_e82_consensus_20261229/manifest.json": "ac78d0571108d47302643287815ede44822d9db21cf9ac56ec5851895bf917e0",
+    "scripts/research/us_e84_replay.py": "4f6743441221aa017d12fcfc7df1ab4a8b07c74c9b9367403623542e542e3037",
+    "doc/backtesting/us_e84_preparation_20261229/protocole.md": "00bd9b25f1d26358799bcef59c41597d98f40ae217b468b5abe6399bd6bbc6ac",
+    "doc/backtesting/us_e84_preparation_20261229/accounts.csv": "c276d20d211a8210e2c9d0012a4b25503a1b7be4ad48143e711a24133f818433",
+    "doc/backtesting/us_e84_preparation_20261229/daily.csv": "703604b20a6c3e87be359248f43b7e4f1732f48c591c1e80f9a330000b6c293b",
+    "doc/backtesting/us_e84_preparation_20261229/orders.csv": "6486d2d8275e4c5b783da589f9a83fe4cb30d1f7039839b859fe99d63a5d8115",
+    "doc/backtesting/us_e84_preparation_20261229/plans.csv": "c698e9f3cfe6c7ec8347eff035ef7e7e257ef11ce8637f220ab95d44a769e4c0",
+    "doc/backtesting/us_e84_preparation_20261229/weights.csv": "cbe63cfa9090fb534d577ad77e4589a7dccd5b7717a4f06bef7ca9e71b3b061f",
+    "doc/backtesting/us_e84_preparation_20261229/sleeves.csv": "1f9703f2991085f3366e79f989ff80bc126400dd0e9ea8e3e01d1259df377dda",
+    "doc/backtesting/us_e84_preparation_20261229/replay.json": "08f12b32ec30a07e2bda32d700f87fe309df4d24c0a8995d968263cdb02f64c4",
+    "doc/backtesting/us_e84_preparation_20261229/horizons.csv": "9f9b1c81ddea521bc97376b4fdb06f004818128177508ef2bb88008b8b7fd7ba",
+    "doc/backtesting/us_e84_preparation_20261229/comparisons.csv": "b7f09d2a0075acc5248a00033d4d68ac12a41e8ebe3f12036cf2e35c5e3748be",
+    "doc/backtesting/us_e84_preparation_20261229/decision.csv": "8ca90c266148dfa0809cc229a0afe8738cc512cf8a7256eb0c2c819d90bca62d",
+    "scripts/research/us_e84_review.py": "e8a5b9899225184256150b5dee59b8a93fe3eadaabb48c90577ece4ed3be3363",
+    "scripts/research/us_e84_chart.py": "626fd8dfd7646d5528ebc578d995001ccf646e234fd207f424d5e3c42a156668",
+    "doc/backtesting/us_e84_preparation_20261229/e84.png": "b62702f02072c64704361c00a238cedae2f889a131e5ac8d952eac78c6d252de",
+    "tests/test_us_e84_preparation.py": "d4f63f26cd45fc62beb72850581bb4d819c2f571c1b994f00715e6bbf3f98b4e"
+  },
+  "eligible": [],
+  "portfolios": 842,
+  "diagnostics": 274
+}

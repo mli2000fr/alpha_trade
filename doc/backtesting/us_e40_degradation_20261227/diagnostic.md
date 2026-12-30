@@ -1,0 +1,3 @@
+# Contrôles décidés après le premier rejeu
+
+Les quatre règles principales terminent derrière B29. Le seuil exploratoire de 3 points sur 10 variations est le seul contrôle dont le capital final est supérieur. Pour en mesurer la fragilité, simuler 99 permutations des refus à jours et effectifs identiques parmi les titres couverts et retirer successivement chaque date qui change directement les achats. Mesurer aussi la robustesse de la protection hivernale à 10 variations, ainsi que celle du contrôle sur 3 variations limité aux historiques de 20 variations, en annulant une date d’intervention à la fois sur les positions initiales B29. Les critères initiaux restent inchangés.

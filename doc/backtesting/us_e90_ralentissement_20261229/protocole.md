@@ -1,0 +1,15 @@
+# E90 · Ralentissement des pertes avant la reprise
+
+Protocole avant simulation. Chaque pilote simulé démarre avec 20 000 $. À chaque ouverture, utiliser seulement les clôtures déjà connues du capital cumulé des cinq pilotes. Comme dans E89, les dix premières décisions restent identiques. Une période faible exige une baisse stricte à la fois sur cinq et sur dix séances. En dehors de cette situation, B, C, D et U conservent les montants de A. Les fractions ci-dessous portent seulement sur la différence entre le montant de A et celui de N.
+
+- A reprend E87-B. N reprend E87-A sans réduction individuelle supplémentaire.
+- B rend 50 % à la première hausse suivant deux rendements journaliers négatifs consécutifs dont le second est moins négatif. Les deux pertes peuvent précéder le début de la période faible.
+- C rend 25 % dès la seconde perte moins forte en période faible. Si la faiblesse persiste, passer à 50 %, 75 % puis 100 % à chaque hausse consécutive, et rester à 100 % tant que la hausse continue. Un jour plat, une perte ou une sortie de période faible interrompt cette progression. Une nouvelle paire de pertes décroissantes peut immédiatement amorcer une nouvelle progression.
+- D compare le rendement des deux dernières séances au rendement des deux séances précédentes. Si le premier bloc chronologique a perdu et le second s’améliore, rendre la fraction de perte effacée, plafonnée à 100 %. Exemple avec −4 % puis −3 %, rendre 25 %.
+- U rend 50 % à la première hausse après une perte, sans exiger de ralentissement. Comparer à B pour isoler l’apport du ralentissement.
+
+Seuls les nouveaux achats changent de montant. Même ordre de priorité, mêmes règles de sortie et réserves que dans E89. Lancer 139 fois chaque règle avec 100 000 $ et aucune position, aux deux tarifs de 0,08 % et 0,18 % par côté. Comparer à 5, 10, 20 et 40 séances, puis sur trois parcours du 3 février, 18 juin et 29 juin au 16 octobre 2026.
+
+Sur 178 séances, compter les périodes faibles contiguës, celles où un signal intervient et celles où davantage d’actions sont achetées. Pour chaque règle, retenir le premier signal de chaque période puis écarter les observations qui empiètent sur les cinq séances de mesure précédentes. Un faux départ correspond à un capital collectif strictement inférieur cinq séances après la clôture du signal. Présenter également les baisses après les demandes relevées et les résultats des achats. Ne jamais utiliser ces observations futures dans les décisions. Repérer les dates répétées dans les 139 simulations pour distinguer la diversité des cas du nombre de départs.
+
+Reprendre les critères E89 aux deux tarifs. Exiger un solde au moins égal à A sur 178 séances, un recul moindre sur ce parcours et sur au moins deux des trois parcours longs, au moins huit des dix meilleures entrées de A conservées, 70 victoires ou plus sur 139 fenêtres avec un écart médian de solde strictement positif et sans dégradation médiane du recul apparié. Les fenêtres se chevauchent sur un historique déjà exploré. Ne rien déployer.

@@ -1415,9 +1415,9 @@ def _render_ml_predict_scope_block(
     except Exception:
         pass
 
-    # Initialiser la session state au backtest_batch_id si pas encore défini
-    if "pipeline_ml_predict_batch_id" not in st.session_state:
-        st.session_state["pipeline_ml_predict_batch_id"] = _default_batch
+    # Une promotion remplace une ancienne valeur une seule fois.
+    from ihm.components.pipeline_batch_defaults import sync_model_default
+    sync_model_default(st.session_state, "pipeline_ml_predict_batch_id", _default_batch)
 
     _selected_batch = st.selectbox(
         "Batch ML à utiliser pour les prédictions BACKTEST",
@@ -1901,10 +1901,10 @@ def _render_launchable_step_panel(
                     st.caption(f"{_filter.provider_label} : {'LONG / SHORT / ABSTENTION' if _filter.allow_short else 'LONG / ABSTENTION'} — "
                                f"maximum {_filter.max_selected} titres au total, PAPER uniquement. "
                                "SHORT : actions entières, autorisation broker et emprunt ETB obligatoires.")
-                elif f"pipeline_ml_live_predict_batch_id_{step.key}" not in st.session_state:
-                    st.session_state[f"pipeline_ml_live_predict_batch_id_{step.key}"] = _live_default_batch
-
                 if not options.llm_filter_enabled:
+                    from ihm.components.pipeline_batch_defaults import sync_model_default
+                    sync_model_default(st.session_state, f"pipeline_ml_live_predict_batch_id_{step.key}",
+                                       _live_default_batch if _live_default_batch in dict(_live_options) else "")
                     _live_selected = st.selectbox(
                         "📡 Batch LIVE",
                         options=[b for b, _ in _live_options],

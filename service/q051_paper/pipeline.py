@@ -88,6 +88,13 @@ def rank_selection(verified, model_root, universe_size):
 
 
 def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm_filter_enabled=False):
+    from .virtual_reset import publication
+    with publication(ARTIFACTS) as publish_virtual:
+        return _predict(engine, run_id=run_id, batch=batch, day=day, artifacts_dir=artifacts_dir,
+                        account=account, llm_filter_enabled=llm_filter_enabled, publish_virtual=publish_virtual)
+
+
+def _predict(engine, *, run_id, batch, day, artifacts_dir, account, llm_filter_enabled, publish_virtual):
     from modelFactory.oracle_path.predict import predict_oracle_path_history
     from modelFactory.oracle.predictions_store import load_oracle_predictions
     from modelFactory.oracle_path.directional import read_predictions
@@ -121,7 +128,7 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm
     if reference().get('pilot'):
         from .pilot import prepare, apply as apply_pilot
         pilot_record = prepare(engine,folder,ranked,root,batch,day)
-    if protocol.get('directional_contract', {}).get('feature_mode') == 'compact_volatility':
+    if publish_virtual and protocol.get('directional_contract', {}).get('feature_mode') == 'compact_volatility':
         from .virtual_b import observe
         observe(engine, folder, ranked, root, batch, day, coverage['eligible'], signals=pilot_record,
                 rerank=None if pilot_record else
@@ -165,6 +172,17 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm
             anti_sl_automatic=reference()['selection'].get('apply_anti_sl', True))
     write(folder/'selection.json', report)
     write(folder/'seal.json', dict(report_sha256=digest(folder/'selection.json')))
+    if publish_virtual and protocol.get('directional_contract', {}).get('feature_mode') == 'compact_volatility':
+        try:
+            from .e28 import observe as observe_e28
+            observe_e28(engine, folder)
+        except Exception:
+            LOG.warning('E28 virtuel indisponible le %s. La sélection PAPER reste inchangée.', day, exc_info=True)
+        try:
+            from .virtual_followups import observe
+            observe(engine, folder, root)
+        except Exception:
+            LOG.warning('Suivis virtuels indépendants indisponibles le %s. Sélection PAPER inchangée.', day, exc_info=True)
     LOG.info('%s : TOP%d Oracle → %d LONG (TOP%d puis score>0.50/AUC>=0.50, sans remplissage)',
              reference()['profile_id'], policy.oracle_top_n, len(selected), policy.long_top_n)
     return report

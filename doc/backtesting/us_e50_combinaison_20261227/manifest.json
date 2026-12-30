@@ -1,0 +1,28 @@
+{
+  "model": "model-factory-20261227104347-f84316",
+  "hashes": {
+    "artifacts/research/us_e50_combinaison/20261227-v1/actions.parquet": "36f7a89b7533a0e12c2d7c12ada19ed366dc30318cb735f64d6311b77eb8d766",
+    "artifacts/research/us_e50_combinaison/20261227-v1/bars.parquet": "8246e79404bf833bee8a1ad803b364beac448b791a1aa7cdfd44c445d1869600",
+    "artifacts/research/us_e50_combinaison/20261227-v1/orders.csv": "d0ab6d1dd3c80c110f7c0f200c928e86fbc8c201289884021b19c0c66bcb8eca",
+    "artifacts/research/us_e50_combinaison/20261227-v1/quality.csv": "2080ac593a65f23e7d7db9de9e22b4ab52d7092060c42775b9ed1d7bc543f6a1",
+    "artifacts/research/us_e50_combinaison/20261227-v1/ranks.parquet": "766014ccc15d8523b698b9a6a2d02503461e4cb0f114fdce1afa1fc561618a59",
+    "artifacts/research/us_e50_combinaison/20261227-v1/scores.parquet": "2192e3cd277dcc9c9ea657a3a56832a6797378d3d87dbfab589edc5b085d3ca6",
+    "artifacts/research/us_e50_combinaison/20261227-v1/tape.npz": "af8a13a9be8f0469c9f2cf8650ae29b9d33ffa6a719dfb4af33ce44ddb10f793",
+    "doc/backtesting/us_e50_combinaison_20261227/accounts.csv": "4721fe899c138b1b1e16d9eed316980261a8b2fc3d5411d32981bbe8a27b3e06",
+    "doc/backtesting/us_e50_combinaison_20261227/choices.csv": "0714274ac8b7ede49f488b7bfc07589bce5b3f6dbfb060444f791f2cc1af8b8d",
+    "doc/backtesting/us_e50_combinaison_20261227/courbes.png": "0703ce2f63a7dfeb139d99bb8d59dd8aae62303fdd8bd352ae0dad26f64efd36",
+    "doc/backtesting/us_e50_combinaison_20261227/coverage.csv": "8d4369d0e831f322573d615bf63c9e15671cbd6582049a9c2053fa90481300fb",
+    "doc/backtesting/us_e50_combinaison_20261227/equity.csv": "9f7f80cd89608bee72231a3c1d8c77bdc439a216dd49d3b24c673dff32f1eb38",
+    "doc/backtesting/us_e50_combinaison_20261227/guides.csv": "c4f61d1eade4944253eadfe2cd095f319ff25adf5712c3834f6ae4de9049c4ce",
+    "doc/backtesting/us_e50_combinaison_20261227/monthly.csv": "de0773b6f52c855ead15ed6f693ce69960bde815e08a38ef787072702ff7e9e9",
+    "doc/backtesting/us_e50_combinaison_20261227/omissions.csv": "8795bba5c06465d30548f144d937e7f919e5e64f2ff1225563f5a62d1e9e2a43",
+    "doc/backtesting/us_e50_combinaison_20261227/protocole.md": "9cc5eeeaaf931da7eca87b723fd4a75726d5c32930167d560376abbbc70f7fdb",
+    "doc/backtesting/us_e50_combinaison_20261227/purchases.csv": "dc0fe2af72c64b1cd5dab890b194df11804aeef1e19311a42b7775f51d0ba226",
+    "scripts/research/us_e50_inputs.py": "7ffa6da2eafec707e36a07b6ba76228e7e917ed40004cac6a8c2737dba9fa039",
+    "scripts/research/us_e50_replay.py": "895e41b0bbecaf132ecfb1cda7b059d60c07b0870c4e2e195d02176c81774c9c",
+    "scripts/research/us_e50_review.py": "8a82dea735ce5b43eb9a7f7f06a8a87dfe8d36c3cdb4becb1897824f9749e197",
+    "scripts/research/us_e51_inputs.py": "12d2477499a6d015fb05a179ef7e5e3b486f14c0b3086eed8b6e5f4873c189f9",
+    "scripts/research/us_e51_replay.py": "278f28e7feec96f2342e39740e1206919de471df5ff042c8c5ff24ed7a494e6d",
+    "scripts/research/us_e51_sensitivity.py": "d078ed192eaff5947ff044c0764289e762e6c534d5033e5198f0388b2e0ae581"
+  }
+}

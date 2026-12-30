@@ -1,0 +1,23 @@
+# E78 · Fiabilité du score LONG Per Symbol
+
+Plan du 29 décembre 2026 établi avant les nouveaux calculs. [E15](../us_e15_fiabilite_20261223/README.md), [E59](../us_e59_confiance_20261227/README.md), [E60](../us_e60_regimes_20261227/README.md) et [E77](../us_e77_retournements_20261229/README.md) ont déjà exploré ces archives. Les résultats constituent un diagnostic rétrospectif. Aucun modèle, compte, portefeuille ou batch modifié.
+
+## Populations
+
+B29 historique de janvier 2021 à septembre 2026. Réserver 2021 à l’amorçage du bilan principal. E49 de janvier au 16 octobre 2026 sur les archives E52 et E61, sans fusion avec B29. Reconstituer les résultats selon la cible LONG, achat à l’ouverture suivante, horizon de dix séances, stop de 5 % et frais de 0,08 % par côté. Le résultat est connu onze séances après le signal, même en cas de stop précoce. Les dernières prévisions sans résultat restent inconnues.
+
+Reprendre les titres Oracle des 179 premiers rangs ayant un score. Distinguer les LONG sélectionnés avant le pilote et, pour E49, l’union dédoublonnée des deux listes C5 et B5 d’E77. Contrôler les archives par empreinte. Rapprocher les valeurs brutes des séries E36 et E77. Écarter des résultats principaux les observations traversant une division de titre signalée par le fichier local de quarantaine entre le signal et l’échéance. Garder les sélections et rangs d’origine. Publier l’effet de cette précaution sans réécrire les anciennes études.
+
+## Mesures
+
+- **A · Calibration.** Comparer le score moyen à la fréquence de résultats nets positifs, globalement, par année et par tranche de dix points. Mesurer l’erreur quadratique de Brier face à la prévision constante de 50 %. Un score de Brier inférieur est préférable.
+- **B · Classement.** Calculer par date le rendement des dix premiers moins celui des dix derniers et celui des rangs 11 à 20, avant les seuils finaux. Exiger dix résultats par panier. Calculer aussi la corrélation de rang de Spearman sur les résultats disponibles si au moins 90 % sont connus. Examiner séparément le taux de succès et le rendement net des LONG sélectionnés. Les rendements de signaux qui se chevauchent ne sont pas cumulés.
+- **C · Trajectoires.** Pour chaque clôture, décaler les résultats de onze séances. Mesurer les moyennes sur 5, 10, 20, 40 et 60 séances de disponibilité, avec au moins 80 % des observations attendues. Distinguer les pertes du panier de l’inversion relative. Mesurer le lien avec les dix prochaines sélections, signal du soir inclus.
+- **D · Alerte.** Exiger trois clôtures consécutives avec au moins trois moyennes de classement négatives sur les cinq disponibles. Une alerte cesse quand la majorité disparaît. Évaluer les débuts d’épisode séparément des jours en alerte. Comparer leur taux d’inversion sur les dix sélections suivantes à celui de toutes les dates évaluables. Dater l’épisode de novembre 2024 à avril 2025 et les alertes disponibles en temps simulé. Pour parler de détection utile, exiger au moins dix épisodes et un intervalle à 95 % entièrement négatif pour l’écart moyen futur entre jours en alerte et hors alerte.
+- **E · Mutualisation.** Estimer en continu l’écart entre réussite et score sur les 60 dernières séances de résultats échus. Comparer la version courante du titre, les autres titres de même tranche de score, et les autres titres de même tranche et de même tiers de volatilité. La volatilité utilise la dispersion des rendements ouverture-clôture sur vingt séances, bornés à ±30 %. Affecter les tiers à chaque date de prévision. En l’absence d’historique suffisant pour la volatilité, conserver la correction par tranche seule. Exclure toutes les versions du titre évalué des groupes externes.
+
+Ajouter au score la somme des résidus divisée par l’effectif augmenté de vingt observations neutres, puis borner à [0,1]. Pour la combinaison, remplacer les vingt observations neutres de la version individuelle par la correction du groupe comparable. Comparer sur les mêmes observations au modèle brut, à la version individuelle et à la simple tranche de score. Mesurer également par symbole et version, en isolant ceux avec au moins vingt prévisions résolues. Les contrôles portent sur les probabilités à sélection inchangée. Aucun reclassement du portefeuille.
+
+## Incertitude
+
+Les statistiques de calibration descriptives pondèrent chaque prévision. Les comparaisons de méthodes, l’écart de classement et les alertes pondèrent chaque date. Intervalles descriptifs à 95 % par 2 000 rééchantillonnages appariés de blocs mobiles circulaires de 40 séances. Les horizons se chevauchent et E49 ne couvre qu’une partie de 2026. Les résultats ne constituent pas une validation indépendante ni une consigne d’achat.

@@ -1,0 +1,19 @@
+{
+  "sha256": {
+    "doc/backtesting/us_e54_consensus_20261227/manifest.json": "a87191bdec1538bf198713a75d7f8c172f57753ce6e981b8b6c1af8bccbff511",
+    "doc/backtesting/us_e55_force_consensus_20261227/by_vote.csv": "3ee8b27a2758b9f0b92de79c5bf5350afb830131c07b3821cfc65154882a3112",
+    "doc/backtesting/us_e55_force_consensus_20261227/e55.png": "fd71e643b0ef3a329768d6b5344788869a0632836c41160e914f36807f561153",
+    "doc/backtesting/us_e55_force_consensus_20261227/equity.csv": "aea3470f1ec2f4bc5ce742d125b941e7d8932ae795d562320833413466795e7f",
+    "doc/backtesting/us_e55_force_consensus_20261227/omissions.csv": "9dfae50b1260ab83c7d2c14f2a2f27f9f88618abfbbca15049d3c58aae1028b8",
+    "doc/backtesting/us_e55_force_consensus_20261227/orders.csv": "6df662d04d1e5dd563ef85bbc5d143d68bf7efb6278e57e94b7d91e94ea807fc",
+    "doc/backtesting/us_e55_force_consensus_20261227/paired.csv": "f6ee0da60e7ea7b1f75d53727cc97f03e950ec216d03e64fda1b59384e5d7065",
+    "doc/backtesting/us_e55_force_consensus_20261227/probes.csv": "36a5b21bfb06d3be437355951f00f67f66b2cacf20aa543ba28f9872aa874b23",
+    "doc/backtesting/us_e55_force_consensus_20261227/protocole.md": "e8124d1bc07c73c9574d5aba7f942703bffea815ec42172f6aae0c7df54f8498",
+    "doc/backtesting/us_e55_force_consensus_20261227/runs.csv": "b72ab268e33a46a5f404f5dd11911cb50aac6128892eb11b5078608d09da8146",
+    "doc/backtesting/us_e55_force_consensus_20261227/starts.csv": "6b0fa1055337caccdf6e840ce0e26419834167a1e705d3c5c811200442ff87f5",
+    "doc/backtesting/us_e55_force_consensus_20261227/unanimity.csv": "17a2e3ec26a0ec6b94cb1a3c3a9f495e4e9cacb7bcc3370ecc018aa329e02df6",
+    "doc/backtesting/us_e55_force_consensus_20261227/votes.csv": "79605118eec009b7f5c386a99da919138c1a540f6fb01e02ebc9cb42f1ddf1a5",
+    "scripts/research/us_e55_consensus.py": "d357bdaae4855708ebb0e0872c2a333e3d90707ed8386b531b8e8bd1dbd97ece",
+    "scripts/research/us_e55_review.py": "48f6359be3bc90742cb17788b5c8084ab9cfa91c4cd0a0f6d13ca3e7750c7cab"
+  }
+}

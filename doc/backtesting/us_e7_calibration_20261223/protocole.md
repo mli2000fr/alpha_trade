@@ -1,0 +1,21 @@
+# E7 — Protocole avant calcul
+
+Question principale — à nombre de candidats quotidien identique, la calibration partiellement mutualisée donne-t-elle de meilleurs achats que B29 ? Unité de comparaison économique, la moyenne des rendements nets des candidats d’une séance. Période déjà explorée. Aucun accès au courtier.
+
+## Population et chronologie
+
+Réconcilier la totalité des sélections et scores historiques B29 avec les classements archivés du TOP179 Oracle et le panel E3 v2. Retenir les lignes avec score. Reconstituer le logit brut en inversant la calibration logistique de chaque modèle dont l’empreinte est vérifiée. Le témoin fréquence est le taux de réussite du titre durant sa calibration passée. Les variables à J excluent tout résultat futur. Mesurer les probabilités de succès après frais de 8 pb sur tout le groupe couvert avant les seuils, en donnant le même poids à chaque jour (Brier).
+
+Apprentissage initial en 2021, prévisions annuelles 2022 à septembre 2026 selon la date du signal. À chaque 1er janvier, inclure uniquement les observations antérieures avec résultat disponible strictement avant cette frontière, y compris pour les stops précoces. Aucune sélection de titres selon leur présence future. Le modèle commun est une régression logistique du succès sur le logit brut standardisé sur l’apprentissage. La variante partagée ajoute un décalage et une pente propres à chaque titre, avec pénalité quadratique commune sur ces deux écarts. Un titre inédit reçoit la seule relation commune. Poids total de 10 par date pour limiter le poids des journées très fournies. Pénalité égale à lambda fois la demi-somme des carrés, lambda parmi 1, 10 et 100. Choisir le minimum de Brier quotidien sur le second semestre 2021 et les années entières déjà échues, avec réapprentissage expansif avant chaque période et purge aux deux bornes. À égalité préférer la réduction la plus forte.
+
+## Comparaisons
+
+K est le nombre effectivement retenu par B29 après TOP10, probabilité strictement supérieure à 0,50 et AUC au moins 0,50, sans remplacement. Sur les titres admissibles à l’AUC, prendre les K meilleurs selon chaque score concurrent, y compris sous 0,50. Égalités par rang Oracle puis symbole. K nul partagé. Quatre comparaisons principales face à B29, fréquence passée, brut, commun et partagé. Le comparateur sans AUC reprend les K plus fortes probabilités B29 avant exclusion, uniquement pour isoler l’effet sur le choix des noms. Mesurer aussi la stabilité du sens du score brut par titre entre années consécutives, signe de l’AUC brute moins 0,5 sur au moins 20 observations et deux classes par an, hors égalités.
+
+Contrôle aléatoire secondaire avec 500 paniers par jour, mêmes effectifs que B29 par tranche de rang Oracle (1–60, 61–120, 121–179) croisée avec le tercile journalier de volatilité à 20 jours du groupe admissible. Tirage sans remise dans chaque strate, mêmes titres possibles que B29. Comparer les trajectoires moyennes sur les jours où tout ce groupe est mesurable. Graine 20261223.
+
+## Décision
+
+Entrée à l’ouverture J+1, stop à −5 % avec franchissement à l’ouverture, sinon sortie à l’ouverture J+11. Recalcul à 18 pb par côté à prix de sortie inchangé. Comparer les jours K positif où les cinq paniers principaux sont intégralement mesurables après sélection, sans remplacement des données manquantes. Contrôle de sensibilité sur les jours où tout le groupe admissible est mesurable. Suivre aussi taux de réussite, stops, grandes hausses nettes d’au moins 15 %, recouvrement, janvier à mars et avril à juin 2025.
+
+Test unilatéral sur la différence quotidienne à 8 pb par côté. Bootstrap circulaire apparié, 10 000 réplications avec blocs de 20 séances calendaires de bourse, jours non comparables conservés comme manquants. Sensibilités 10 et 40 séances. Graine 20261223 plus taille de bloc. Test centré sous zéro et bornes inférieures de base, procédure descendante de Holm à 5 % pour les quatre comparaisons. Exiger rejet ajusté et borne positive à chaque étape jusqu’au bras considéré, écart positif au moins trois années sur cinq et différence positive à 18 pb. Seuls les bras admis justifient un replay P2 brut + P4 mixte à cinq places et un test séparé de participation. Sans admission, arrêt au diagnostic. Aucune promotion automatique.

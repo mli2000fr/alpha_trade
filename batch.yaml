@@ -35,7 +35,7 @@ us_pipeline:
   enabled: true
   # Suivi P5 indépendant du pipeline et de P4. false suspend les prochains passages.
   p5_forward_enabled: true
-  p5_forward_version: 2  # Nouvelle cohorte prospective avec le modèle B29 actif.
+  p5_forward_version: 2  # Cohorte historique P5 v2, modèle figé indépendamment du batch.
   status: ACTIVE
   market_code: US_EQ
   provider: internal_pipeline
@@ -43,6 +43,7 @@ us_pipeline:
   run_hours: "23"
   run_minutes: "05"
   run_days: "1,2,3,4,5"
+  # Oracle H10 et per-symbol : model_batch_id du profil actif dans config.yaml.
   symbols_file: &us_pipeline_universe config/univers_batch/univers_filtred_tradable.txt
   bars_collection:
     # Étape 1 : date J explicite, même univers, SPY ajouté pour les features.
@@ -384,8 +385,8 @@ eodhd_consensus_snapshot:
   priority: P1
   description: "Archiver chaque jour le consensus EPS/revenus et les tendances/révisions EPS EODHD pour construire un historique prospectif de recherche directionnelle."
   tables: "pit_collection_runs,pit_raw_payloads,stock_analyst_consensus_eodhd_history"
-  enabled: true
-  status: RESEARCH_ONLY
+  enabled: false  # Abonnement EODHD arrêté.
+  status: DISABLED_NO_SUBSCRIPTION
   market_code: US_EQ
   provider: eodhd
   timezone: Europe/Paris

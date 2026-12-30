@@ -1,0 +1,7 @@
+symbol_a,symbol_b,n,a_in_model,b_in_model
+AGNT,EXPI,2,True,True
+BK,BNY,2,True,False
+ECHO,SATS,2,False,True
+GLPG,LKFT,2,True,False
+HON,HONIV,2,True,False
+MEG,ONT,2,False,True

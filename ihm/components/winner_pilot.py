@@ -127,8 +127,9 @@ def render_pilot(root):
     if profile in ('p2','p2_p4') and not settings.uses_p2:
         st.warning('P2 est inactif avec ces réglages. Pour le rétablir, cliquez sur « Réappliquer le profil choisi ».')
     choices = sources(root,ev,p2=settings.uses_p2)
-    batch = st.selectbox('Source des prédictions',list(choices),format_func=lambda x:choices[x][0],
-                         key='bt_pilot_source')
+    from ihm.components.winner_source import replay_dates, select_source
+    batch = select_source(root, choices, label='Source des prédictions',
+                          format_func=lambda x:choices[x][0], key='bt_pilot_source')
     archived = batch==ARCHIVE
     coverage = .93
     if archived:
@@ -159,6 +160,7 @@ def render_pilot(root):
         except (OSError,ValueError,KeyError,RuntimeError,IndexError) as exc:
             st.error(f'Plage de prédiction P2 indisponible. {exc}')
             st.stop()
+    default_start,default_end = replay_dates(batch,default_start,default_end)
     left,right = st.columns(2)
     start = left.date_input('Début du backtest',value=default_start,key=f'bt_pilot_start_{batch}')
     end = right.date_input('Fin du backtest',value=default_end,key=f'bt_pilot_end_{batch}')

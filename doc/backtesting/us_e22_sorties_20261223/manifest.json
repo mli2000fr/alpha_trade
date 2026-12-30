@@ -1,0 +1,12 @@
+{
+  "approved": [],
+  "hashes": {
+    "artifacts/research/us_e22_sorties/20261223-v1/protocol.json": "7c5287b8ab641aa74658c94400c022c60e3d915e83460f9cf20860f6fef3072c",
+    "artifacts/research/us_e22_sorties/20261223-v1/equity.csv": "b499479baa270f8b10b7888667749408fbb9234db658d9fe610286d30813628c",
+    "artifacts/research/us_e22_sorties/20261223-v1/orders.csv": "3b3fbd7e353c9b3594f8827416b470fb1adf7e875616f1382088846d19613639",
+    "artifacts/research/us_e22_sorties/20261223-v1/matched.csv": "eb41b361099572133ebc828b5acdb4295b1e03af5e072310ce0a03089315485d",
+    "doc/backtesting/us_e22_sorties_20261223/portfolios.csv": "69956d308ecd690d8afae86644787ae65696a562b575010ccf8a59bad606b2b0",
+    "doc/backtesting/us_e22_sorties_20261223/bootstrap.csv": "8c6996210b2397c0683f43b266d58da43599a6a03f4990ff77c6b4e77c82bab6",
+    "doc/backtesting/us_e22_sorties_20261223/protocole.md": "e784cc18d33dfb1738af6635ebdf15efd9d91570123679049a6f25f426a38f19"
+  }
+}

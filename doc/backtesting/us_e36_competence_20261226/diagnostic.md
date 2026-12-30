@@ -1,0 +1,3 @@
+# Contrôle supplémentaire après les simulations E36
+
+Comparer les opérations d’E26 avec et sans E36, en les associant par titre et ouverture. Rejouer les deux comptes et vérifier toutes leurs clôtures. Définir les grands gagnants comme dans E33, avec au moins 15 % de gain net par rapport au montant initial. Distinguer les opérations touchées par une alerte des autres. Ces différences incluent les effets de trésorerie et de réinvestissement. Les positions encore ouvertes, les frais de financement et les dividendes empêchent d’assimiler la simple somme des gains réalisés au capital final. Aucun ajustement du signal.

@@ -1,0 +1,30 @@
+{
+  "models_identical": 70,
+  "scores_e24": {
+    "rows": 532,
+    "dates": 234,
+    "max_score_change": 2.220446049250313e-16
+  },
+  "scores_today": {
+    "rows": 546,
+    "dates": 237,
+    "max_score_change": 2.220446049250313e-16
+  },
+  "candidates_e24": {
+    "rows": 9511,
+    "dates": 1142,
+    "max_score_change": 2.220446049250313e-16
+  },
+  "candidates_today": {
+    "rows": 9038,
+    "dates": 1145,
+    "max_score_change": 2.220446049250313e-16
+  },
+  "entries_at_8bp": {
+    "left_only": 233,
+    "right_only": 223,
+    "both": 643
+  },
+  "old_protocol": "5949c2cd003584bae794051e518a20319e9ccdde46af2a73f4fde279b06a36bb",
+  "current_protocol": "5a0116e01385cf926449e31435e0c63e1325ff4b38693c40bbd0e23f36bca2f8"
+}

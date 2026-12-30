@@ -1,0 +1,17 @@
+period,bp,improves,stronger,requests,buys,more,dates,launches
+178,8,False,False,13,5,4,3,1
+178,8,False,True,1,0,0,0,0
+178,8,True,False,6,2,2,2,1
+178,8,True,True,7,5,5,5,1
+178,18,False,False,13,5,5,3,1
+178,18,False,True,2,0,0,0,0
+178,18,True,False,8,2,2,2,1
+178,18,True,True,7,5,5,5,1
+rolling40,8,False,False,319,98,93,21,64
+rolling40,8,False,True,61,15,15,5,15
+rolling40,8,True,False,120,24,24,9,21
+rolling40,8,True,True,136,51,48,11,32
+rolling40,18,False,False,356,114,110,23,69
+rolling40,18,False,True,66,15,14,7,14
+rolling40,18,True,False,126,23,23,9,21
+rolling40,18,True,True,145,54,50,11,32

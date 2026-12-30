@@ -1,0 +1,28 @@
+{
+  "approved": [],
+  "sessions": 1190,
+  "k_zero": 12,
+  "picks": 9472,
+  "scored": 211603,
+  "covered": 156216,
+  "qualified": 202608,
+  "comparable": 1115,
+  "full": 1082,
+  "hashes": {
+    "doc\\backtesting\\us_e9_hierarchy_20261223\\bootstrap.csv": "1cda61941b19c3eae4a1e48c1045e0bb3498462c0b28b61afb7489bdc4441022",
+    "doc\\backtesting\\us_e9_hierarchy_20261223\\brier.csv": "24b4d3df8bdb94b4f10828a92f702b0d976f5cc4cc4d8decfd8968466f97d84d",
+    "doc\\backtesting\\us_e9_hierarchy_20261223\\folds.csv": "1743fdd9456b33d5abf17d6ce46d54d3cab249c89d20a8b6372749fd18b705e0",
+    "doc\\backtesting\\us_e9_hierarchy_20261223\\results.csv": "c28880b88c64f49abce92bbab29d2461394cada7e59ada143615021867c934a6",
+    "doc\\backtesting\\us_e9_hierarchy_20261223\\protocole.md": "83646524375000f606f3244230522fced88677d95dbf0298bb59883bfb35d2f8",
+    "artifacts\\research\\us_e9_hierarchy\\20261223-v1\\panel.json": "d688dafd84ccfb3697eb6cfcce3669312565abce46a5a15f74e9b86f89a01018",
+    "artifacts\\research\\us_e9_hierarchy\\20261223-v1\\protocol.json": "7a36c340d9352a287802c6d4bd4f783107bc5b5e8980dd29304fb0976701d68e",
+    "artifacts\\research\\us_e9_hierarchy\\20261223-v1\\sources.json": "a8b65462a3aa32fe7408b522223c13db3f279e2ab10b2d47bf9a7a1ab8a41d14",
+    "artifacts\\research\\us_e9_hierarchy\\20261223-v1\\model-2022.npz": "718b6a742aa2dcb09c5b2819b1d1958a0a6d6aaa195c6e58628e46f78a10feb8",
+    "artifacts\\research\\us_e9_hierarchy\\20261223-v1\\model-2023.npz": "8db9a0cc96e73a120cc12c6df3f72bed1c9b3c8750e78abb608789f33c1df85d",
+    "artifacts\\research\\us_e9_hierarchy\\20261223-v1\\model-2024.npz": "d7ea37e7763345ca15b831d0a5a87e905544719cf7f5f30895881594109e67b5",
+    "artifacts\\research\\us_e9_hierarchy\\20261223-v1\\model-2025.npz": "44afbb7333f7026038dccf670dbacfe28e51b04c92d38de874cab3d0c29a99a8",
+    "artifacts\\research\\us_e9_hierarchy\\20261223-v1\\model-2026.npz": "223c009b9f471c92b19738f798828732a6ff14096bddc85925c15aa3cb322343",
+    "artifacts\\research\\us_e9_hierarchy\\20261223-v1\\daily.csv": "fa9f20a5d37844c9866094bdd55534f3e77cea94871e0057f68a5146acaef109",
+    "artifacts\\research\\us_e9_hierarchy\\20261223-v1\\scores.parquet": "98edc35fb841a7dd78842f2174d644b6d3a148eba590b8f187b35ce6dd505551"
+  }
+}

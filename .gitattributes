@@ -1,4 +1,6 @@
 # Preserve the exact source bytes of this sealed research evaluator on Windows.
+/doc/backtesting/us_e33_ventes_marges_20261226/protocole.md text eol=lf
+/doc/backtesting/us_e33_ventes_marges_20261226/diagnostic.md text eol=lf
 /scripts/research/us_consensus_revenue_h10_evaluation.py text eol=lf
 /tests/test_us_consensus_revenue_h10_evaluation.py text eol=lf
 /config/research/us_consensus_revenue_h10_evaluation_20261020.json text eol=lf

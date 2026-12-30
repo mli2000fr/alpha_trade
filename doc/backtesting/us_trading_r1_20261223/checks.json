@@ -1,0 +1,12 @@
+{
+  "artifacts/research/us_e22_sorties/20261223-v1/orders.csv": "3b3fbd7e353c9b3594f8827416b470fb1adf7e875616f1382088846d19613639",
+  "artifacts/research/us_e22_sorties/20261223-v1/matched.csv": "eb41b361099572133ebc828b5acdb4295b1e03af5e072310ce0a03089315485d",
+  "artifacts/research/us_q051_price_repair/20261129-v1/inputs/open.parquet": "582fdfccf1413e4326857b00ac785360cea6c13520492769438d4d224fa2f3de",
+  "artifacts/research/us_q051_price_repair/20261129-v1/inputs/low.parquet": "8480949b5675de5f2bc392f4fb3a0e46d054b1c1a1cbc22dac30e9058006c5cf",
+  "artifacts/research/us_q051_price_repair/20261129-v1/inputs/close.parquet": "ca57e84f6b96fcf8d69fec122612da6560937fd8cbd21b2e59bbbabb30679539",
+  "doc/ml/oracle_split_quarantine_20260930.csv": "ba993f773e12a619b7b5cab823953cb8ce055a64d815efbb902bccb177828fb9",
+  "backtesting/winner_pilot_data.py": "ca96b50841b0989b4edc027134455db5d238a02c285fafb3b30e85b604da577d",
+  "scripts/research/us_trading_r1_audit.py": "e5d21a054727805b399e347b7c52f55f7221362949146d9dfb35feca1da79c79",
+  "doc/backtesting/us_trading_r1_20261223/entries.csv": "3f92d9567c9d39f345cd082d426e855d15da723f153ef5301a511cd4657c574b",
+  "doc/backtesting/us_trading_r1_20261223/results.csv": "bab6c7ea52de166f67b8feff99715d81b6709979deb02d860d0dd041aad001b0"
+}
