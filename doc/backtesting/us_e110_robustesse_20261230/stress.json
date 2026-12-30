@@ -1,0 +1,11 @@
+{
+  "doc/backtesting/us_e105_protection_20261230/signals.csv": "809ae3eb20ff5f13bbf695f02f2fa0ca1fca8c4adad7d4fa0644eeae236a8df2",
+  "doc/backtesting/us_e105_protection_20261230/requests.csv": "7cdf15044b5fd58d24c2f44000d3db4831311f983e6dbb96e80f3da4b8aa7c55",
+  "doc/backtesting/us_e105_protection_20261230/daily.csv": "aaaf1729d0a5a0f1ab17acbefd2b679f11e47cda4853b2eab4bfc1193cacca81",
+  "doc/backtesting/us_e105_protection_20261230/orders.csv": "7f1f6169c7eda1ab0790152757e1617f10be604776f412059cd0c31d46ea6c23",
+  "doc/backtesting/us_e105_protection_20261230/sensitivity.csv": "28df1bd2d46d668b78acbf03b35b1cc70b8fca63301bc0f801f02aeb05fe9eeb",
+  "doc/backtesting/us_e110_robustesse_20261230/stress_horizons.csv": "fe7b9dc0a273ce9317c20d76264b449684bd88cb1b19563f934beb1cef54fd21",
+  "doc/backtesting/us_e110_robustesse_20261230/stress.csv": "9dae324441cdbd53736b4262a1b160e1052571b4329643f9acf96c6cd99fdf9d",
+  "doc/backtesting/us_e110_robustesse_20261230/sensibilite.md": "918107c77a52ed7fd47f7681c122018f09779484a43756266e85992d726538e7",
+  "scripts/research/us_e110_stress.py": "cacd774a7418f575d7b4ab3d908c019226056a63cbb300453f3f5e29154617c8"
+}

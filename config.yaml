@@ -102,7 +102,7 @@ us_pipeline:
     e83_enabled: true  # E83-A et E83-D, puis E87-B et E96-C après 20 séances de préparation, uniquement en virtuel.
     e98_enabled: true  # E98-B et E105-B en virtuel, mêmes cinq pilotes et même préparation qu’E96-C.
     e74_enabled: true  # Deux pilotes E49 indépendants, C5 témoin et E71-D, B5 témoin et E68-C.
-    initial_capital: 100000  # USD par portefeuille simulé
+    initial_capital: 5000.00  # USD par portefeuille simulé
     b_enabled: true         # B témoin avant reclassement, sans anti-SL
     t3_enabled: true
     p1_a_enabled: true

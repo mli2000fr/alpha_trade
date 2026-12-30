@@ -1,0 +1,21 @@
+{
+  "matched": 11560,
+  "sha256": {
+    "doc/backtesting/us_e106_reinvestissement_20261230/manifest.json": "7c80a16a5db77037458c97333a50d2d47f05a3cfbd9b1eae157d0a17dc488428",
+    "doc/backtesting/us_e100_trajectoire_20261230/manifest.json": "8f57de103f38523f47d5a0d9c7669220726eeb3e64d6379a0672e3ef99489611",
+    "doc/backtesting/us_e107_remplacement_20261230/protocole.md": "75c92be1d7183dc43f58084bdc42e2c38f48686c15028c1fd8e5afa298cf204e",
+    "scripts/research/us_e107_replay.py": "8f7998061420e11a0bdb4847168118163d759af7cb8065c4d8c5881206a051e6",
+    "backtesting/winner_pilot_book.py": "30de2001862e868dd658aeb4f83dbe41a62236d89a06a6f0e4cdaa7e545cb856",
+    "backtesting/winner_mixed.py": "29e7182e755e32d4988c9810e968d6312b3e08a150bc6b44fc71d802bc851dc3",
+    "doc/backtesting/us_e107_remplacement_20261230/accounts.csv": "f6b8609c9fc9ecd6681cf64a77ad2a805c371e343e6c52dd20362be1ecf4eb31",
+    "doc/backtesting/us_e107_remplacement_20261230/daily.csv": "650a18aec3d940ea117420c775c2d4cb85700950b9a9ac69bb4c29039e42323a",
+    "doc/backtesting/us_e107_remplacement_20261230/orders.csv": "38ca25149c53d35ec2e54987c80bf89ebd8d31c4bcf9b469ff9307473ff04add",
+    "doc/backtesting/us_e107_remplacement_20261230/plans.csv": "910a1543a70e837f23aeeaac9c819268475878b905a22d9edb039ad3040b5c07",
+    "doc/backtesting/us_e107_remplacement_20261230/reviews.csv": "9cdb6b83cc174f9c757f27172db448b4162aeb7f554861576e68ea8992aa637b",
+    "doc/backtesting/us_e107_remplacement_20261230/locks.csv": "2d21e34a571ad4be7316853bcf99bf4b394e1fa555d061e79110703b50b4798d",
+    "doc/backtesting/us_e107_remplacement_20261230/ledger.csv": "d57fed9e6b95bc789112221e338d49773425338ba159bc9b8142788fb7f6d16c",
+    "doc/backtesting/us_e107_remplacement_20261230/attempts.csv": "9a5e12823c69aec0d72fc6585b6873753a67636add8a3e9196a643e1deea899d",
+    "doc/backtesting/us_e107_remplacement_20261230/signals.csv": "809ae3eb20ff5f13bbf695f02f2fa0ca1fca8c4adad7d4fa0644eeae236a8df2",
+    "doc/backtesting/us_e107_remplacement_20261230/requests.csv": "3cd4bf9e919a3759c51960ba59a01c79e58d89824fe5fc20160c89543fa00c14"
+  }
+}

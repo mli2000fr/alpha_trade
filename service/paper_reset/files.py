@@ -5,6 +5,8 @@ import os
 import re
 from uuid import uuid4
 
+from service.q051_paper.virtual_reset import virtual_directory
+
 from .guard import ACCOUNTS
 from .storage import OPS, Blocked
 
@@ -50,10 +52,7 @@ def plan(root, run_ids, reset_virtual):
     paths = []
     for path in (root / "q051_paper").glob("*"):
         if re.fullmatch(r"q051-[a-f0-9]{32}", path.name) or (
-            reset_virtual
-            and re.fullmatch(
-                r"(e28-pair-v1(?:-\d+c)?|pilot-v1|pilot-p2-p4-v1|virtual-signals-v1|p2-signals-v1|p3b-signals-v1|(?:b-witness|t3-virtual|p1-[ab]-virtual|p[24]-virtual|p1-a-p3b-virtual|p2-p4(?:-mixed)?-virtual|e(?:33|37|42|43|53|55|56|74|80|83|98)-virtual|e42-risk)-v1(?:-\d+c)?)", path.name
-            )
+            reset_virtual and (path.name in {"pilot-v1", "pilot-p2-p4-v1"} or virtual_directory(path.name))
         ):
             paths.append(path)
     for name in ("us_pipeline", "us_watcher_services"):

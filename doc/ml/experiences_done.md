@@ -10742,3 +10742,23 @@ Paire activée sur la sélection scellée du 29 décembre, à 100 000 $ par comp
 ## 2026-12-30 — E106 · Quand réinvestir après une vente anticipée ?
 
 [Rapport E106](../backtesting/us_e106_reinvestissement_20261230/README.md) et [graphique](../backtesting/us_e106_reinvestissement_20261230/e106.png). Sur 178 séances à 0,08 % par côté, E105-B termine à 133 053,52 $, E98-B à 119 291,60 $ et E106-C avec place et liquidités réservées à 116 556,54 $. Le réinvestissement devance l’attente sur 64 départs de quarante séances avec 23 égalités et 52 défaites. Médiane nulle aux deux tarifs. Aucun ajout d’E106-C au suivi virtuel.
+
+## 2026-12-30 — E107 · Filtrer les remplacements anticipés
+
+[Rapport E107](../backtesting/us_e107_remplacement_20261230/README.md) et [graphique](../backtesting/us_e107_remplacement_20261230/e107.png). Sur 178 séances à 0,08 % par côté, E105-B termine à 133 053,52 $, les seuils de trois et quatre voix à 116 289,84 $ et la progression sur quatre séances à 122 622,00 $. E105-B effectue quatorze remplacements, tous avec une ou deux voix. Sans les achats d’INTU et TSEM, son avance sur D tombe à 324,33 $. Aucune variante retenue. Conserver les deux suivis virtuels existants E98-B et E105-B.
+
+## 2026-12-30 — E108 · Trajectoire des présélections et taille des remplacements
+
+[Rapport E108](../backtesting/us_e108_reapparition_20261230/README.md) et [graphique](../backtesting/us_e108_reapparition_20261230/e108.png). À 0,08 % par côté sur 178 séances, E105-B termine à 133 053,52 $, E108-B à 133 039,77 $, C à 131 859,90 $, D à 131 555,27 $ et la réduction uniforme à 129 854,69 $. En retirant les achats d’INTU du 24 février et de TSEM du 10 mars, B gagne 138,83 $ face à A au premier tarif et perd 142,28 $ à 0,18 %. Aucune règle ne passe les critères. Maintenir E98-B et E105-B en virtuel.
+
+## 2026-12-30 — E109 · Trajectoire du cours au retour en présélection
+
+[Rapport E109](../backtesting/us_e109_rebond_20261230/README.md) et [graphique](../backtesting/us_e109_rebond_20261230/e109.png). Sur 178 séances, E109-A conserve la taille entière après une correction et atteint 133 347,80 $ contre 133 053,52 $ pour E105-B à 0,08 % par côté. À 0,18 %, A termine 545,11 $ derrière E105-B. Sans l’achat de PVH du 24 juin, A et E108-B finissent à égalité aux deux tarifs. Les trois critères réunis ne couvrent que deux retours clôturés distincts. Aucune variante retenue. Maintenir E98-B et E105-B en virtuel.
+
+## 2026-12-30 — E110 · Audit de robustesse et du risque de surapprentissage
+
+[Rapport E110](../backtesting/us_e110_robustesse_20261230/README.md) et [graphique](../backtesting/us_e110_robustesse_20261230/e110.png). Sur 22 études comparables, les 113 variantes et témoins correspondent à 70 trajectoires distinctes à 0,08 % par côté. Le meilleur Sharpe sur une moitié finit sous la médiane de l’autre dans 31,4 % des partitions à huit blocs. Le solde E105-B varie de 5 701 à 15 610 $ en déplaçant le stop de 0,5 point. Conserver E98-B comme référence de comparaison et observer E105-B sans modifier les règles. Aucune validation indépendante à ce stade.
+
+## 2026-12-30 — Suivi prospectif E110 activé
+
+E98-B sert de référence pour E105-B, E96-C et E87-B. Les quatre comptes sont à 100 000 $ à la clôture du 29 décembre, avec vingt séances de préparation restantes. Les [bilans E110](../backtesting/us_e110_robustesse_20261230/README.md) sont calculés à l’étape 10 après 60 et 120 séances communes observées hors préparation. Consultation et téléchargement CSV dans la page Portefeuilles virtuels. Aucune réinitialisation ni modification des paramètres de trading.

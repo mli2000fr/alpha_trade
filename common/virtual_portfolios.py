@@ -33,6 +33,13 @@ class VirtualPortfolios:
     followups: tuple[str, ...] = ()
 
 
+def validate_capital(capital):
+    if (type(capital) not in (int, float) or not 1000 <= capital <= 1e9
+            or Decimal(str(capital)) != Decimal(str(capital)).quantize(Decimal('0.01'))):
+        raise ValueError('Capital virtuel invalide (1 000 à 1 milliard USD, au centime)')
+    return float(capital)
+
+
 def settings(config=None):
     pipeline = (load_config() if config is None else config).get('us_pipeline', {})
     cfg = pipeline.get('virtual_portfolios')
@@ -41,10 +48,7 @@ def settings(config=None):
         cfg = {'b_enabled': pipeline.get('b_virtual_enabled', False)}
     if not isinstance(cfg, dict):
         raise ValueError('us_pipeline.virtual_portfolios doit être un bloc de configuration')
-    capital = cfg.get('initial_capital', DEFAULT_CAPITAL)
-    if (type(capital) not in (int, float) or not 1000 <= capital <= 1e9
-            or Decimal(str(capital)) != Decimal(str(capital)).quantize(Decimal('0.01'))):
-        raise ValueError('Capital virtuel invalide (1 000 à 1 milliard USD, au centime)')
+    capital = validate_capital(cfg.get('initial_capital', DEFAULT_CAPITAL))
     enabled = []
     for key, mode in MODES.items():
         flag = cfg.get(key + '_enabled', cfg.get('p2_p4_enabled', False) if mode == MIXED else False)

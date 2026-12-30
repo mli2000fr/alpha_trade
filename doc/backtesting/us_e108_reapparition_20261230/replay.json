@@ -1,0 +1,23 @@
+{
+  "matched": 11560,
+  "sha256": {
+    "doc/backtesting/us_e107_remplacement_20261230/manifest.json": "96a9ac6b25af6acfc188c7de43be8ece740459cd25b4700055fde04bdb18497e",
+    "doc/backtesting/us_e100_trajectoire_20261230/manifest.json": "8f57de103f38523f47d5a0d9c7669220726eeb3e64d6379a0672e3ef99489611",
+    "scripts/research/us_e107_replay.py": "8f7998061420e11a0bdb4847168118163d759af7cb8065c4d8c5881206a051e6",
+    "scripts/research/us_e100_replay.py": "6f202ee2075e8023a254236eb763bf29285bd9d387184f9fa4e0654d5f5e5ff1",
+    "doc/backtesting/us_e108_reapparition_20261230/protocole.md": "ce9fdcaf3dbf8d4d43aec6c0c3e284e882ebae782893b02c4647a8599fb144b7",
+    "scripts/research/us_e108_replay.py": "38afc60f4fa076e695da30255c6e8827186c50534368b255a752f0bc67ad0f2c",
+    "backtesting/winner_pilot_book.py": "30de2001862e868dd658aeb4f83dbe41a62236d89a06a6f0e4cdaa7e545cb856",
+    "backtesting/winner_mixed.py": "29e7182e755e32d4988c9810e968d6312b3e08a150bc6b44fc71d802bc851dc3",
+    "doc/backtesting/us_e108_reapparition_20261230/accounts.csv": "8f49c07bcf6d743d0b6bd63b56428f53af135fd7424a411f5532cfd24ae00ef6",
+    "doc/backtesting/us_e108_reapparition_20261230/daily.csv": "aa756f8b229c2268e4ee9feb72b605528a3da98b10b37ea5311761b2005bef21",
+    "doc/backtesting/us_e108_reapparition_20261230/orders.csv": "3ee5d418f1eed81de32fb82c3644a5b1b6fa7e4fe0befc9fe987b19e973c1ad4",
+    "doc/backtesting/us_e108_reapparition_20261230/plans.csv": "b390916631572b28570433e11f553a77f54b3e2beaa3f993f6f8f56313832724",
+    "doc/backtesting/us_e108_reapparition_20261230/reviews.csv": "667bede88f49afc6c03381b733594f0a5d22fcc0682f3d285abfd7aea7c0fe30",
+    "doc/backtesting/us_e108_reapparition_20261230/locks.csv": "b2c7a79ffed747d757bf6fb2ea293a0673d55a30d229d9783945433808061135",
+    "doc/backtesting/us_e108_reapparition_20261230/ledger.csv": "40f1de2d6ef5b39faf9917e55b6765699e297e5f4e83921a2646aad2e245fdf4",
+    "doc/backtesting/us_e108_reapparition_20261230/attempts.csv": "8c59c4027d87eec299fa77b60556847bcf0ec9c0c0f0b51b3c2d1a8d9ea455ea",
+    "doc/backtesting/us_e108_reapparition_20261230/signals.csv": "809ae3eb20ff5f13bbf695f02f2fa0ca1fca8c4adad7d4fa0644eeae236a8df2",
+    "doc/backtesting/us_e108_reapparition_20261230/requests.csv": "94e141ce26ba5c31b785e0f31ee85ba6b749089628422618c61248f1d7214e58"
+  }
+}

@@ -258,21 +258,48 @@ def publish(engine, folder, root, mode, *, now=None):
 
 
 def observe(engine, folder, root):
-    for mode in settings().followups:
+    cfg = settings()
+    common_day = None
+    for mode in cfg.followups:
         if any(mode in group and mode != next(iter(group)) for group in (E74, E80, E83, E98)):
             continue
         try:
             row = publish(engine, folder, root, mode)["data"]
             if mode in E74 or mode in E80 or mode in E83 or mode in E98:
                 LOG.info("%s · %d comptes virtuels publiés le %s · aucun ordre", row["inputs"]["mode"], len(row["books"]), row["day"])
-                continue
-            LOG.info("%s virtuel %s · %d propositions · aucun ordre", mode, row["day"], len(row["targets"]))
+            else:
+                LOG.info("%s virtuel %s · %d propositions · aucun ordre", mode, row["day"], len(row["targets"]))
         except Exception:
             LOG.warning("%s virtuel indisponible. Les autres comptes continuent.", mode, exc_info=True)
+            continue
+        if mode in E98:
+            common_day = row["day"]
+            try:
+                from . import e110
+
+                e110.observe(folder.parent, root, row["day"], cfg)
+            except Exception:
+                LOG.warning("Bilan E110 indisponible. Les portefeuilles restent inchangés.", exc_info=True)
+    if common_day:
+        try:
+            from . import e110_panel
+
+            e110_panel.observe(folder.parent, root, common_day, cfg)
+        except Exception:
+            LOG.warning("Comparaison générale E110 indisponible le %s. Les comptes restent indépendants.",
+                        common_day, exc_info=True)
 
 
 def initialize():
     """Initialize from the latest sealed pair only, never rerun the trading pipeline."""
+    from .pipeline import ARTIFACTS
+    from .virtual_reset import exclusive
+
+    with exclusive(ARTIFACTS):
+        _initialize()
+
+
+def _initialize():
     from common.q051_paper import settings as policy
     from database.connection import get_sqlalchemy_engine
     from modelFactory.oracle_path.predict import model_root
