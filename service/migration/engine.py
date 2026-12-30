@@ -19,7 +19,7 @@ import uuid
 
 from . import environment,inventory
 from .mysql import DATABASES
-from .profiles import FULL,US_DAILY,scope,payload_scope,file_included,selected_config,policy_summary,news_context_days,evidence_windows
+from .profiles import FULL,US_DAILY,MODEL_ONLY,E53_ACTIVE,E53_PREVIOUS,scope,payload_scope,file_included,selected_config,policy_summary,news_context_days,evidence_windows
 from .tracking import emit,CountingWriter
 from .file_capture import open_source,failure_details
 from .locking import LOCK,migration_lock,MigrationLockError
@@ -186,6 +186,8 @@ def export(root,output,password,db,*,quiet=inventory.quiescent,cancel=None,versi
                 # Scope hash validation to the selected model; unrelated corrupt
                 # or historical training runs must not block a daily backup.
                 model_checks(root,selected_model=selected_model)
+                if selected_model == E53_ACTIVE:
+                    model_checks(root,selected_model=E53_PREVIOUS)
             progress('INVENTORY_SCAN')
             entries=inventory.scan(root,on_progress=on_progress,cancel=cancel,
                 include=(lambda path:file_included(path,selected_model)) if backup_profile==US_DAILY else None)
@@ -280,13 +282,18 @@ def export(root,output,password,db,*,quiet=inventory.quiescent,cancel=None,versi
         raise
 
 
-def verify(folder,password,*,cancel=None,_in_progress=False,on_progress=None,files_only=False,skip_sql=False):
+def verify(folder,password,*,cancel=None,_in_progress=False,on_progress=None,files_only=False,skip_sql=False,_model_only=False):
     emit(on_progress,'VERIFYING')
     folder=Path(folder).resolve();payload=open_manifest(folder/'manifest.json',password)
     if not _in_progress:
         progress=json.loads((folder/'progress.json').read_text(encoding='utf-8'))
         if progress.get('status')!='COMPLETE':raise ValueError('Sauvegarde non finalisée')
-    databases=payload_scope(payload)
+    if _model_only:
+        if payload.get('backup_profile')!=MODEL_ONLY or payload.get('databases')!={}:
+            raise ValueError('Package de modèle seul requis')
+        databases=()
+    else:
+        databases=payload_scope(payload)
     if payload.get('status')!='COMPLETE':raise ValueError('Sauvegarde non finalisée')
     sql=[p['database'] for p in payload['packages'] if p['kind']=='sql']
     if sorted(sql)!=sorted(databases):raise ValueError('Packages SQL manquants ou dupliqués')
@@ -423,7 +430,7 @@ def model_checks(stage,selected_model=None):
                 done=json.loads(checkpoint.read_text(encoding='utf-8'))
                 for name,digest in done.get('files',{}).items():
                     if sha_file(safe_path(checkpoint.parent,name))!=digest:raise ValueError('Poids de modèle corrompus')
-            for role in ('directional','anti_sl'):
+            for role in ('directional','anti_sl','expected_value','p2'):
                 manifest=path.parent/role/'manifest.json'
                 if not manifest.exists():continue
                 doc=json.loads(manifest.read_text(encoding='utf-8'))

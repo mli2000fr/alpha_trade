@@ -33,9 +33,29 @@ uniquement**, qui conserve les variables et l'environnement Python existants.
 Les fichiers de base utilisant un format ou un nom non reconnus ne sont pas
 automatiquement protégés : les transférer et les conserver séparément.
 
-### Mode « Exploitation quotidienne US » (25 novembre 2026)
+### Exporter / importer uniquement un modèle entraîné
 
-Dans **Créer une sauvegarde → Contenu de la sauvegarde**, choisir
+Utiliser ce profil lorsque le PC cible dispose déjà du projet, de son environnement Python et d’une base US alimentée. Les deux PC doivent disposer de cette version de T5.6. Pour installer aussi l’application et ses données sur un PC neuf, choisir le profil quotidien US ou complet.
+
+1. Sur le PC source, ouvrir **Infra & Backups → T5.6 → Contenu de la sauvegarde → Exporter / importer uniquement un modèle entraîné**. Choisir le lot Oracle US terminé dans **Exporter un modèle**, saisir et confirmer le mot de passe puis lancer l’export.
+2. Attendre la fin de la vérification dans **Suivi et packages**. Copier tout le répertoire contenant `manifest.json`, `progress.json`, `model/` et `metadata/`. Transmettre le mot de passe séparément.
+3. Sur le PC cible, ouvrir le même profil dans T5.6 puis **Importer un modèle**. Renseigner le répertoire et le mot de passe. Utiliser uniquement des fichiers provenant d’une source de confiance.
+4. Laisser l’activation décochée pour conserver le profil courant. **Vérifier et prévisualiser le modèle** contrôle les empreintes, la fiche SQL et les conflits. Actualiser le résultat puis vérifier l’identifiant avant de cliquer sur **Importer ce modèle**.
+
+Le transfert utilise le projet où tourne l’IHM et sa connexion US configurée. Il ne lance aucune restauration complète, aucune commande SQL fournie par le package et aucun batch. Il peut être répété lorsque les fichiers et les métadonnées sont identiques. Une différence pour le même identifiant bloque l’import. Les fichiers sont vérifiés en zone temporaire avant installation.
+
+| Élément | Périmètre |
+|---|---|
+| Fichiers | Fichiers de prédiction et contrats de `artifacts/models/<batch_id>/oracle_path/`, sans les grandes matrices d’entraînement. |
+| `alpha_trade.model_training_batch` | Une fiche complète du lot sélectionné, chiffrée avec le modèle. Ajout uniquement si elle est absente. La commande et les métadonnées d’entraînement peuvent contenir des chemins de la machine source. |
+| `alpha_trade.markets`, `alpha_trade.instruments` | Vérification du marché US et, si nécessaire, recherche de l’identifiant local de l’instrument de référence par son UID. Aucune insertion dans ces tables. |
+| Autres données | Aucun transfert de prédictions, cours, comptes, ordres, données E110, secrets d’environnement, code de l’application ou historique SQL des autres entraînements. |
+
+L’option d’activation modifie uniquement le champ `model_batch_id` du profil US actif dans le `config.yaml` cible, après validation du modèle et en dehors des batchs actifs. Les backtests et les profils désactivés conservent leurs références. Ce choix affecte le prochain batch, y compris les décisions PAPER. Un changement de modèle peut suspendre E110 et les expériences figées sur E49. Si l’écriture de la configuration échoue, l’import du modèle et de sa fiche reste acquis.
+
+### Mode « Exploitation quotidienne US »
+
+Dans **Contenu de la sauvegarde**, choisir
 **Exploitation quotidienne US — modèle choisi et données utiles**, puis le
 modèle dans la liste. Le modèle actuellement configuré est proposé lorsqu'il
 est disponible. La sauvegarde complète historique reste disponible.
@@ -44,10 +64,16 @@ Le nouveau mode conserve :
 
 - Le code et les dépendances épinglées nécessaires aux imports de l'application,
   les configurations, univers, prompts et variables d'environnement chiffrées.
-- Un seul batch Oracle terminé dans `artifacts/models`, avec ses contrats,
+- Le lot Oracle terminé sélectionné dans `artifacts/models`, avec ses contrats,
   poids Oracle, modèles LONG/SHORT et anti-SL éventuels, métriques et fichiers
   référencés par les contrôles d'intégrité. Les matrices/chunks d'entraînement,
   labels et grands panneaux de recherche sont exclus.
+- Pour le lot E49 `model-factory-20261227104347-f84316`, le modèle historique
+  `model-factory-20261213163023-2320eb` nécessaire à E53 est également inclus.
+  Le cache d’E28 inclut `artifacts/sec_cache/company_tickers.json` et les
+  fichiers `companyfacts/CIK*.json`. Les archives XML Form 4 sont exclues.
+- Les prédictions de `oracle_path_p2_predictions` sont limitées au lot choisi
+  et aux 30 derniers jours sur `trade_date`.
 - Les états métier : campagnes Winner, ordres/fills, lots, comptes, décisions,
   journaux comptables et reçus/claims des parcours Q051/options/LLM. Les fichiers
   de protection, état du régime et préférences nécessaires sont conservés.
