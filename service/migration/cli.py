@@ -13,7 +13,7 @@ import time
 from . import engine, environment, inventory
 from .mysql import Connection, DATABASES, MySQL
 from .storage import atomic_json
-from .profiles import FULL,US_DAILY,scope,payload_scope
+from .profiles import FULL,US_DAILY,MODEL_ONLY,scope,payload_scope
 from .tracking import Progress,ConsoleProgress,emit
 from .locking import MigrationLockError,worker_identity
 from .file_capture import failure_details
@@ -49,6 +49,23 @@ def run_request(request,job,*,tracker=None):
     action=request['action'];password=request.get('password')
     tracker=tracker or Progress(job,action,mirror=request.get('output') if action=='export' else request.get('report_dir'))
     report=tracker.update
+    if action in ('plan_model','import_model') or (action=='export' and request.get('backup_profile')==MODEL_ONLY):
+        from . import model_only
+        if request.get('exclude_databases'):
+            raise ValueError('Le package modèle inclut uniquement la fiche model_training_batch.')
+        db=MySQL.source(request['root'], database_names=('alpha_trade',), sql_tools=False)
+        if action=='export':
+            return model_only.export(request['root'],request['output'],password,db,request['selected_model'],
+                                     cancel=cancel,on_progress=report)
+        approved=None
+        if action=='import_model':
+            approved=request.get('approved_plan')
+            if not approved:
+                raise ValueError('Prévisualiser le modèle avant de l’importer.')
+        result=model_only.transfer(request['root'],request['folder'],password,db,activate=request.get('activate',False),
+                                   approved_plan=approved,cancel=cancel,on_progress=report)
+        emit(report,'FINISHED')
+        return result
     if action=='inventory':
         return inventory.preview(request['root'],on_progress=report,cancel=cancel,
             backup_profile=request.get('backup_profile',FULL),selected_model=request.get('selected_model'))

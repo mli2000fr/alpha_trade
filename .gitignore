@@ -1,6 +1,8 @@
 # Exclusion des modèles générés automatiquement
 \.idea/*
 modelFactory/artifacts/models/
+artifacts_new/
+artifacts_old/
 artifacts/
 checkpoints/
 log/

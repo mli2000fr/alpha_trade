@@ -122,10 +122,13 @@ def build_policy(columns, foreign_keys, batch, cutoff,news_days=100,consensus_da
                 predicates[table] = f"REPLACE({column(table,key)},'-','') >= '{since.replace('-','')}'"
             else:
                 predicates[table] = f"{column(table,key)} >= '{since}'"
-        elif table in MODEL_PREDICTIONS:
+        elif table in MODEL_PREDICTIONS or table == 'oracle_path_p2_predictions':
+            date_column = 'trade_date' if table == 'oracle_path_p2_predictions' else 'prediction_date'
+            if not {'batch_id', date_column}.issubset(names):
+                raise ValueError('Colonnes de prédiction absentes : '+table)
             since = (cutoff-timedelta(days=30)).date().isoformat()
             # batch is validated by model_folder, not interpolated user SQL.
-            predicates[table] = f"{column(table,'batch_id')}='{batch}' AND {column(table,'prediction_date')}>='{since}'"
+            predicates[table] = f"{column(table,'batch_id')}='{batch}' AND {column(table,date_column)}>='{since}'"
         elif table == 'model_predictions':
             since = (cutoff-timedelta(days=30)).date().isoformat()
             predicates[table] = f"{column(table,'prediction_date')}>='{since}'"
