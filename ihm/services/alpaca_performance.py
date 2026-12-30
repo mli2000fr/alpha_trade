@@ -22,7 +22,7 @@ from service.alpaca.daily_history import fetch_daily_history
 from service.alpaca.trading_client import PAPER_BASE, LIVE_BASE
 
 NY = ZoneInfo('America/New_York')
-DEFAULT_START = date(2026, 11, 17)
+DEFAULT_START = date(2026, 12, 21)
 READ_PATHS = frozenset({'/v2/calendar', '/v2/account/portfolio/history', '/v2/account/activities'})
 INCOME_OR_COST = frozenset({'FEE', 'DIV', 'DIVNRA', 'DIVFEE', 'INT', 'INTNRA', 'INTTW', 'PTC', 'PTR', 'CFEE', 'CGD'})
 
