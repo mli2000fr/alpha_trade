@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 import pandas as pd
 
 from common.p4_signal_decay import evaluate as decay
-from common.virtual_portfolios import E74, MIXED, journal, pair_directory, settings
+from common.virtual_portfolios import E74, E80, E83, MIXED, journal, pair_directory, settings
 
 from . import e28, e33, e37, e42, pilot, virtual_p2
 from .pilot_journal import read_record
@@ -94,7 +94,7 @@ def publish(engine, folder, root, mode, *, now=None):
     day, _, record, selection_hash = e28.selection(folder, cfg.capital)
     source = record["data"]
     inputs = {
-        "mode": "E74" if mode in E74 else mode,
+        "mode": "E74" if mode in E74 else "E80" if mode in E80 else "E83" if mode in E83 else mode,
         "capital": cfg.capital,
         "batch": source["inputs"]["batch"],
         "source_sha256": record["sha256"],
@@ -150,10 +150,15 @@ def publish(engine, folder, root, mode, *, now=None):
         return stamp.isoformat()
 
     guard()
-    if mode in E74:
-        from . import e74
+    if mode in E74 or mode in E80 or mode in E83:
+        if mode in E83:
+            from .e83 import build
+        elif mode in E80:
+            from .e80 import build
+        else:
+            from .e74 import build
 
-        data = e74.build(engine, root, folder, day, source, prior, sessions, dates[:i+1], inputs)
+        data = build(engine, root, folder, day, source, prior, sessions, dates[:i+1], inputs)
         data.update(version=1, day=str(day), entry=source["entry"], inputs=inputs, run_id=folder.name,
                     parent=previous["sha256"] if previous else None, frozen_at=guard())
         return pilot.publish(path, data)
@@ -241,12 +246,12 @@ def publish(engine, folder, root, mode, *, now=None):
 
 def observe(engine, folder, root):
     for mode in settings().followups:
-        if mode in E74 and mode != next(iter(E74)):
+        if any(mode in group and mode != next(iter(group)) for group in (E74, E80, E83)):
             continue
         try:
             row = publish(engine, folder, root, mode)["data"]
-            if mode in E74:
-                LOG.info("E74 · quatre comptes virtuels publiés le %s · aucun ordre", row["day"])
+            if mode in E74 or mode in E80 or mode in E83:
+                LOG.info("%s · %d comptes virtuels publiés le %s · aucun ordre", row["inputs"]["mode"], len(row["books"]), row["day"])
                 continue
             LOG.info("%s virtuel %s · %d propositions · aucun ordre", mode, row["day"], len(row["targets"]))
         except Exception:
@@ -272,9 +277,9 @@ def initialize():
     engine = get_sqlalchemy_engine(db_name="alpha_trade")
     for mode in cfg.followups:
         row = publish(engine, folder, root, mode)["data"]
-        if mode in E74:
+        if mode in E74 or mode in E80 or mode in E83:
             row = row["books"][mode]
-        print(mode, row["day"], row["entry"], row["state"]["nav"], len(row["targets"]), len(row["decisions"]))
+        print(mode, row["day"], row["entry"], row["state"]["nav"], len(row["targets"]), len(row.get("decisions", {})))
 
 
 if __name__ == "__main__":

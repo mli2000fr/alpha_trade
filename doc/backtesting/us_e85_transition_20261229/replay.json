@@ -1,0 +1,15 @@
+{
+  "matched": 16336,
+  "sha256": {
+    "doc/backtesting/us_e84_preparation_20261229/manifest.json": "d9504bd45b89cf0c522a235bbf614be51d334dd428be0418aee8ace82ecc8f66",
+    "doc/backtesting/us_e83_pilotes_20261229/manifest.json": "b157fe6e566ab94a51dd4f58813a8ea5400086f2a5cef068aad58438a97b18dd",
+    "doc/backtesting/us_e82_consensus_20261229/manifest.json": "ac78d0571108d47302643287815ede44822d9db21cf9ac56ec5851895bf917e0",
+    "doc/backtesting/us_e85_transition_20261229/protocole.md": "a62b19ba3f429ed189ce0b990cae779e9ea64c4939d5ecb0a8d97c958639b293",
+    "scripts/research/us_e85_replay.py": "423fdc19603698235e9a29dacb60b2b44f97e90eef4fb40d966286b3ff28d56c",
+    "doc/backtesting/us_e85_transition_20261229/accounts.csv": "c65f495bbd7a6415708e469f0f8a75e313ca2601617bf2a5e11836185ed10017",
+    "doc/backtesting/us_e85_transition_20261229/daily.csv": "16f18a7a46237affe54999eff7a413a4a2ad2ffe0ffee7d5cf60d65ac73ea079",
+    "doc/backtesting/us_e85_transition_20261229/orders.csv": "5c9f1299207aa4d9f2d2efcd6d0ff4e9174b8f746498030da1dba385745ac32e",
+    "doc/backtesting/us_e85_transition_20261229/plans.csv": "bedcc6d54f3a7c56596b0e60ffb597e2c5e180bc0908aced51b1f4ff92d8d0be",
+    "doc/backtesting/us_e85_transition_20261229/weights.csv": "e37c1e5e05885cb81cd38e3204f9beef0b16540eee461bc91138927bd15bc0dc"
+  }
+}

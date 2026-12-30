@@ -1,0 +1,21 @@
+{
+  "matched": 23120,
+  "sha256": {
+    "doc/backtesting/us_e89_reprise_20261229/manifest.json": "02bb701de60cdab92f1132bba5836a7442e537f8a80c042f0c69e01bc5444a3a",
+    "doc/backtesting/us_e88_collectif_20261229/manifest.json": "6a7dd9186e573c3d95e21781eb104c850c441be6fada39eba71d8fe450eb2eb9",
+    "doc/backtesting/us_e87_priorite_20261229/manifest.json": "2f9475416b823125518268d2e2e1fc929aedfac99dc2135ff2f117bf583e1e2d",
+    "doc/backtesting/us_e86_fiabilite_20261229/manifest.json": "f7392273b314454c609b86498215cbc64bdb286deddf074acdf4b35e8dd3b2a9",
+    "doc/backtesting/us_e85_transition_20261229/manifest.json": "33993aa6322fe64b5c3667f283bf890e243c5f31f07527f642c1d8bcf93ff5fb",
+    "doc/backtesting/us_e84_preparation_20261229/manifest.json": "d9504bd45b89cf0c522a235bbf614be51d334dd428be0418aee8ace82ecc8f66",
+    "doc/backtesting/us_e83_pilotes_20261229/manifest.json": "b157fe6e566ab94a51dd4f58813a8ea5400086f2a5cef068aad58438a97b18dd",
+    "doc/backtesting/us_e82_consensus_20261229/manifest.json": "ac78d0571108d47302643287815ede44822d9db21cf9ac56ec5851895bf917e0",
+    "doc/backtesting/us_e90_ralentissement_20261229/protocole.md": "3fe5cb2bda98e295736bc0f9b09073d96bdb1cdd66f9bea7ff7977fe1a8c10da",
+    "scripts/research/us_e90_replay.py": "440a63aaf814012e912c8e9ca858b419d64843b34bd97c716e2a59baa58daea3",
+    "doc/backtesting/us_e90_ralentissement_20261229/accounts.csv": "1727b4319a55033ca029c29738bfc8090d7eaef4cc3330685c2457991752ba5c",
+    "doc/backtesting/us_e90_ralentissement_20261229/daily.csv": "1533d72fd2d3a1ad1c77fd34035c178d7482717b2496bb16336d4c02a818a13f",
+    "doc/backtesting/us_e90_ralentissement_20261229/orders.csv": "19838be54720394bfe99459565c7b78cc08b40b5ed303d92c031e8fb5432b75d",
+    "doc/backtesting/us_e90_ralentissement_20261229/plans.csv": "35b95cd7dedae4152d3212e4aa1cd79d57625478aff3c5f9f36be383b2f7e586",
+    "doc/backtesting/us_e90_ralentissement_20261229/signals.csv": "cd909b655ea5d8c48d003f87e8c917053bdb301ec028ccca018f6c7ef78b93f0",
+    "doc/backtesting/us_e90_ralentissement_20261229/requests.csv": "cb12db67cd34c3119ee5dd32897adbb381f9ac70f45c1ef60a5b1b5f1669d4ef"
+  }
+}

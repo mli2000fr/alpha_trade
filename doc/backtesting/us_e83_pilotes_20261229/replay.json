@@ -1,0 +1,23 @@
+{
+  "matched": 12348,
+  "crossings": [
+    [
+      "2026-03-03",
+      "ZD"
+    ]
+  ],
+  "sha256": {
+    "doc/backtesting/us_e82_consensus_20261229/manifest.json": "ac78d0571108d47302643287815ede44822d9db21cf9ac56ec5851895bf917e0",
+    "doc/backtesting/us_e83_pilotes_20261229/protocole.md": "0ca9211a453d3f261ebb183af29e430c8e606459acd8707956ab4bd89d75f1f8",
+    "scripts/research/us_e83_replay.py": "f1580804c0a2b55e2a073518fac3bdd9c73b2e20393b89155b2a417607b7f78d",
+    "backtesting/winner_pilot_book.py": "30de2001862e868dd658aeb4f83dbe41a62236d89a06a6f0e4cdaa7e545cb856",
+    "backtesting/winner_mixed.py": "29e7182e755e32d4988c9810e968d6312b3e08a150bc6b44fc71d802bc851dc3",
+    "scripts/research/us_e54_consensus.py": "916cd6811616e735cc20f994a67802e09e51374a88ad366678066cdc14dc30c0",
+    "doc/backtesting/us_e83_pilotes_20261229/accounts.csv": "9550a8b5bc6759e4b9b9dfed735502f2d5974e365da88371b4b2aa3fbece593c",
+    "doc/backtesting/us_e83_pilotes_20261229/daily.csv": "bba407c3bcfbb2caaba1d2368df8169247773ba277c774a400cc60fb1f672d44",
+    "doc/backtesting/us_e83_pilotes_20261229/orders.csv": "1dd2c7e932cd16383fa21b759e302c3ac405c4f9b4dcd4e734ba3eca622018b8",
+    "doc/backtesting/us_e83_pilotes_20261229/plans.csv": "9d6bb258d5e5d24d5e8e66c7384de535d7654ac2009e291ab2f5c15943fafd62",
+    "doc/backtesting/us_e83_pilotes_20261229/voices.csv": "0513d6a603d9aa01c61fd05709e9b258423dd90b05fdfef2451d5a96dab6aef2",
+    "doc/backtesting/us_e83_pilotes_20261229/sleeves.csv": "892ade28fd248a9876886458c80e3378a504b108fb682e0dd3350d55c746375f"
+  }
+}

@@ -98,6 +98,8 @@ us_pipeline:
     e53_enabled: true  # E49 avec espérance et P2 précédents, quatre parts espacées de cinq séances
     e55_enabled: true  # Un compte E49, quatre pilotes décalés. 4 votes à 100 %, 3 à 50 %.
     e56_enabled: true  # Mêmes quatre pilotes qu’E55, taille modulée selon la progression de l’accord.
+    e80_enabled: true  # Deux comptes simulés E49, modèle commun personnalisé et combinaison dynamique.
+    e83_enabled: true  # E83-A et E83-D, puis E87-B et E96-C après 20 séances de préparation, uniquement en virtuel.
     e74_enabled: true  # Deux pilotes E49 indépendants, C5 témoin et E71-D, B5 témoin et E68-C.
     initial_capital: 100000  # USD par portefeuille simulé
     b_enabled: true         # B témoin avant reclassement, sans anti-SL

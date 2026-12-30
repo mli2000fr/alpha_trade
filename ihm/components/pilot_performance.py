@@ -5,9 +5,9 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
-from common.virtual_portfolios import DEFAULT_CAPITAL, E74, MIXED, P2_MODES, P4_MODES, TRACKED, settings
+from common.virtual_portfolios import DEFAULT_CAPITAL, E74, E80, E83, MIXED, P2_MODES, P4_MODES, TRACKED, settings
 from ihm.services.pilot_performance import load_pilot_history, load_b_history, load_virtual_history
-from ihm.services.pilot_performance import common_period, load_e28, load_e74
+from ihm.services.pilot_performance import common_period, load_e28, load_e74, load_e80, load_e83
 from service.q051_paper import e28
 
 T3 = "Pilote T3"
@@ -43,7 +43,7 @@ def _series(history, dollars):
 
 def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=None, p2=None, p4=None,
                        p1_a_p3_b=None, p2_p4=None, mixed=None, pair=None, e33=None, e37=None, e42=None, e43=None,
-                       e53=None, e55=None, e56=None, e74=None, capital=DEFAULT_CAPITAL):
+                       e53=None, e55=None, e56=None, e74=None, e80=None, e83=None, capital=DEFAULT_CAPITAL):
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[.65, .35],
                         vertical_spacing=.09)
     label = "Capital ($)" if dollars else "Rendement cumulé (%)"
@@ -62,6 +62,12 @@ def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=
     if e74:
         series.extend((e74.get(mode), name, color) for (mode, name), color in
                       zip(E74.items(), ("#6483a8", "#1844ae", "#c3854b", "#952848"), strict=True))
+    if e83:
+        series.extend((e83.get(mode), name, color) for (mode, name), color in
+                      zip(E83.items(), ("#027aaf", "#d05b13", "#692a59", "#186336"), strict=True))
+    if e80:
+        series.extend((e80.get(mode), name, color) for (mode, name), color in
+                      zip(E80.items(), ("#00836d", "#6241b1"), strict=True))
     for frame, name, color in series:
         if frame is None:
             continue
@@ -114,6 +120,17 @@ def render_pilot_performance():
                            "L’accord mesure la part des votes obtenus sur tous les titres proposés, y compris "
                            "ceux qui ne seront pas achetés. E56 investit la moitié du montant prévu par E55 "
                            "sauf si cet accord atteint 75 % et progresse par rapport aux cinq séances précédentes.")
+            if set(E83).intersection(active):
+                st.caption("E83-A répartit le capital entre cinq pilotes. E83-D regroupe leurs propositions "
+                           "selon leurs performances récentes. Après 20 séances de préparation, E87-B réduit "
+                           "progressivement les achats des pilotes en retard, jusqu’à 25 %.")
+                st.caption("E96-C démarre avec E87-B. Après dix séances d’observation, elle réduit les nouveaux "
+                           "achats de 25 % si l’écart entre pilotes gagnants et perdants atteint cinq points "
+                           "sur cinq séances et dépasse celui des cinq séances précédentes.")
+            if set(E80).intersection(active):
+                st.caption("E80 · C utilise le modèle commun enrichi de l’historique de chaque titre. "
+                           "D combine ses rangs avec Per Symbol selon les résultats connus sur 20 et 60 séances. "
+                           "Chaque compte dispose de son propre pilote à cinq places.")
             if set(E74).intersection(active):
                 st.caption("E74 · Deux pilotes à cinq places. C5 récompense la progression du rang Oracle "
                            "sur cinq séances. B5 pénalise aussi les dégradations. Chaque témoin partage les "
@@ -155,16 +172,30 @@ def render_pilot_performance():
         except (OSError, ValueError, KeyError, TypeError, OverflowError):
             quartet = {}
             st.warning("Journal E74 incohérent. Vérifiez le suivi de l’étape 10.")
+        try:
+            duo = load_e80(cfg.capital)
+        except (OSError, ValueError, KeyError, TypeError, OverflowError):
+            duo = {}
+            st.warning("Journal E80 incohérent. Vérifiez le suivi de l’étape 10.")
+        try:
+            pilots = load_e83(cfg.capital)
+        except (OSError, ValueError, KeyError, TypeError, OverflowError):
+            pilots = {}
+            st.warning("Journal E83, E87 et E96 incohérent. Vérifiez le suivi de l’étape 10.")
         for mode, name in TRACKED.items():
             try:
-                if mode in E74 and not quartet:
+                group = quartet if mode in E74 else duo if mode in E80 else pilots if mode in E83 else None
+                if group == {}:
                     continue
-                frame, latest = quartet[mode] if mode in E74 else load_virtual_history(mode, cfg.capital)
+                frame, latest = group[mode] if group is not None else load_virtual_history(mode, cfg.capital)
                 if not frame.empty:
+                    if mode in ("E87-B", "E96-C") and latest["preparation"]:
+                        st.info(f"{name} · {_money(cfg.capital)} en liquidités · encore {latest['preparation']} séance(s) de préparation avant comparaison.")
+                        continue
                     books[mode] = (frame, latest)
                     if mode in active and "P2-P4" in books and frame.day.iloc[-1] < books["P2-P4"][0].day.iloc[-1]:
                         st.warning(f"{name} en retard. Vérifiez le journal de l’étape 10.")
-                elif mode in E74 and mode in active:
+                elif group is not None and mode in active:
                     st.info(f"{name} activé · {_money(cfg.capital)} · en attente de la première sélection E49 à l’étape 10.")
                 elif mode == "E53" and mode in active:
                     st.info(f"{name} activé · {_money(cfg.capital)} en attente de la première sélection E49 "
@@ -213,6 +244,8 @@ def render_pilot_performance():
                 p1_a_p3_b=frames.get("P1-A-P3B"), p2_p4=frames.get("P2-P4"),
                 mixed=frames.get(MIXED), pair=pair, e33=frames.get("E33"), e37=frames.get("E37"),
                 e42=frames.get("E42"), e43=frames.get("E43"), e53=frames.get("E53"), e55=frames.get("E55"),
+                e83={m: frames[m] for m in E83 if m in frames},
+                e80={m: frames[m] for m in E80 if m in frames},
                 e56=frames.get("E56"), e74={m: frames[m] for m in E74 if m in frames},
                 dollars=view == "Capital ($)", capital=cfg.capital)
             st.plotly_chart(figure, key="paper_pilot_chart", width="stretch")
@@ -275,7 +308,7 @@ def _render_history(frame, latest, *, mode):
     cols[0].metric("Capital virtuel", _money(last.nav))
     cols[1].metric("Rendement cumulé", f"{last.return_pct:+.2f} %".replace(".", ","))
     cols[2].metric("DD max aux clôtures", f"{frame.dd_pct.min():.2f} %".replace(".", ","))
-    cols[3].metric("Positions à la clôture", f"{last.positions} / {20 if witness or mode == 'E53' else 5}")
+    cols[3].metric("Positions à la clôture", f"{last.positions} / {25 if mode == 'E83-A' else 20 if witness or mode == 'E53' else 5}")
     if mode in ("E55", "E56"):
         started = sum(bool(g) for g in latest["guides"]) if mode == "E55" else latest["active_guides"]
         st.caption(f"{started} pilote(s) actif(s) sur 4 · Un seul compte. Un vote correspond à une proposition "
@@ -296,7 +329,24 @@ def _render_history(frame, latest, *, mode):
                            "Votes":d["votes"], "Taille retenue (%)":100*d["factor"],
                            "Poids cible après protection (%)":round(100*weights.get(s,0),3)}
                           for s in latest["ranking"] for d in [latest["decisions"][s]]], hide_index=True)
-    if mode == "E53":
+    if mode == "E96-C":
+        dispersion = latest["dispersion"]
+        if dispersion["remaining"]:
+            st.caption(f"Règle E91-C · encore {dispersion['remaining']} séance(s) avant le calcul de la dispersion.")
+        else:
+            state = "achats réduits de 25 %" if dispersion["alert"] else "aucune réduction liée à l’écart"
+            st.caption(f"Écart entre pilotes sur 5 séances · {100*dispersion['spread']:.2f} points "
+                       f"contre {100*dispersion['previous']:.2f} précédemment · {state}.")
+            if dispersion["restored"]:
+                st.caption("Réduction partiellement compensée par E91-C · " + ", ".join(dispersion["restored"]))
+    if mode in ("E83-D", "E87-B","E96-C"):
+        st.dataframe([{"Pilote": f"R{81+i}", "Voix (%)": round(100*v, 2),
+                       "Réduction par pilote (%)": 6.25*latest["levels"][i]}
+                      for i,v in enumerate(latest["voices"])], hide_index=True)
+    if mode == "E83-A":
+        st.caption("Cinq places par pilote. Un titre détenu par plusieurs pilotes compte une fois par part.")
+        st.dataframe([{"Pilote": n, "Capital ($)": round(v, 2)} for n,v in latest["balances"].items()], hide_index=True)
+    elif mode == "E53":
         st.caption("Sélection E49 avec les anciens modèles d’espérance et P2. Quatre pilotes indépendants, "
                    "cinq places par part. Les liquidités en attente sont incluses dans le capital.")
         st.dataframe([{"Part": k + 1, "Première ouverture": p["activated"] if p else f"En attente · J+{5*k}",
@@ -332,7 +382,26 @@ def _render_history(frame, latest, *, mode):
         else:
             st.caption("Aucune position virtuelle ouverte.")
         st.write(f"**Propositions pour le {date.fromisoformat(latest['entry']):%d/%m/%Y}**")
-        if mode in E74:
+        if mode == "E83-A":
+            if latest["targets"]:
+                st.dataframe([{"Pilote": t["leg"], "Titre": t["symbol"], "Poids dans la part (%)": 100*t["weight"],
+                               "Montant indicatif ($)": latest["balances"][t["leg"]]*t["weight"]}
+                              for t in latest["targets"]], hide_index=True)
+            else:
+                st.caption("Aucun achat proposé par les cinq pilotes.")
+        elif mode in E80 or mode in E83:
+            if mode == "E80-D":
+                st.caption(f"Poids du classement commun personnalisé {latest['weight_C']:.1%} "
+                           f"· Per Symbol {1-latest['weight_C']:.1%}")
+            if mode in E80:
+                st.caption("Présélection LONG · " + (", ".join(latest["slate"]) or "Aucun titre"))
+            if latest["targets"]:
+                st.dataframe([{"Titre": t["symbol"], "Poids cible (%)": 100*t["weight"],
+                               "Montant indicatif ($)": last.nav*t["weight"]} for t in latest["targets"]],
+                             hide_index=True, width="stretch")
+            else:
+                st.caption("Aucun achat proposé par le pilote.")
+        elif mode in E74:
             if mode in ("E74-C5-D", "E74-B5-C"):
                 risk = latest["risk"]
                 st.caption(f"Montant conservé avant exception et protection mixte {1-risk['cut']/4:.0%} "
@@ -423,7 +492,7 @@ def _render_history(frame, latest, *, mode):
                        "Le rang combiné tient aussi compte de la priorité T3.")
         if frame.attrs.get("transactions"):
             st.write("**Transactions virtuelles**")
-            st.dataframe([{"Date": t["day"], **({"Part":t["sleeve"]} if mode=="E53" else {}), "Titre": t["symbol"],
+            st.dataframe([{"Date": t["day"], **({"Part":t["sleeve"]} if mode=="E53" else {"Pilote":t["leg"]} if mode=="E83-A" else {}), "Titre": t["symbol"],
                            "Opération": "Achat" if t["side"] == "buy" else "Vente",
                            "Quantité": t["qty"], "Prix ($)": t["price"], "Motif": t["reason"],
                            "Résultat net ($)": t.get("pnl")}
