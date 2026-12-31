@@ -16,6 +16,14 @@ GPT_KEY = 'pipeline_q051_manual_llm_filter'
 GPT_DEFAULT_KEY = 'pipeline_q051_gpt_config_default'
 
 
+def sync_model_default(state, key, configured):
+    marker = f'_{key}_deployment'
+    if configured and state.get(marker) != configured:
+        state[key] = configured
+        state[marker] = configured
+    state.setdefault(key, configured)
+
+
 def sync_gpt_default(state, configured):
     """A config change updates the widget; ordinary reruns preserve explicit edits."""
     if state.get(GPT_DEFAULT_KEY) is not configured:
@@ -93,10 +101,17 @@ def render(*, db_config, active_runs):
                 st.caption(f'Protection mixte PAPER 10/5/6/75 {status} · allègement de 50 % des perdantes.')
         from common.virtual_portfolios import settings as virtual_settings
         try:
-            active = virtual_settings().enabled
+            virtual = virtual_settings()
+            active = virtual.enabled
             if active:
                 st.caption(f"Suivi virtuel demandé pour {', '.join(active)} avec un modèle B compatible. "
-                           "Courbes dans Comptes Alpaca, sans GPT ni ordre Alpaca.")
+                           "Courbes dans Trading → Portefeuilles virtuels, sans GPT ni ordre Alpaca.")
+                if 'P2-P4' in active and virtual.e28_enabled:
+                    capital = f"{virtual.capital:,.2f}".replace(",", " ").replace(".", ",")
+                    st.caption(f"E28 · B29 témoin et E26 cinq indicateurs · {capital} $ par compte virtuel.")
+                if virtual.followups:
+                    from common.virtual_portfolios import TRACKED
+                    st.caption("Suivis virtuels indépendants · " + " / ".join(TRACKED[m] for m in virtual.followups))
         except ValueError as exc:
             st.warning(f"Suivi virtuel indisponible · {exc}")
         st.write(f'TOP {selection["oracle_fraction"]:.0%} Oracle → jusqu’à {selection["long_top_n"]} LONG par titre ; '

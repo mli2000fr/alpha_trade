@@ -5,7 +5,7 @@ import hmac
 import json
 import os
 import time
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, nullcontext
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -14,6 +14,7 @@ from sqlalchemy import text
 from common.config_loader import load_config
 from database.connection import get_sqlalchemy_engine
 from service.alpaca.accounts import AccountRegistry
+from service.q051_paper.virtual_reset import exclusive as virtual_exclusive
 
 from . import files, storage
 from .guard import ACCOUNTS, EPOCH, MARKER, ROOT
@@ -281,5 +282,6 @@ def reset(code, *, confirmed, reset_virtual, progress, ignore_open_positions_ord
         dest = ROOT.parent / "backups" / "paper_reset" / token
         files.checked(ROOT.parent, dest)
         dest.mkdir(parents=True, exist_ok=False)
-        return _transaction(engine, dest, identities, reset_virtual, progress,
-                            ignore_open_positions_orders=ignore_open_positions_orders)
+        with virtual_exclusive(ROOT / "q051_paper") if reset_virtual else nullcontext():
+            return _transaction(engine, dest, identities, reset_virtual, progress,
+                                ignore_open_positions_orders=ignore_open_positions_orders)

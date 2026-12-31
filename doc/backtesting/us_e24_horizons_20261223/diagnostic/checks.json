@@ -1,0 +1,15 @@
+{
+  "closed_checked": 13904,
+  "hashes": {
+    "doc/backtesting/us_e24_horizons_20261223/diagnostic/changes.csv": "5741379ffeece83d53892d4f19a7982471f5340888f12a0043cd61157751a621",
+    "doc/backtesting/us_e24_horizons_20261223/diagnostic/direct.csv": "04567fdda3681ae32025decb2768c483f004f6257ef968aaf191536346395d1f",
+    "doc/backtesting/us_e24_horizons_20261223/diagnostic/metrics.csv": "94dd5afcd36a782d1c96cf8d46b949f5c95f4e8ceca16d2429f6ef1af51c3056",
+    "doc/backtesting/us_e24_horizons_20261223/diagnostic/ranks.csv": "681c9342dca215c409daca9b20fe29ec97587d97dcb041993e3a1518830218c0",
+    "doc/backtesting/us_e24_horizons_20261223/diagnostic/retention.csv": "75ca747a230096b4ef9f11a78e51d7886ae87350a78f10a26e3d768d463cedfd",
+    "doc/backtesting/us_e24_horizons_20261223/diagnostic/windows.csv": "36e65bcec667616f1519ba412891508f1e86bfc9ff2712f63c9f2c220429ccf5",
+    "doc/backtesting/us_e24_horizons_20261223/diagnostic/winners.csv": "3d98dd89aae39dfda7da59981e8674d433f02af5e9e9a0d823550fe7f49b6f46",
+    "doc/backtesting/us_e24_horizons_20261223/diagnostic/e24.png": "b9467db78d11c001dfb74fef65267fed24a340ae0da1ced918053c5f32a16464",
+    "scripts/research/us_e24_review.py": "79ec1fa552209eb8e4499985da7169ce51120504e1662d30d0fadf53005900fc",
+    "doc/backtesting/us_e24_horizons_20261223/manifest.json": "e2accca2b2ba982f5e845c16fe13290b0c7bdad86e5888c2ce56ddc27b46edff"
+  }
+}

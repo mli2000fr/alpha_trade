@@ -1,0 +1,10 @@
+# E48 — Audit de l’identité des titres US
+
+Étude du 27 décembre 2026 après le double achat EXPI et AGNT repéré pendant E47. Audit rétrospectif en lecture seule. Aucune modification du référentiel, des modèles, des journaux, du batch ou des ordres.
+
+- Scanner les séries de recherche E9 et les archives des modèles de la variante B et du batch de décembre. Chercher les séances réelles avec mêmes ouverture, haut, bas, clôture et volume sous deux symboles. Contrôler aussi les clôtures et volumes communs, plus permissifs. Ne fusionner aucun titre sur la seule ressemblance des prix.
+- Vérifier les dates d’effet documentées, le référentiel local et les identifiants du courtier. Distinguer une même série historique, deux lignes d’entraînement le même jour, deux modèles séparés et deux achats.
+- Reconstituer les fenêtres d’entraînement Oracle et vérifier les effectifs contre les archives. Comparer les modèles LONG Per Symbol et vérifier les dates et données d’entraînement de la version utilisée pour les sélections récentes.
+- Suivre le passage des symboles dans Oracle, le classement LONG B, le pilote et les ordres. Comparer les sélections historiques aux journaux disponibles et à des agrégats de la base MySQL en lecture seule. Ne conclure que sur les périodes couvertes.
+- Distinguer trois niveaux de simulation. Reprendre les exclusions à achats figés d’E47. Recalculer les rangs après retrait des symboles hors période à scores disponibles. Rejouer le pilote B29 après exclusion en amont de ses achats avec les données d’exécution disponibles. Distinguer les remplacements possibles des scores et prix absents. Aucune imputation de score. Examiner les limites de la comparaison sans réentraînement et conserver les résultats d’origine.
+- Traiter le 8 mai 2026 comme première séance AGNT et le 7 mai comme dernière séance EXPI selon le [communiqué de l’émetteur](https://www.sec.gov/Archives/edgar/data/1495932/000110465926056879/expi-20260507xex99d1.htm). Le retrait du symbole hors période est un test prudent qui peut aussi éliminer des données historiques valides sous un nom rétrospectif.

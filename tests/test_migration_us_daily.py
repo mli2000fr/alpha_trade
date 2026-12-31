@@ -195,6 +195,24 @@ def test_unknown_table_or_column_fails_closed():
         daily_sql.build_policy([dict(table_name='stock_bars_daily',column_name='id')],[],BATCH,now)
 
 
+def test_daily_p2_trade_date_and_virtual_dependencies():
+    from service.q051_paper import e53
+
+    table = "oracle_path_p2_predictions"
+    cols = [dict(table_name=table, column_name=k) for k in ("batch_id", "trade_date", "symbol")]
+    policy = daily_sql.build_policy(cols, [], BATCH, datetime(2026, 11, 25, tzinfo=timezone.utc))
+    assert BATCH in policy[table] and "`trade_date`>='2026-10-26'" in policy[table]
+    with pytest.raises(ValueError, match="Colonnes"):
+        daily_sql.build_policy(cols[:1], [], BATCH, datetime(2026, 11, 25, tzinfo=timezone.utc))
+    old = Path("artifacts/models") / e53.PREVIOUS / "oracle_path"
+    for path in (old / "expected_value/ev-2027.joblib", Path("artifacts/sec_cache/company_tickers.json"),
+                 Path("artifacts/sec_cache/companyfacts/CIK0000000012.json")):
+        assert all(profiles.file_included(x, e53.ACTIVE) for x in (path, *path.parents))
+    assert not profiles.file_included(old, BATCH)
+    assert not profiles.file_included(old / "chunks", e53.ACTIVE)
+    assert not profiles.file_included(Path("artifacts/sec_cache/form4_xml"), e53.ACTIVE)
+
+
 def test_parent_closure_preserves_all_references_of_retained_news():
     cols=[dict(table_name=t,column_name=c) for t,c in [('news_raw','published_at_utc'),('news_raw','article_id'),
         ('news_ticker_map','article_id'),('news_ticker_map','symbol'),('news_ticker_sentiment','article_id'),('news_ticker_sentiment','symbol')]]

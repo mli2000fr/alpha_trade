@@ -1,0 +1,15 @@
+{
+  "doc/backtesting/us_e21_gagnants_20261223/diagnostic/changes.csv": "877da4a721e3f2cb805d90c20e9799d161a607314e108bc04c5acbde3db116b6",
+  "doc/backtesting/us_e21_gagnants_20261223/diagnostic/direct.csv": "66d8d69c4b03092ad7c80c49a04b684be1549bb133b0fcc1b940a16f22a29ce7",
+  "doc/backtesting/us_e21_gagnants_20261223/diagnostic/metrics.csv": "3db8c6beccc296677fd5b3c5d268ce66e3343524feec3b5585b63f507821df03",
+  "doc/backtesting/us_e21_gagnants_20261223/diagnostic/profiles.csv": "633bbcee6b1ada56b08e90fe9eb28ff5ff0b270d6c44bd729d110ea7810aabf0",
+  "doc/backtesting/us_e21_gagnants_20261223/diagnostic/ranks.csv": "3d2635d08b2c9434b8278e4a37f71abed32cb20c1a672bde26c19ca399dd3949",
+  "doc/backtesting/us_e21_gagnants_20261223/diagnostic/retention.csv": "750208c738737fb58ab77bb959f45fa6c1c6a5ee12d58695675563ea2a3bb61e",
+  "doc/backtesting/us_e21_gagnants_20261223/diagnostic/thresholds.csv": "3b42aa1d18206e70261c95db07c1f97b5308aab01f01a9da0398fecb58b1f3b5",
+  "doc/backtesting/us_e21_gagnants_20261223/diagnostic/touch15.csv": "13da34d9f777accddb983b1653d8b6b8813c1fb5e94fc5cf32c524a4b0359e88",
+  "doc/backtesting/us_e21_gagnants_20261223/diagnostic/windows.csv": "2bc0d8f6de1b5c6076df2c9aa18c6ad2ca9852c30bcc1c00b34a9a87e6504c49",
+  "doc/backtesting/us_e21_gagnants_20261223/diagnostic/winners.csv": "edc3284747c1862ecf182544e4b2d0f38414f6dde755f0c57a0bba9739469ccf",
+  "doc/backtesting/us_e21_gagnants_20261223/diagnostic/e21.png": "bb18167dd5fed3df752dba4eba3b2481e6f090f990194fc89dc5242b57a27dd8",
+  "scripts/research/us_e21_review.py": "7932a7069990535e347d7089a839ac842de9fb2b9976292a339c7440b606e2ae",
+  "doc/backtesting/us_e21_gagnants_20261223/manifest.json": "25347571308f16e02f072157d124c2c6a436e17b404db40e4d3a72fef7c2aa2f"
+}

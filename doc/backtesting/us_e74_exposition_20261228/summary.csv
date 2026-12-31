@@ -1,0 +1,5 @@
+selection,bp,balances,risk,matched,majority,passed,eligible
+B5,8,True,True,True,True,True,False
+B5,18,True,True,True,False,False,False
+C5,8,True,True,True,True,True,True
+C5,18,True,True,True,True,True,True

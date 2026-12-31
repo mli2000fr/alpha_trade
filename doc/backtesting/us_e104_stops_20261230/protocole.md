@@ -1,0 +1,13 @@
+# E104 · Audit des stops et de la durée de détention
+
+Protocole avant simulation. Étudier l’ensemble des achats du compte E98-B, y compris les titres sans alerte, sur les mêmes archives que les essais précédents. Distinguer le diagnostic sur les cours d’un véritable replay du portefeuille.
+
+## Replays
+
+A reproduit le compte A d’E103, avec vente programmée à l’ouverture après dix séances complètes. B vend à l’ouverture après cinq séances complètes. Ce délai respecte la convention d’exécution du moteur. La clôture de la cinquième séance sert séparément au diagnostic. Conserver les stops initiaux à 5 % arrondis au centime, les franchissements à l’ouverture, les demandes, leur ordre, les cinq places, la protection mixte, les frais et les autres contraintes. Les pilotes gardent leur calendrier. Seul le compte suiveur B change de durée. Chaque portefeuille décide à partir de sa trésorerie et de ses positions propres.
+
+Rejouer les 139 départs à 100 000 $ et les deux coûts de 0,08 % et 0,18 % par côté. Comparer les périodes de 5, 10, 20 et 40 séances, quatre fenêtres disjointes et les parcours de 178, 84 et 78 séances jusqu’au 16 octobre 2026. Vérifier la reproduction de A, les quantités, les coûts, les durées et les soldes. Conserver les critères d’E103 aux deux tarifs, dont 70 victoires sur 139 départs à quarante séances, un écart médian de solde positif sans baisse médiane aggravée, un solde au moins équivalent et une baisse maximale moindre sur 178 séances, un recul moindre sur deux des trois parcours longs et huit des dix meilleures entrées de A conservées. Mesurer aussi la contribution des gagnants et distinguer les achats communs des nouvelles entrées.
+
+## Diagnostic
+
+Compter tous les achats et ceux encore ouverts en fin de fenêtre. Pour les achats du témoin, identifier les déclenchements de stop pendant les cinq premières séances, les cours revenus au-dessus de l’achat à la cinquième clôture, puis les stops plus tardifs alors que cette clôture était positive. Mesurer séparément la variation de cours qui aurait suivi sans vente jusqu’à l’ouverture après dix séances, lorsqu’elle est observable. Une perte supplémentaire évitée correspond à un cours final inférieur au prix du stop exécuté, hors frais et dividendes. Rapporter aussi les passages sous le prix de vente à la cinquième clôture. Ne pas extrapoler les trajectoires interrompues à la fin de chaque parcours. Contrôler les cours, les divisions et les données manquantes. Aucune hypothèse de réinvestissement des écarts théoriques. Les départs glissants se chevauchent. Aucun changement de règle en production.

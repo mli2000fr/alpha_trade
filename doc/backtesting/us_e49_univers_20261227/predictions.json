@@ -1,0 +1,21 @@
+{
+  "status": "completed",
+  "batch_id": "model-factory-20261227104347-f84316",
+  "n_rows": 203604,
+  "n_dates": 114,
+  "n_symbols": 1788,
+  "target": "oracle_path_extreme10",
+  "horizon": 10,
+  "directional": true,
+  "min_prediction_coverage_ratio": 0.93,
+  "p2_rows": 1117,
+  "p2_unavailable": 0,
+  "p2_failed_chunks": 0,
+  "coverage_scope": "model_universe",
+  "coverage_universe_count": 1788,
+  "model_universe_count": 1788,
+  "selection_policy": "ORACLE_TOP_N_THEN_LONG_TOP_N",
+  "protocol_sha256": "0be6c8496c98f494b9c7cddf9531dd7f2a7995713793c3018619565ad2d09c35",
+  "first": "2026-01-02",
+  "last": "2026-06-16"
+}

@@ -44,6 +44,10 @@ def render_universe_selection(contract,batch):
         help='Choix automatique depuis les symboles enregistrés dans le batch. '
              'Changer de modèle change son univers ; Top N règle uniquement le classement.')
     st.caption(f'Univers figé du batch {batch} : {len(symbols)} titres, avant classement Oracle et per-symbol.')
+    from common.universe_files import US_RETIRED_SYMBOLS
+    retired = sorted(US_RETIRED_SYMBOLS.intersection(symbols))
+    if retired:
+        st.caption(f"{len(symbols) - len(retired)} titres autorisés après exclusion permanente de {', '.join(retired)}.")
     return MODEL_UNIVERSE_SOURCE
 
 
@@ -68,7 +72,9 @@ def render_model_selection():
     if not choices:
         st.error('Aucun modèle Oracle parcours terminé disponible.')
         st.stop()
-    batch=st.selectbox('Modèle Oracle parcours',list(choices),format_func=choices.get,key='bt_winner_batch')
+    from ihm.components.winner_source import select_source
+    batch=select_source(MODEL_ROOT,choices,label='Modèle Oracle parcours',
+                        format_func=choices.get,key='bt_winner_batch')
     try:
         _,contract,_,folds=load_contract(MODEL_ROOT,batch)
         from modelFactory.oracle_path.anti_sl import enabled as anti_enabled
@@ -274,6 +280,8 @@ def render_winner_backtest():
     preferred_year=int(contract.get('training_config',{}).get('data',{}).get('training_end_date','2024-12-31')[:4])+1
     default_start=min(date.today(),max(first,date(preferred_year,1,1)))
     default_end=max(default_start,min(date(preferred_year,12,31),date.today()-timedelta(days=1)))
+    from ihm.components.winner_source import replay_dates
+    default_start,default_end=replay_dates(batch,default_start,default_end)
     start = st.date_input('Date de début Winner', value=default_start,
                           min_value=first, key=f'bt_winner_start_v2_{batch}')
     end = st.date_input('Date de fin Winner', value=max(start,default_end),

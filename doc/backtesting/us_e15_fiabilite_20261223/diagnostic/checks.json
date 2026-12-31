@@ -1,0 +1,10 @@
+{
+  "doc/backtesting/us_e15_fiabilite_20261223/diagnostic/calibration.csv": "309077933fca7b485bd16c2fdbb9e7505bdb1d214a54b38a959042772e59f8c1",
+  "doc/backtesting/us_e15_fiabilite_20261223/diagnostic/daily.csv": "529be0eb0ee09fb1d4430b97bf3b1cc4c028fb50c3755a8db7930152ee14c855",
+  "doc/backtesting/us_e15_fiabilite_20261223/diagnostic/decline.csv": "1cd9662c781f601612b5e892f1ee5c3c9cf742a14b69839341ce178f09cea0f6",
+  "doc/backtesting/us_e15_fiabilite_20261223/diagnostic/months.csv": "2227f46a2f03e00b72a0873a065fff595e6322b2545cf389a5306b84bba2e653",
+  "doc/backtesting/us_e15_fiabilite_20261223/diagnostic/turnover.csv": "aaac2b45ef3510b987b9b25a22ef998c699ba1407aa2e2c9dc7abbfd81df5d46",
+  "doc/backtesting/us_e15_fiabilite_20261223/diagnostic/periode.png": "089095fa7d109c40e6fe86137d44f499a80d0df7eb287f2c9889482e40079359",
+  "scripts/research/us_e15_review.py": "ba6aaa9d0bf407efeed65beb47fe3c379d7a68cc9e48e00e8d3622c4babd5b6b",
+  "doc/backtesting/us_e15_fiabilite_20261223/manifest.json": "973af327409905ba28662b0f77b937b1181f5dad0d132fd9db5cb321f1da362c"
+}

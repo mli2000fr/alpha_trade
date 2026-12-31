@@ -77,7 +77,7 @@ class Progress:
         self.state['status']=phase if phase in TERMINAL else 'RUNNING'
         if fields.get('warning') is True:self.state['warning']=True
         ranges=(EXPORT if self.operation=='export' else RESTORE if self.operation=='restore' else
-            FILES_ONLY if self.operation in ('plan_files_only','restore_files_only') else
+            FILES_ONLY if self.operation in ('plan_files_only','restore_files_only','plan_model','import_model') else
             RESTORE_FILES if self.operation=='restore_files' else
             {'INVENTORY_SCAN':(0,70),'ENVIRONMENT_INVENTORY':(70,99)} if self.operation=='inventory' else
             {'VERIFYING':(0,99),'RESTORE_PREFLIGHT':(90,99)})

@@ -10314,3 +10314,539 @@ Protocole et résultats : [chevauchement des labels](../backtesting/protocole_b_
 ## 2026-12-22 — E6 prospectif · Fusion P2-P4 mixte et IV + repli — EN_COURS
 
 [Protocole de suivi](../backtesting/us_e6_forward_20261223.md). Cohorte gelée 60 séances, du 23/12/2026 au 22/03/2027. Sept profils à 8 et 18 pb, 4 000 USD chacun, cinq places maximum. Comparaison principale FUSION-P2-P4-MIXED face à B29-P2-P4-MIXED et IV-MIXED, contrôles E6 historiques à tailles fixes, cibles réellement scellées avant ouverture et valorisation SIP. Tâche Windows AlphaTrade-E6-Forward-20261223 installée, cinq passages quotidiens, code 0 au contrôle. Statut WAITING_FOR_WINDOW le 22/12, 0/60 séances.
+
+## 2026-12-23 — E7 · Calibration partagée après Oracle — FAIT_NO_GO
+
+[Rapport E7](../backtesting/us_e7_calibration_20261223/README.md). À nombre de candidats identique, 1 115 séances communes de 2022 à septembre 2026, 8 951 signaux par variante. Gain net moyen pondéré également par date à 8 pb par côté, B29 +0,462 %, fréquence historique +0,323 %, brut et commun +0,214 %, partagée −0,079 %. Le Brier de la variante partagée s’améliore sur les cinq années mais son rendement recule chaque année. T1 2025 −1,61 % contre −2,43 %, puis T2 +2,08 % contre +2,73 %. Aucune admission au replay, aucun changement de production.
+
+## 2026-12-23 — E8 · Risque collectif et classement relatif après Oracle — FAIT_NO_GO
+
+[Rapport E8](../backtesting/us_e8_collectif_20261223/README.md). 282 alertes sur 1 190 jours de signal, zéro au T1 2025, première alerte de l’année le 9 avril. Sur 206 simulations, à 4 000 USD et 8 pb, référence 15 160,96 USD contre 12 393,60 USD avec E8 et 13 207,55 USD avec réduction uniforme. T2 2025 +24,64 % contre +15,51 % avec E8. Sur 1 116 séances de sélection, gain moyen B29 +0,481 %, régression relative +0,509 %, comparaison par paires +0,272 %. Aucun classement admis au replay, protection mixte inchangée.
+
+## 2026-12-23 — E9 · Modèle commun et corrections par action — FAIT_NO_GO
+
+[Rapport E9](../backtesting/us_e9_hierarchy_20261223/README.md). 4 483 044 lignes reconstruites sur 1 790 actions. Sur 1 115 dates comparables de 2022 à septembre 2026 et 8 951 signaux par bras, gain net moyen par panier B29 +0,460 %, commun +0,105 %, hiérarchique +0,231 %, individuel linéaire −0,122 %. Le hiérarchique devance B29 deux années sur cinq et le commun en 2023 seulement. Au T1 2025 −2,01 % contre −2,43 % pour B29, puis +1,65 % contre +2,73 % au T2. En transfert sur titres exclus, Brier commun 0,22400 contre 0,23764 pour la fréquence générale et 0,22211 pour la fréquence Oracle ajoutée en diagnostic. Aucun replay admis ni changement du batch.
+
+## 2026-12-23 — E10 · Dégradation de B29 à échéance J+11 — FAIT_NO_GO
+
+[Rapport E10](../backtesting/us_e10_suivi_20261223/README.md). 431 alertes sur 1 190 séances. En 2025, 36 au T1 et aucune au T2. À 8 pb et 4 000 USD initiaux, le T1 passe de −9,72 % à −8,75 % et le T2 de +24,64 % à +24,54 %. Capital final 13 485,75 USD contre 15 160,96 USD pour B29. À 18 pb, recul maximal −22,93 % contre −25,54 %, capital final 10 738,81 USD contre 10 803,00 USD. Parmi 100 décalages, 69 et 27 atteignent le rendement d’E10. 208 simulations, indicateur de recherche conservé sans activation.
+
+## 2026-12-23 — E11 · Détection précoce des pertes LONG — FAIT_NO_GO
+
+[Rapport E11](../backtesting/us_e11_early_20261223/README.md). 214 simulations. Sur 1 190 séances, 500 alertes et 18 épisodes détectés sur 21, avance médiane nulle sur les 15 épisodes communs à E10. À 8 pb par côté et 4 000 USD initiaux, E11 termine à 14 100,09 USD contre 15 160,96 USD pour B29. Au T1 2025, −9,48 % contre −9,72 %, puis +21,83 % contre +24,64 % au T2. À 18 pb, 10 799,55 USD contre 10 803,00 USD. Aucune activation.
+
+## 2026-12-23 — E12 · Régimes de marché avant la sélection LONG — FAIT_NO_GO
+
+[Rapport E12](../backtesting/us_e12_regimes_20261223/README.md). 218 simulations, 469 alertes sur 1 190 dates dont 247 sans achat B29 le lendemain. Aucune alerte en février 2025 malgré 22 gains sur 188 signaux. À 8 pb par côté et 4 000 USD initiaux, E12 termine à 14 564,56 USD contre 15 160,96 USD pour B29. À 18 pb, 10 651,94 USD contre 10 803,00 USD. Sous alerte, le panier moyen perd 0,20 % mais les 344 positions B29 clôturées gagnent en moyenne 0,65 % à 8 pb. Aucune activation.
+
+## 2026-12-23 — E13 · Trajectoires individuelles et risque avant achat — FAIT_NO_GO
+
+[Rapport E13](../backtesting/us_e13_trajectoires_20261223/README.md) et [audit des historiques E1 à E12](../backtesting/us_e13_trajectoires_20261223/audit_e1_e12.md). 226 simulations sur des fenêtres de 5, 10, 20 et 60 séances. Sur 848 achats comparables, meilleure prévision des stops à J+2 et J+3 face au jour seul. Aucun gain démontré de la chronologie détaillée face aux résumés. À 8 pb, E13 termine à 14 673,48 USD contre 15 160,96 USD pour B29, recul maximal −20,84 % contre −22,61 %. Résumé à dix séances à 15 529,42 USD, exploratoire. Aucune activation.
+
+## 2026-12-23 — E14 · Formes des trajectoires et scores LONG — FAIT_NO_GO
+
+[Rapport E14](../backtesting/us_e14_formes_20261223/README.md) et [retour sur E1 à E12](../backtesting/us_e14_formes_20261223/retour_e1_e12.md). Sur 47 dates, la moyenne de volatilité implicite sur trois séances déjà utilisée dans la branche options d’E6 devance la dernière observation de 0,39 point par panier à dix séances. E14, 216 simulations. À 8 pb sur 4 000 USD initiaux, 15 158,69 USD contre 15 160,96 USD pour B29, recul maximal −22,03 % contre −22,61 %. Aucun achat réduit sur les 54 signaux effectivement achetés du T1 2025. Aucune activation.
+
+## 2026-12-23 — E15 · Fiabilité LONG par version et par titre — FAIT_NO_GO
+
+[Rapport E15](../backtesting/us_e15_fiabilite_20261223/README.md) et [chronologie](../backtesting/us_e15_fiabilite_20261223/diagnostic/periode.png). B29 perd 20,57 % du 27 novembre 2024 au 8 avril 2025. En décembre, le panier perd déjà de l’argent, puis le classement LONG s’inverse en janvier et février. Sur 214 simulations, E15 réduit cinq des quinze achats de décembre et aucun des 54 achats du premier trimestre 2025. À 8 pb par côté, E15 termine à 13 901,85 USD contre 15 160,96 USD pour B29. Aucune activation.
+
+## 2026-12-23 — E16 · Dégradation collective à 1, 3 et 5 séances — FAIT_NO_GO
+
+[Rapport E16](../backtesting/us_e16_collectif_20261223/README.md) et [graphique](../backtesting/us_e16_collectif_20261223/diagnostic/e16.png). Sur 222 simulations, E16 repère 20 des 21 épisodes difficiles. Première alerte de décembre le 13, premiers achats concernés le 17. Du 27 novembre 2024 au 8 avril 2025, perte de 19,90 % contre 20,57 % pour B29. À 8 pb par côté, E16 termine 772,14 USD devant B29 après un retard de 126,04 USD fin 2025. Les tests de précision et de rendement ne valident pas le gain. Aucune activation.
+
+## 2026-12-23 — E17 · Vitesse, persistance et retournement des pertes — FAIT_NO_GO
+
+[Rapport E17](../backtesting/us_e17_propagation_20261223/README.md) et [graphique](../backtesting/us_e17_propagation_20261223/diagnostic/e17.png). Sur 218 simulations, E17 détecte 20 épisodes sur 21 en 2,43 séances en moyenne contre 3,29 pour E16. À 8 pb par côté, E17 termine à 15 519,24 USD, soit 358,28 USD devant B29 et 413,85 USD derrière E16. Autour de 70 % de titres perdants, le sens de la trajectoire apporte une information descriptive qui ne se généralise pas aux tranches voisines. Aucune activation.
+
+## 2026-12-23 — E18 · Maintien de l’alerte et reprise progressive — FAIT_NO_GO
+
+[Rapport E18](../backtesting/us_e18_etats_20261223/README.md) et [graphique](../backtesting/us_e18_etats_20261223/diagnostic/e18.png). Sur 218 simulations, la mémoire réduit les interruptions d’une séance de 67 à 11. Du 27 novembre 2024 au 8 avril 2025, E18 perd 15,33 % contre 20,57 % pour B29. La réduction des achats se prolonge jusqu’au 9 juin. À 8 pb par côté, E18 termine à 13 047,26 USD contre 15 160,96 USD pour B29 et 15 228,15 USD pour les mêmes signaux sans mémoire. Aucune activation.
+
+## 2026-12-23 — E19 · Rotation des leaders et sélection LONG — FAIT_NO_GO
+
+[Rapport E19](../backtesting/us_e19_rotation_20261223/README.md) et [graphique](../backtesting/us_e19_rotation_20261223/diagnostic/e19.png). Sur 208 simulations, E19 termine à 13 681,67 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Le recul maximal atteint 29,20 % contre 22,61 %. Sur 617 dates comparables de la sélection LONG, les nouveaux leaders rapportent en moyenne 1,36 point de moins que les anciens. Les ETF servent à estimer une proximité de comportement à partir d’avril 2023. Aucune activation.
+
+## 2026-12-23 — E20 · Rebond des anciens leaders — FAIT_NO_GO
+
+[Rapport E20](../backtesting/us_e20_rebond_20261223/README.md) et [graphique](../backtesting/us_e20_rebond_20261223/diagnostic/e20.png). Sur 214 simulations principales, E20 termine à 10 651,55 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Le recul maximal atteint 26,88 % contre 22,61 %. Le classement modifie directement les achats sur 28 séances à portefeuille identique. Du 8 avril au 30 juin 2025, +21,65 % contre +32,32 % pour B29 sur le parcours continu. Aucune activation.
+
+## 2026-12-23 — E21 · Grands gagnants et risque de stop — FAIT_NO_GO
+
+[Rapport E21](../backtesting/us_e21_gagnants_20261223/README.md) et [graphique](../backtesting/us_e21_gagnants_20261223/diagnostic/e21.png). Sur 9 324 signaux évaluables, 1 538 touchent +15 % nets et 838 les conservent. Sur les achats B29, l’avantage prédictif des trajectoires reste incertain après correction de Holm. Sur 214 simulations, E21 termine à 8 714,04 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Il capture 88 gains d’au moins 15 % contre 95 avec un recul maximal de 33,20 % contre 22,61 %. Aucune activation.
+
+## 2026-12-23 — E22 · Ventes partielles et stops évolutifs — FAIT_NO_GO
+
+[Rapport E22](../backtesting/us_e22_sorties_20261223/README.md) et [graphique](../backtesting/us_e22_sorties_20261223/diagnostic/e22.png). Les six variantes réduisent les bénéfices à entrées B29 identiques et terminent derrière B29 aux deux tarifs en simulation autonome. Vendre la moitié après +15 % nets en clôture coûte 560,05 USD sur 90 positions modifiées à achats imposés et 921,85 USD sur le compte autonome à 8 pb par côté. Le stop au prix de revient limite légèrement la baisse de fin 2024 à début 2025, mais ne change que 14 sorties à achats imposés. Aucune activation.
+
+## 2026-12-23 — E23 · Détection précoce des perdants à J2 et J3 — FAIT_NO_GO
+
+[Rapport E23](../backtesting/us_e23_perdants_20261223/README.md) et [graphique](../backtesting/us_e23_perdants_20261223/diagnostic/e23.png). À la troisième clôture, 262 des 457 stops B29 ont déjà eu lieu. Le modèle de risque à J3 anticipe 61 stops sur 101 ventes modifiant le résultat, mais coûte 915,43 USD à entrées fixes. La règle principale avec protection des grands gagnants ne modifie que 13 positions clôturées et termine à 14 584,03 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Aucune activation.
+
+## 2026-12-23 — E24 · Sélection LONG sur 3, 7 et 15 séances — FAIT_NO_GO
+
+[Rapport E24](../backtesting/us_e24_horizons_20261223/README.md) et [graphique](../backtesting/us_e24_horizons_20261223/diagnostic/e24.png). Les 70 modèles mutualisés ont été vérifiés sur les mêmes candidats que le score LONG individuel. Après correction des égalités de rang, E24 termine à 11 943,70 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Les stops précoces concernent 30,78 % des clôtures contre 30,68 %. L’avantage du premier trimestre 2025 passe de 9,16 à 1,11 point à portefeuille initial identique. Aucune activation.
+
+## 2026-12-26 — E25 · Comptes publiés et rebonds après correction — FAIT_NO_GO
+
+[Rapport E25](../backtesting/us_e25_fondamentaux_20261226/README.md) et [graphique](../backtesting/us_e25_fondamentaux_20261226/e25.png). Les comparaisons SEC couvrent 3 594 des 5 082 corrections LONG évaluables. Le veto combinant les trajectoires et les comptes termine à 11 699,43 USD contre 15 160,96 USD pour B29 à 8 pb par côté. Réduire de moitié les achats signalés par les comptes seuls conserve les 95 grands gains et termine à 15 154,50 USD. À 18 pb, cette variante dépasse B29 de 688,16 USD, sans avantage statistiquement établi. Actualités exclues faute de versions historiques sur la période. Aucune activation.
+
+## 2026-12-26 — E26 · Taille des achats et trois trimestres de comptes — FAIT_NO_GO
+
+[Rapport E26](../backtesting/us_e26_trimestres_20261226/README.md) et [graphique](../backtesting/us_e26_trimestres_20261226/e26.png). À 8 pb par côté, E26 termine à 15 340,36 USD contre 15 160,96 USD pour B29. La variante secondaire réentraînant les cinq indicateurs E25 sur les sociétés ayant trois trimestres documentés termine à 17 169,14 USD et conserve 95 grands gains. Elle dépasse B29 sur les cinq périodes annuelles à départ identique, dont 2026 partielle. Aucun avantage statistiquement établi après correction des comparaisons multiples. Aucune activation.
+
+## 2026-12-26 — E27 · Robustesse de la variante à cinq indicateurs d’E26 — FAIT_SUIVI_PROPOSÉ
+
+[Rapport E27](../backtesting/us_e27_robustesse_20261226/README.md) et [graphique](../backtesting/us_e27_robustesse_20261226/e27.png). Les 81 combinaisons de seuils et de tailles dépassent B29 en capital final et réduisent le recul maximal aux deux tarifs. À 8 pb par côté, l’avantage de 2 008,18 USD tombe à 631,38 USD sans les réductions sur les cinq titres les plus influents et à 50,18 USD sans celles en période de faible volatilité au-dessus de la moyenne SPY à 200 séances. Même historique qu’E26, sans confirmation statistique indépendante. Suivi prospectif proposé, aucune activation.
+
+## 2026-12-26 — E28 · Comparaison virtuelle prospective B29 et E26 — SUIVI_ACTIF
+
+[Guide E28](../backtesting/us_e28_virtuel_20261226/README.md). Deux comptes simulés de 100 000 USD ont été initialisés à partir de la sélection du 24 décembre avant l’ouverture du 28 décembre. Mise à jour à l’étape 10 du parcours B29. Les onze portefeuilles se comparent sur la seule période commune à compter de la clôture du 24 décembre 2026. La fenêtre Backtest reprend séparément les courbes historiques à 4 000 USD. Aucun ordre Alpaca généré par E28.
+
+## 2026-12-26 — E30 · Trajectoires du marché et taille des achats E26 — FAIT_NO_GO
+
+[Rapport E30](../backtesting/us_e30_trajectoires_20261226/README.md) et [graphique](../backtesting/us_e30_trajectoires_20261226/e30.png). Six votes sur les trajectoires conservent 47 des 97 réductions E26. Au départ de 100 000 USD et à 8 points de base par côté, E30 termine à 403 841 USD contre 380 035 USD pour B29 et 444 389 USD pour E26. Du 26 novembre 2024 au 8 avril 2025, E30 perd 20,60 % et E26 perd 19,75 %. Aucun avantage statistiquement établi. Suivi E28 inchangé, aucune activation.
+
+## 2026-12-26 — E31 · Divergences entre comptes publiés et cours — FAIT_NO_GO
+
+[Rapport E31](../backtesting/us_e31_divergences_20261226/README.md) et [graphique](../backtesting/us_e31_divergences_20261226/e31.png). Trois trimestres et les variations sur 5, 20 et 60 séances modifient 116 des 860 propositions. À partir de 100 000 USD et à 8 points de base par côté, E31 termine à 431 729 USD contre 444 389 USD pour E26, avec un recul maximal de 20,81 % contre 22,29 %. Plafonner uniquement les hausses malgré des comptes en dégradation donne 441 094 USD et 20,38 % de recul. Cette variante reste exploratoire. Aucun avantage statistiquement établi, aucune activation.
+
+## 2026-12-26 — E32 · Plafond progressif des hausses fragiles — FAIT_NO_GO
+
+[Rapport E32](../backtesting/us_e32_hausses_fragiles_20261226/README.md) et [graphique](../backtesting/us_e32_hausses_fragiles_20261226/e32.png). Le plafond progressif modifie 50 des 89 hausses fragiles face au plafond fixe E31. À partir de 100 000 USD et à 8 points de base par côté, E32 termine à 444 569 USD, seulement 179 USD devant E26 avant arrondi, avec un recul maximal de 20,38 % comme le plafond E31. Le secteur n’est exploitable que dans une variante rétrospective. Aucun avantage statistiquement établi, aucune activation.
+
+## 2026-12-26 — E33 · Trajectoires des ventes, marges et grands gagnants — FAIT_NO_GO
+
+[Rapport E33](../backtesting/us_e33_ventes_marges_20261226/README.md) et [graphique](../backtesting/us_e33_ventes_marges_20261226/e33.png). Sur 161 propositions en hausse documentées, 110 montants sont réduits. Au départ de 100 000 USD et à 8 points de base par côté, E33 avec modèles termine à 460 977 USD. La règle des trajectoires seules atteint 465 989 USD contre 444 389 USD pour E26, avec un recul maximal de 20,08 % contre 22,29 %. Les mêmes 95 grands gains sont conservés, mais leurs profits cumulés baissent de 20 194 USD. Avantage statistique non établi, suivi E28 inchangé et aucune activation.
+
+## 2026-12-26 — E34 · Robustesse des trajectoires simples E33 — FAIT_NO_GO
+
+[Rapport E34](../backtesting/us_e34_validation_20261226/README.md) et [graphique](../backtesting/us_e34_validation_20261226/e34.png). Les 25 couples de plafonds et les cinq profondeurs trimestrielles finissent devant E26 aux deux niveaux de frais. À 8 points de base par côté, rétablir les montants E26 sur ARLO, ATRO, ON, PBF et OUT transforme une avance de 21 599 USD en retard de 11 634 USD. Le critère de concentration échoue aux deux tarifs. Sept critères sur huit sont satisfaits sur le même historique qu’E33. Ajout du portefeuille virtuel différé, suivi E28 inchangé.
+
+## 2026-12-26 — E35 · Alerte de dégradation des LONG — FAIT_NO_GO
+
+[Rapport E35](../backtesting/us_e35_alertes_20261226/README.md) et [graphique](../backtesting/us_e35_alertes_20261226/e35.png). Le sommet de clôture d’E26 date du 27 novembre 2024. La première alerte arrive le 28 février 2025, après 61 séances et une perte de 11,90 %. Sur 82 journées d’alerte, 28 précèdent une perte moyenne des dix prochains paniers. À 8 points de base par côté, réduire les nouveaux achats de moitié termine à 395 468 USD contre 444 389 USD pour E26. Le recul maximal en séance passe de 22,29 % à 21,99 %. Aucune activation.
+
+## 2026-12-26 — E36 · Perte de compétence collective des modèles LONG — FAIT_NO_GO
+
+[Rapport E36](../backtesting/us_e36_competence_20261226/README.md) et [graphique](../backtesting/us_e36_competence_20261226/e36.png). La première alerte après le sommet survient le 9 décembre 2024, sept séances après le 27 novembre. Le classement mensuel s’inverse en janvier et février. À 8 points de base par côté, E36 atténue le repli du sommet au creux de 19,87 % à 17,47 %, mais réduit les montants de 39 grands gagnants et termine à 317 608 USD contre 444 389 USD pour E26. Aucune capacité prédictive démontrée face à Oracle. Aucune activation.
+
+## 2026-12-26 — E37 · Score LONG relatif à l’historique du titre — FAIT_NO_GO
+
+[Rapport E37](../backtesting/us_e37_scores_20261226/README.md) et [graphique](../backtesting/us_e37_scores_20261226/e37.png). Le percentile seul change à peine le rendement moyen des paniers. En priorité d’achat sur les mêmes sélections LONG, il termine à 422 365 USD contre 380 035 USD pour B29 à 8 points de base par côté. Le recul maximal passe de 23,34 % à 25,44 %. Aucune des 198 sélections de janvier 2025 ne dispose des vingt observations antérieures requises. Avantage statistique non établi, aucune activation.
+
+## 2026-12-26 — E38 · Continuité entre les versions annuelles des modèles LONG — FAIT_NO_GO
+
+[Rapport E38](../backtesting/us_e38_transition_20261226/README.md) et [graphique](../backtesting/us_e38_transition_20261226/e38.png). Sur 33 630 comparaisons titre-date, les versions divergent au seuil de 50 % dans 18,9 % des cas. En janvier 2025, la transition brute de 40 séances améliore le panier moyen de −1,90 % à −0,59 %. L’avantage disparaît sur les autres débuts d’année regroupés. Les percentiles couvrent 188 des 198 sélections de janvier. Toutes les transitions de priorité terminent derrière B29 aux deux tarifs. Aucune activation.
+
+## 2026-12-26 — E39 · Consensus entre générations des modèles LONG — FAIT_NO_GO
+
+[Rapport E39](../backtesting/us_e39_consensus_20261226/README.md) et [graphique](../backtesting/us_e39_consensus_20261226/e39.png). Après trois accords sur cinq séances, bloquer les divergences donne 471 972 USD contre 380 035 USD pour B29 à 8 points de base par côté. Seules six dates changent directement les achats. Le contrôle sur dix séances termine à 340 596 USD et la perte de fin 2024 à début 2025 reste proche de 20 %. Les quatre règles échouent aux critères de validation. Aucune activation.
+
+## 2026-12-27 — E40 · Vitesse de dégradation du score LONG — FAIT_NO_GO
+
+[Rapport E40](../backtesting/us_e40_degradation_20261227/README.md) et [graphique](../backtesting/us_e40_degradation_20261227/e40.png). Les quatre filtres sur 3, 5, 10 et 20 variations quotidiennes terminent derrière B29 aux deux tarifs avec un recul maximal plus important. Sur dix variations, la perte de fin 2024 à début 2025 passe de 20,43 % à 19,55 % à positions initiales identiques. Le capital final atteint 338 154 USD contre 380 035 USD pour B29 à 8 points de base par côté. Aucune activation.
+
+## 2026-12-27 — E33 simple et E37 rareté — SUIVI_VIRTUEL_ACTIF
+
+[Suivi et comparaison](../backtesting/us_e33_e37_virtuel_20261227/README.md). Deux comptes indépendants de 100 000 USD ont été initialisés sur la clôture commune du 24 décembre. Le calcul suit la sélection scellée de l’étape 10. Les deux profils figurent dans Portefeuilles virtuels et dans la comparaison historique à 4 000 USD. Aucun ordre Alpaca ni combinaison E33 et E37.
+
+## 2026-12-27 — E41 · Réduction des achats signalés sans remplacement — FAIT_NO_GO
+
+[Rapport E41](../backtesting/us_e41_tailles_20261227/README.md) et [graphique](../backtesting/us_e41_tailles_20261227/e41.png). À 8 points de base par côté, les tailles de 75 % et 50 % conservent les 95 grands gagnants de B29. Avec E40 sur dix variations à 50 %, les pertes diminuent de 26 494 USD et les bénéfices de 27 563 USD. E39 en liquidités termine à 396 105 USD contre 380 035 USD pour B29, sur quatre achats concernés et aucun pendant la baisse étudiée. Aucune des quinze règles principales ne satisfait tous les critères. Aucune activation.
+
+## 2026-12-27 — E42 · Dimensionner les achats LONG selon le risque commun aux titres — FAIT_NO_GO
+
+[Rapport E42](../backtesting/us_e42_risque_20261227/README.md) et [graphique](../backtesting/us_e42_risque_20261227/e42.png). Sur 657 propositions depuis janvier 2023, 105 passent à 75 % et 82 à 50 %. À 0,08 % par côté, E42 termine à 422 200 USD contre 380 035 USD pour B29. Le recul maximal passe de 23,34 % à 20,57 %. Les 65 grands gagnants conservent 97,1 % de leurs gains. Le test principal manque le seuil prévu avec p = 0,109. La variante limitée aux réductions de moitié reste exploratoire. Aucune activation.
+
+## 2026-12-27 — E43 · Deux tailles pour les achats LONG — FAIT_NO_GO
+
+[Rapport E43](../backtesting/us_e43_deux_tailles_20261227/README.md) et [graphique](../backtesting/us_e43_deux_tailles_20261227/e43.png). E43 garde les 82 réductions de moitié et supprime les 105 réductions à 75 %. À partir de janvier 2023, elle termine à 429 994 USD contre 422 200 USD pour E42 et 380 035 USD pour B29 à 0,08 % par côté. À 0,18 %, elle termine 6 589 USD derrière E42. Sur quinze fenêtres de quatre trimestres, E43 devance E42 huit fois puis cinq fois selon le tarif. L’extension historique ajoute 150 propositions de 2022. La supériorité sur E42 reste incertaine. Aucune activation.
+
+## 2026-12-27 — E44 · Adapter la taille des achats au régime de marché — FAIT_NO_GO
+
+[Rapport E44](../backtesting/us_e44_regime_20261227/README.md) et [graphique](../backtesting/us_e44_regime_20261227/e44.png). À 0,08 % par côté, E44 termine à 389 821 USD avec un recul maximal de 18,98 %. La seule alternance entre E43 et E42 termine à 423 070 USD avec un recul de 20,45 %. La réduction supplémentaire de 25 % à partir de trois alertes protège pendant la baisse de fin 2024 à début 2025 mais laisse seulement 88,47 % des gains des grands gagnants B29. E44 devance E43 sur une des quinze fenêtres annuelles. Aucune activation.
+
+## 2026-12-27 — E45 · Retour anticipé vers E43 après une chute — FAIT_NO_GO
+
+[Rapport E45](../backtesting/us_e45_rebond_20261227/README.md) et [graphique](../backtesting/us_e45_rebond_20261227/e45.png). Le signal augmente 13 achats sur 657 et termine à 388 034 USD contre 389 821 USD pour E44 à 0,08 % par côté. Le recul maximal passe de 18,98 % à 18,78 %. Le SPY restait en baisse sur trois séances au moment des 16 signaux ayant donné de grands gagnants en marché très dégradé. Aucun de ces achats n’a été augmenté. Aucune activation.
+
+## 2026-12-27 — E46 · Résistance du titre face au SPY et à un fonds sectoriel — FAIT_NO_GO
+
+[Rapport E46](../backtesting/us_e46_resistance_20261227/README.md) et [graphique](../backtesting/us_e46_resistance_20261227/e46.png). Sur 96 propositions admissibles, 74 ont un fonds sectoriel estimé et cinq achats sont renforcés, dont un des seize grands gagnants. E46 termine à 393 921 USD contre 389 821 USD pour E44 et 423 070 USD pour la bascule simple à 0,08 % par côté. Le recul maximal atteint 18,86 %. Avantage insuffisamment régulier pour une activation.
+
+## 2026-12-27 — E47 · Ralentissement de la baisse du SPY — FAIT_NO_GO
+
+[Rapport E47](../backtesting/us_e47_essoufflement_20261227/README.md) et [graphique](../backtesting/us_e47_essoufflement_20261227/e47.png). E47 renforce 22 achats dont un seul des seize grands gagnants. Aucun renforcement pendant les 60 séances de reprise après le 4 avril 2025. Le pilote historique achète à la fois EXPI et AGNT le 8 avril 2026, avant le changement de symbole du 8 mai. À 0,08 % par côté, conserver uniquement EXPI le 8 avril réduit l’avance d’E47 sur E44 de 11 750 à 3 509 USD. Contrôle sans remplacement, sélection amont inchangée. Aucune activation.
+
+## 2026-12-27 — E48 · Identité des titres US — AUDIT_TERMINÉ
+
+[Rapport E48](../backtesting/us_e48_identite_20261227/README.md) et [liste des vérifications](../backtesting/us_e48_identite_20261227/review.csv). EXPI et AGNT apparaissent ensemble dans le TOP10 LONG historique à trois dates. Le retrait du doublon avant le pilote ramène l’écart E47 moins E44 à 3 612 USD à frais usuels. SATS relie deux émetteurs sous le même identifiant interne. Aucun ordre conservé sur ces trois symboles. Les divergences d’identifiant comme NAVI nécessitent une qualification distincte. Aucune modification opérationnelle.
+
+## 2026-12-27 — E49 · Univers US et modèle B29 — DÉPLOYÉ EN PAPER
+
+[Rapport E49](../backtesting/us_e49_univers_20261227/README.md). EXPI et SATS retirés, AGNT conservé. Le batch US et le backtest Winner utilisent par défaut `model-factory-20261227104347-f84316` sur 1 788 titres. Le replay du 5 janvier au 17 juin 2026 couvre 114 séances avec des limites de couverture intrajournalière. À 8 points de base par côté et 100 000 USD au départ, B29 termine à 115 560 USD, E42 à 108 492 USD et E43 à 108 079 USD. Les deux variantes restent virtuelles.
+
+## 2026-12-27 — E50 · Rareté E37 et trajectoires E33 — COMBINAISON ÉCARTÉE
+
+[Rapport E50](../backtesting/us_e50_combinaison_20261227/README.md) et [courbes](../backtesting/us_e50_combinaison_20261227/courbes.png). Du 5 janvier au 17 juin 2026, sur 100 000 USD avec 0,08 % de frais par côté, E37 + E33 termine à 107 597 USD avec un repli maximal de 12,86 %. E33 seule termine à 111 315 USD avec un repli de 12,22 %. La combinaison dépasse B29 dans 12 des 70 exclusions individuelles. Les comptes virtuels restent séparés.
+
+## 2026-12-27 — E51 · Ancien lot et E49 — COMPARAISON TERMINÉE
+
+[Rapport E51](../backtesting/us_e51_modeles_20261227/README.md) et [courbes](../backtesting/us_e51_modeles_20261227/courbes.png). Sur les mêmes 114 séances, E49 termine à 115 560 USD contre 110 127 USD. Les 1 719 modèles LONG 2026 communs sont identiques. Les candidats et les décisions du pilote changent. Une variante exploratoire utilisant le nouvel Oracle avec les anciens modèles d’espérance et P2 atteint 131 780 USD et dépasse E49 dans 69 des 77 exclusions individuelles. La période est courte et la couverture intrajournalière partielle. Aucune modification du batch.
+
+## 2026-12-27 — E52 · Validation de l’hybride E49 — AVANTAGE NON CONFIRMÉ
+
+[Rapport E52](../backtesting/us_e52_hybride_20261227/README.md) et [courbes](../backtesting/us_e52_hybride_20261227/e52.png). Du 18 juin au 16 octobre, sur 100 000 USD au départ et avec 0,08 % de frais par côté, E49 termine à 94 282 USD et l’hybride à 83 943 USD. L’hybride perd davantage dans les 18 combinaisons de capital et de frais testées à cette date de départ. Avec les comptes ouverts en janvier, il reste devant. Le résultat dépend de la date de départ et de l’historique du pilote. Après le 16 octobre, la couverture est insuffisante pour continuer les sélections. E49 conservé, aucun changement du batch ou des portefeuilles.
+
+## 2026-12-27 — E53 · Quatre départs décalés — STABILITÉ ACCRUE, RENDEMENT VARIABLE
+
+[Rapport E53](../backtesting/us_e53_decalage_20261227/README.md) et [courbes](../backtesting/us_e53_decalage_20261227/e53.png). Quatre parts indépendantes de 25 000 USD lancées toutes les cinq séances réduisent la dispersion du capital à 40 séances de 41 % pour E49 et de 39 % pour l’hybride sur 45 départs d’été. Le contrôle exploratoire de 75 départs du premier semestre confirme une baisse de 31 à 32 %. Du 5 janvier au 16 octobre, les deux stratégies finissent derrière leurs comptes uniques. Intérêt pour une comparaison prospective de l’hybride avec un pilote commun. Aucune activation.
+
+Mise à jour après E54. Suivi virtuel E53 activé à l’étape 10 avec 100 000 USD répartis en quatre parts. La nouvelle référence rétrospective hybride avec décisions figées à la clôture et contrôle des rendements termine à 96 582 USD du 5 janvier au 16 octobre. Aucun historique simulé injecté.
+
+## 2026-12-27 — E54 · Votes de quatre pilotes — RÉSULTATS SENSIBLES AU MODÈLE ET AU DÉPART
+
+[Rapport E54](../backtesting/us_e54_consensus_20261227/README.md) et [courbes](../backtesting/us_e54_consensus_20261227/e54.png). Du 5 janvier au 16 octobre, le vote du jour E49 termine à 110 063 USD contre 97 926 USD pour le pilote unique, avec un repli maximal de 12,10 % contre 21,80 %. Avec l’hybride il termine à 88 920 USD contre 96 267 USD. Sur 40 séances, le vote E49 dépasse le compte unique dans 34 des 75 départs du premier semestre et 30 des 45 départs de l’été. E54 reste en recherche.
+
+## 2026-12-27 — E55 · Force du consensus — RÉSULTAT CONCENTRÉ SUR QUELQUES TITRES
+
+[Rapport E55](../backtesting/us_e55_force_consensus_20261227/README.md) et [courbes](../backtesting/us_e55_force_consensus_20261227/e55.png). Sur E49 du 5 janvier au 16 octobre, investir à pleine taille avec quatre voix et à demi-taille avec trois donne 112 526 USD contre 110 063 USD pour E54. Sans VSEC, TER et ZS, les comptes finissent à 91 593 USD et 93 387 USD. Les titres unanimes ne devancent les autres que 19 fois sur les 46 séances comparables. Sur 16 séances où toute la liste fait l’unanimité, 20 propositions isolées donnent +8,20 % en moyenne. Cette piste exploratoire reste à valider. Aucune activation.
+
+Mise à jour après l’étude. E55 à deux tailles est activé dans les portefeuilles virtuels. Il suit quatre pilotes E49 décalés de cinq séances, un compte de 100 000 USD et un minimum de trois voix dès la première sélection E49 scellée.
+
+## 2026-12-27 — E56 · Accord collectif — SIGNAL RARE ET SENSIBLE AU DÉMARRAGE
+
+[Rapport E56](../backtesting/us_e56_collectif_20261227/README.md) et [courbes](../backtesting/us_e56_collectif_20261227/e56.png). Du 5 janvier au 16 octobre, l’unanimité des listes E49 laisse 121 129 USD avec un repli maximal de 3,60 %, 17 séances d’achats et 12,11 % d’exposition moyenne. Sur 120 démarrages de 40 séances, 90 comptes restent inactifs. Sur les mêmes 84 séances de juin à octobre, le capital médian de 25 démarrages de pilotes est de 100 000 USD. E56 reste en recherche.
+
+## 2026-12-27 — E57 · 4, 8, 12 et 20 pilotes — LE CALENDRIER RESTE DÉTERMINANT
+
+[Rapport E57](../backtesting/us_e57_pilotes_20261227/README.md) et [courbes](../backtesting/us_e57_pilotes_20261227/e57.png). Avec E49, douze départs consécutifs donnent 113 821 USD sur le parcours continu E55, mais aucun gain sur les 25 historiques testés à compte neuf de juin à octobre. Vingt pilotes ne produisent en moyenne que 3,22 listes distinctes les jours de proposition. L’unanimité collective tombe à une séance d’achats. Pour un éventuel suivi complémentaire, priorité à E56 à quatre pilotes avec accord de 75 % en progression, comme comparaison de risque avec E55. Aucune activation.
+
+### Mise à jour du 27 décembre 2026 · E56 Accord en progression · SUIVI VIRTUEL ACTIVÉ
+
+E56 reprend les quatre pilotes E49 d’E55, lancés à cinq séances d’intervalle. Son compte virtuel distinct de 100 000 USD reçoit la moitié de la proposition E55 avant protection, sauf si l’accord collectif atteint 75 % et dépasse la moyenne d’au moins deux observations valides sur les cinq séances précédentes. E56 applique ensuite sa propre protection. Affichage dans Trading → Portefeuilles virtuels sur la période commune. Démarrage à la prochaine sélection E49 scellée de l’étape 10, sans reprise de l’historique de simulation. Aucun ordre Alpaca.
+
+## 2026-12-27 — E58 · Rareté, comptes publiés et risque LONG — SUIVI ÉCARTÉ
+
+[Rapport E58](../backtesting/us_e58_accord_20261227/README.md) et [courbes](../backtesting/us_e58_accord_20261227/e58.png). E58 module les propositions E49 selon la confirmation d’E37 et les tailles E33 et E42. À 0,08 % par côté sur 198 séances, E58 termine à 100 546 USD avec un recul de 15,63 %, contre 97 926 USD et 21,80 % pour E49. E58 bat la taille fixe de 75 % sur 15 départs sur 25 mais reste derrière aux deux tarifs dans le test de juin à octobre avec un compte neuf. Aucune activation d’E58.
+
+## 2026-12-27 — E59 · Confiance progressive dans Per Symbol — SUIVI ÉCARTÉ
+
+[Rapport E59](../backtesting/us_e59_confiance_20261227/README.md) et [chronologie](../backtesting/us_e59_confiance_20261227/e59.png). L’indice associe la compétence du modèle, la compétence collective, la trajectoire LONG et les distances aux données d’entraînement. Première alerte le 11 décembre 2024, aucune pendant l’inversion de janvier et février 2025. Sur le lot historique B29, à 0,08 % par côté, E59 termine à 181 945 USD contre 204 388 USD pour la taille fixe de 50 %, avec un recul maximal de 15,59 % contre 13,23 %. Le test de compétence échoue et E59 ne dépasse que deux des quarante permutations. Aucune activation.
+
+## 2026-12-28 — E60 · Changements de régime de Per Symbol — SUIVI ÉCARTÉ
+
+[Rapport E60](../backtesting/us_e60_regimes_20261227/README.md) et [courbes](../backtesting/us_e60_regimes_20261227/e60.png). Sur 52 débuts d’épisode évaluables, 22 précèdent une inversion moyenne du classement sur dix sélections. Avec les candidats Oracle élargis et les cours quotidiens, la pondération progressive termine à 543 546 USD contre 377 805 USD au tarif de 0,08 %. Elle dépasse 27 des 29 décalages du calendrier. Dans la liste déjà filtrée du pilote historique, elle finit à 367 354 USD contre 385 096 USD. Vérifier séparément l’élargissement de la liste et les changements de priorité sur E49. Aucune activation.
+
+## 2026-12-28 — E61 · Sélection élargie avant le filtre LONG sur E49 — SUIVI ÉCARTÉ
+
+[Rapport E61](../backtesting/us_e61_selection_20261228/README.md) et [courbes](../backtesting/us_e61_selection_20261228/e61.png). Sur 198 séances, E61-B combine les rangs Oracle et LONG à parts égales en maintenant la probabilité LONG au-dessus de 50 %. À 0,08 % par côté, elle termine à 132 360 USD contre 97 926 USD pour E49. Parmi les 50 achats absents de la sélection initiale, 12 gagnent au moins 15 % et se situent entre les rangs LONG 11 et 18. B ne dépasse E49 que sur 19 des 45 fenêtres de 40 séances de juin à octobre. Aucune variante ne valide tous les critères et aucun suivi supplémentaire n’est activé.
+
+## 2026-12-28 — E62 · Élargissement du top 10 LONG sur E49 — SUIVI ÉCARTÉ
+
+[Rapport E62](../backtesting/us_e62_top_long_20261228/README.md) et [courbes](../backtesting/us_e62_top_long_20261228/e62.png). Sur 198 séances avec 0,08 % de frais par côté, les limites de 15, 20 et 25 titres terminent respectivement à 118 201, 109 242 et 113 884 USD contre 97 926 USD pour le top 10. En combinant les rangs Oracle et LONG au sein du top 20, F atteint 130 045 USD contre 132 360 USD pour E61-B. F bat le témoin sur 68 des 75 fenêtres de la première période et 19 des 45 de la seconde. Aucune variante ne satisfait tous les critères de suivi. Aucune activation.
+
+## 2026-12-28 — E63 · Trajectoires Oracle et Per Symbol sur E62-F — SUIVI ÉCARTÉ
+
+[Rapport E63](../backtesting/us_e63_trajectoires_20261228/README.md) et [courbes](../backtesting/us_e63_trajectoires_20261228/e63.png). La trajectoire du rang Oracle sur cinq séances termine à 138 078 USD contre 130 045 USD pour E62-F sur 198 séances à 0,08 % par côté. Le recul maximal passe de 19,70 % à 16,04 %. Sans TSEM, GFI et TENB, cette variante termine à 107 054 USD contre 113 666 USD pour le témoin. Les 42 achats clôturés absents de la liste de référence cumulent −4 091 USD. Séparer le bonus de progression et la pénalité de recul dans une prochaine expérience. Aucune activation.
+
+## 2026-12-28 — E64 · Bonus et pénalité du rang Oracle — SUIVI ÉCARTÉ
+
+[Rapport E64](../backtesting/us_e64_oracle_20261228/README.md) et [comparaison des durées](../backtesting/us_e64_oracle_20261228/e64.png). Sur 25 configurations, B5 reproduit E63-C et obtient le meilleur résultat à 138 078 USD contre 130 045 USD pour E62-F. D5, la pénalité seule à cinq séances, termine à 132 390 USD avec le plus faible recul maximal de 14,84 %. Les 24 règles avec trajectoire échouent aux deux tarifs après retrait de leurs trois principaux contributeurs. Les achats de titres présents sur les deux listes mais exécutés par un seul portefeuille expliquent une grande partie des écarts. Aucun changement de configuration.
+
+## 2026-12-28 — E65 · Capacité et occasions manquées — SUIVI ÉCARTÉ
+
+[Rapport E65](../backtesting/us_e65_capacite_20261228/README.md) et [courbes](../backtesting/us_e65_capacite_20261228/e65.png). Avec la sélection E64-B5 et 0,08 % de frais par côté, cinq positions terminent à 138 078 USD contre 113 845 USD à sept et 95 573 USD à dix. La première occasion écartée pour capacité perd 1,10 % en moyenne sur 188 séances à montant fixe. Les allocations à 75 % réduisent le pire recul sur les quatre listes mais aussi leur capital final. Aucun changement de gestion ne valide les critères de suivi. Aucune activation.
+
+## 2026-12-28 — E66 · Réduction progressive des achats — SUIVI ÉCARTÉ
+
+[Rapport E66](../backtesting/us_e66_allocation_20261228/README.md) et [courbes](../backtesting/us_e66_allocation_20261228/e66.png). À cinq places sur E64-B5 et 0,08 % de frais par côté, E66-E réduit les achats selon la baisse du compte sur dix séances. Elle conserve 96,7 % du gain du témoin et réduit le pire recul de 16,04 % à 14,64 %. Au départ du 18 juin, elle termine 53 USD derrière. Sur l’ancien B29, elle limite la baisse de novembre 2024 à avril 2025 mais aggrave le recul maximal de l’historique complet. Aucune règle dynamique ne remplit tous les critères sur B5. Aucune activation.
+
+## 2026-12-28 — E67 · Reprise des achats après une alerte — SUIVI ÉCARTÉ
+
+[Rapport E67](../backtesting/us_e67_reprise_20261228/README.md) et [courbes](../backtesting/us_e67_reprise_20261228/e67.png). Sur E64-B5 à 0,08 % de frais par côté, revenir à 100 % au premier allègement de l’alerte du compte donne 139 567 USD et −13,00 % de recul maximal. Cette règle bat E66-E sur seulement 8 des 45 dernières fenêtres. En conservant E66-E en septembre, son avance tombe de 2 756 à 124 USD. La reprise anticipée sur la liste secondaire C5 satisfait la grille mais dépend fortement de juillet. Aucun changement dans le batch ou les portefeuilles virtuels.
+
+## 2026-12-28 — E68 · Confirmation des rebonds — SUIVI ÉCARTÉ
+
+[Rapport E68](../backtesting/us_e68_confirmations_20261228/README.md) et [graphique](../backtesting/us_e68_confirmations_20261228/e68.png). Sur E64-B5 à 0,08 % de frais par côté, la hausse conjointe du compte et de SPY donne 140 419 USD et −12,31 % de recul maximal. Cette règle confirme six rebonds sur six et écarte un faux rebond sur quatre à dix séances. Son avance de 852 USD sur E67-EA disparaît en réappliquant la reprise immédiate en septembre. Elle échoue au départ de juin aux deux tarifs. Trois hausses consécutives écartent trois faux rebonds sur quatre et manquent deux reprises. Aucune activation.
+
+## 2026-12-28 — E69 · Deux confirmations pour reprendre les achats — SUIVI ÉCARTÉ
+
+[Rapport E69](../backtesting/us_e69_reprise_20261228/README.md) et [graphique](../backtesting/us_e69_reprise_20261228/e69.png). Sur E64-B5 à 0,08 % de frais par côté, E69-A et la pente de SPY sur trois clôtures terminent à 139 634 USD contre 140 419 USD pour E68-C. Les deux achats dont le pourcentage change face à E68-C sont W et SANM. La réduction économise 331 USD sur W et coûte 1 127 USD sur SANM. Aucune des six combinaisons ne satisfait les critères de suivi. Aucune activation.
+
+## 2026-12-28 — E70 · Reconnaître les grands gagnants avant l’achat — SUIVI ÉCARTÉ
+
+[Rapport E70](../backtesting/us_e70_gagnants_20261228/README.md) et [graphique](../backtesting/us_e70_gagnants_20261228/e70.png). Sur E64-B5 à 0,08 % de frais par côté, le consensus de trois indicateurs sur quatre manque les 19 grands gagnants du témoin. Sa seule exception sur ALNY donne un solde final de 139 835 USD contre 140 419 USD pour E68-C. Les trois grands gagnants réduits par E68-C étaient en retard sur SPY à cinq et vingt séances. Cette observation après calcul reste à tester séparément. Aucune activation.
+
+## 2026-12-28 — E71 · Reconnaître les rebonds après une baisse — SUIVI ÉCARTÉ
+
+[Rapport E71](../backtesting/us_e71_rebonds_20261228/README.md) et [graphique](../backtesting/us_e71_rebonds_20261228/e71.png). Sur E64-B5 à 0,08 % par côté, E71-F repère 4 des 40 achats réduits clôturés et manque les trois grands gagnants. Solde de 139 818 USD contre 140 419 USD pour E68-C. Le double retard sur SPY et la progression Per Symbol donnent respectivement 141 422 et 141 296 USD. Leur avance disparaît au départ de janvier quand on conserve la taille protégée sur STX. Aucune activation.
+
+## 2026-12-28 — E72 · Reprise partielle du montant sur signal Per Symbol — SUIVI ÉCARTÉ
+
+[Rapport E72](../backtesting/us_e72_progression_20261228/README.md) et [graphique](../backtesting/us_e72_progression_20261228/e72.png). Sur E64-B5 au départ de janvier à 0,08 % par côté, restituer 75 % de la réduction donne 142 039 USD contre 140 419 USD pour E68-C. Les trois variantes repassent derrière E68-C en gardant STX au montant protégé. Sur la sélection secondaire C5, elles résistent à toutes les suspensions individuelles, tout en restant derrière le compte habituel de janvier à octobre. Aucune activation.
+
+## 2026-12-28 — E73 · Résistance de C5 aux suspensions par paire — SUIVI ÉCARTÉ
+
+[Rapport E73](../backtesting/us_e73_duos_20261228/README.md) et [graphique](../backtesting/us_e73_duos_20261228/e73.png). Les 5 720 suspensions par paire donnent un solde supérieur à E68-C et un recul maximal plus faible que le compte habituel de C5. En janvier à 0,08 % par côté, E71-D termine 315 USD derrière le compte habituel, écart porté à 4 776 USD en laissant VSEC et CIEN au montant protégé. Du 18 juin au 16 octobre, E71-D perd 1,83 % en poursuivant le compte de janvier et gagne 2,00 % avec un départ en liquidités. Aucun changement opérationnel.
+
+## 2026-12-28 — E74 · Efficacité des montants à exposition comparable — SUIVI COMPARATIF PROPOSÉ
+
+[Rapport E74](../backtesting/us_e74_exposition_20261228/README.md), [graphique](../backtesting/us_e74_exposition_20261228/e74.png) et [bilan E60 à E73](../backtesting/us_e74_exposition_20261228/bilan_e60_e73.md). Sur les 84 séances après le 17 juin avec positions conservées et 0,08 % de frais, C5 + E71-D conserve 1 768 USD de plus que le coefficient fixe choisi après coup à exposition voisine. Son recul maximal est plus profond de 0,23 point. Les critères historiques sont remplis aux deux tarifs pour C5. B5 + E68-C échoue sur les fenêtres au tarif élevé. Suivi proposé avec témoin C5 habituel. Aucune activation.
+
+## 2026-12-28 — E74 · Suivi virtuel activé
+
+[Quatre portefeuilles virtuels](../backtesting/us_e75_mois_20261228/suivi_e74.md) à 100 000 USD chacun. C5 témoin et C5 + E71-D partagent un pilote, B5 témoin et B5 + E68-C partagent le second. Première publication attendue à la prochaine sélection E49 admissible de l’étape 10. Les quatre soldes historiques et les propositions sont reproduits sur 198 séances. Aucun ordre envoyé.
+
+## 2026-12-29 — E75 · Sensibilité à la suspension des ajustements pendant un mois
+
+[Rapport E75](../backtesting/us_e75_mois_20261228/README.md) et [graphique](../backtesting/us_e75_mois_20261228/e75.png). Sur 196 parcours historiques, le test principal garde les positions du 17 juin. À 0,08 % de frais, B5 + E68-C reste devant la référence à 90 % de 527 USD après suspension en septembre. C5 + E71-D passe derrière de 471 USD après suspension en juillet. À 0,18 %, les signes restent identiques. Au redémarrage en liquidités du 18 juin, seul C5 passe tous les critères aux deux tarifs. Les règles du suivi restent inchangées.
+
+## 2026-12-29 — E76 · Combinaison de C5 + E71-D et B5 + E68-C
+
+[Rapport E76](../backtesting/us_e76_combinaison_20261229/README.md) et [graphique](../backtesting/us_e76_combinaison_20261229/e76.png). Avec 100 000 USD au total et des frais de 0,08 % par côté, la répartition 50/50 termine à 135 540 USD sur 198 séances. Les pondérations dynamiques B et C terminent à 129 142 et 129 931 USD. À partir du même portefeuille du 17 juin, B perd 5 896 USD et C 5 507 USD par rapport au 50/50. Un redémarrage en liquidités inverse les écarts. Aucun candidat dynamique ne satisfait les critères aux deux tarifs. Les comptes virtuels restent inchangés.
+
+## 2026-12-29 — E77 · Renforcer la stratégie en retard
+
+[Rapport E77](../backtesting/us_e77_retournements_20261229/README.md) et [graphique](../backtesting/us_e77_retournements_20261229/e77.png). E77-A termine à 137 138 USD sur 198 séances avec 0,08 % de frais, soit 1 598 USD devant le 50/50. Avec le portefeuille commun du 17 juin, elle préserve 4 028 USD supplémentaires, puis finit 1 007 USD derrière le témoin au redémarrage en liquidités. Les achats des 29 et 30 juillet représentent à eux seuls un écart de 4 926 USD sur les lots clôturés du départ commun. Les sept dates de compétence positive de Per Symbol ne coïncident avec aucun des 55 renforcements d’E77-C. E77-D reste à 50/50. Aucune variante retenue aux deux tarifs, suivi E74 inchangé.
+
+## 2026-12-29 — E78 · Fiabilité du modèle Per Symbol
+
+[Rapport E78](../backtesting/us_e78_fiabilite_20261229/README.md), [trajectoires](../backtesting/us_e78_fiabilite_20261229/e78.png) et [calibration](../backtesting/us_e78_fiabilite_20261229/calibration.png). Sur 1 807 LONG E49 évaluables, score moyen de 62,86 % et réussite de 33,26 %. La correction par tranche réduit l’erreur de Brier quotidienne de 0,3118 à 0,2397. La fréquence récente des autres LONG atteint 0,2289 en contrôle complémentaire. Sur B29, le panier perd de l’argent en décembre 2024, le classement relatif s’inverse en janvier et février 2025 et l’alerte sur cinq horizons arrive le 31 janvier. Aucun changement de modèle, de batch ou de suivi virtuel.
+
+## 2026-12-29 — E79 · Reclasser les LONG par probabilité et espérance de gain
+
+[Rapport E79](../backtesting/us_e79_esperance_20261229/README.md) et [graphique](../backtesting/us_e79_esperance_20261229/e79.png). Sur 198 séances E49, à 0,08 % par côté pour 100 000 $ initiaux, le témoin A termine à 97 926 $, B à 107 358 $, C à 116 331 $, D à 113 333 $, E à 109 036 $ et le témoin E62-F à 130 045 $. C combine 5, 10, 20 et 60 séances mais bat A sur seulement 4 des 15 fenêtres de 40 séances. D limite le recul à 12,66 % sur le parcours complet. En reprenant les positions de A en juin, D et E terminent 3 613 $ derrière A. Aucune nouvelle variante ne valide les critères aux deux tarifs. Aucun changement de modèle, de batch ou de suivi virtuel.
+
+## 2026-12-29 — E80 · Mutualiser l’apprentissage LONG sur 1 788 titres
+
+[Rapport E80](../backtesting/us_e80_mutualisation_20261229/README.md) et [graphique](../backtesting/us_e80_mutualisation_20261229/e80.png). Deux modèles LightGBM entraînés sur 2 198 962 exemples échus avant 2026. Pour 100 000 $ et 198 séances à 0,08 % par côté, A Per Symbol termine à 97 926 $, B commun à 113 331 $, C personnalisé à 103 265 $ et D dynamique à 104 738 $. C et D passent les critères relatifs à A aux deux tarifs, mais terminent à 98 169 $ et 99 584 $ à 0,18 %. B ne gagne que 6 puis 7 fenêtres sur 15. Le suivi virtuel de C et D reste à décider. Aucun changement de production.
+
+## 2026-12-29 — Suivi virtuel E80-C et E80-D
+
+Les deux comptes sont activés via `us_pipeline.virtual_portfolios.e80_enabled`. Le premier journal du 28 décembre 2026 contient cinq propositions par compte pour le 29 décembre, avec 100 000 $ par compte. Deux pilotes indépendants publient ensemble après la sélection E49 de l’étape 10, sans ordre Alpaca. Le modèle C est figé dans `service/q051_paper/models/e80_c.txt`. D part à 50 % pour chaque classement et n’ajuste sa pondération qu’après dix séances de résultats évaluables arrivés à échéance. Le suivi repart sans historique de prévisions. Le contrôle `scripts.research.us_e80_virtual_check` retrouve les 31 079 prédictions C et les 396 listes C et D de l’archive. La comparaison historique de la page Backtest propose E74 et E80 sur les mêmes séances, séparément des résultats prospectifs de la page Portefeuilles virtuels.
+
+## 2026-12-29 — E81 · Apprendre par familles de titres
+
+[Rapport E81](../backtesting/us_e81_familles_20261229/README.md) et [graphique](../backtesting/us_e81_familles_20261229/e81.png). Sur 198 séances à 0,08 % par côté pour 100 000 $ initiaux, six familles comportementales terminent à 141 235 $ avec un recul maximal de 11,82 %. Le modèle commun atteint 113 331 $ et le témoin à groupes aléatoires 147 724 $. Les familles battent le modèle commun sur onze fenêtres de quarante séances sur quinze, mais terminent 7 458 $ derrière lui au départ en espèces du 18 juin. Sans EFOR, MTRN et FICO, le solde de C tombe à 107 459 $. Aucun suivi E81 activé.
+
+## 2026-12-29 — E82 · Consensus de cinq répartitions
+
+[Rapport E82](../backtesting/us_e82_consensus_20261229/README.md) et [graphique](../backtesting/us_e82_consensus_20261229/e82.png). Sur 198 séances avec 100 000 $ et 0,08 % par côté, la moyenne B termine à 125 320 $, la médiane C à 93 658 $, les votes D à 109 479 $ et leur progression E à 91 615 $. Le modèle commun A atteint 113 331 $. B bat A sur 13 des 15 fenêtres aux deux tarifs, mais termine 13 830 $ derrière A au départ en espèces de juin. Sans ses trois meilleurs titres, B termine à 94 984 $. Les cinq votes améliorent la fréquence de réussite mais réduisent le gain moyen des gagnants. Les 418 simulations principales ne qualifient aucune variante pour le suivi virtuel. Aucun changement de production.
+
+## 2026-12-29 — E83 · Cinq pilotes pour choisir les achats LONG
+
+[Rapport E83](../backtesting/us_e83_pilotes_20261229/README.md) et [graphique](../backtesting/us_e83_pilotes_20261229/e83.png). Sur 198 séances avec 100 000 $ et 0,08 % par côté, les comptes séparés A terminent à 128 372 $, les voix égales B à 129 288 $, le rendement récent C à 140 173 $ et la trajectoire D à 157 800 $ avec un recul maximal de 14,21 %. D bat E82-B dans 7 fenêtres de quarante séances sur 15 aux deux tarifs. Au départ de juin à 0,18 %, il termine 2 131 $ derrière le modèle commun. Les 228 simulations principales ne qualifient aucune variante pour le suivi virtuel. Aucun changement de production.
+
+## 2026-12-29 — E84 · Préparation des pilotes d’E83-D
+
+[Rapport E84](../backtesting/us_e84_preparation_20261229/README.md) et [graphique](../backtesting/us_e84_preparation_20261229/e84.png). À 0,08 % par côté, sur 39 départs de quarante séances avec 100 000 $, les préparations de 20, 60 et 120 séances battent le départ sans historique respectivement 21, 24 et 23 fois. Sur 78 séances à partir du 29 juin, B termine à 116 840 $ contre 93 146 $ sans préparation. Au départ du 18 juin, B termine 1 384 $ derrière le témoin. Aucune durée ne remplit tous les critères du suivi virtuel. Aucun changement de production.
+
+## 2026-12-29 — E85 · Transfert progressif des voix des pilotes
+
+[Rapport E85](../backtesting/us_e85_transition_20261229/README.md) et [graphique](../backtesting/us_e85_transition_20261229/e85.png). Sur 178 séances à 0,08 % par côté avec 100 000 $ de départ, le maintien des voix préparées A termine à 109 520 $, les transitions de 5, 10 et 20 séances à 104 291 $, 104 291 $ et 104 295 $, le témoin sans préparation à 107 552 $. A devance ce témoin sur 77 des 139 fenêtres de quarante séances, avec un écart médian de 392 $. Son supplément de recul sur les 178 séances atteint 3,46 points. Aucune variante retenue pour le suivi virtuel. Aucun changement de production.
+
+## 2026-12-29 — E86 · Repérer la baisse de fiabilité d’un pilote
+
+[Rapport E86](../backtesting/us_e86_fiabilite_20261229/README.md) et [graphique](../backtesting/us_e86_fiabilite_20261229/e86.png). Sur 178 séances à 0,08 % par côté, la réduction progressive D termine à 118 809 $ contre 109 520 $ pour A et réduit le recul maximal de 17,88 % à 15,43 %. D bat A sur 63 des 139 fenêtres de quarante séances et conserve six des dix meilleures entrées de A. À 0,18 %, son recul atteint 20,35 %. Aucun suivi virtuel ajouté et aucun changement de production.
+
+## 2026-12-29 — E87 · Montant et priorité des achats LONG
+
+[Rapport E87](../backtesting/us_e87_priorite_20261229/README.md) et [graphique](../backtesting/us_e87_priorite_20261229/e87.png). Sur 178 séances à 0,08 % par côté, la réduction des montants B termine à 111 775 $ avec un recul de 14,57 %, contre 109 520 $ et 17,88 % pour A. B conserve les dix meilleures entrées de A et 86,8 % de leurs gains. Sur 139 départs de quarante séances, B limite le recul dans 116 cas et améliore le solde dans 57 cas. La réduction uniforme limite aussi le recul dans 116 cas. Aucun suivi virtuel ajouté et aucun changement de production.
+
+## 2026-12-29 — E88 · Réduire les achats en cas de faiblesse collective
+
+[Rapport E88](../backtesting/us_e88_collectif_20261229/README.md) et [graphique](../backtesting/us_e88_collectif_20261229/e88.png). Sur 178 séances à 0,08 % par côté pour 100 000 $ initiaux, la réduction progressive D termine à 107 147 $ contre 109 520 $ pour A et 111 775 $ pour E87-B. D réduit le recul maximal dans 94 des 139 fenêtres de quarante séances et améliore le solde dans 40 cas. Après huit des onze débuts d’alerte de majorité retenus sans chevauchement, le capital des pilotes progresse sur les cinq séances suivantes. Aucun suivi virtuel ajouté et aucun changement de production.
+
+## 2026-12-29 — E89 · Rétablir les montants lors d’une reprise
+
+[Rapport E89](../backtesting/us_e89_reprise_20261229/README.md) et [graphique](../backtesting/us_e89_reprise_20261229/e89.png). Sur 178 séances à 0,08 % par côté pour 100 000 $ initiaux, attendre trois hausses consécutives du capital des cinq pilotes donne 112 228 $ contre 111 775 $ pour E87-B. Le recul maximal passe de −14,57 % à −15,01 %. Cette règle dépasse E87-B sur 36 des 139 départs de quarante séances. En conservant le montant de référence pour le seul achat de DKNG du 6 août, son avance de 453 $ devient un retard de 558 $. Aucune variante retenue, aucun suivi virtuel ajouté et aucun changement de production.
+
+## 2026-12-29 — E90 · Investir dès le ralentissement des pertes
+
+[Rapport E90](../backtesting/us_e90_ralentissement_20261229/README.md) et [graphique](../backtesting/us_e90_ralentissement_20261229/e90.png). Sur 178 séances à 0,08 % par côté pour 100 000 $ initiaux, D termine à 113 119 $ contre 111 775 $ pour E87-B. Si ZD reste au montant de référence, D finit 107 $ derrière. Dans une analyse complémentaire, le premier palier de C seul gagne 157 $ face à E87-B à 0,08 % et 231 $ à 0,18 %. Seulement six épisodes au tarif ordinaire et un recul maximal accru. Aucune variante retenue, aucun ajout au suivi virtuel et aucun changement de production.
+
+## 2026-12-29 — E91 · Confirmer la reprise des pilotes par la trajectoire du titre
+
+[Rapport E91](../backtesting/us_e91_confirmation_20261229/README.md) et [graphique](../backtesting/us_e91_confirmation_20261229/e91.png). Sur 178 séances à 0,08 % par côté pour 100 000 $ initiaux, la double confirmation C termine à 111 906 $ contre 111 933 $ pour le premier palier d’E90-C et 111 775 $ pour E87-B. Par rapport au premier palier, C réduit la baisse maximale de 14,68 % à 14,57 %, améliore le solde sur 32 des 139 départs de quarante séances et le dégrade sur 45. Seules 11 dates d’achats renforcés face à E87-B dans ces fenêtres. Aucun suivi virtuel ajouté et aucun changement de production.
+
+## 2026-12-29 — E92 · Amélioration du titre et force relative
+
+[Rapport E92](../backtesting/us_e92_composantes_20261229/README.md) et [graphique](../backtesting/us_e92_composantes_20261229/e92.png). Sur 178 séances à 0,08 % par côté pour 100 000 $ initiaux, le premier palier d’E90-C termine à 111 933 $, l’amélioration du titre seule à 111 839 $, la force relative seule et la double confirmation à 111 906 $. Face à la double confirmation, la force relative seule améliore 4 soldes sur 139 départs de quarante séances, en laisse 124 identiques et en dégrade 11. Les achats concernés couvrent seulement cinq dates. Aucune variante retenue, aucun suivi virtuel ajouté et aucun changement de production.
+
+## 2026-12-29 — E94 · Persistance de la force relative face à SPY ou aux pilotes
+
+[Rapport E94](../backtesting/us_e94_persistance_20261229/README.md) et [graphique](../backtesting/us_e94_persistance_20261229/e94.png). Les trois règles proposées pour E93 sont intégrées comme témoins. Sur 178 séances à 0,08 % par côté pour 100 000 $ initiaux, la double confirmation E91-C conserve 111 906 $ contre 111 833 $ pour la meilleure nouvelle variante, la progression face à SPY. La baisse maximale reste à 14,57 %. Sur les 139 départs de quarante séances, changer de comparateur modifie les quantités sur trois à sept dates distinctes selon la règle. Aucune variante retenue, aucun ajout au suivi virtuel et aucun changement de production.
+
+## 2026-12-29 — Suivi virtuel E83-A, E83-D et E87-B
+
+Trois comptes simulés de 100 000 $ chacun après la sélection E49 de l’étape 10 du batch us_pipeline. Un journal commun e83-virtual-v1 publie les trois décisions ensemble. E83-A répartit le capital entre cinq parts de 20 000 $. E83-D combine leurs propositions et ajuste les voix à partir des performances relatives sur 5, 10, 20 et 60 séances. E87-B utilise ces voix après 20 séances de préparation et démarre alors ses propres pilotes. Il réduit progressivement le montant proposé par les pilotes en retard sur 5 et 10 séances, jusqu’à 25 %, en conservant la priorité des titres.
+
+La page Portefeuilles virtuels indique l’attente du premier signal puis la préparation d’E87-B. Sa phase en liquidités est exclue de la comparaison. Dans la fenêtre Backtest, choisir le groupe à 100 000 $. Avec E87-B, la période commune historique s’étend de la clôture du 2 février au 16 octobre 2026. Les soldes tiennent compte des opérations déjà réalisées par les autres comptes. Aucun historique de simulation n’est injecté dans le journal quotidien.
+
+Le [contrôle hors ligne](../../scripts/research/us_e83_virtual_check.py) reproduit 155 395 prévisions, 990 sélections de pilotes, 990 poids et 890 pénalités. Le [paquet](../../scripts/research/us_e83_bundle.py) regroupe les 30 modèles et leurs groupes de titres figés. Une sélection hors univers ou un modèle incompatible interrompt la publication du groupe sans modifier la sélection PAPER.
+
+## 2026-12-29 — E95 · Du retard à l’avance sur les pilotes
+
+[Rapport E95](../backtesting/us_e95_retournement_20261229/README.md) et [graphique](../backtesting/us_e95_retournement_20261229/e95.png). Après 178 séances, B et C égalent les 111 905,79 $ de la référence E91-C. D cède 28,60 $ sur GPI. Même baisse maximale en séance de 14,57 %. Les deux victoires de B sur 139 départs de quarante séances concernent le même achat de CRSP. Aucun ajout pour E95.
+
+## 2026-12-29 — E96 · Dispersion des cinq pilotes
+
+[Rapport E96](../backtesting/us_e96_dispersion_20261229/README.md) et [graphique](../backtesting/us_e96_dispersion_20261229/e96.png). Sur 178 séances à 0,08 % par côté, E96-C réduit les achats de 25 % quand les pilotes divergent et que leur écart de rendement sur cinq séances se creuse. Elle termine à 114 058,88 $ contre 111 905,79 $ pour E91-C. Le recul maximal passe de 14,57 % à 13,43 %. B, C et D passent les critères aux deux tarifs. C gagne 75 des 139 départs à quarante séances. Le signal de baisse reste instable selon les départs. Priorité proposée au suivi prospectif de C face à E91-C. Aucune activation.
+
+## 2026-12-29 — Suivi virtuel E96-C · Écart croissant entre pilotes
+
+E96-C rejoint le groupe E83 à 100 000 $ et le comparateur Backtest en période commune. Les 20 premières séances préparent les poids d’E83-D. E96-C et E87-B démarrent ensuite ensemble, chacun avec son propre capital. Les dix premières séances de leurs cinq pilotes servent à observer la dispersion avant toute réduction E96-C. Le [contrôle hors ligne](../../scripts/research/us_e96_virtual_check.py) reproduit 11 560 signaux et 37 524 montants demandés avant protection mixte. Les décisions prospectives restent séparées des backtests et des ordres Alpaca.
+
+## 2026-12-29 — E97 · Accélération de l’écart entre pilotes
+
+[Rapport E97](../backtesting/us_e97_acceleration_20261229/README.md) et [graphique](../backtesting/us_e97_acceleration_20261229/e97.png). Sur 178 séances à 0,08 % par côté, les montants gradués selon l’accélération sur 3, 5, 10 et 20 séances terminent à 108 028,33 $ contre 114 058,88 $ pour E96-C. Le recul maximal passe de 13,43 % à 12,39 %. La réduction des pertes ne compense pas les gains manqués. Aucune variante retenue.
+
+## 2026-12-29 — E98 · Dimensionner les achats selon le nombre de pilotes
+
+[Rapport E98](../backtesting/us_e98_consensus_20261229/README.md) et [graphique](../backtesting/us_e98_consensus_20261229/e98.png). Pendant les alertes E96-C, E98-B investit 50 % du montant prévu pour une ou deux voix, 75 % pour trois et 100 % pour quatre ou cinq. Sur 178 séances à 0,08 % par côté, B termine à 119 291,60 $ contre 114 058,88 $ pour E96-C. Le recul maximal passe de 13,43 % à 12,43 %. B, D et le témoin U passent les critères aux deux tarifs. Un seul achat sous alerte atteint quatre ou cinq voix sur le parcours principal. Priorité proposée au suivi prospectif de B. Aucune activation.
+
+## 2026-12-30 — E99 · Réduction uniforme à 50 % pendant les alertes
+
+[Rapport E99](../backtesting/us_e99_uniforme_20261230/README.md) et [graphique](../backtesting/us_e99_uniforme_20261230/e99.png). Sur 178 séances à 0,08 % par côté, E99 uniforme termine à 118 119,48 $ contre 119 291,60 $ pour E98-B et 114 058,88 $ pour E96-C. Le recul maximal passe de 12,43 % pour E98-B à 12,35 % pour E99 uniforme. Les 64 combinaisons de six décisions par tarif montrent que l’avantage d’E98-B dépend de CLB le 30 juillet. Sur 139 départs de quarante séances, 31 victoires, 77 égalités et 31 défaites pour E99 uniforme. Aucune variante retenue pour remplacer E98-B et aucune activation.
+
+## 2026-12-30 — E100 · Trajectoire du consensus des cinq pilotes
+
+[Rapport E100](../backtesting/us_e100_trajectoire_20261230/README.md) et [graphique](../backtesting/us_e100_trajectoire_20261230/e100.png). À 0,08 % par côté sur 178 séances, E98-B termine à 119 291,60 $. E100-B atteint 119 758,55 $ avec deux achats réduits. E100-C suit les présélections sur quatre séances et atteint 119 663,34 $ avec un recul de 12,34 % contre 12,43 % pour E98-B. Sur 139 départs de quarante séances, C obtient 51 victoires, 35 égalités et 53 défaites. Sur dix séances de présélection, E100-D termine à 115 893,30 $. Aucune règle ne passe les critères aux deux tarifs. E98-B reste la référence expérimentale, sans activation.
+
+## 2026-12-30 — E101 · Retraits de propositions et détention des pilotes
+
+[Rapport E101](../backtesting/us_e101_retraits_20261230/README.md) et [graphique](../backtesting/us_e101_retraits_20261230/e101.png). Sur 139 départs de quarante séances, les cinq pilotes perdent 25 952 voix lors des baisses de consensus. Parmi les 16 205 sorties de présélection, le pilote détient encore le titre dans 69,8 % des cas. À cinq séances, les titres toujours admissibles et détenus gagnent en moyenne 0,78 % contre 0,71 % pour les sorties. À date et transition identiques, les premiers gagnent 122 comparaisons sur 243. Aucun avantage régulier pour modifier les achats. Aucun déploiement.
+
+## 2026-12-30 — E102 · La dernière proposition d’achat
+
+[Rapport E102](../backtesting/us_e102_derniere_voix_20261230/README.md) et [graphique](../backtesting/us_e102_derniere_voix_20261230/e102.png). Sur les 139 départs glissants, aucune suite 4 → 3 → 2 → 1. Les 36 occurrences de 1 → 1 → 1 → 1 changent toutes de pilote à la dernière séance. Après une baisse à une voix, le cours gagne en moyenne 2,47 % à cinq séances contre 0,90 % pour une nouvelle proposition. À dates communes, 42 victoires sur 87. Sous alerte avec le même pilote, 15 hausses sur 17 mais seulement cinq cas achetés avec horizon complet. Aucun déploiement.
+
+## 2026-12-30 — E103 · Renforcer le dernier pilote persistant
+
+[Rapport E103](../backtesting/us_e103_renforcement_20261230/README.md) et [graphique](../backtesting/us_e103_renforcement_20261230/e103.png). Sur 178 séances à 0,08 % par côté, E98-B à 50 % termine à 119 291,60 $, E103-B à 75 % à 119 094,93 $ et E103-C à 100 % à 118 849,35 $. PLAB explique seul cet écart. Sur 139 départs de quarante séances, chaque variante gagne une fois, fait jeu égal 131 fois et perd sept fois. Sur cinq achats distincts en hausse à cinq séances dans E102, quatre ont déclenché une vente de protection. Conserver E98-B, sans activation.
+
+## 2026-12-30 — E104 · Audit des stops et de la durée de détention
+
+[Rapport E104](../backtesting/us_e104_stops_20261230/README.md) et [graphique](../backtesting/us_e104_stops_20261230/e104.png). À 0,08 % par côté sur 178 séances, E98-B à dix séances termine à 119 291,60 $ avec un recul de 12,43 %. La sortie à cinq séances termine à 113 637,13 $ avec un recul de 14,91 % et gagne 56 comparaisons sur 139 départs de quarante séances. Parmi 82 stops évaluables à l’échéance initiale, 36 cours restent sous le prix de vente et 31 dépassent le prix d’achat. Conserver dix séances comme référence. Aucune modification du batch.
+
+## 2026-12-30 — E105 · Relever le stop après la cinquième clôture
+
+[Rapport E105](../backtesting/us_e105_protection_20261230/README.md) et [graphique](../backtesting/us_e105_protection_20261230/e105.png). À 0,08 % par côté sur 178 séances, E105-B relève le stop à −2,5 % si le titre est en gain à la cinquième clôture. B termine à 133 053,52 $ avec un recul de 10,87 % contre 119 291,60 $ et 12,43 % pour E98-B. B devance le témoin sur 82 des 139 départs de quarante séances. Sans ses trois meilleurs achats supplémentaires, l’avance retombe à 259,66 $. Seule B satisfait les critères aux deux tarifs. Suivi simulé proposé avec E98-B, sans activation.
+
+## 2026-12-30 — Suivi virtuel E98-B et E105-B
+
+Paire activée sur la sélection scellée du 29 décembre, à 100 000 $ par compte. Préparation commune de vingt séances avec les pilotes E83. Journal indépendant et publication groupée à l’étape 10, sans ordre Alpaca. Les deux comptes figurent dans Portefeuilles virtuels et dans la comparaison historique à 100 000 $. Sur les archives, 37 524 propositions et 5 162 contrôles de stop concordent.
+
+## 2026-12-30 — E106 · Quand réinvestir après une vente anticipée ?
+
+[Rapport E106](../backtesting/us_e106_reinvestissement_20261230/README.md) et [graphique](../backtesting/us_e106_reinvestissement_20261230/e106.png). Sur 178 séances à 0,08 % par côté, E105-B termine à 133 053,52 $, E98-B à 119 291,60 $ et E106-C avec place et liquidités réservées à 116 556,54 $. Le réinvestissement devance l’attente sur 64 départs de quarante séances avec 23 égalités et 52 défaites. Médiane nulle aux deux tarifs. Aucun ajout d’E106-C au suivi virtuel.
+
+## 2026-12-30 — E107 · Filtrer les remplacements anticipés
+
+[Rapport E107](../backtesting/us_e107_remplacement_20261230/README.md) et [graphique](../backtesting/us_e107_remplacement_20261230/e107.png). Sur 178 séances à 0,08 % par côté, E105-B termine à 133 053,52 $, les seuils de trois et quatre voix à 116 289,84 $ et la progression sur quatre séances à 122 622,00 $. E105-B effectue quatorze remplacements, tous avec une ou deux voix. Sans les achats d’INTU et TSEM, son avance sur D tombe à 324,33 $. Aucune variante retenue. Conserver les deux suivis virtuels existants E98-B et E105-B.
+
+## 2026-12-30 — E108 · Trajectoire des présélections et taille des remplacements
+
+[Rapport E108](../backtesting/us_e108_reapparition_20261230/README.md) et [graphique](../backtesting/us_e108_reapparition_20261230/e108.png). À 0,08 % par côté sur 178 séances, E105-B termine à 133 053,52 $, E108-B à 133 039,77 $, C à 131 859,90 $, D à 131 555,27 $ et la réduction uniforme à 129 854,69 $. En retirant les achats d’INTU du 24 février et de TSEM du 10 mars, B gagne 138,83 $ face à A au premier tarif et perd 142,28 $ à 0,18 %. Aucune règle ne passe les critères. Maintenir E98-B et E105-B en virtuel.
+
+## 2026-12-30 — E109 · Trajectoire du cours au retour en présélection
+
+[Rapport E109](../backtesting/us_e109_rebond_20261230/README.md) et [graphique](../backtesting/us_e109_rebond_20261230/e109.png). Sur 178 séances, E109-A conserve la taille entière après une correction et atteint 133 347,80 $ contre 133 053,52 $ pour E105-B à 0,08 % par côté. À 0,18 %, A termine 545,11 $ derrière E105-B. Sans l’achat de PVH du 24 juin, A et E108-B finissent à égalité aux deux tarifs. Les trois critères réunis ne couvrent que deux retours clôturés distincts. Aucune variante retenue. Maintenir E98-B et E105-B en virtuel.
+
+## 2026-12-30 — E110 · Audit de robustesse et du risque de surapprentissage
+
+[Rapport E110](../backtesting/us_e110_robustesse_20261230/README.md) et [graphique](../backtesting/us_e110_robustesse_20261230/e110.png). Sur 22 études comparables, les 113 variantes et témoins correspondent à 70 trajectoires distinctes à 0,08 % par côté. Le meilleur Sharpe sur une moitié finit sous la médiane de l’autre dans 31,4 % des partitions à huit blocs. Le solde E105-B varie de 5 701 à 15 610 $ en déplaçant le stop de 0,5 point. Conserver E98-B comme référence de comparaison et observer E105-B sans modifier les règles. Aucune validation indépendante à ce stade.
+
+## 2026-12-30 — Suivi prospectif E110 activé
+
+E98-B sert de référence pour E105-B, E96-C et E87-B. Les quatre comptes sont à 100 000 $ à la clôture du 29 décembre, avec vingt séances de préparation restantes. Les [bilans E110](../backtesting/us_e110_robustesse_20261230/README.md) sont calculés à l’étape 10 après 60 et 120 séances communes observées hors préparation. Consultation et téléchargement CSV dans la page Portefeuilles virtuels. Aucune réinitialisation ni modification des paramètres de trading.
+
+## 2026-12-30 — Extension du suivi prospectif E110 aux 30 portefeuilles
+
+Une première comparaison descriptive des 30 comptes virtuels complétait le suivi à quatre. Le protocole ci-dessous remplace cette organisation.
+
+## 2026-12-30 — E110, validation prospective commune des 30 portefeuilles
+
+Le [protocole de validation E110 des 30 portefeuilles](../backtesting/us_e110_robustesse_20261230/validation_30.md) fixe le groupe et les règles avant la première observation. L’étape 10 publie un bilan intermédiaire à 60 séances communes puis compare les 29 stratégies à E98-B à 120 séances avec la correction de Romano-Wolf au seuil de 5 %. Les résultats et les CSV sont accessibles dans Portefeuilles virtuels. Aucune promotion automatique ni modification des ordres.
+
+## 2026-12-31 — E111-A · Diagnostic de fiabilité du classement LONG
+
+[Rapport E111-A](../backtesting/us_e111_fiabilite_20261231/README.md) et [graphique](../backtesting/us_e111_fiabilite_20261231/e111.png). Sur 2024–2026, suivre le meilleur classement des 20 séances de résultats connus à J+11 apporte +0,12 point moyen par signal face au Top 10 sur les 20 séances suivantes, contre −0,09 point avec un historique de 60 séances. Les deux intervalles incluent zéro. Trois alertes courtes sur onze précèdent une nouvelle période négative commune. Le contrôle d’échéance confirme un décalage d’une séance dans la prévision du pilote E74. Étudier une convention J+1 commune en recherche avant toute bascule. Aucun changement de production ni d’E110.
+
+## 2026-12-31 — E111-B · Rejeu des quatre portefeuilles adaptatifs
+
+[Rapport E111-B](../backtesting/us_e111b_adaptatif_20261231/README.md) et [comparaison interactive](../backtesting/us_e111b_adaptatif_20261231/comparaison.html). Sur 5 000 $ depuis janvier 2021 avec calendrier commun J+1 et derniers signaux le 16 octobre 2026, le Top 10 B29 termine à 13 455 $, B1 à 11 763 $, B2 à 10 040 $, B3 à 11 442 $ et B4 à 8 865 $. Aucun des vingt calendriers de B1 ne dépasse le témoin. Le contrôle exploratoire à 75 % permanent atteint 11 858 $ pour un repli maximal de 19,10 % contre 19,83 % pour B3. Aucune promotion ni modification des pilotes en service ou d’E110.
+
+## 2026-12-31 — E112 · Détection précoce des pertes du Top 10 LONG
+
+[Rapport E112](../backtesting/us_e112_signaux_20261231/README.md) et [graphique des huit alertes](../backtesting/us_e112_signaux_20261231/comparaison.png). Sur 1 407 paniers évaluables de janvier 2021 à septembre 2026, aucune alerte ne satisfait les critères de réduction des achats. Les résultats à 1, 3 et 5 séances se dégradent ensemble dès le 2 juin 2026 mais signalent aussi des rebonds. Une corrélation croissante entre les titres précède un meilleur résultat moyen dans cinq années sur six, avec un écart global de +1,23 point sur les 1 285 paniers comparables. Cette piste inverse reste à tester en portefeuille. Aucun changement de production ou d’E110.
+
+## 2026-12-31 — E113 · Corrélation des candidats et taille des achats B29
+
+[Rapport E113](../backtesting/us_e113_correlation_20261231/README.md) et [courbes interactives](../backtesting/us_e113_correlation_20261231/comparaison.html). En réduisant de moitié les nouveaux achats lorsque la corrélation ne progresse pas, 5 000 $ deviennent 17 255 $ contre 13 455 $ pour B29 et 12 033 $ pour le témoin fixe à 77 % du budget. Le repli maximal de 20,76 % dépasse les 19,55 % du témoin à exposition comparable. Les vingt plus grands gagnants de B29 sont conservés, mais 84 % de l’avance sur B29 se forme en 2026. Double critère non satisfait. Piste de suivi prospectif distinct, aucune activation.
+
+## 2026-12-31 — E113 virtuel et validation E110 à 31
+
+[Protocole prospectif à 31](../backtesting/us_e110_robustesse_20261230/validation_31.md). E113 dispose de son propre compte virtuel de 5 000 $ et utilise les candidats B29 de l’étape 10. Première clôture scellée le 30 décembre 2026, avant l’ouverture suivante. Les deux comptes E80 ont pu publier après restauration des fins de ligne originales du modèle vérifié. Les 31 comptes démarrent la préparation ensemble. Il reste 24 séances avant la première mesure de référence, puis bilans après 60 et 120 variations communes. La comparaison historique à 5 000 $ est disponible dans la page Backtest.
+
+## 2026-12-31 — E114 · Transfert de la règle de corrélation
+
+[Rapport E114](../backtesting/us_e114_correlation_20261231/README.md) et [courbes interactives](../backtesting/us_e114_correlation_20261231/comparaison.html). Sur le rejeu continu à 5 000 $, E114-A termine à 18 872 $, B à 12 935 $, C à 12 319 $ et D à 9 443 $. Seule D satisfait le double critère de capital et de repli face à son étalon fixe. A dépasse E33 en 2026 après avoir terminé 2025 derrière elle. Les quatre variantes restent en recherche.
+
+## 2026-12-31 — E115 · Stabilité des réductions par corrélation
+
+[Rapport E115](../backtesting/us_e115_stabilite_20261231/README.md) et [graphique](../backtesting/us_e115_stabilite_20261231/stabilite.png). Sur 1 213 fenêtres de 252 séances, E114-A devance E33 dans 53,1 % des cas et le témoin fixe à 78 % dans 86,6 %. Son avance finale sur E33 dépend de 2026. Pour les entrées de 2026, l’effet direct estimé des demi-achats atteint +2 413 $ chez E33 et −911 $ chez E74-B5. Ce dernier a gagné 1 920 $ sur 24 achats hors du Top 10 B29 les jours de réduction. Après correction pour huit comparaisons, les intervalles comprennent zéro. Suivi séparé d’E114-A proposé, aucune activation et aucun changement du groupe E110.
+
+## 2026-12-31 — E114-A virtuel et validation E110 à 32
+
+[Validation prospective à 32](../backtesting/us_e110_robustesse_20261230/validation_32.md). E114-A combine les décisions scellées d’E33 et d’E113 et gère son propre compte de 5 000 $. La validation à 31 restait en préparation avec zéro variation mesurée. Son journal est conservé. La nouvelle cohorte reprend la même première clôture du 30 décembre 2026, puis 24 séances de préparation et deux bilans à 60 et 120 variations communes. Comparaison historique à 5 000 $ disponible dans Backtest.
+
+## 2026-12-31 — E116 · Corrélation propre à E74-B5
+
+[Rapport E116](../backtesting/us_e116_correlation_b5_20261231/README.md) et [courbes interactives](../backtesting/us_e116_correlation_b5_20261231/comparaison.html). Pour 5 000 $, A atteint 12 783 $ avec un repli de 19,58 %. B reste à 11 815 $ comme E74-B5 faute de trajectoire exploitable. C atteint 13 108 $ avec un repli de 22,43 %. Seule A remplit le double critère du rejeu principal. Le budget de C est resté normal faute de mesure sur dix des 24 achats étudiés dans E115. Aucune activation d’E116.
+
+## 2026-12-31 — E117 · Les réductions d’E116-C face au hasard
+
+[Rapport E117](../backtesting/us_e117_hasard_20261231/README.md) et [graphique](../backtesting/us_e117_hasard_20261231/comparaison.png). Sur 3 005 simulations à 5 000 $, E116-C atteint 13 108 $ contre 11 815 $ pour E74-B5. Dans le test principal, 109 calendriers sur 999 font au moins aussi bien que C à fréquence identique. En neutralisant les réductions de 2025, l’avance de C tombe à 48 $. Le critère de 5 % fixé avant le calcul n’est pas atteint. E116-C reste en recherche et la validation à 32 reste inchangée.
+
+## 2026-12-31 — E118 · Protection d’E116-A pendant les baisses
+
+[Rapport E118](../backtesting/us_e118_protection_20261231/README.md) et [graphique](../backtesting/us_e118_protection_20261231/comparaison.png). Sur 3 005 simulations à 5 000 $, E116-A termine à 12 783 $ avec une baisse maximale de 19,58 %, contre 23,96 % pour E74-B5 et 19,69 % pour le budget fixe à 78 %. Dans le test principal, 363 calendriers sur 999 protègent au moins aussi bien. A limite mieux les baisses que B5 sur six des sept replis du SPY et dépasse la médiane des tirages sur deux. Le critère de protection de 5 % n’est pas atteint. A reste en recherche et la validation à 32 reste inchangée.
+
+## 2026-12-31 — E119 · Trajectoires de marché avant les réductions d’E116-A
+
+[Rapport E119](../backtesting/us_e119_trajectoires_20261231/README.md) et [graphique](../backtesting/us_e119_trajectoires_20261231/comparaison.png). Sur 856 journées rejouées à plein et demi-budget, les 406 réductions de A améliorent le rendement à onze séances 219 fois, le dégradent 119 fois et laissent les courbes identiques 68 fois. Aucune des quatre trajectoires de marché ne distingue ces cas de façon stable. En 2026, le coût des trois réductions les plus défavorables est concentré sur GLW, KLAC et W. Ce diagnostic rétrospectif laisse les règles et la validation à 32 inchangées.
+
+## 2026-12-31 — E120 · Détecter les grands gagnants avant une réduction d’E116-A
+
+[Rapport E120](../backtesting/us_e120_gagnants_20261231/README.md) et [graphique](../backtesting/us_e120_gagnants_20261231/comparaison.png). Sur 602 propositions, 472 achats à plein budget dont 61 gains nets d’au moins 10 %. Leur fréquence atteint 22,58 % en 2026 contre 13,04 % en 2025. Les quatre pistes sont insuffisantes pour justifier une exception. Seuls douze achats franchissent le sommet des vingt séances précédentes. Les règles et la validation à 32 restent inchangées.
+
+## 2026-12-31 — E121 · Présence et retours dans la liste Oracle
+
+[Rapport E121](../backtesting/us_e121_presence_oracle_20261231/README.md) et [graphique](../backtesting/us_e121_presence_oracle_20261231/comparaison.png). Sur les 51 achats sans comparaison récente dans E120, 46 correspondent à au moins cinq séances d’absence et cinq à une rupture de comparabilité. Après vingt séances d’absence, 4 achats sur 20 franchissent +10 % net contre 55 sur 431. Le rendement moyen de ce groupe passe de +2,15 % à +0,72 % sans les trois journées d’E119. La fréquence favorable ne se reproduit pas les jours à budget normal. Aucune activation.
+
+## 2026-12-31 — E122 · Les retours Oracle sur la population complète
+
+[Rapport E122](../backtesting/us_e122_retours_20261231/README.md) et [graphique](../backtesting/us_e122_retours_20261231/comparaison.png). Sur 232 834 observations, 410 des 3 426 retours après vingt séances d’absence gagnent au moins 10 % net, soit 11,97 % contre 14,25 % pour les autres signaux. Dans B5, 15 des 147 retours hors E121 atteignent ce seuil. L’avantage d’E121-A ne se généralise pas. Aucune modification du budget ou de la validation prospective.
+
+## 2026-12-31 — E123 · Fiabilité des probabilités LONG Per Symbol
+
+[Rapport E123](../backtesting/us_e123_probabilites_20261231/README.md) et [courbe mensuelle](../backtesting/us_e123_probabilites_20261231/mensuel.png). Sur 181 827 signaux Oracle évalués, 64 des 186 scores d’au moins 80 % finissent en gain. Chez les candidats LONG admissibles, le taux de gain tombe à 13,04 % en février 2025. Le rang relatif aux 60 scores précédents ne surpasse pas le score brut après filtrage LONG. Aucun changement de modèle ni de portefeuille.
+
+## 2026-12-31 — E124 · Recalibrage quotidien du score LONG et alertes
+
+[Rapport E124](../backtesting/us_e124_recalibrage_20261231/README.md) et [courbe](../backtesting/us_e124_recalibrage_20261231/suivi.png). Sur 18 384 signaux, le recalibrage ramène le Brier de 0,27941 à 0,23176, contre 0,23136 pour la simple fréquence sur 126 séances. La trajectoire ne donne pas d’avantage démontré. L’alerte du 26 février 2025 reste active pendant le rebond d’avril. Sur 1 279 paniers, la demi-exposition en alerte fait passer le rendement moyen de +0,314 % à +0,283 %. Aucune modification du batch, des portefeuilles ou d’E110.
+
+## 2026-12-31 — E125 · Titres retenus et écartés par le filtre LONG
+
+[Rapport E125](../backtesting/us_e125_selection_20261231/README.md) et [courbe](../backtesting/us_e125_selection_20261231/comparaison.png). En février 2025, 66 titres retenus et 64 écartés sur 506 paires terminent en gain. La faiblesse est déjà visible dans Oracle. Sur 18 635 paires évaluées à terme, l’écart moyen est de −0,195 point à poids égal par date et de +0,106 point à poids égal par paire. L’alerte relative à trois séances manque la baisse commune. Des ruptures d’échelle sur DD et MLI en juin 2026 restent à auditer. Aucun changement de production ou d’E110.
+
+## 2026-12-31 — E126 · Retrait de DD et MLI et audit des ajustements de prix
+
+[Rapport E126](../backtesting/us_e126_audit_20261231/README.md) et [impact sur les 32 comptes](../backtesting/us_e126_audit_20261231/impact.png). Les listes US passent à 1 786 titres. Le modèle f84316 conserve son contrat historique. Le contrôle de huit lots relève aussi des divergences sur KLAC, SBS et NVDA. À sélections figées et sans remplacement, le retrait de DD et MLI améliore 17 comptes, en pénalise sept et en laisse huit inchangés. Aucun réentraînement ni réinitialisation d’E110.
+
+### 2026-12-31 — E126 · Correction de KLAC, SBS et NVDA
+
+[Contrôles, sources et restauration](../backtesting/us_e126_correctif_20261231/README.md). Les deux tables quotidiennes ont été corrigées. Les lecteurs des indicateurs et des cibles concordent sur 5 274 lignes. À dix séances, 15 cibles LONG historiques changent de signe et 12 redeviennent calculables. Contrôle avant le prochain entraînement Oracle parcours. Le lot actif et les portefeuilles n’ont pas été remplacés.

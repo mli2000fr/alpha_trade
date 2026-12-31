@@ -1,0 +1,15 @@
+{
+  "single": 17754,
+  "shared_prices": 872,
+  "fills": 2133,
+  "sha256": {
+    "doc/backtesting/us_e101_retraits_20261230/manifest.json": "da659518e1e4f170457ab4c94bd44f7dc5b4f93e342a04d01f94cdeca44291e3",
+    "doc/backtesting/us_e100_trajectoire_20261230/manifest.json": "8f57de103f38523f47d5a0d9c7669220726eeb3e64d6379a0672e3ef99489611",
+    "doc/backtesting/us_e102_derniere_voix_20261230/protocole.md": "b4a1e777db5d7e4286702085611205ef8852fe9e579e30f54f75890c61b9ae53",
+    "doc/backtesting/us_e102_derniere_voix_20261230/signals.csv": "eb4272d8ce479e637d078764f7fca2fcb64e4c4035828d9afd748672f4505b7a",
+    "doc/backtesting/us_e102_derniere_voix_20261230/prices.csv": "374399736e78809f2a2daf0eb787c7ddd2cc6e324622dd1f785b0ba12d19a198",
+    "doc/backtesting/us_e102_derniere_voix_20261230/fills.csv": "fe90d9cc6fa82f2913955265117e4599ed35b99cb14e7123629db807eb98cf92",
+    "scripts/research/us_e102_panel.py": "5a3177758745b098f0b8cdd71f208fa3283a5afbbe28acdd1921681b378d9532",
+    "scripts/research/us_e101_review.py": "5b1e87bb0536d1f089b1c965432e82cdb6396e0da525163380ca72d4d14118c6"
+  }
+}

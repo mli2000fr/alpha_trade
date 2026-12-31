@@ -1,0 +1,18 @@
+{
+  "matched": 23120,
+  "sha256": {
+    "doc/backtesting/us_e87_priorite_20261229/manifest.json": "2f9475416b823125518268d2e2e1fc929aedfac99dc2135ff2f117bf583e1e2d",
+    "doc/backtesting/us_e86_fiabilite_20261229/manifest.json": "f7392273b314454c609b86498215cbc64bdb286deddf074acdf4b35e8dd3b2a9",
+    "doc/backtesting/us_e85_transition_20261229/manifest.json": "33993aa6322fe64b5c3667f283bf890e243c5f31f07527f642c1d8bcf93ff5fb",
+    "doc/backtesting/us_e84_preparation_20261229/manifest.json": "d9504bd45b89cf0c522a235bbf614be51d334dd428be0418aee8ace82ecc8f66",
+    "doc/backtesting/us_e83_pilotes_20261229/manifest.json": "b157fe6e566ab94a51dd4f58813a8ea5400086f2a5cef068aad58438a97b18dd",
+    "doc/backtesting/us_e82_consensus_20261229/manifest.json": "ac78d0571108d47302643287815ede44822d9db21cf9ac56ec5851895bf917e0",
+    "doc/backtesting/us_e88_collectif_20261229/protocole.md": "48b9e9a5aa18345798d0f9338b71fa988b262a13baf8189a4e66fe2866da84a3",
+    "scripts/research/us_e88_replay.py": "271b88e0dea7a0273fa0bcc3a6741b5f5533aa31cc2cd55bd16451b01d1b6512",
+    "doc/backtesting/us_e88_collectif_20261229/accounts.csv": "f0ad98e6ce62a64b3087424cef168aac4d1f7d4e747bf7a414492b4bf96e0438",
+    "doc/backtesting/us_e88_collectif_20261229/daily.csv": "8aee26ab74b36d1684aa84e5e20c552afb7b9db4d36233fc0661c1797a1d07f3",
+    "doc/backtesting/us_e88_collectif_20261229/orders.csv": "8b21e7568f170a90760e527feb85b6164470ee4cca43258274964fd0670f25e6",
+    "doc/backtesting/us_e88_collectif_20261229/plans.csv": "18f07a63b03a56ac71e7d11a824763379240e36b4566fa3a53c5b8b9d34c7b8f",
+    "doc/backtesting/us_e88_collectif_20261229/signals.csv": "16dd7785b034bbf16ec3a17720708b58b5111b494a702106701b33185acd0f4f"
+  }
+}

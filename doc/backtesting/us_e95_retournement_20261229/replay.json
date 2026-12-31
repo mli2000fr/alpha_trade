@@ -1,0 +1,25 @@
+{
+  "matched": 23120,
+  "sha256": {
+    "doc/backtesting/us_e94_persistance_20261229/manifest.json": "4abc8ca16892dc01fc460b8d35115b0ec6f0217519d48a541e4fed46de2f4379",
+    "doc/backtesting/us_e92_composantes_20261229/manifest.json": "84fe075330d5dbfed9538d8f7537c0bcafb8afe1dfe65f66610274318b20392e",
+    "doc/backtesting/us_e91_confirmation_20261229/manifest.json": "c0e57f3802056385f64f02df0811fb87d8ee6814cbd14b4d2899943a0e5110aa",
+    "doc/backtesting/us_e90_ralentissement_20261229/manifest.json": "b362143c816b671b07723bc57a7d443ae7454d2f88b9b494f9ba2cda0407de93",
+    "doc/backtesting/us_e89_reprise_20261229/manifest.json": "02bb701de60cdab92f1132bba5836a7442e537f8a80c042f0c69e01bc5444a3a",
+    "doc/backtesting/us_e88_collectif_20261229/manifest.json": "6a7dd9186e573c3d95e21781eb104c850c441be6fada39eba71d8fe450eb2eb9",
+    "doc/backtesting/us_e87_priorite_20261229/manifest.json": "2f9475416b823125518268d2e2e1fc929aedfac99dc2135ff2f117bf583e1e2d",
+    "doc/backtesting/us_e86_fiabilite_20261229/manifest.json": "f7392273b314454c609b86498215cbc64bdb286deddf074acdf4b35e8dd3b2a9",
+    "doc/backtesting/us_e85_transition_20261229/manifest.json": "33993aa6322fe64b5c3667f283bf890e243c5f31f07527f642c1d8bcf93ff5fb",
+    "doc/backtesting/us_e84_preparation_20261229/manifest.json": "d9504bd45b89cf0c522a235bbf614be51d334dd428be0418aee8ace82ecc8f66",
+    "doc/backtesting/us_e83_pilotes_20261229/manifest.json": "b157fe6e566ab94a51dd4f58813a8ea5400086f2a5cef068aad58438a97b18dd",
+    "doc/backtesting/us_e82_consensus_20261229/manifest.json": "ac78d0571108d47302643287815ede44822d9db21cf9ac56ec5851895bf917e0",
+    "doc/backtesting/us_e95_retournement_20261229/protocole.md": "1c145dda32e39d7aafb4b85aa671192e8df0d664f0788fc198ea1996b0b20783",
+    "scripts/research/us_e95_replay.py": "fba7195775acf25b2bae4d329ee5e10ccf200e20ef14d23936b2c000a3ff9ce4",
+    "doc/backtesting/us_e95_retournement_20261229/accounts.csv": "5dc3fe49f90f407012ea4099386cb54c5895be90f1ff09da6c2755f994a40ed6",
+    "doc/backtesting/us_e95_retournement_20261229/daily.csv": "972c957ff0ad38a68c4d115dcdca3e4f20776d67ed3452cd025d67c610a3c417",
+    "doc/backtesting/us_e95_retournement_20261229/orders.csv": "332bbdc222b26774b8ce427f587ba6346c4e4ed71cae10a23a060b2ad6226ada",
+    "doc/backtesting/us_e95_retournement_20261229/plans.csv": "bf2dc54312e9a08e8c2963439e573c746a1fab475d1d0f3b0b5dfbd885cb3ce3",
+    "doc/backtesting/us_e95_retournement_20261229/signals.csv": "237b54acd7941de6654d5456df1f9521665a18d4408a415ade20742927519dce",
+    "doc/backtesting/us_e95_retournement_20261229/requests.csv": "1a65d2e530f0c0a7212d53d05b016c0f2a33cfa374b587690be4823252dbfc9d"
+  }
+}

@@ -1,0 +1,3 @@
+# Contrôle de concentration ajouté après le test principal
+
+Le retrait conjoint des cinq titres les plus influents a effacé l’avance sur E26. Pour mesurer la différence entre ce scénario choisi après coup et cinq indisponibilités ordinaires, tirer uniformément cinq titres distincts parmi les 63 modifiés par E33, 200 fois avec la graine 340035. Revenir aux tailles E26 pour ces titres, à toutes les dates, sans les supprimer des achats. Utiliser les mêmes tirages aux deux tarifs. Rapporter la médiane, le minimum et le nombre de tirages qui restent devant E26. Ce contrôle descriptif ne modifie pas les critères de décision.

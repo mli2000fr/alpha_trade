@@ -1,0 +1,47 @@
+{
+  "propose_virtual": false,
+  "criteria": {
+    "8": {
+      "central": true,
+      "grid": true,
+      "depths": true,
+      "top5": false,
+      "sector": true,
+      "first_sector": true,
+      "regime": true,
+      "availability": true
+    },
+    "18": {
+      "central": true,
+      "grid": true,
+      "depths": true,
+      "top5": false,
+      "sector": true,
+      "first_sector": true,
+      "regime": true,
+      "availability": true
+    }
+  },
+  "proposals": 860,
+  "sessions": 1190,
+  "rising": 285,
+  "documented": 161,
+  "hashes": {
+    "scripts/research/us_e34_concentration.py": "d91fb18dc4539032afbceb5660f114f2379139198188f17948d1a4e30ba673d4",
+    "scripts/research/us_e34_review.py": "f23c30e6113788ce63a1dc7339f0a5858089c5c21bfd31075f38a99f9de68dcc",
+    "scripts/research/us_e34_validation.py": "f897095918eb527f5326fd41de3ed9844cbc7628a8ea0558e98bf844bd3855cd",
+    "doc/backtesting/us_e34_validation_20261226/protocole.md": "a96da749c5c3ecc190dbcfb30a4976efe4d481a83cbf694d46c7d2471a940c17",
+    "doc/backtesting/us_e34_validation_20261226/diagnostic.md": "cc9c28e3abc37b9a3fcf6ab77f8613153d82302a1fa099912deacd5c74279364",
+    "artifacts/research/us_e34_validation/20261226-v1/equity.csv": "1a1ed8843f618b6f62aafc198e1e7b8a45bb8865242cc5a42efa170a36c30168",
+    "artifacts/research/us_e34_validation/20261226-v1/protocol.json": "1c60216567ff409964ee02045cadac30225f9957adc3fd061dd008336d8aa42a",
+    "doc/backtesting/us_e34_validation_20261226/availability.csv": "4dc85be8d6df536c46e094159e2a14cc704b20301aa25357f72bf674dbee9c64",
+    "doc/backtesting/us_e34_validation_20261226/coverage.csv": "7e0df2e616c3bc6a50863a08aa85987c2318ebe1c4c260cb5bb2c9198b7fe8a9",
+    "doc/backtesting/us_e34_validation_20261226/decisions.csv": "3b040cd9ee9f636a332d6a3f35cdfb2cfdce674e9a1133a38ccc09e3e0134980",
+    "doc/backtesting/us_e34_validation_20261226/five_random.csv": "92eb8f577203feea51866ed70ba5e659dc29fd46dedbf4c1779e4e86207ff16d",
+    "doc/backtesting/us_e34_validation_20261226/missing.csv": "5072e9d8112974388d1ca1d11c2f58f75bb0469bae19b85c1bd3f4ff8f5d9ce0",
+    "doc/backtesting/us_e34_validation_20261226/references.csv": "27e67c6c256e06559a2e2fb2b03e96ddf1e6a366648e83ed146e217659e6c6fe",
+    "doc/backtesting/us_e34_validation_20261226/sensitivity.csv": "8a2c66cc35d7130e6efb3fd83541bdd2cf26062ec001e3c92707565dc5e3a897",
+    "doc/backtesting/us_e34_validation_20261226/summary.csv": "42a8a782c3d460a2ddc2fea3d47946c5d8054185bf43f19cf79690ef1b7615a0",
+    "doc/backtesting/us_e34_validation_20261226/e34.png": "045ad37df603c06d68418ae61835e1d7131f6f7fcfbf69b7aed86eefc45e2a79"
+  }
+}

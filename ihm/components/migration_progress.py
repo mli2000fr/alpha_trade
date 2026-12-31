@@ -75,7 +75,13 @@ def render_migration_progress(paths):
         elif tracking.get('warning'):st.warning('Données restaurées ; la construction de l’environnement Python reste à vérifier.')
         else:st.success(label)
     result=state.get('result') or {}
-    if result.get('folder') and result.get('status')=='COMPLETE':
+    if result.get('backup_profile')=='model_only':
+        if result.get('status')=='COMPLETE':
+            st.success(f"Modèle {result['batch']} exporté. Copier le répertoire complet sur le PC cible.")
+            st.code(result['folder'],language=None)
+        if result.get('status')=='IMPORTED':
+            st.success(f"Modèle {result['batch']} importé. " + ("Activation US demandée et vérifiée." if result['activate'] else "Configuration inchangée."))
+    elif result.get('folder') and result.get('status')=='COMPLETE':
         from ihm.components.migration_command import render_restore_command
         render_restore_command(result['folder'])
     lines=[]

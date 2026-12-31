@@ -1,0 +1,13 @@
+{
+  "missing": 0,
+  "sha256": {
+    "doc/backtesting/us_e108_reapparition_20261230/manifest.json": "72221d0f90cd5b143724720a06a3c27f1a6cc767dcd3ec6bd9955fb301c73186",
+    "doc/backtesting/us_e109_rebond_20261230/protocole.md": "eef3e1b93e6400981e9fdf91372beb1a0dac163043e05b7a119e73ffe020cea1",
+    "scripts/research/us_e109_signals.py": "80d6b9f9fd34403ab8ff7b125a22998cedefe4ce166d4beebe887ea912df0082",
+    "scripts/research/us_e108_replay.py": "38afc60f4fa076e695da30255c6e8827186c50534368b255a752f0bc67ad0f2c",
+    "doc/backtesting/us_e109_rebond_20261230/requests.csv": "1ea2d538109013600582de005df9cb32e17efeb4f3ec0d6cac4cb092e253f563",
+    "doc/backtesting/us_e109_rebond_20261230/signals.csv": "809ae3eb20ff5f13bbf695f02f2fa0ca1fca8c4adad7d4fa0644eeae236a8df2",
+    "doc/backtesting/us_e109_rebond_20261230/events.csv": "b3a9d8e0d3c5f97713aafdef2312a8060d3f2b675faebcdf68b17ba0a0fac844",
+    "doc/backtesting/us_e109_rebond_20261230/frequency.csv": "7d224a4f2d1ce7830be538c13f9639dc789f6c8b56d279f53cbedbb857d6aca2"
+  }
+}

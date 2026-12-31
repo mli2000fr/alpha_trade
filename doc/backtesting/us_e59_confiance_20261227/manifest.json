@@ -1,0 +1,36 @@
+{
+  "eligible": false,
+  "checks": {
+    "competence": false,
+    "memory_reproduced": true,
+    "capital_8": false,
+    "risk_8": true,
+    "capital_18": false,
+    "risk_18": true,
+    "permutations": false
+  },
+  "sha256": {
+    "scripts/research/us_e59_confiance.py": "7fc6c4c935ecabc42b37f8f96dfd9053ff6217c484d0c7c6bed3000f6f52d318",
+    "scripts/research/us_e59_replay.py": "c08d22fa44795b5e5b66bb4e24c9679774cbf5f3762ed6e586bdfd6317d8a1fd",
+    "scripts/research/us_e59_review.py": "e902725286ae59f1a7b33a859923e1cf3dc9abb2da6b513c06e48105d0f0c8d4",
+    "tests/test_us_e59_confiance.py": "7ea3a0c7f67caa76781691d4ade4f60675ecdea006171d68d36bd8831b009545",
+    "artifacts/research/us_e15_fiabilite/20261223-v1/candidates.parquet": "53883da0819ecb17aafb993c7f894fbf593fc6342a6c2ad25469ff110fb78dda",
+    "doc/backtesting/us_e36_competence_20261226/cohorts.csv": "58a8ee12dc844c70cc9115beb3cbc3e1b644173dab97f75ac428de23075f7853",
+    "artifacts/research/us_e10_suivi/20261223-v2/daily.csv": "76f7375134288e804d9ac97cb9eebbd81e4feb0f643d3d75e73e9f3184653402",
+    "doc/backtesting/us_e41_tailles_20261227/proposals.csv": "97747a41d4abb0f7872321efaad4f975d206d76e5a60a2590a8a6fade57d771f",
+    "doc/backtesting/us_e40_degradation_20261227/choices.csv": "8c40a220aab8485e01c68c14b19a3d8a7eb15de3160b2d893c28db0729d4df8b",
+    "artifacts/research/us_e59_confiance/20261227-v1/orders.csv": "4a04ca7b47b5ef3b9fac31ce3e257a9f6e2cb229250dfe551cdb6bcf6694dda6",
+    "artifacts/research/us_e59_confiance/20261227-v1/signals.csv": "114a81d1e4da180c1a52443fee078e8e5b9467a98def886c710713fb0d2c57a2",
+    "doc/backtesting/us_e59_confiance_20261227/accounts.csv": "3cdf375799873fe6c49a5d036ec115ccd863f4659b403b7cd89391ac95f56c2f",
+    "doc/backtesting/us_e59_confiance_20261227/bands.csv": "2e3b28fc11cfea4486de09b6f42e381fa6dda8e8ce26e3e38956ced13c56bb66",
+    "doc/backtesting/us_e59_confiance_20261227/daily.csv": "186dfdbec1eceb9ef0ba277da25cbb1bf259228cb11e593c7e95eb551c8aebd1",
+    "doc/backtesting/us_e59_confiance_20261227/diagnostic.csv": "a34ff08a152e0df279254b286f85af92e83b665967e0721634f76d8a4dce3cf3",
+    "doc/backtesting/us_e59_confiance_20261227/equity.csv": "e8672d55e8058a3301ab892bcea3dbbfc8e2705af040d51c0e7a98d0c0686505",
+    "doc/backtesting/us_e59_confiance_20261227/exploratory.csv": "c1218a06c777a231a68f6a87ac96e8952b7c90106413629b92ce4f4de80443db",
+    "doc/backtesting/us_e59_confiance_20261227/monthly.csv": "cba9157fb6d59d5687043f36c6a83da5d2fd87c32c30e2d11f705ac0f5cfdf94",
+    "doc/backtesting/us_e59_confiance_20261227/proposals.csv": "aec9ce7c02b0f0a83f071d1e4aa7e6a2cf4cff276cf93fefdd0398db206b78e5",
+    "doc/backtesting/us_e59_confiance_20261227/versions.csv": "258954db95344db5b9c99e80f5f09778ef0ce7fd38ce3ae85f61c6fe3888b001",
+    "doc/backtesting/us_e59_confiance_20261227/protocole.md": "0dafb1dda400bfe5f3942a086dc0a964e187f41815bfd949b16b073ed6f6daaf",
+    "doc/backtesting/us_e59_confiance_20261227/e59.png": "90ddb52116c0cc81379e73467755008b4d698b0adf1901c585d7c78c277eb3d8"
+  }
+}

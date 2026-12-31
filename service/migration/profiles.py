@@ -7,6 +7,10 @@ import yaml
 
 FULL = 'full'
 US_DAILY = 'us_daily'
+MODEL_ONLY = 'model_only'
+# The detached worker runs without the application. Keep these in sync with e53.py.
+E53_ACTIVE = 'model-factory-20261227104347-f84316'
+E53_PREVIOUS = 'model-factory-20261213163023-2320eb'
 US_DATABASES = ('alpha_trade',)
 DATABASES = ('alpha_trade', 'alpha_trade_fr', 'alpha_trade_cn')
 STATE_DIRS = {'q051_paper', 'options_directional', 'llm_directional', 'market_regime',
@@ -20,6 +24,8 @@ def scope(profile):
 
 
 def payload_scope(payload):
+    if payload.get('backup_profile') == MODEL_ONLY:
+        raise ValueError('Utiliser l’import de modèle seul dans T5.6 sur le PC cible.')
     names = scope(payload.get('backup_profile', FULL))
     excluded = payload.get('exclude_databases', False)
     if not isinstance(excluded, bool):
@@ -74,6 +80,13 @@ def selected_config(root, batch):
     info = model_info(root, batch)
     cfg = yaml.safe_load((Path(root)/'config.yaml').read_text(encoding='utf-8')) or {}
     pipeline = cfg.get('us_pipeline') or {}
+    virtual = pipeline.get('virtual_portfolios') or {}
+    if batch == E53_ACTIVE and virtual.get('e53_enabled'):
+        model_info(root, E53_PREVIOUS)
+    if virtual.get('e28_enabled'):
+        cache = Path(root)/'artifacts/sec_cache'
+        if not (cache/'company_tickers.json').is_file() or not any((cache/'companyfacts').glob('CIK*.json')):
+            raise ValueError('Cache SEC incomplet pour E28. Vérifier company_tickers.json et companyfacts.')
     for name in ('q051_vol20_regime', 'b_anti_sl_reference', 't3', 'p1_a', 'p1_b', 'p4', 'p2_p4'):
         policy = pipeline.get(name) or {}
         if policy.get('enabled'):
@@ -94,6 +107,12 @@ def selected_config(root, batch):
     return yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False).encode('utf-8')
 
 
+def serving_file(relative):
+    return not ('chunks' in relative.parts[3:] or 'oos' in relative.parts[3:] or
+                relative.name in ('labels.parquet', 'oof_predictions.parquet',
+                                   'training-panel.parquet', 'oof-pool.parquet'))
+
+
 def file_included(relative, batch):
     """Prune generated trees before walking, especially intraday raw archives."""
     p = relative.parts
@@ -111,22 +130,20 @@ def file_included(relative, batch):
     if p[0] == 'artifacts':
         if len(p) == 1:
             return True
+        if p[1] == 'sec_cache':
+            return (len(p) == 2 or p[2:] in (('company_tickers.json',), ('companyfacts',)) or
+                    (len(p) == 4 and p[2] == 'companyfacts' and re.fullmatch(r'CIK\d{10}\.json', p[3]) is not None))
         if p[1] == 'virtual_models':
             return len(p) == 2 or (p[2] in ('p2-brut-v1', 'p3b-v1') and
                                    (len(p) == 3 or (len(p) == 4 and re.fullmatch(r'\d{4}\.json', p[3]) is not None)))
         if p[1] == 'models':
             if len(p) == 2:
                 return True
-            if p[2] != batch:
+            if p[2] != batch and not (batch == E53_ACTIVE and p[2] == E53_PREVIOUS):
                 return False
             # Model contracts/weights/checksummed fold files are retained. Raw
             # training matrices and aggregate research panels are not served.
-            if 'chunks' in p[3:] or 'oos' in p[3:]:
-                return False
-            if relative.name in ('labels.parquet', 'oof_predictions.parquet',
-                                 'training-panel.parquet', 'oof-pool.parquet'):
-                return False
-            return True
+            return serving_file(relative)
         if p[1] in STATE_DIRS:
             return True
         return p[1] == 'operations' and (len(p) == 2 or p[2] == 'us_pipeline')
@@ -163,6 +180,8 @@ def policy_summary(batch,root=None):
                 consensus_calendar_days=evidence_windows(root)['consensus_days'],
                 sec_calendar_days=evidence_windows(root)['sec_days'],options_calendar_days=7,
                 intraday_calendar_days=7, account_state='complete',
-                excluded=['FR/CN', 'autres modèles', 'backtests', 'matrices d’entraînement',
+                model_dependencies=[E53_PREVIOUS] if batch == E53_ACTIVE else [],
+                sec_cache=['company_tickers.json', 'companyfacts/CIK*.json'],
+                excluded=['FR/CN', 'modèles sans lien avec le lot', 'backtests', 'matrices d’entraînement',
                           'anciennes bougies intraday', 'anciennes archives fournisseur'],
                 training_supported=False, historical_backtests_supported=False)

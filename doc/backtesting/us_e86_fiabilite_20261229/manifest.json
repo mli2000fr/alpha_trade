@@ -1,0 +1,30 @@
+{
+  "matched": 11560,
+  "sha256": {
+    "doc/backtesting/us_e85_transition_20261229/manifest.json": "33993aa6322fe64b5c3667f283bf890e243c5f31f07527f642c1d8bcf93ff5fb",
+    "doc/backtesting/us_e84_preparation_20261229/manifest.json": "d9504bd45b89cf0c522a235bbf614be51d334dd428be0418aee8ace82ecc8f66",
+    "doc/backtesting/us_e83_pilotes_20261229/manifest.json": "b157fe6e566ab94a51dd4f58813a8ea5400086f2a5cef068aad58438a97b18dd",
+    "doc/backtesting/us_e82_consensus_20261229/manifest.json": "ac78d0571108d47302643287815ede44822d9db21cf9ac56ec5851895bf917e0",
+    "doc/backtesting/us_e86_fiabilite_20261229/protocole.md": "109090f0233eb0a252344ae6f09a7c55de7110daae437cf0f9cbd0f3e2861d32",
+    "scripts/research/us_e86_replay.py": "d6199233913d72fcdb16213765bd7f0cab119e7097f260d5ff0ae3166c309afc",
+    "doc/backtesting/us_e86_fiabilite_20261229/accounts.csv": "a56f82a7a7fd6a6025074fdeba806a26bcf84d65a2329e028c9ded306ff47af7",
+    "doc/backtesting/us_e86_fiabilite_20261229/daily.csv": "d06601b01e7f729c6726963967f2104be0e7799282d700705c888e38c72cf0d1",
+    "doc/backtesting/us_e86_fiabilite_20261229/orders.csv": "49b9e6195c1d36fad3d5ebd2d6876196ae23601dfec0579a774aeb65003a7784",
+    "doc/backtesting/us_e86_fiabilite_20261229/plans.csv": "fa103404f5fa8db3f8251354970a316c0d02340020fd53dede46341ca3e049d8",
+    "doc/backtesting/us_e86_fiabilite_20261229/weights.csv": "fcedb83650fda9a6aa2ffa202b7e0b943536ab5dffeabc355c0d21b73147be6e",
+    "doc/backtesting/us_e86_fiabilite_20261229/pilots.csv": "5650760b5cac1361b9701b7dbddd27849ca3dc39f8620838d036ab6bc90e8189",
+    "doc/backtesting/us_e86_fiabilite_20261229/horizons.csv": "073bc3a9b6326c0828c536fbdc52c95377552a6c673adb59a699cb0ee61bd932",
+    "doc/backtesting/us_e86_fiabilite_20261229/comparisons.csv": "436ac6022a51f815bba6f276a2aa546cfd34219e30d877336bc07e5ea46328a9",
+    "doc/backtesting/us_e86_fiabilite_20261229/decision.csv": "e924c0e7c9bd639324d51f84a5699c2c23c207b97ae68da228a4df775c618449",
+    "doc/backtesting/us_e86_fiabilite_20261229/contributions.csv": "6794d62b5290beadec74e73070c9d6c62a1c2af72a1efc7bb4ec8da101de5e37",
+    "doc/backtesting/us_e86_fiabilite_20261229/forward.csv": "74fdcd1fa9f051901ee5e4295daa9a28f74081baadabde9eeedbb85debcf46c4",
+    "doc/backtesting/us_e86_fiabilite_20261229/transfer.csv": "45d4210b6dace3cf88f67334c50d66058fc8e2e4f7f7911df0b1babbb0b2540e",
+    "doc/backtesting/us_e86_fiabilite_20261229/replay.json": "4941167c5bec45728afe48b752058bb7db731291a57f26f702a8687ea2b07135",
+    "doc/backtesting/us_e86_fiabilite_20261229/e86.png": "8e21cc65ee66b3b0052e828a595a556d74070ef85dc4e7f9e188ed097d0853bb",
+    "scripts/research/us_e86_chart.py": "e92736a28d6ce6d2068dba312ebd68a48a5e1e1ef9dc11a1481d3e0f4a0619d3",
+    "scripts/research/us_e86_review.py": "214880942c84552a17ea34dd841c544627573957b8ee64ce01610862f5c001f0",
+    "tests/test_us_e86_fiabilite.py": "549bb8505b68e0cc0c3afdafb3a993511653ac2ce9c3f3192b1d78ef99e6a1c9"
+  },
+  "eligible": [],
+  "accounts": 1118
+}

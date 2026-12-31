@@ -346,6 +346,7 @@ def fit_folds(dataset, columns, cfg, root, progress):
 def train_oracle_path(cfg, engine, batch_id, symbols):
     from modelFactory.orchestrator import _oracle_generator_options
     from modelFactory.feature_profiles import load_feature_profile
+    from modelFactory.oracle_path.split_checks import check_adjustments
 
     horizon = validate_horizon(cfg.oracle_horizon)
     target, mode = target_name(horizon), mode_name(horizon)
@@ -387,6 +388,9 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
         "price_basis": f"adjusted_close_J; adjusted_high_low_J+1..J+{horizon}; adj_close_fallback=close; available_J+{horizon+1}",
         "universe_bias": "static_current_file; not historical PIT membership",
         "backend": DECLARATIONS[backend]}
+    split_check = check_adjustments(engine, symbols, start, end)
+    if split_check:
+        protocol["split_check"] = split_check
     if backend=='auto':
         protocol.update(champion_selection="validation_auc; exact_tie_lightgbm", catboost_objective="Logloss")
     if cfg.oracle_path_backend is not None:

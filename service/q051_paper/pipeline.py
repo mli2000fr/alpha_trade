@@ -21,6 +21,7 @@ from sqlalchemy import MetaData, Table
 from common.q051_paper import (ROOT, reference, settings, require_paper,
                                execution_config, validate_frozen)
 from common.winner_pyramiding import aware
+from common.universe_files import US_RETIRED_SYMBOLS
 
 LOG = logging.getLogger(__name__)
 ARTIFACTS = ROOT / 'artifacts/q051_paper'
@@ -79,6 +80,8 @@ def contract(batch, artifacts_dir, day):
 
 def rank_selection(verified, model_root, universe_size):
     from backtesting.per_symbol_selection import PerSymbolSelection, attach_calibration_auc, select_per_symbol
+    # Keep lineage checks on the full trained universe, exclude before all new rankings.
+    verified = verified.loc[~verified.symbol.isin(US_RETIRED_SYMBOLS)].copy()
     policy = reference()['selection']
     config = PerSymbolSelection(oracle_top_n=max(1, math.ceil(universe_size*policy['oracle_fraction'])),
         long_top_n=policy['long_top_n'], allow_short=False,
@@ -88,6 +91,13 @@ def rank_selection(verified, model_root, universe_size):
 
 
 def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm_filter_enabled=False):
+    from .virtual_reset import publication
+    with publication(ARTIFACTS) as publish_virtual:
+        return _predict(engine, run_id=run_id, batch=batch, day=day, artifacts_dir=artifacts_dir,
+                        account=account, llm_filter_enabled=llm_filter_enabled, publish_virtual=publish_virtual)
+
+
+def _predict(engine, *, run_id, batch, day, artifacts_dir, account, llm_filter_enabled, publish_virtual):
     from modelFactory.oracle_path.predict import predict_oracle_path_history
     from modelFactory.oracle.predictions_store import load_oracle_predictions
     from modelFactory.oracle_path.directional import read_predictions
@@ -116,16 +126,17 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm
     if len(covered) < minimum:
         raise ValueError('Q051 : couverture Oracle insuffisante')
     verified = read_predictions(engine, root, oracle, batch, cutoff=cutoff)
-    ranked, policy = rank_selection(verified, root, len(protocol['universe']))
+    allowed = set(protocol['universe']) - US_RETIRED_SYMBOLS
+    ranked, policy = rank_selection(verified, root, len(allowed))
     pilot_record = None
     if reference().get('pilot'):
         from .pilot import prepare, apply as apply_pilot
         pilot_record = prepare(engine,folder,ranked,root,batch,day)
-    if protocol.get('directional_contract', {}).get('feature_mode') == 'compact_volatility':
+    if publish_virtual and protocol.get('directional_contract', {}).get('feature_mode') == 'compact_volatility':
         from .virtual_b import observe
-        observe(engine, folder, ranked, root, batch, day, coverage['eligible'], signals=pilot_record,
+        observe(engine, folder, ranked, root, batch, day, [s for s in coverage['eligible'] if s in allowed], signals=pilot_record,
                 rerank=None if pilot_record else
-                lambda: rank_selection(verified.copy(), root, len(protocol['universe']))[0])
+                lambda: rank_selection(verified.copy(), root, len(allowed))[0])
     if pilot_record is not None:
         ranked = apply_pilot(ranked,pilot_record,reference()['pilot']['sizing'])
     llm_receipt = None
@@ -140,6 +151,7 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm
         entry_time_in_force=settings().get('entry_time_in_force','opg'),
         exit_time_in_force=settings().get('exit_time_in_force','opg'),
         profile=reference(), policy=asdict(policy), universe_count=len(protocol['universe']),
+        selection_universe_count=len(allowed), retired_symbols=sorted(set(protocol['universe']) - allowed),
         coverage=dict(scope=coverage['scope'], observed=len(covered), denominator=len(coverage['eligible']),
             ratio=len(covered)/len(coverage['eligible']), minimum=minimum, threshold=prediction_coverage_ratio(),
             excluded_count=len(coverage['excluded']), receipt_sha256=digest(folder/'coverage.json'),
@@ -165,6 +177,17 @@ def predict(engine, *, run_id, batch, day, artifacts_dir, account='default', llm
             anti_sl_automatic=reference()['selection'].get('apply_anti_sl', True))
     write(folder/'selection.json', report)
     write(folder/'seal.json', dict(report_sha256=digest(folder/'selection.json')))
+    if publish_virtual and protocol.get('directional_contract', {}).get('feature_mode') == 'compact_volatility':
+        try:
+            from .e28 import observe as observe_e28
+            observe_e28(engine, folder)
+        except Exception:
+            LOG.warning('E28 virtuel indisponible le %s. La sélection PAPER reste inchangée.', day, exc_info=True)
+        try:
+            from .virtual_followups import observe
+            observe(engine, folder, root)
+        except Exception:
+            LOG.warning('Suivis virtuels indépendants indisponibles le %s. Sélection PAPER inchangée.', day, exc_info=True)
     LOG.info('%s : TOP%d Oracle → %d LONG (TOP%d puis score>0.50/AUC>=0.50, sans remplissage)',
              reference()['profile_id'], policy.oracle_top_n, len(selected), policy.long_top_n)
     return report
@@ -279,6 +302,9 @@ def risk(engine, folder, selection, account, day):
         decisions, targets = [], []
         for row in selected.to_dict('records'):
             symbol = row['symbol']
+            if symbol in US_RETIRED_SYMBOLS:
+                LOG.warning('Q051 %s : titre retiré de l’univers US, entrée refusée', symbol)
+                continue
             price = context['reference_closes'].get(symbol)
             if price is None or not math.isfinite(float(price)) or price <= 0:
                 LOG.warning('Q051 %s : clôture J absente, entrée refusée', symbol)

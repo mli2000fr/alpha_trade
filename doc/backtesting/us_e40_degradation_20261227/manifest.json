@@ -1,0 +1,76 @@
+{
+  "criteria": {
+    "d3": {
+      "statistics": false,
+      "years": false,
+      "large": false,
+      "winter": false,
+      "capital_8": false,
+      "risk_8": false,
+      "capital_18": false,
+      "risk_18": false
+    },
+    "d5": {
+      "statistics": false,
+      "years": false,
+      "large": false,
+      "winter": false,
+      "capital_8": false,
+      "risk_8": false,
+      "capital_18": false,
+      "risk_18": false
+    },
+    "d10": {
+      "statistics": false,
+      "years": false,
+      "large": false,
+      "winter": true,
+      "capital_8": false,
+      "risk_8": false,
+      "capital_18": false,
+      "risk_18": false
+    },
+    "d20": {
+      "statistics": false,
+      "years": false,
+      "large": false,
+      "winter": true,
+      "capital_8": false,
+      "risk_8": false,
+      "capital_18": false,
+      "risk_18": false
+    }
+  },
+  "eligible": {
+    "d3": false,
+    "d5": false,
+    "d10": false,
+    "d20": false
+  },
+  "hashes": {
+    "scripts/research/us_e40_chart.py": "691d13a00d8fde80f2987a404c02c63f388880ac5a4c571d688b0ca905e6458e",
+    "scripts/research/us_e40_controls.py": "99561eabae2f5aa9ecdef5352eaf4a7ba6f17ed601a9f59a883417331fc4cbeb",
+    "scripts/research/us_e40_degradation.py": "515ef5d46526aba0e3ab9d38600e6940c651b4bd9f76c13fbd6a26e178a74168",
+    "scripts/research/us_e40_replay.py": "2c9713cf8dd0a32ee2e526fcd0b01cc4a168aeedeb871a59860ec2716d9673ab",
+    "scripts/research/us_e40_review.py": "382773bde08b8520f4dd1ef763c5a4f8ddefecc88c2eab3bb7b8083587922ff9",
+    "tests/test_us_e40_degradation.py": "219edc9a4e2535ccf7bc58eb21bb178e2ad6c0bae1f3eae63c6691606b68e1e3",
+    "doc/backtesting/us_e40_degradation_20261227/annual.csv": "b5db0d0d67282a9ce6145b6a000b818852e2864c3bddcd46b7927cb0f538e8a0",
+    "doc/backtesting/us_e40_degradation_20261227/baskets.csv": "4ec96a62fea4750ac6580f3e1acb9370e17d04e22ee8d4fc0a773dcb1809a15d",
+    "doc/backtesting/us_e40_degradation_20261227/choices.csv": "8c40a220aab8485e01c68c14b19a3d8a7eb15de3160b2d893c28db0729d4df8b",
+    "doc/backtesting/us_e40_degradation_20261227/controls.csv": "cc6245735085bb0f46274aeee8e7bea540996033ca5305204ecf0349c6b2ab46",
+    "doc/backtesting/us_e40_degradation_20261227/direct.csv": "cfb7f00e87a66e185ce71b08cd8e97b07ff96b7880a00605e21a5cd41be80e14",
+    "doc/backtesting/us_e40_degradation_20261227/overlap.csv": "2702e1f9f6073565c5a902b023256e875dce1bcdd866bdc0339cae6cc5dd9fe0",
+    "doc/backtesting/us_e40_degradation_20261227/pairs.csv": "33bd4c31c3e0f48cd0704cab9149a9652d6ea85ba0933c976d87b43437e0eb64",
+    "doc/backtesting/us_e40_degradation_20261227/placebo.csv": "3e8a56cd418d19d6852f72b235ebbf88b4f4075d764d67a1ab8977f86a3b1c15",
+    "doc/backtesting/us_e40_degradation_20261227/portfolios.csv": "554ec3c3b8a9bed1bbc16184a1acf0a72ddd75e29608f45b38ca08810b5624cc",
+    "doc/backtesting/us_e40_degradation_20261227/tests.csv": "60c7099c95a530c3fa65fa7d730b06da4aa41e936fbbae79c9130f4126da67fc",
+    "doc/backtesting/us_e40_degradation_20261227/winter.csv": "67e265591d0e868c86863a3dc457d23c18faab93a3834e38b09a4ba4ca37995f",
+    "doc/backtesting/us_e40_degradation_20261227/protocole.md": "e6dac585683dadb296f76a97beacf4bf534613db223db4dbe6a687b201501831",
+    "doc/backtesting/us_e40_degradation_20261227/diagnostic.md": "95ed776740735981c8e9ea01595c751b527666a48feec7980718de0c237fc58f",
+    "doc/backtesting/us_e40_degradation_20261227/e40.png": "3da2ef865bc713576be6a0accfddc5c506ef7ef5541393550e68827ae9949708",
+    "artifacts/research/us_e40_degradation/20261227-v1/equity.csv": "ae7ca5d1ddba5a238d23a3fc437a68a47e3f177aa46fc8e8c9b7bf0fdd2ad0df",
+    "artifacts/research/us_e40_degradation/20261227-v1/orders.csv": "b9be4b6cf6747291168a0c6eb4c04980e6fdd38ad78fa475863e2d4e300bb308",
+    "artifacts/research/us_e40_degradation/20261227-v1/protocol.json": "5acff7c7648c60fc8224bd386b357b8d1e6891360177f9b119844a9f36afbedb",
+    "artifacts/research/us_e40_degradation/20261227-v1/replay.json": "4150469e91ee48fcf77bfc0d729408381d23c5653d5f59a9e53407ad692dc124"
+  }
+}

@@ -1,0 +1,20 @@
+# E65 · La limite de cinq positions coûte-t-elle des occasions rentables ?
+
+Protocole du 28 décembre 2026 avant les simulations. Sélection principale B5 d’[E64](../us_e64_oracle_20261228/README.md), qui combine bonus et pénalité sur le rang Oracle à cinq séances. Répéter séparément sur les listes A sans trajectoire, C5 avec bonus seul et D5 avec pénalité seule. Ces dates déjà étudiées ne constituent pas une validation indépendante. Signaux du 2 janvier au 15 octobre 2026, 198 exécutions du 5 janvier au 16 octobre.
+
+## Règles à comparer
+
+- A reprend le pilote à cinq places, plafond de 20 % par entrée, priorités T3 et P2, dimensionnement P2 et P4 et protection mixte. Reproduire les 150 parcours d’E64 pour chaque liste.
+- B évalue chaque titre admissible chaque soir dans un compte isolé avec un budget de 20 000 USD en actions entières, sans contrainte de places, de récurrence ni réduction de taille. Garder les mêmes frais, dividendes, stop à 5 % et sortie à l’ouverture dix séances après l’entrée. Exiger onze séances d’exécution disponibles, même en cas de stop précoce. Ne pas additionner ces placements concurrents pour annoncer un rendement de portefeuille.
+- C et D passent le pilote et le compte à sept et dix places, respectivement. Plafond et poids de référence du classement de risque égaux à 1/7 et 1/10. Conserver 100 000 USD au départ.
+- E garde cinq places de 20 %. Autoriser le remplissage de la cinquième seulement si au moins une des entrées proposées pour cette ouverture est exceptionnelle. Sinon laisser la dernière place libre. Appliquer la réserve au pilote puis au compte. Un signal exceptionnel est classé parmi les deux premiers après T3 et P2, avec score P2 positif, rang Oracle en amélioration sur cinq séances et coefficient P4 intact.
+- F garde les propositions du pilote A et limite les allocations initiales du compte à 75 % des montants prévus, sans augmenter le nombre de places. Les règles habituelles de protection mixte restent en vigueur.
+- G conserve le pilote A. Lorsque le compte est plein, comparer le meilleur candidat exceptionnel admissible hors portefeuille à la position la moins bien classée par Oracle parmi celles qui se dégradent. Exiger au moins deux séances de détention, une dégradation conjointe du rang Oracle et de la probabilité LONG sur cinq clôtures, un rang Oracle moins bon et une probabilité inférieure à ceux du candidat. Une seule substitution possible à l’ouverture, annulée en cas de sortie automatique ou si l’achat est impossible. Même dimensionnement et mêmes frais, aucune substitution en cas de données insuffisantes.
+
+Les décisions sont figées sur les informations disponibles à la clôture. Les pentes utilisent les dates de marché, sans combler les observations absentes. Pour E et G, exiger cinq observations sur cinq. Garder les prix et les règles de contrôle d’E64. Toutes les opérations restent locales, sans ordre ni écriture en base.
+
+## Diagnostic et stabilité
+
+Pour B, distinguer les achats de A, les titres déjà détenus ou bloqués, les refus quand le pilote ou le compte manque de place et les autres motifs. Isoler aussi la première occasion manquée par date dans l’ordre du pilote afin de ne pas supposer que toutes les entrées auraient pu être achetées ensemble. Étudier les trajectoires des positions détenues sur les jours de saturation. Les mesures rétrospectives ne doivent jamais alimenter les décisions.
+
+Pour les portefeuilles, comparer capital, recul maximal en séance, exposition, fréquence d’occupation, nombre d’achats et frais. Conserver les critères E64 face à A au sein de chaque liste. Demander un solde supérieur à 0,08 % et 0,18 % de frais par côté en continu et sur les deux périodes avec départ neuf, un recul maximal continu au plus égal et une avance après retrait des trois principaux contributeurs réalisés de la variante dans les deux comptes à propositions figées, sans remplacement. Exiger une majorité de résultats favorables à 0,08 % sur 25 départs à date finale commune et sur chacune des séries de 75 et 45 fenêtres de 40 séances. Les fenêtres se chevauchent. Aucun déploiement automatique.

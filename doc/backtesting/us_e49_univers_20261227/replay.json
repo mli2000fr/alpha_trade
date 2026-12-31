@@ -1,0 +1,22 @@
+{
+  "batch": "model-factory-20261227104347-f84316",
+  "start": "2026-01-05",
+  "end": "2026-06-17",
+  "protocol_sha256": "0be6c8496c98f494b9c7cddf9531dd7f2a7995713793c3018619565ad2d09c35",
+  "oracle_top_n": 179,
+  "min_oracle_coverage": 0.93,
+  "model_protocol_sha256": "0be6c8496c98f494b9c7cddf9531dd7f2a7995713793c3018619565ad2d09c35",
+  "expected_value_models": {
+    "2026": {
+      "path": "artifacts\\models\\model-factory-20261227104347-f84316\\oracle_path\\expected_value\\ev-2026.joblib",
+      "sha256": "5c3527b438450db13361ea653765cabaa484b7fba8be41d3459efb435765ecaf"
+    }
+  },
+  "p2_stored": 1117,
+  "p2_recomputed": 0,
+  "p2_models": {
+    "2026": "651ccf90aff9547c69cd4ae1140cac3ce8ba767cb0113b5c60b64946e0da2aaf"
+  },
+  "sessions": 114,
+  "fallbacks": 143
+}

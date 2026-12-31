@@ -1,0 +1,20 @@
+{
+  "approved": false,
+  "paths": 214,
+  "first": "2022-01-04",
+  "last": "2026-10-01",
+  "hashes": {
+    "doc/backtesting/us_e20_rebond_20261223/bootstrap.csv": "422318cb7a259a874270e7653bd46601f9e6490f51704a28277dab5bbdea218d",
+    "doc/backtesting/us_e20_rebond_20261223/permutations.csv": "a67d0b0174296b23dcda2f8c8c42e1f21cefd446dc0f239fd8fd1871e0c54f86",
+    "doc/backtesting/us_e20_rebond_20261223/portfolios.csv": "d1561e15477c6bd33f896699703543b02c702a250094d7792a19dd001c122f81",
+    "doc/backtesting/us_e20_rebond_20261223/returns_Q.csv": "3e927b9d3a0b82e9166f810df9723764715487402814a50a986e8cea17ac1b67",
+    "doc/backtesting/us_e20_rebond_20261223/returns_Y.csv": "d2182f0c73826fa2cb9b0438b70fe2baf710861146a5c0986c08055d7b02b75b",
+    "doc/backtesting/us_e20_rebond_20261223/protocole.md": "85830c608c2f31ba6e45f1900ff689da92163b75e761465d719892ca1e141171",
+    "artifacts/research/us_e20_rebond/20261223-v1/candidates.parquet": "f4260054424989b5d6e8480a630376fdf069d7228edb0c304071b26a77f80e95",
+    "artifacts/research/us_e20_rebond/20261223-v1/decisions.csv": "57a88c5ba9b5219290e20bf106ca32b3603bd0c4d1b79fc87432ff0252a63357",
+    "artifacts/research/us_e20_rebond/20261223-v1/direct.csv": "91caf821c2f592d1517e3c88230af85afb5793f911adf9cffcd7ea3250cf1d55",
+    "artifacts/research/us_e20_rebond/20261223-v1/equity.csv": "a8aaad773485b06d21654713ee51bd15b09fa5d3d240826a76931ec1f878bca2",
+    "artifacts/research/us_e20_rebond/20261223-v1/orders.csv": "df14fe7374292737949018f434704ae2587e9646f36070f514b327acba79fc19",
+    "artifacts/research/us_e20_rebond/20261223-v1/protocol.json": "2b1591941ac199c46e1677b91344006ef79a99889239354431c7d052639168a0"
+  }
+}

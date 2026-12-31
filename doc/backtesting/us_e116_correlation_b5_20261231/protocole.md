@@ -1,0 +1,13 @@
+# E116 · Trois mesures de corrélation propres à E74-B5
+
+Hypothèse issue d’E115. Les titres achetés par E74-B5 peuvent différer du Top 10 B29. Est-ce qu’une corrélation mieux ciblée permet de réduire les pertes en conservant ses grands gagnants ? Les années du rejeu ont déjà servi à la conception de ces tests.
+
+- A utilise la corrélation moyenne entre les candidats de la liste B5 à la clôture J, avant le choix des achats.
+- B utilise la corrélation moyenne entre les titres que le pilote B5 propose d’acheter le lendemain, avant contraintes d’exécution. Il faut au moins deux propositions.
+- C utilise la moyenne des corrélations entre les propositions et les titres effectivement détenus dans son compte à J, hors paires identiques. Les titres encore en portefeuille à la clôture sont inclus même si une sortie est prévue le lendemain. Une proposition et une position distincte peuvent suffire. Le facteur reste commun à tous les nouveaux achats du jour.
+
+Pour chaque variante, reprendre les 60 rendements terminés à J, au moins 45 par paire, et la trajectoire E113. Comparer les cinq dernières séances aux vingt précédentes, avec au moins trois et douze mesures respectivement et 25 séances écoulées. Les séances sans paire exploitable restent manquantes. Si la trajectoire est calculable et ne progresse pas, réduire de moitié les budgets proposés, sinon conserver la taille normale. Une moyenne peut rester calculable même si la mesure du jour manque. Aucun seuil adapté à la disponibilité. Quantifier séparément les mesures, les trajectoires utilisables, les propositions et les réductions effectives de budget.
+
+Reprendre le pilote E74-B5 et son calendrier d’origine dans E114, les protections mixtes de chaque compte, cinq positions, actions entières, 50 $ minimum et frais de 0,08 % par côté. Chaque compte démarre à 5 000 $. Du 4 janvier 2021 au 30 décembre 2026 avec dernière sélection le 16 octobre. Contrôles à 0,18 %, cours journaliers seuls et nouveaux départs en 2024 et 2026. A et le témoin E114-C disposent des listes déjà observables avant un nouveau départ. B et C commencent leurs observations à la création du pilote et des comptes.
+
+Comparer à E74-B5, à E114-C qui emploie la liste B29, et à la taille constante la plus proche en exposition moyenne à la clôture, choisie indépendamment du gain parmi 50 à 100 % par pas de 1 point, plus petite en cas d’égalité. Double critère d’E114 pour chaque variante, capital supérieur et repli maximal au moins aussi bon que le témoin fixe. Vérifier la stabilité, les vingt meilleurs achats d’E74-B5 et les 24 achats hors Top 10 identifiés en 2026 par E115. Si une variante reproduit E74-B5 faute de données, la considérer comme inactive. Aucun ajout automatique de ces variantes aux portefeuilles.

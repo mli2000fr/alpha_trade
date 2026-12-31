@@ -1,0 +1,68 @@
+{
+  "checks": {
+    "gradual": {
+      "better_than_shifts": 27,
+      "detection": false,
+      "timing": false,
+      "daily_8": true,
+      "restricted_8": false,
+      "daily_18": true,
+      "restricted_18": false,
+      "eligible": false
+    },
+    "oracle": {
+      "better_than_shifts": 4,
+      "detection": false,
+      "timing": false,
+      "daily_8": false,
+      "restricted_8": false,
+      "daily_18": false,
+      "restricted_18": false,
+      "eligible": false
+    },
+    "reverse": {
+      "better_than_shifts": 1,
+      "detection": false,
+      "timing": false,
+      "daily_8": false,
+      "restricted_8": false,
+      "daily_18": false,
+      "restricted_18": false,
+      "eligible": false
+    }
+  },
+  "sha256": {
+    "scripts/research/us_e60_intraday.py": "341cc1aa63c43dc69dceca343e15a200993ab20d9f241580f41a88f8761f0bac",
+    "scripts/research/us_e60_regimes.py": "293404e59490dd57029013daae0c32a8ca854e8c98ae445a8a67504d9631d854",
+    "scripts/research/us_e60_replay.py": "a3686cca4c2059dd0a2d1e7290308f8786b687adb7ddbfa463bf9a7386a847da",
+    "scripts/research/us_e60_review.py": "071d705f975b0274a61936faa420568e36ef549244380e0725da1fd6c5c889cc",
+    "tests/test_us_e60_regimes.py": "e2635d8a7d72136b0c58e102fb648295500f8e5f96f736b1e11d5c33149218fe",
+    "artifacts/research/us_e3_tails/20261222-v2/panel.parquet": "1dd2b21c84d205870ca4c6385706ba511982b5a00a67df95b82cb2a7f5f6028e",
+    "artifacts/research/us_e15_fiabilite/20261223-v1/candidates.parquet": "53883da0819ecb17aafb993c7f894fbf593fc6342a6c2ad25469ff110fb78dda",
+    "doc/backtesting/us_e36_competence_20261226/cohorts.csv": "58a8ee12dc844c70cc9115beb3cbc3e1b644173dab97f75ac428de23075f7853",
+    "doc/backtesting/us_e59_confiance_20261227/equity.csv": "e8672d55e8058a3301ab892bcea3dbbfc8e2705af040d51c0e7a98d0c0686505",
+    "scripts/research/us_e59_confiance.py": "7fc6c4c935ecabc42b37f8f96dfd9053ff6217c484d0c7c6bed3000f6f52d318",
+    "backtesting/winner_pilot_book.py": "30de2001862e868dd658aeb4f83dbe41a62236d89a06a6f0e4cdaa7e545cb856",
+    "backtesting/winner_mixed.py": "29e7182e755e32d4988c9810e968d6312b3e08a150bc6b44fc71d802bc851dc3",
+    "artifacts/research/us_q051_price_repair/20261129-v1/inputs/open.parquet": "582fdfccf1413e4326857b00ac785360cea6c13520492769438d4d224fa2f3de",
+    "artifacts/research/us_q051_price_repair/20261129-v1/inputs/low.parquet": "8480949b5675de5f2bc392f4fb3a0e46d054b1c1a1cbc22dac30e9058006c5cf",
+    "artifacts/research/us_q051_price_repair/20261129-v1/inputs/close.parquet": "ca57e84f6b96fcf8d69fec122612da6560937fd8cbd21b2e59bbbabb30679539",
+    "doc/backtesting/us_e60_regimes_20261227/protocole.md": "180349c7a8acb21b33fea197c0295768e2974ab8bf82627c0ddb64c101d440b2",
+    "doc/backtesting/us_e60_regimes_20261227/complement.md": "594160b8f8923faf2d22c49496e8b88cc01d27d28ad86df69b0a735f96bc5d95",
+    "artifacts/research/us_e60_regimes/20261227-v1/plans.json": "a640b63e648df91fa697add026e6277af88e7103de0aae6a5c0bab629592a2ef",
+    "artifacts/research/us_e60_regimes/20261227-v1/orders.csv": "c95bc67c8a772cc03daad629d2e78519fbefdc9c75ae526c64f1bd811600926c",
+    "doc/backtesting/us_e60_regimes_20261227/accounts.csv": "37046599426ec9d020b239ef364bb303f564d68796692304b3f82f46cb019782",
+    "doc/backtesting/us_e60_regimes_20261227/baskets.csv": "5a1d3c224367d7761275a023ff92ebf147d6f308fe91d03ef208edb472d22c5d",
+    "doc/backtesting/us_e60_regimes_20261227/buys.csv": "f821d7beb913f154cd817c875149f0b1e4597b06b793f0f48cb9baf2b1fac0fa",
+    "doc/backtesting/us_e60_regimes_20261227/daily.csv": "af1db0fda462a75c457b13c7ac1956ef62deefa627f4df1534d4bbf6d38fd7ec",
+    "doc/backtesting/us_e60_regimes_20261227/detection.csv": "ad1fac2502a5cebe643be56587ef4842ce8d03dade4cd8439218199b8fee92eb",
+    "doc/backtesting/us_e60_regimes_20261227/equity.csv": "4b3db671c732a0bbe38467673bf4a605e6f85c7cd70f0cad40d653ee4a0d4f4b",
+    "doc/backtesting/us_e60_regimes_20261227/jumps.csv": "89e2b502d2448a7ac52a6501eefb97083d288736fd5f5975fc27a30720548a1c",
+    "doc/backtesting/us_e60_regimes_20261227/months.csv": "f0a3acd0b2033faeedf899360893e2ff9e38712f8ae964f891f220549e99a482",
+    "doc/backtesting/us_e60_regimes_20261227/restricted.csv": "6c964a15bac52a6e57af561e713325f26aab65d3d9a70e1a01c43e5f005839c9",
+    "doc/backtesting/us_e60_regimes_20261227/restricted_equity.csv": "f52f354f1f3114729bcdd71b59ad679dada7e34e46f63a1e131a1b5a3f39d4a4",
+    "doc/backtesting/us_e60_regimes_20261227/sensitivity.csv": "f6bfbd57658c142ebe7f52f51dae2df136dde659f830700ddc3ee161f722dcd8",
+    "doc/backtesting/us_e60_regimes_20261227/detection.json": "68dc953ba76934adf95e5b230f1da74a2027a2e1cbd2aac29bb132bf71f8a8c9",
+    "doc/backtesting/us_e60_regimes_20261227/e60.png": "bace32b5aa68227097f112ab3e30e884fcbf66076b0cb23c41107f902795420a"
+  }
+}

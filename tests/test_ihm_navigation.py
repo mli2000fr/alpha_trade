@@ -13,6 +13,7 @@ def test_navigation_sidebar_order_matches_pipeline_then_support_pages() -> None:
         "market_regime",
         "execution",
         "alpaca_accounts",
+        "virtual_portfolios",
         "corporate_actions",
         "batches",
         "supervision_ops",
@@ -36,9 +37,17 @@ def test_navigation_sidebar_order_matches_pipeline_then_support_pages() -> None:
     ]
 
 
+def test_virtual_portfolios_follow_alpaca_in_trading() -> None:
+    trading = next(s for s in navigation.get_navigation_sections() if s.key == "trading")
+    keys = [page.key for page in trading.pages]
+    assert keys[keys.index("alpaca_accounts") + 1] == "virtual_portfolios"
+    assert navigation.get_navigation_page_imports()["virtual_portfolios"] == "ihm.pages.virtual_portfolios"
+
+
 def test_navigation_captions_explain_pipeline_and_support_sections() -> None:
     assert "screening" in navigation.build_primary_navigation_caption().lower()
     assert "comptes alpaca" in navigation.build_primary_navigation_caption().lower()
+    assert "portefeuilles virtuels" in navigation.build_primary_navigation_caption().lower()
     assert "corporate actions" in navigation.build_primary_navigation_caption().lower()
     assert "hors workflow quotidien" in navigation.build_support_navigation_caption().lower()
     assert "supervision ops" in navigation.build_support_navigation_caption().lower()
