@@ -10814,3 +10814,39 @@ Le [protocole de validation E110 des 30 portefeuilles](../backtesting/us_e110_ro
 ## 2026-12-31 — E118 · Protection d’E116-A pendant les baisses
 
 [Rapport E118](../backtesting/us_e118_protection_20261231/README.md) et [graphique](../backtesting/us_e118_protection_20261231/comparaison.png). Sur 3 005 simulations à 5 000 $, E116-A termine à 12 783 $ avec une baisse maximale de 19,58 %, contre 23,96 % pour E74-B5 et 19,69 % pour le budget fixe à 78 %. Dans le test principal, 363 calendriers sur 999 protègent au moins aussi bien. A limite mieux les baisses que B5 sur six des sept replis du SPY et dépasse la médiane des tirages sur deux. Le critère de protection de 5 % n’est pas atteint. A reste en recherche et la validation à 32 reste inchangée.
+
+## 2026-12-31 — E119 · Trajectoires de marché avant les réductions d’E116-A
+
+[Rapport E119](../backtesting/us_e119_trajectoires_20261231/README.md) et [graphique](../backtesting/us_e119_trajectoires_20261231/comparaison.png). Sur 856 journées rejouées à plein et demi-budget, les 406 réductions de A améliorent le rendement à onze séances 219 fois, le dégradent 119 fois et laissent les courbes identiques 68 fois. Aucune des quatre trajectoires de marché ne distingue ces cas de façon stable. En 2026, le coût des trois réductions les plus défavorables est concentré sur GLW, KLAC et W. Ce diagnostic rétrospectif laisse les règles et la validation à 32 inchangées.
+
+## 2026-12-31 — E120 · Détecter les grands gagnants avant une réduction d’E116-A
+
+[Rapport E120](../backtesting/us_e120_gagnants_20261231/README.md) et [graphique](../backtesting/us_e120_gagnants_20261231/comparaison.png). Sur 602 propositions, 472 achats à plein budget dont 61 gains nets d’au moins 10 %. Leur fréquence atteint 22,58 % en 2026 contre 13,04 % en 2025. Les quatre pistes sont insuffisantes pour justifier une exception. Seuls douze achats franchissent le sommet des vingt séances précédentes. Les règles et la validation à 32 restent inchangées.
+
+## 2026-12-31 — E121 · Présence et retours dans la liste Oracle
+
+[Rapport E121](../backtesting/us_e121_presence_oracle_20261231/README.md) et [graphique](../backtesting/us_e121_presence_oracle_20261231/comparaison.png). Sur les 51 achats sans comparaison récente dans E120, 46 correspondent à au moins cinq séances d’absence et cinq à une rupture de comparabilité. Après vingt séances d’absence, 4 achats sur 20 franchissent +10 % net contre 55 sur 431. Le rendement moyen de ce groupe passe de +2,15 % à +0,72 % sans les trois journées d’E119. La fréquence favorable ne se reproduit pas les jours à budget normal. Aucune activation.
+
+## 2026-12-31 — E122 · Les retours Oracle sur la population complète
+
+[Rapport E122](../backtesting/us_e122_retours_20261231/README.md) et [graphique](../backtesting/us_e122_retours_20261231/comparaison.png). Sur 232 834 observations, 410 des 3 426 retours après vingt séances d’absence gagnent au moins 10 % net, soit 11,97 % contre 14,25 % pour les autres signaux. Dans B5, 15 des 147 retours hors E121 atteignent ce seuil. L’avantage d’E121-A ne se généralise pas. Aucune modification du budget ou de la validation prospective.
+
+## 2026-12-31 — E123 · Fiabilité des probabilités LONG Per Symbol
+
+[Rapport E123](../backtesting/us_e123_probabilites_20261231/README.md) et [courbe mensuelle](../backtesting/us_e123_probabilites_20261231/mensuel.png). Sur 181 827 signaux Oracle évalués, 64 des 186 scores d’au moins 80 % finissent en gain. Chez les candidats LONG admissibles, le taux de gain tombe à 13,04 % en février 2025. Le rang relatif aux 60 scores précédents ne surpasse pas le score brut après filtrage LONG. Aucun changement de modèle ni de portefeuille.
+
+## 2026-12-31 — E124 · Recalibrage quotidien du score LONG et alertes
+
+[Rapport E124](../backtesting/us_e124_recalibrage_20261231/README.md) et [courbe](../backtesting/us_e124_recalibrage_20261231/suivi.png). Sur 18 384 signaux, le recalibrage ramène le Brier de 0,27941 à 0,23176, contre 0,23136 pour la simple fréquence sur 126 séances. La trajectoire ne donne pas d’avantage démontré. L’alerte du 26 février 2025 reste active pendant le rebond d’avril. Sur 1 279 paniers, la demi-exposition en alerte fait passer le rendement moyen de +0,314 % à +0,283 %. Aucune modification du batch, des portefeuilles ou d’E110.
+
+## 2026-12-31 — E125 · Titres retenus et écartés par le filtre LONG
+
+[Rapport E125](../backtesting/us_e125_selection_20261231/README.md) et [courbe](../backtesting/us_e125_selection_20261231/comparaison.png). En février 2025, 66 titres retenus et 64 écartés sur 506 paires terminent en gain. La faiblesse est déjà visible dans Oracle. Sur 18 635 paires évaluées à terme, l’écart moyen est de −0,195 point à poids égal par date et de +0,106 point à poids égal par paire. L’alerte relative à trois séances manque la baisse commune. Des ruptures d’échelle sur DD et MLI en juin 2026 restent à auditer. Aucun changement de production ou d’E110.
+
+## 2026-12-31 — E126 · Retrait de DD et MLI et audit des ajustements de prix
+
+[Rapport E126](../backtesting/us_e126_audit_20261231/README.md) et [impact sur les 32 comptes](../backtesting/us_e126_audit_20261231/impact.png). Les listes US passent à 1 786 titres. Le modèle f84316 conserve son contrat historique. Le contrôle de huit lots relève aussi des divergences sur KLAC, SBS et NVDA. À sélections figées et sans remplacement, le retrait de DD et MLI améliore 17 comptes, en pénalise sept et en laisse huit inchangés. Aucun réentraînement ni réinitialisation d’E110.
+
+### 2026-12-31 — E126 · Correction de KLAC, SBS et NVDA
+
+[Contrôles, sources et restauration](../backtesting/us_e126_correctif_20261231/README.md). Les deux tables quotidiennes ont été corrigées. Les lecteurs des indicateurs et des cibles concordent sur 5 274 lignes. À dix séances, 15 cibles LONG historiques changent de signe et 12 redeviennent calculables. Contrôle avant le prochain entraînement Oracle parcours. Le lot actif et les portefeuilles n’ont pas été remplacés.

@@ -1,0 +1,19 @@
+{
+  "artifacts/research/us_virtual30_2021_2026/e123/oracle.parquet": "b5503a7b96ee18497f2d5fbe42afcd48ac97d33259a89be81b27a3ecf93280e9",
+  "artifacts/research/us_virtual30_2021_2026/close.parquet": "d154872b2a49428f8a8eb13536c4ec8a71d3cfd4567006af57c77faeb99b7b3f",
+  "doc/backtesting/us_e123_probabilites_20261231/manifest.json": "3d479e5a41666933567e495f7e6b2433f14b4d6d34c46767896671c1354522b3",
+  "doc/backtesting/us_e124_recalibrage_20261231/protocole.md": "cca97c63000ed192b0a3ec305778c1e01da5d8506d5b689434d0cee67cadc4b1",
+  "doc/backtesting/us_e124_recalibrage_20261231/alertes.csv": "6af49b940013dc74d20a898d3816dad764b976a323b2020daaa271e069bd170d",
+  "doc/backtesting/us_e124_recalibrage_20261231/fiabilite.csv": "dcba9579961b56df280a2dd407fdfcbb36ad2a2d057e65b116d2b3bfb975475e",
+  "doc/backtesting/us_e124_recalibrage_20261231/intervalles.csv": "181e3a4e3a16d47e63a4c5b20c86894c1264ebbbaf611b4923ba76ea203b63a7",
+  "doc/backtesting/us_e124_recalibrage_20261231/mensuel.csv": "b14fbb0dbc28ecac902b48ca5f51e6c0a84437bfa8af2d6d40299b85c31bf7d3",
+  "doc/backtesting/us_e124_recalibrage_20261231/paniers.csv": "db06b8ed6042a06047149bc27771357a740f29fba7177133f4713454632518d0",
+  "doc/backtesting/us_e124_recalibrage_20261231/regimes.csv": "aed600ba1564a8d4633070821baa6d322aeefcfa01b57f8ff7f8018771bb2d5b",
+  "doc/backtesting/us_e124_recalibrage_20261231/rendements.csv": "2b3fff48cbcb5271e1e27a9462532c55368936c1203c522e36d05f0bbb10960a",
+  "doc/backtesting/us_e124_recalibrage_20261231/signaux.csv": "9f034d8121aa64456080c27190803adcb413dd569aa9ba3c8bba95f51fe2c190",
+  "doc/backtesting/us_e124_recalibrage_20261231/suivi.csv": "9019af9e40379b48cdae3f97fc5f0fb345700bc03dedf35965bd0db51a76c9f4",
+  "doc/backtesting/us_e124_recalibrage_20261231/suivi.png": "1ca3b3acb6dd659ecd698695e4c56abb3fed9c0fda1b1a126941e2e95dd08805",
+  "scripts/research/us_e124_recalibrage.py": "e377fa2a6ff26e67341b3fc3b1e3bbb8fa6d30a2f559e1046a8e037acbda88e0",
+  "tests/test_us_e124_recalibrage.py": "fca554d67398f63277e1a9cba55b7f74f0806b3cef5f40d7efb1ec6ea2d6d2c0",
+  "scripts/research/us_e119_rapport.py": "b0e4346aec040450097d26a0637d004df750dee3e0206d8fd1873f77cb79e249"
+}

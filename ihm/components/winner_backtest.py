@@ -44,6 +44,10 @@ def render_universe_selection(contract,batch):
         help='Choix automatique depuis les symboles enregistrés dans le batch. '
              'Changer de modèle change son univers ; Top N règle uniquement le classement.')
     st.caption(f'Univers figé du batch {batch} : {len(symbols)} titres, avant classement Oracle et per-symbol.')
+    from common.universe_files import US_RETIRED_SYMBOLS
+    retired = sorted(US_RETIRED_SYMBOLS.intersection(symbols))
+    if retired:
+        st.caption(f"{len(symbols) - len(retired)} titres autorisés après exclusion permanente de {', '.join(retired)}.")
     return MODEL_UNIVERSE_SOURCE
 
 
