@@ -1,0 +1,46 @@
+{
+  "approved": false,
+  "criteria": {
+    "8": {
+      "capital": false,
+      "drawdown": true,
+      "median": 392979.1489791601,
+      "ge": 7,
+      "cap_ge": 42,
+      "cap_safer": 22,
+      "cap_both": 11
+    },
+    "18": {
+      "capital": false,
+      "drawdown": true,
+      "median": 289548.04481564875,
+      "ge": 12,
+      "cap_ge": 42,
+      "cap_safer": 24,
+      "cap_both": 12
+    }
+  },
+  "sessions": 1190,
+  "signals": 9472,
+  "proposals": 860,
+  "hashes": {
+    "scripts/research/us_e31_controls.py": "b0f18f29893506d6c7c20827d1e528e908934c275547bd0b6b158e45c53fa757",
+    "scripts/research/us_e31_divergences.py": "0494c8643a1e81bcd0f0d2fa4c9d153b8791dfc61539a243fd3dc13a16946475",
+    "scripts/research/us_e31_review.py": "e59dac8b3c89abc909cd53f6a14d399db7908fb660e0bd101af521d6b2992a0d",
+    "doc/backtesting/us_e31_divergences_20261226/protocole.md": "8ef3ca3ef06b4426c8435a3de821ea04a8186d8dcba006b38a0c4ed89c3f97e8",
+    "doc/backtesting/us_e31_divergences_20261226/diagnostic.md": "19455a33abe5c8bafcb0828cc1a65221efadfb848b87cf707bfb29bb0a1de82b",
+    "artifacts/research/us_e31_divergences/20261226-v1/equity.csv": "eb88593ee4246775eb6c00e97b9200b06e255eb1768f1dbb10f474562edf62e3",
+    "artifacts/research/us_e31_divergences/20261226-v1/orders.csv": "33e87585a615d1e01eb70c0c50290089a9528f120430b2bd4ae324fff2418376",
+    "artifacts/research/us_e31_divergences/20261226-v1/protocol.json": "ae35141770b822d2a5b3dee6c643f5100a4b1d2836be75e65f7540c36a4814a0",
+    "artifacts/research/us_e31_divergences/20261226-v1/signals.parquet": "da3cbc47a77693a5f7a6d0b63288331ceeed43538e2b2bbd49037adf1a891ccb",
+    "doc/backtesting/us_e31_divergences_20261226/bootstrap.csv": "298506f8469ede7a2dfde409008a0634ca875094c807c94d95141eb26ca00b57",
+    "doc/backtesting/us_e31_divergences_20261226/changes.csv": "a3adbeac215aa058138f1256bbc95d53c9573d52e1a19fe747864e0c7cccc1e1",
+    "doc/backtesting/us_e31_divergences_20261226/cohorts.csv": "f93633c0b10378947971810609ab0ec9cbbd943541f15217dd63611551627867",
+    "doc/backtesting/us_e31_divergences_20261226/controls.csv": "d8840e9e2de7854e4646abcd6d18b85718db3bd3e5c4104682812aa29fdacb40",
+    "doc/backtesting/us_e31_divergences_20261226/decisions.csv": "3dee71b0638ae2b3fd35a856b3755a08ab27142a9c8a0a9c37b1cd17b2f9eebc",
+    "doc/backtesting/us_e31_divergences_20261226/extra.csv": "4c980b6b929c1a1bbaebb7b3224103637e1ee87580aa1e42bc2f40320ad4ba00",
+    "doc/backtesting/us_e31_divergences_20261226/periods.csv": "f95985fbbf4375ace0badf06d223e73d040fd2915594ee2f8ccdd302f2d60b09",
+    "doc/backtesting/us_e31_divergences_20261226/portfolios.csv": "d117e265bef681e35615b96c6be1130efd872d70e1e34ccd4e6564adb560854d",
+    "doc/backtesting/us_e31_divergences_20261226/e31.png": "44c530c321a5fec2a5bfd893d541d633a3c509c28d273e643d8b837014ed5346"
+  }
+}

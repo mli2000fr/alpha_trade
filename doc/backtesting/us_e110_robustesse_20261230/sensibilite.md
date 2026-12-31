@@ -1,0 +1,3 @@
+# Contrôle complémentaire E110
+
+Défini après le premier audit et avant le rejeu de sensibilité. Décaler symétriquement de 0,5 point le stop E105-B relevé après cinq séances gagnantes au sens de la clôture 5 supérieure au prix d’entrée. Tester 97 %, 97,5 % et 98 % du prix payé. Séparément, décaler de cinq points le coefficient E98-B pour un ou deux votes en alerte, 45 %, 50 % et 55 %. Conserver toutes les autres règles, les deux tarifs, les 139 départs et les sélections historiques. Comparer les écarts sur 178 séances et les 139 soldes à 40 séances. Les quatre perturbations servent uniquement à mesurer la sensibilité et ne participent pas au classement initial.

@@ -1,0 +1,79 @@
+date,symbol,identity,same_id_now,tradable,broker_name,local_name,action
+2026-12-24,ACA,absent,,,,"Arcosa, Inc. Common Stock",check_absence
+2026-12-24,ACVA,absent,,,,ACV Auctions Inc.,check_absence
+2026-12-24,AES,absent,,,,AES Corporation,check_absence
+2026-12-24,AMWD,absent,,,,American Woodmark Corporation Common Stock,check_absence
+2026-12-24,ATKR,absent,,,,Atkore Inc.,check_absence
+2026-12-24,AVB,absent,,,,"AvalonBay Communities, Inc.",check_absence
+2026-12-24,AVNS,absent,,,,"Avanos Medical, Inc.",check_absence
+2026-12-24,BEPC,absent,,,,Brookfield Renewable Corporation Class A Exchangeable Subordinate Voting Shares,check_absence
+2026-12-24,BIPC,absent,,,,Brookfield Infrastructure Corporation Class A Exchangeable Subordinate Voting Shares,check_absence
+2026-12-24,BLD,absent,,,,TopBuild Corp. Common Stock,check_absence
+2026-12-24,BZH,absent,,,,"Beazer Homes USA, Inc. New",check_absence
+2026-12-24,CBZ,absent,,,,"CBIZ, Inc.",check_absence
+2026-12-24,CPRX,absent,,,,"Catalyst Pharmaceuticals, Inc. Common Stock",check_absence
+2026-12-24,CRNX,absent,,,,"Crinetics Pharmaceuticals, Inc. Common Stock",check_absence
+2026-12-24,CTRA,absent,,,,Coterra Energy Inc.,check_absence
+2026-12-24,CUK,absent,,,,Carnival PLC,check_absence
+2026-12-24,CWEN.A,absent,,,,"Clearway Energy, Inc. Class A Common Stock",check_absence
+2026-12-24,DBRG,absent,,,,"DigitalBridge Group, Inc.",check_absence
+2026-12-24,DV,absent,,,,"DoubleVerify Holdings, Inc.",check_absence
+2026-12-24,EA,absent,,,,Electronic Arts Inc. Common Stock,check_absence
+2026-12-24,FDP,absent,,,,Del Monte Corporation,check_absence
+2026-12-24,FFIC,absent,,,,Flushing Financial Corporation Common Stock,check_absence
+2026-12-24,GDEN,absent,,,,"Golden Entertainment, Inc. Common Stock",check_absence
+2026-12-24,GTLS,absent,,,,"Chart Industries, Inc.",check_absence
+2026-12-24,HZO,absent,,,,"MarineMax, Inc.",check_absence
+2026-12-24,IAC,absent,,,,IAC Inc. Common Stock,check_absence
+2026-12-24,IRDM,absent,,,,Iridium Communications Inc Common Stock,check_absence
+2026-12-24,ITGR,absent,,,,Integer Holdings Corporation,check_absence
+2026-12-24,JHG,absent,,,,Janus Henderson Group plc Ordinary Shares,check_absence
+2026-12-24,KALV,absent,,,,"KalVista Pharmaceuticals, Inc. Common Stock",check_absence
+2026-12-24,KYOCY,absent,,,,Kyocera Corp American Depositary Receipts - Sponsored (Japan),check_absence
+2026-12-24,LBRDA,absent,,,,Liberty Broadband Corporation Class A Common Stock,check_absence
+2026-12-24,LBRDK,absent,,,,Liberty Broadband Corporation Class C Common Stock,check_absence
+2026-12-24,LEG,absent,,,,"Leggett & Platt, Inc.",check_absence
+2026-12-24,MKTX,absent,,,,"MarketAxess Holdings, Inc. Common Stock",check_absence
+2026-12-24,NSA,absent,,,,National Storage Affiliates Trust,check_absence
+2026-12-24,NWE,absent,,,,"NorthWestern Energy Group, Inc. Common Stock",check_absence
+2026-12-24,PCRX,absent,,,,"Pacira BioSciences, Inc. Common Stock",check_absence
+2026-12-24,PRA,absent,,,,ProAssurance Corporation,check_absence
+2026-12-24,QRVO,absent,,,,"Qorvo, Inc. Common Stock",check_absence
+2026-12-24,RAMP,absent,,,,"LiveRamp Holdings, Inc. Common Stock",check_absence
+2026-12-24,SEM,absent,,,,SELECT MEDICAL HOLDINGS CORP,check_absence
+2026-12-24,SEMR,absent,,,,"SEMrush Holdings, Inc.",check_absence
+2026-12-24,SNCY,absent,,,,"Sun Country Airlines Holdings, Inc. Common Stock",check_absence
+2026-12-24,STEL,absent,,,,"Stellar Bancorp, Inc.",check_absence
+2026-12-24,TECH,absent,,,,Bio-Techne Corp Common Stock,check_absence
+2026-12-24,THR,absent,,,,"THERMON GROUP HOLDINGS, INC.",check_absence
+2026-12-24,TMHC,absent,,,,Taylor Morrison Home Corporation Common Stock,check_absence
+2026-12-24,TOELY,absent,,,,Tokyo Electron Ltd Unsponsored ADR (Japan),check_absence
+2026-12-24,TPH,absent,,,,"Tri Pointe Homes, Inc.",check_absence
+2026-12-24,TWO,absent,,,,Two Harbors Investment Corp.,check_absence
+2026-12-24,UTZ,absent,,,,"Utz Brands, Inc.",check_absence
+2026-12-24,VRE,absent,,,,"Veris Residential, Inc.",check_absence
+2026-12-24,WBS,absent,,,,Webster Financial Corporation Waterbury,check_absence
+2026-12-24,WSR,absent,,,,Whitestone REIT,check_absence
+2026-12-24,BEP,different,,True,Brookfield Renewable Partners Inc.,Brookfield Renewable Partners L.P.,check_new_id
+2026-12-24,BIP,different,,True,Brookfield Infrastructure Partners Inc. Class A Subordinate Voting Shares,Brookfield Infrastructure Partners L.P. Limited Partnership Units,check_new_id
+2026-12-24,BN,different,,True,BROOKFIELD CORP LTD CL A LTD VOTING SHS,Brookfield Corporation,check_new_id
+2026-12-24,CLBK,different,,True,"Columbia Financial, Inc. Common Stock","Columbia Financial, Inc. Common Stock",check_new_id
+2026-12-24,CRTO,different,,True,Criteo S.A. Ordinary Shares,Criteo S.A. American Depositary Shares,check_new_id
+2026-12-24,NVGS,different,,True,Navigator Gas plc,NAVIGATOR HOLDINGS LTD.,check_new_id
+2026-12-24,OKE,different,,True,"Oneok, Inc.","Oneok, Inc.",check_new_id
+2026-12-24,OPRA,different,,True,Opera Limited Ordinary Shares,Opera Limited American Depositary Shares,check_new_id
+2026-12-24,PBT,different,,True,"PBT Land and Minerals, Inc.",Permian Basin Royalty Trust,check_new_id
+2026-12-24,SUPN,different,,True,"Supernus, Inc. Common Stock","Supernus Pharmaceuticals, Inc. Common Stock",check_new_id
+2026-12-24,SYY,different,,True,Sysco Holdings Corporation,Sysco Corporation,check_new_id
+2026-12-24,TEVA,different,,True,Teva Pharmaceutical Industries Limited,Teva Pharmaceutical Industries Limited American Depositary Shares,check_new_id
+2026-12-24,BK,absent,BNY,,,Bank of New York Mellon Corporation,check_rename
+2026-12-24,BKH,absent,HZN,,,Black Hills Corporation,check_rename
+2026-12-24,EQR,absent,VMRK,,,Equity Residential,check_rename
+2026-12-24,EXPI,absent,AGNT,,,"eXp World Holdings, Inc. Common Stock",check_rename
+2026-12-24,GLPG,absent,LKFT,,,Galapagos NV American Depositary Shares,check_rename
+2026-12-24,HLX,absent,HOS,,,"Helix Energy Solutions Group, Inc.",check_rename
+2026-12-24,MSGS,absent,MSGK,,,Madison Square Garden Sports Corp.,check_rename
+2026-12-24,PSKY,absent,SKYD,,,Paramount Skydance Corporation Class B Common Stock,check_rename
+2026-12-24,TCBI,absent,TXCP,,,"Texas Capital Bancshares, Inc. Common Stock",check_rename
+2026-12-24,NAVI,different,,True,"Navient Holdings, Inc. Common Stock",Navient Corporation Common Stock,document_reorganization
+2026-12-24,SATS,different,ECHO,True,"Strive, Inc. 15% Series A Perpetual SATS Preferred Stock",EchoStar Corporation Common Stock,separate_issuers

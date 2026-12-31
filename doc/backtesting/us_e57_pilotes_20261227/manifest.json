@@ -1,0 +1,19 @@
+{
+  "sha256": {
+    "artifacts/research/us_e57_pilotes/20261227-v1/E49.json.gz": "30340e56aa2f74e4a22c357233ffb31682e0a27f3467fe34bf76e99203e22f60",
+    "artifacts/research/us_e57_pilotes/20261227-v1/hybrid.json.gz": "661650a5297f16f5c84b148195766e4e5370c345f751c92382b779946f60cc89",
+    "doc/backtesting/us_e56_collectif_20261227/manifest.json": "d6c06c30881d9a0fbcef5c056a0209e57af5804c61a39c0800b830053f205d16",
+    "doc/backtesting/us_e57_pilotes_20261227/comparisons.csv": "0aacdb35ee40cfdcac02dca70b60af4d69c40c44855cacd9e9c8558ef00167c5",
+    "doc/backtesting/us_e57_pilotes_20261227/complement.md": "193619eabf88750c7b2d9eb243d9d1ed44714e294767c686dd5962218e9a6630",
+    "doc/backtesting/us_e57_pilotes_20261227/diversity.csv": "d39e923110f5331559d8031246ba80c6a8014f5e2b2ece7c2422d53608b46b61",
+    "doc/backtesting/us_e57_pilotes_20261227/e57.png": "46aa1fc215081c98438fbc23b01813d7d4453a201bfa828a4dd0dbf0822ac0d3",
+    "doc/backtesting/us_e57_pilotes_20261227/equity.csv": "cdffcda8b48b5c69d5c21b098cea309ebe227ace5689769eb34cccdfc9db5656",
+    "doc/backtesting/us_e57_pilotes_20261227/omissions.csv": "2ddaa163e81be11b17e4999b89bb4fab2a4df9c1527d7741115f089665f07f99",
+    "doc/backtesting/us_e57_pilotes_20261227/overlap.csv": "605aea38535f3f3b80d569415518e705e71e1493d07cf60c3d99223699ba192b",
+    "doc/backtesting/us_e57_pilotes_20261227/protocole.md": "4195a45fe802d91fa28c036b35ac7727079db6b9a4c9f746085788dda35afba4",
+    "doc/backtesting/us_e57_pilotes_20261227/runs.csv": "3a0e2f4810ee7ccb287cfe973ad6becfeeaea17d1b576b253c45db4234c128ab",
+    "scripts/research/us_e57_inputs.py": "8fb30587510a2161e76c7f9739478eec0662a968dbd071cd2eef69688078b92b",
+    "scripts/research/us_e57_pilots.py": "1d3df254c687c958c4ee7fdde9316e9a30a90b1c2dd6ae98eb5076d0c4dc3e39",
+    "scripts/research/us_e57_review.py": "662ff6f93e1a29f9b00340bdd69b60bf185f5ac8ad2e881fcadc7e15e16bb9b1"
+  }
+}

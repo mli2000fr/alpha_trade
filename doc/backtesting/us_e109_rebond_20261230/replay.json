@@ -1,0 +1,24 @@
+{
+  "missing": 0,
+  "sha256": {
+    "doc/backtesting/us_e108_reapparition_20261230/manifest.json": "72221d0f90cd5b143724720a06a3c27f1a6cc767dcd3ec6bd9955fb301c73186",
+    "doc/backtesting/us_e109_rebond_20261230/protocole.md": "eef3e1b93e6400981e9fdf91372beb1a0dac163043e05b7a119e73ffe020cea1",
+    "scripts/research/us_e109_signals.py": "80d6b9f9fd34403ab8ff7b125a22998cedefe4ce166d4beebe887ea912df0082",
+    "scripts/research/us_e108_replay.py": "38afc60f4fa076e695da30255c6e8827186c50534368b255a752f0bc67ad0f2c",
+    "doc/backtesting/us_e109_rebond_20261230/requests.csv": "1ea2d538109013600582de005df9cb32e17efeb4f3ec0d6cac4cb092e253f563",
+    "doc/backtesting/us_e109_rebond_20261230/signals.csv": "809ae3eb20ff5f13bbf695f02f2fa0ca1fca8c4adad7d4fa0644eeae236a8df2",
+    "doc/backtesting/us_e109_rebond_20261230/events.csv": "b3a9d8e0d3c5f97713aafdef2312a8060d3f2b675faebcdf68b17ba0a0fac844",
+    "doc/backtesting/us_e109_rebond_20261230/frequency.csv": "7d224a4f2d1ce7830be538c13f9639dc789f6c8b56d279f53cbedbb857d6aca2",
+    "doc/backtesting/us_e109_rebond_20261230/accounts.csv": "dcbeec7cb00e1a68d39b64097201bc573371b031de2e00ead3bc42a456d96a1d",
+    "doc/backtesting/us_e109_rebond_20261230/daily.csv": "59bdab52cdda9eb2b108d7a3f1f8696b717b227cb5b915f9e01aeb2aec8cee58",
+    "doc/backtesting/us_e109_rebond_20261230/orders.csv": "e6ad0e80d5ebc260a3645cce5231185368492aff4825294540983756807859f1",
+    "doc/backtesting/us_e109_rebond_20261230/plans.csv": "d03627b6c37b4a0d8c1eed6a453a0f57bd2b5212d8c288f847d59989f9a4fb49",
+    "doc/backtesting/us_e109_rebond_20261230/reviews.csv": "1d94ec1400f8050b2c1501c1479d688aa4be5ec0c273e37f8c4b009ea4c3d90b",
+    "doc/backtesting/us_e109_rebond_20261230/locks.csv": "6a4f994b26338a6efe16432b98bdfe567cc36e04128b2bac5fb1ee3eff95e0f0",
+    "doc/backtesting/us_e109_rebond_20261230/ledger.csv": "299a2aa165229164c14372f343be64e703b793d2886a743a46e0160793c6e2a3",
+    "doc/backtesting/us_e109_rebond_20261230/attempts.csv": "b2eeb22ca2877a3cbaaf10ad5d71710bc0225beee161189c70dbf85ad90f1516",
+    "doc/backtesting/us_e109_rebond_20261230/signals.json": "676dd3989d587409fbbf4c4ce0deac62d004e709b5cdd6f9968e6b88ebdfa860",
+    "scripts/research/us_e109_replay.py": "c575bc397f91125b5c60e39f1fa8bdda3fd56a3009c24c12e35cbb36750cc66f"
+  },
+  "matched": 23120
+}

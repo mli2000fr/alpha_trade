@@ -1,0 +1,16 @@
+{
+  "closed_checked": 30666,
+  "hashes": {
+    "scripts/research/us_e23_review.py": "26d30c311cf994c3843df7ac25b7c9baab61007adb2a47d8fb7a8159d607947e",
+    "doc/backtesting/us_e23_perdants_20261223/manifest.json": "b09f34e20c68ae41ceae5e457c5b552c2e4debc150f24959da1c4241d3bb521a",
+    "doc/backtesting/us_e23_perdants_20261223/diagnostic/attribution.csv": "0ce0f8e4222266e81ed02591d15e0ac0afe61ef7c93b0fd98ba336d2bfc75ad7",
+    "doc/backtesting/us_e23_perdants_20261223/diagnostic/changes.csv": "54994a813e5bbcf37d6679e4c09cae437cf591bee3f4b6d3a53c98fe39613fbc",
+    "doc/backtesting/us_e23_perdants_20261223/diagnostic/metrics.csv": "edb302bd237c9f0c1c63941881a0fa532b54ac4f9c1f8b9962a183e127f4b96a",
+    "doc/backtesting/us_e23_perdants_20261223/diagnostic/outcomes.csv": "106b1fb4fd21ed8c7d62fdec67c6bfbed58b8df70e55040c5909b1ffc55946f7",
+    "doc/backtesting/us_e23_perdants_20261223/diagnostic/survivors2.csv": "63b6689c211c7da15a510a0efdd9702299525ead2b67b401b221042ba264af78",
+    "doc/backtesting/us_e23_perdants_20261223/diagnostic/survivors3.csv": "5b84d709c64820b6e263a359818c1b8d35bfff486a82e05ea03ac3ebbe35c21b",
+    "doc/backtesting/us_e23_perdants_20261223/diagnostic/timing.csv": "def9eda766ae49dc25f1e0a1a2e7f63c468fab939b86aa58dbafbf1201ca2a3a",
+    "doc/backtesting/us_e23_perdants_20261223/diagnostic/windows.csv": "8a21cce907bb596ca3457fd46e257aa239ddc89bff45636a99af10a7ef62a661",
+    "doc/backtesting/us_e23_perdants_20261223/diagnostic/e23.png": "dd82eb366dec9b7966325bb9bb970c3f0af081e81ee2fbea02ea8a3555a929a4"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "model": "model-factory-20261227104347-f84316",
+  "previous": "model-factory-20261213163023-2320eb",
+  "start": "2026-01-05",
+  "end": "2026-06-17",
+  "intraday": {
+    "FULL": 468,
+    "PARTIAL": 82,
+    "DAILY_SPARSE": 59,
+    "DAILY_BASIS": 2
+  },
+  "qualified_long": {
+    "2026": 1719,
+    "2027": 1621
+  },
+  "pilot_proposals": 103,
+  "sha256": {
+    "artifacts/models/model-factory-20261227104347-f84316/oracle_path/protocol.json": "0be6c8496c98f494b9c7cddf9531dd7f2a7995713793c3018619565ad2d09c35",
+    "artifacts/models/model-factory-20261227104347-f84316/oracle_path/feature_profile.json": "b107f84cc95aed0f5c699a4ba81d70462e3c0397d9d619240098bff1354662ea",
+    "artifacts/models/model-factory-20261227104347-f84316/oracle_path/report.json": "323363eb92fd18526dfde0674697abdf1443e16b54b9b1f343189604c6d5655c",
+    "artifacts/models/model-factory-20261227104347-f84316/oracle_path/directional/manifest.json": "7180564424361c6454ad8887ba7301772c597e3a0f56d4bebf9a6d881ec72125",
+    "artifacts/models/model-factory-20261227104347-f84316/oracle_path/expected_value/manifest.json": "f56aa5a95001ba18e842cadb671586829fa7749c029cdd16fb7d5ba9985e3f9a",
+    "artifacts/models/model-factory-20261227104347-f84316/oracle_path/p2/manifest.json": "f52a3f8bffac681f60625fc6b61f169b6cb25e77ec68e1f0e4806821e464542c",
+    "config/univers/univers_filtred_tradable.txt": "b7612ea33019495e3e17fb9f2d117c8497eaf54cd636f886f1397e1e7286d017",
+    "config/univers_batch/univers_filtred_tradable.txt": "b7612ea33019495e3e17fb9f2d117c8497eaf54cd636f886f1397e1e7286d017",
+    "config/univers_batch/e49_1788.txt": "b7612ea33019495e3e17fb9f2d117c8497eaf54cd636f886f1397e1e7286d017",
+    "doc/backtesting/us_e49_univers_20261227/accounts.csv": "8a029b8ad07e6fa0b22abc1b7125f5127c7a62a4567dada185e6845a74123a33",
+    "doc/backtesting/us_e49_univers_20261227/replay.json": "433878b32c4c217df197802ccc20e022aa6836187d385d37e352f7912788e103",
+    "doc/backtesting/us_e49_univers_20261227/equity.csv": "565daf3094c0cd3011d57df6b944a54d4cbf35a2dbe7481c1dd0fa92b24a97fc",
+    "doc/backtesting/us_e49_univers_20261227/predictions.json": "a288e91b476e892eb2fc62d53151430a005c05aa2b79f0520ffdcbfea277ea15",
+    "doc/backtesting/us_e49_univers_20261227/training_args.json": "c7e65b107a08e5d127a17ce1b32dfe6ebed56925c64ab10c31bd74a7b477e3c9",
+    "scripts/research/us_e49_preparation.py": "aa780568be5fd72398b4b22c9e31f7cd8ce66cb6b547884f657e0d8fdd1d26d9",
+    "scripts/research/us_e49_replay.py": "e9124c9d532728db227be4384c3aae7e43eb49250ea183b8258c8a55c352077b",
+    "artifacts/research/us_e49_univers/20261227-v1/replay/pilot-decisions.csv": "ad9d70f75deb31e198641dd0bbf04729fce21795fda6a5b2ac7a4052d6aac9cc",
+    "artifacts/research/us_e49_univers/20261227-v1/replay/intraday-quality.csv": "e7b5f026d8b902a5157b32b3806f58e0c26e19aa1170ae6ab0056f349d6ed70f",
+    "artifacts/research/us_e49_univers/20261227-v1/replay/per-symbol-ranking.csv": "b135cd4c7837dd51fecbd9bf45c4576a6a236e8d8910704c75b3d28485fd8ea0"
+  }
+}

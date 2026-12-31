@@ -1,0 +1,24 @@
+{
+  "approved": false,
+  "paths": 222,
+  "first": "2022-01-04",
+  "last": "2026-10-01",
+  "hashes": {
+    "doc/backtesting/us_e16_collectif_20261223/bootstrap.csv": "3b29437b6edc6a0b56d3293ba53895224b7ca282ad1581550604c85b0440608f",
+    "doc/backtesting/us_e16_collectif_20261223/episodes.csv": "9e8b46cebebd343b83c25b7d11750ef04055ba360185280ec9360e1d75a741e9",
+    "doc/backtesting/us_e16_collectif_20261223/monitor.csv": "38780f2d4363283b6b14b33769afaea2348d575ff7c72be757509d53353a0488",
+    "doc/backtesting/us_e16_collectif_20261223/portfolios.csv": "02e1984e4e15996413e29fb1ad0acca2bb18088c10839c0b8aba6e90546bd83a",
+    "doc/backtesting/us_e16_collectif_20261223/predictive_bootstrap.csv": "03c776133eff172bdbed9540e2ac9f6d9c8cac84b1095a5169bbf0ed5445f12d",
+    "doc/backtesting/us_e16_collectif_20261223/returns_Q.csv": "e34e288eccc22f5d27a665ea83c06d76487a41f2b6ace438dbec4ffabb4de695",
+    "doc/backtesting/us_e16_collectif_20261223/returns_Y.csv": "7809f770b8c2ab9f13533eccac8c614ff138f089848515efc697494ff5338d4e",
+    "doc/backtesting/us_e16_collectif_20261223/shifts.csv": "d34061fe43539da0dccd722c8b2c8c275724ed266d8976816a678e8c4692d956",
+    "doc/backtesting/us_e16_collectif_20261223/timing.csv": "ced8899db79b3ef800b96e8398667ceb72b3d7c2279365285df3eecec55c12a0",
+    "doc/backtesting/us_e16_collectif_20261223/protocole.md": "89102724e7951dfb25563d82bfc02e132f1b60dd1310e787cd38f515a48bd5ce",
+    "doc/backtesting/us_e16_collectif_20261223/fits.json": "5f5105b831f97aff4f1a125e4739cfe6966e266ecc76ccc7271919ace6446969",
+    "artifacts/research/us_e16_collectif/20261223-v1/daily.csv": "eabcb3c4e03f24b6e66ff192b2b913b228ef0595d1c3fae595556d79baead3b1",
+    "artifacts/research/us_e16_collectif/20261223-v1/equity.csv": "d83f172e392f74aff86e277e8679767259dbd506b0bf76a21e51c2ba106d7583",
+    "artifacts/research/us_e16_collectif/20261223-v1/features.csv": "e5d0139208f82c1f4a07c133bef75977ee44902b405222982192e8aae90e551d",
+    "artifacts/research/us_e16_collectif/20261223-v1/orders.csv": "5164a52d73d53a578165ac17ece7107db2853eddcdc8132ac5e8612622e92e4e",
+    "artifacts/research/us_e16_collectif/20261223-v1/protocol.json": "d728cd2003e2329c6421884c9aebaf2dcb941784a29ca4d4e3aae13c0f47ffdb"
+  }
+}

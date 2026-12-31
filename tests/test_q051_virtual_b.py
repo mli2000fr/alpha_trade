@@ -14,6 +14,8 @@ from service.q051_paper import pilot, virtual_b
 
 
 def test_independent_b_selection_replay_and_comparison(tmp_path, monkeypatch):
+    # Grouped histories are read directly from BASE, independently of load_virtual_history.
+    monkeypatch.setattr("ihm.services.pilot_performance.BASE", tmp_path)
     folder = tmp_path / 'q051-test'
     (tmp_path / 'protocol.json').write_text('{}')
     symbols = list('ABCDEFGHIJ')

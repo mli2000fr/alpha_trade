@@ -1,0 +1,5 @@
+arm,capital_C,risk_C,majority_C,resistant_C,capital_N,risk_N,majority_N,resistant_N,eligible,min_dd_gain_N,min_vs_C,min_vs_N
+E72A,True,False,True,True,False,True,False,False,False,0.7926090376876693,142.67190600000322,-5605.457890640377
+E72B,True,False,True,True,False,True,False,False,False,0.6804621985370185,304.9634379999479,-5244.5198066404555
+E72C,True,False,True,True,False,True,False,False,False,0.4683608869757605,506.42561999992176,-5287.2561268804275
+E71D,True,False,True,True,False,True,False,False,False,0.34220783754149997,844.8416629999701,-4775.526104839722

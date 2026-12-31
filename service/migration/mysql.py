@@ -31,13 +31,13 @@ class Connection:
 
 
 class MySQL:
-    def __init__(self,connections,*,mysqldump=None,mysql=None,database_names=DATABASES):
+    def __init__(self,connections,*,mysqldump=None,mysql=None,database_names=DATABASES,sql_tools=True):
         if tuple(database_names) not in (DATABASES,('alpha_trade',)) or set(connections)!=set(database_names):
             raise ValueError('Routes MySQL explicites incompatibles avec le profil')
         self.database_names=tuple(database_names)
         self.connections=connections
-        self.dump_tool=self.tool(mysqldump,'mysqldump')
-        self.mysql_tool=self.tool(mysql,'mysql')
+        self.dump_tool=self.tool(mysqldump,'mysqldump') if sql_tools else None
+        self.mysql_tool=self.tool(mysql,'mysql') if sql_tools else None
     @staticmethod
     def tool(path,name):
         if path and Path(path).is_file():return str(Path(path).resolve())

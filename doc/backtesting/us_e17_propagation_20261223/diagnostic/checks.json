@@ -1,0 +1,14 @@
+{
+  "doc/backtesting/us_e17_propagation_20261223/diagnostic/alert_shifts.csv": "546410708e8633bde3a8f1e0fd3ae7921b9b6ab189c8dabd3618c469ff35c77b",
+  "doc/backtesting/us_e17_propagation_20261223/diagnostic/balances.csv": "de91dbe983f4ee78cddd800fb19853d12460d30855ee990a138f564dff06d989",
+  "doc/backtesting/us_e17_propagation_20261223/diagnostic/changes.csv": "7f936d4444578c342422fab7818c187ca108b55967603dff8185b716c8fda649",
+  "doc/backtesting/us_e17_propagation_20261223/diagnostic/daily.csv": "3f54a72b57c471cafdac57841a07aa4bb3aef70e1c0692452b0e284859c40334",
+  "doc/backtesting/us_e17_propagation_20261223/diagnostic/direction.csv": "db907925296d70b9370d08848fca9c94874c74aff63ba1ced0fa72123dbe194b",
+  "doc/backtesting/us_e17_propagation_20261223/diagnostic/fixed_days.csv": "baee1e7e5564857ec2da498ae7e8b8a1f2f8af5296c2117f40897eb9da59a7ca",
+  "doc/backtesting/us_e17_propagation_20261223/diagnostic/intervals.csv": "4e12fba10d5c4378c105363acbd674f0d30964dbc24dd817ece35b86127c1c40",
+  "doc/backtesting/us_e17_propagation_20261223/diagnostic/successive_days.csv": "0250519f8794663ab01e3202146d510bfc6ea2efef658843c0bbf20ca0dccf5c",
+  "doc/backtesting/us_e17_propagation_20261223/diagnostic/windows.csv": "280c3c760465d4580035397e7933db71008b93aef2b229e159acf013c18dd32a",
+  "doc/backtesting/us_e17_propagation_20261223/diagnostic/e17.png": "bf22276253b43fa9cd2a7546abc533b694cc630790b70ab7e4e4d992358af819",
+  "scripts/research/us_e17_review.py": "f0f8eaa8bbe3c570eb3c27a66e11eeb1b942ecc7c1ca21946ef8e0ad7de1a62a",
+  "doc/backtesting/us_e17_propagation_20261223/manifest.json": "5b6ab2fbc15de6abb9706e2536d09ace9108f61a241dc7b1a56814c9818e267e"
+}

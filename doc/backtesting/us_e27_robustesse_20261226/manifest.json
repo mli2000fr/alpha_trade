@@ -1,0 +1,48 @@
+{
+  "prospective_candidate": true,
+  "criteria": {
+    "8": {
+      "grid_end": true,
+      "grid_dd": true,
+      "without_five": true,
+      "symbol": true,
+      "sector": true,
+      "first_sector": true,
+      "regime": true,
+      "breadth": true,
+      "random": true
+    },
+    "18": {
+      "grid_end": true,
+      "grid_dd": true,
+      "without_five": true,
+      "symbol": true,
+      "sector": true,
+      "first_sector": true,
+      "regime": true,
+      "breadth": true,
+      "random": true
+    }
+  },
+  "holm_pass": false,
+  "runs": 1210,
+  "hashes": {
+    "scripts\\research\\us_e27_review.py": "7504a92289c157d334c0fbdf5f55ef344657cb3abae0e6f1f9001fae0dbfcdc7",
+    "scripts\\research\\us_e27_robustesse.py": "012f2b1827efe340a786863b75625c179c302ae553dd01352d7da79393b4204d",
+    "scripts\\research\\us_e27_timing.py": "365e3a1a8a062b0099e3d76fce34457503bdc1c8d067fa8c82e22198476ecce3",
+    "tests\\test_us_e27_robustesse.py": "4eed51a0bec9be1fc40a93004ca3da2b99ea57ae558e6b2fbefdb477ba1ee132",
+    "doc\\backtesting\\us_e27_robustesse_20261226\\protocole.md": "2a95ef7e7b93960b1121ef44f9be8a46d162624be323f166239e5f6282f0c7aa",
+    "doc\\backtesting\\us_e27_robustesse_20261226\\e27.png": "597c699a6be71ea6d693c92989f5aacf55c28cdc4061bc587d3c10e145182432",
+    "doc\\backtesting\\us_e27_robustesse_20261226\\concentration.csv": "58dcc98ee24288346202010633d604229cea7fd4781a6048ee6c38dd0fa02880",
+    "doc\\backtesting\\us_e27_robustesse_20261226\\e26_holm.csv": "2ca19f631e78ad7572ddaa5eb19e7791e1e0e5225271b4902f0e1cc05088c382",
+    "doc\\backtesting\\us_e27_robustesse_20261226\\grid.csv": "9fd2032617dcfc2bc1ad0cab7bb9065280512f48b07dace8d387a04d4fc46585",
+    "doc\\backtesting\\us_e27_robustesse_20261226\\groups.csv": "6b00db2d378ade3016dc8952657c3dbc93d2420d3190be1b832d7ca9a19e7c3e",
+    "doc\\backtesting\\us_e27_robustesse_20261226\\intervals.csv": "11583af197dcce745e209d6947a084c8852643700fd6ae1ea56c00178a2cd825",
+    "doc\\backtesting\\us_e27_robustesse_20261226\\permutations.csv": "7746c8cba29e72ca613cb515309e9ef7608f7b14c5ea04c3ec0b3b76dad13650",
+    "artifacts\\research\\us_e27_robustesse\\20261226-v1\\proposals.parquet": "3c180de38edb4e1cf27ebc55230e1dbed2f0ace065dad6606114c1d4ac700047",
+    "artifacts\\research\\us_e27_robustesse\\20261226-v1\\protocol.json": "f74741a2a128107d3622990fb2c4ffcb7c965f093c6ea6c0b8ebdd3dbbcc0f1d",
+    "artifacts\\research\\us_e27_robustesse\\20261226-v1\\runs.csv": "6bd167918ab5d6e2762609ae35b61adce8be248b58b37e1849654612889edcaf",
+    "artifacts\\research\\us_e27_robustesse\\20261226-v1\\stress.csv": "d4f0b9a759c879c3971154fbcbbfa912037a9dda834dc8653bccf298dc57e593",
+    "artifacts\\research\\us_e27_robustesse\\20261226-v1\\timing.csv": "4541656ff1d2bd2c28c51509b9579de422ce809dd36ecad405c00b941e2cf158"
+  }
+}

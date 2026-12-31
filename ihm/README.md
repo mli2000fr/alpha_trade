@@ -37,7 +37,7 @@ Cela évite que les pages `Execution`, `Corporate Actions`, `ML`, etc. paraissen
 
 La sidebar est ordonnée **de haut en bas selon le flux opératoire principal** :
 
-`🏠 Vue d'ensemble` → `🔄 Pipeline` → `📊 Screening` → `🤖 ML / Prédictions` → `⚖️ Risk` → `🚀 Execution` → `🏦 Comptes Alpaca` → `📑 Corporate Actions`
+`🏠 Vue d'ensemble` → `🔄 Pipeline` → `📊 Screening` → `🤖 ML / Prédictions` → `⚖️ Risk` → `🚀 Execution` → `🏦 Comptes Alpaca` → `💼 Portefeuilles virtuels` → `📑 Corporate Actions`
 
 Les pages **hors workflow quotidien** sont volontairement regroupées en fin de navigation :
 
@@ -52,6 +52,7 @@ Les pages **hors workflow quotidien** sont volontairement regroupées en fin de 
 | ⚖️ Risk | Décisions de risque, portefeuille cible, synthèse par secteur |
 | 🚀 Execution | Vue canonique run-scopée : targets snapshot, requests, ordres broker, fills, positions/lots, TCA, réconciliation ; contexte compte en lecture secondaire |
 | 🏦 Comptes Alpaca | Consultation live des comptes broker : état du compte, évolution du capital, positions, ordres, plus fallback sur les snapshots / runs persistés en base |
+| 💼 Portefeuilles virtuels | Dans Trading, comparez les simulations sur la période commune et consultez les courbes, positions, décisions et exports CSV sans compte Alpaca. |
 | 📑 Corporate Actions | Événements CA, applications, dividendes cumulés |
 | 🧪 Backtesting | Formulaire complet des commandes `backtesting run`, `backfill-scores-history`, `diagnose-screener` et `recommend-screener`, lancement en arrière-plan, logs centralisés, KPIs auto-rafraîchis, graphique live des artefacts, switch persistant `quantités fractionnaires` et journal quotidien des positions enrichi |
 | 🗃️ Administration DB | Outils d'inspection / maintenance SQL et plan de vidage contrôlé |

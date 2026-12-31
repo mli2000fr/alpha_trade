@@ -1,0 +1,5 @@
+# E51 — Protocole avant comparaison
+
+Comparer le précédent lot B29 de 1 790 titres et le lot E49 de 1 788 titres, sur leurs univers respectifs. Maintenir les mêmes dates, sources de cours, règles P2 + P4 et frais que dans E50. Utiliser uniquement des fenêtres Oracle disponibles au jour du signal, les modèles annuels LONG 2026 et les poids d’espérance et P2 correspondant à chaque lot. Aucun remplacement en production.
+
+Comparer les présélections et les candidats LONG, les trajectoires des scores, les résultats mensuels et le portefeuille B29. Le taux de réussite rapporte les positions clôturées gagnantes aux positions clôturées. Définir un grand gagnant par un gain net de 15 % ou plus sur la valeur achetée. Identifier les achats communs, nouveaux ou perdus par date et symbole. Tester les frais de 8 et 18 points de base par opération et l’influence de chaque titre. Comparer aussi les signaux LONG dont toute la fenêtre de résultat à onze séances est observable. Établir si les modèles par titre ont réellement changé. Les effets de l’univers, des modèles et de leurs données d’entraînement peuvent se confondre.

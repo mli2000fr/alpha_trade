@@ -1,0 +1,17 @@
+{
+  "sha256": {
+    "backtesting/winner_mixed.py": "29e7182e755e32d4988c9810e968d6312b3e08a150bc6b44fc71d802bc851dc3",
+    "backtesting/winner_pilot_book.py": "30de2001862e868dd658aeb4f83dbe41a62236d89a06a6f0e4cdaa7e545cb856",
+    "doc/backtesting/us_e52_hybride_20261227/manifest.json": "f1e13cb10bb876ae4f5f051633dd06ed7f1ac6b2628f1c108a77f2fd4cad50b0",
+    "doc/backtesting/us_e53_decalage_20261227/comparisons.csv": "5eceefa3136e22b348cffcdc5c9ec9a22c4b21fe36afaa3069890b2fa7ded1f9",
+    "doc/backtesting/us_e53_decalage_20261227/complement.md": "cc76c63ebc2a62019e3cfb9e39732f1e02b79eb388b102e1420a75a5fba87856",
+    "doc/backtesting/us_e53_decalage_20261227/e53.png": "dcb013fd2e5ced8f02fc2fd977d385e960025f17c75a0bfb9c720477d8bf6fd4",
+    "doc/backtesting/us_e53_decalage_20261227/equity.csv": "5617133efb29cb826d92383e567bfd894f512382a943737726d8b72b71c90362",
+    "doc/backtesting/us_e53_decalage_20261227/orders.csv": "c2ba46a22488907ef4db80c4ea08f36b005538576ec0077820bca62abbbf25c1",
+    "doc/backtesting/us_e53_decalage_20261227/protocole.md": "38483b2d1403dd5d9f69fdd6f280ff7a644956d005a155bf15c880f4adff92a8",
+    "doc/backtesting/us_e53_decalage_20261227/runs.csv": "088947a571ca04d3de7392803931f99c968eef52337089d344b4d97fd3e6e834",
+    "scripts/research/us_e50_replay.py": "895e41b0bbecaf132ecfb1cda7b059d60c07b0870c4e2e195d02176c81774c9c",
+    "scripts/research/us_e53_replay.py": "f08fdc1e2e7c5610ef24afb49d706790f0cca4ba00e4d878c485eb66450b640a",
+    "scripts/research/us_e53_review.py": "c6244341d31c1f708dc8f7ab8ede14eb883218800f5685d4494cfc6a7a876fce"
+  }
+}

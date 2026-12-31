@@ -1,0 +1,21 @@
+{
+  "approved": false,
+  "paths": 208,
+  "first": "2022-01-04",
+  "last": "2026-10-01",
+  "hashes": {
+    "doc\\backtesting\\us_e10_suivi_20261223\\bootstrap.csv": "a92b5ed24510706bdc7cbca5695e18e3f9248c0a01b4cf84ab8973a30467f763",
+    "doc\\backtesting\\us_e10_suivi_20261223\\brier.csv": "e33a103ab2a5117941f7a1fce5b10412e982b61b1ca884b16d1f43ba9d729ac6",
+    "doc\\backtesting\\us_e10_suivi_20261223\\episodes.csv": "940ed32e338092cfa1b48c9f0fb374c7f23369f9ca3748926a465e23df42c828",
+    "doc\\backtesting\\us_e10_suivi_20261223\\monitor.csv": "6235b6eb617ce6b1946e0cf8fc399473d1c8d549eb1921c703c5f33aacd5e336",
+    "doc\\backtesting\\us_e10_suivi_20261223\\portfolios.csv": "be0b27d6d9ddd01c9b726239251345b8994a1bc0c66754dc9132aca569649dff",
+    "doc\\backtesting\\us_e10_suivi_20261223\\returns_Q.csv": "43d13c784d600cb34cf3d818a33b6633b57c2be7227e1c491e88fd3cd45ea9a0",
+    "doc\\backtesting\\us_e10_suivi_20261223\\returns_Y.csv": "f14a29c7ed44b3b38528f10abc37579cb76764b94f837b45fbe391c5fb41710f",
+    "doc\\backtesting\\us_e10_suivi_20261223\\shifts.csv": "8e84494ef31b9ca4957e2b7b93411968b127ae83cd156004a9994beea00c8436",
+    "doc\\backtesting\\us_e10_suivi_20261223\\protocole.md": "66cfda4bbe957e011edb650dea01797e605a2da10ee113e99bbb86b4e302148c",
+    "artifacts\\research\\us_e10_suivi\\20261223-v2\\daily.csv": "76f7375134288e804d9ac97cb9eebbd81e4feb0f643d3d75e73e9f3184653402",
+    "artifacts\\research\\us_e10_suivi\\20261223-v2\\equity.csv": "193ab15d24e2af677b742597d12ceac0fe0d871b881f5589ecd857790f2b1406",
+    "artifacts\\research\\us_e10_suivi\\20261223-v2\\orders.csv": "932e85b30af66c3d9c5173d55f8da8f43244c72e6a7bb4d0e8fe811f31a507ec",
+    "artifacts\\research\\us_e10_suivi\\20261223-v2\\protocol.json": "12e707019b14bdb41492cf95cbded0f6f5498f2305d67231a0c6380baed218f0"
+  }
+}
