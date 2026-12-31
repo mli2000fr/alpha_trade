@@ -10770,3 +10770,47 @@ Une première comparaison descriptive des 30 comptes virtuels complétait le sui
 ## 2026-12-30 — E110, validation prospective commune des 30 portefeuilles
 
 Le [protocole de validation E110 des 30 portefeuilles](../backtesting/us_e110_robustesse_20261230/validation_30.md) fixe le groupe et les règles avant la première observation. L’étape 10 publie un bilan intermédiaire à 60 séances communes puis compare les 29 stratégies à E98-B à 120 séances avec la correction de Romano-Wolf au seuil de 5 %. Les résultats et les CSV sont accessibles dans Portefeuilles virtuels. Aucune promotion automatique ni modification des ordres.
+
+## 2026-12-31 — E111-A · Diagnostic de fiabilité du classement LONG
+
+[Rapport E111-A](../backtesting/us_e111_fiabilite_20261231/README.md) et [graphique](../backtesting/us_e111_fiabilite_20261231/e111.png). Sur 2024–2026, suivre le meilleur classement des 20 séances de résultats connus à J+11 apporte +0,12 point moyen par signal face au Top 10 sur les 20 séances suivantes, contre −0,09 point avec un historique de 60 séances. Les deux intervalles incluent zéro. Trois alertes courtes sur onze précèdent une nouvelle période négative commune. Le contrôle d’échéance confirme un décalage d’une séance dans la prévision du pilote E74. Étudier une convention J+1 commune en recherche avant toute bascule. Aucun changement de production ni d’E110.
+
+## 2026-12-31 — E111-B · Rejeu des quatre portefeuilles adaptatifs
+
+[Rapport E111-B](../backtesting/us_e111b_adaptatif_20261231/README.md) et [comparaison interactive](../backtesting/us_e111b_adaptatif_20261231/comparaison.html). Sur 5 000 $ depuis janvier 2021 avec calendrier commun J+1 et derniers signaux le 16 octobre 2026, le Top 10 B29 termine à 13 455 $, B1 à 11 763 $, B2 à 10 040 $, B3 à 11 442 $ et B4 à 8 865 $. Aucun des vingt calendriers de B1 ne dépasse le témoin. Le contrôle exploratoire à 75 % permanent atteint 11 858 $ pour un repli maximal de 19,10 % contre 19,83 % pour B3. Aucune promotion ni modification des pilotes en service ou d’E110.
+
+## 2026-12-31 — E112 · Détection précoce des pertes du Top 10 LONG
+
+[Rapport E112](../backtesting/us_e112_signaux_20261231/README.md) et [graphique des huit alertes](../backtesting/us_e112_signaux_20261231/comparaison.png). Sur 1 407 paniers évaluables de janvier 2021 à septembre 2026, aucune alerte ne satisfait les critères de réduction des achats. Les résultats à 1, 3 et 5 séances se dégradent ensemble dès le 2 juin 2026 mais signalent aussi des rebonds. Une corrélation croissante entre les titres précède un meilleur résultat moyen dans cinq années sur six, avec un écart global de +1,23 point sur les 1 285 paniers comparables. Cette piste inverse reste à tester en portefeuille. Aucun changement de production ou d’E110.
+
+## 2026-12-31 — E113 · Corrélation des candidats et taille des achats B29
+
+[Rapport E113](../backtesting/us_e113_correlation_20261231/README.md) et [courbes interactives](../backtesting/us_e113_correlation_20261231/comparaison.html). En réduisant de moitié les nouveaux achats lorsque la corrélation ne progresse pas, 5 000 $ deviennent 17 255 $ contre 13 455 $ pour B29 et 12 033 $ pour le témoin fixe à 77 % du budget. Le repli maximal de 20,76 % dépasse les 19,55 % du témoin à exposition comparable. Les vingt plus grands gagnants de B29 sont conservés, mais 84 % de l’avance sur B29 se forme en 2026. Double critère non satisfait. Piste de suivi prospectif distinct, aucune activation.
+
+## 2026-12-31 — E113 virtuel et validation E110 à 31
+
+[Protocole prospectif à 31](../backtesting/us_e110_robustesse_20261230/validation_31.md). E113 dispose de son propre compte virtuel de 5 000 $ et utilise les candidats B29 de l’étape 10. Première clôture scellée le 30 décembre 2026, avant l’ouverture suivante. Les deux comptes E80 ont pu publier après restauration des fins de ligne originales du modèle vérifié. Les 31 comptes démarrent la préparation ensemble. Il reste 24 séances avant la première mesure de référence, puis bilans après 60 et 120 variations communes. La comparaison historique à 5 000 $ est disponible dans la page Backtest.
+
+## 2026-12-31 — E114 · Transfert de la règle de corrélation
+
+[Rapport E114](../backtesting/us_e114_correlation_20261231/README.md) et [courbes interactives](../backtesting/us_e114_correlation_20261231/comparaison.html). Sur le rejeu continu à 5 000 $, E114-A termine à 18 872 $, B à 12 935 $, C à 12 319 $ et D à 9 443 $. Seule D satisfait le double critère de capital et de repli face à son étalon fixe. A dépasse E33 en 2026 après avoir terminé 2025 derrière elle. Les quatre variantes restent en recherche.
+
+## 2026-12-31 — E115 · Stabilité des réductions par corrélation
+
+[Rapport E115](../backtesting/us_e115_stabilite_20261231/README.md) et [graphique](../backtesting/us_e115_stabilite_20261231/stabilite.png). Sur 1 213 fenêtres de 252 séances, E114-A devance E33 dans 53,1 % des cas et le témoin fixe à 78 % dans 86,6 %. Son avance finale sur E33 dépend de 2026. Pour les entrées de 2026, l’effet direct estimé des demi-achats atteint +2 413 $ chez E33 et −911 $ chez E74-B5. Ce dernier a gagné 1 920 $ sur 24 achats hors du Top 10 B29 les jours de réduction. Après correction pour huit comparaisons, les intervalles comprennent zéro. Suivi séparé d’E114-A proposé, aucune activation et aucun changement du groupe E110.
+
+## 2026-12-31 — E114-A virtuel et validation E110 à 32
+
+[Validation prospective à 32](../backtesting/us_e110_robustesse_20261230/validation_32.md). E114-A combine les décisions scellées d’E33 et d’E113 et gère son propre compte de 5 000 $. La validation à 31 restait en préparation avec zéro variation mesurée. Son journal est conservé. La nouvelle cohorte reprend la même première clôture du 30 décembre 2026, puis 24 séances de préparation et deux bilans à 60 et 120 variations communes. Comparaison historique à 5 000 $ disponible dans Backtest.
+
+## 2026-12-31 — E116 · Corrélation propre à E74-B5
+
+[Rapport E116](../backtesting/us_e116_correlation_b5_20261231/README.md) et [courbes interactives](../backtesting/us_e116_correlation_b5_20261231/comparaison.html). Pour 5 000 $, A atteint 12 783 $ avec un repli de 19,58 %. B reste à 11 815 $ comme E74-B5 faute de trajectoire exploitable. C atteint 13 108 $ avec un repli de 22,43 %. Seule A remplit le double critère du rejeu principal. Le budget de C est resté normal faute de mesure sur dix des 24 achats étudiés dans E115. Aucune activation d’E116.
+
+## 2026-12-31 — E117 · Les réductions d’E116-C face au hasard
+
+[Rapport E117](../backtesting/us_e117_hasard_20261231/README.md) et [graphique](../backtesting/us_e117_hasard_20261231/comparaison.png). Sur 3 005 simulations à 5 000 $, E116-C atteint 13 108 $ contre 11 815 $ pour E74-B5. Dans le test principal, 109 calendriers sur 999 font au moins aussi bien que C à fréquence identique. En neutralisant les réductions de 2025, l’avance de C tombe à 48 $. Le critère de 5 % fixé avant le calcul n’est pas atteint. E116-C reste en recherche et la validation à 32 reste inchangée.
+
+## 2026-12-31 — E118 · Protection d’E116-A pendant les baisses
+
+[Rapport E118](../backtesting/us_e118_protection_20261231/README.md) et [graphique](../backtesting/us_e118_protection_20261231/comparaison.png). Sur 3 005 simulations à 5 000 $, E116-A termine à 12 783 $ avec une baisse maximale de 19,58 %, contre 23,96 % pour E74-B5 et 19,69 % pour le budget fixe à 78 %. Dans le test principal, 363 calendriers sur 999 protègent au moins aussi bien. A limite mieux les baisses que B5 sur six des sept replis du SPY et dépasse la médiane des tirages sur deux. Le critère de protection de 5 % n’est pas atteint. A reste en recherche et la validation à 32 reste inchangée.

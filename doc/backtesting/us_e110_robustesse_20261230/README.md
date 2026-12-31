@@ -88,7 +88,7 @@ Les simulations plus anciennes diffèrent par le modèle, les dates, les positio
 
 ## 6. Validation prospective
 
-**Protocole en vigueur** — La [validation prospective des 30 portefeuilles](validation_30.md) utilise un calendrier commun après préparation, un bilan intermédiaire à 60 séances et une seule analyse de Romano-Wolf à 120 séances. E98-B sert de référence aux 29 autres comptes. Le protocole précise les règles, les limites statistiques et le chemin du journal.
+**Protocole en vigueur** — La [validation prospective des 32 portefeuilles](validation_32.md) utilise un calendrier commun après préparation, un bilan intermédiaire à 60 séances et une seule analyse de Romano-Wolf à 120 séances. E98-B sert de référence aux 31 autres comptes. Le protocole précise les règles, les limites statistiques et le chemin du journal.
 
 ### Historique avant le changement de protocole
 

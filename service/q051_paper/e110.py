@@ -275,7 +275,7 @@ def initialize():
         cfg = settings()
         config = policy()
         if not e110_panel.enabled(cfg):
-            raise ValueError("La validation E110 exige les 30 portefeuilles actifs.")
+            raise ValueError("La validation E110 exige les 32 portefeuilles actifs.")
         folders = e110_panel.sources(BASE, cfg.capital)
         day = max((p.stem for folder in folders for p in folder.glob("????-??-??.json")), default="")
         if not day or not all((folder / f"{day}.json").is_file() for folder in folders):

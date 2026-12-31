@@ -1,4 +1,4 @@
-"""Prospective E110 validation of all 30 virtual books on one shared calendar."""
+"""Prospective E110 validation of all 32 virtual books on one shared calendar."""
 
 import hashlib
 import logging
@@ -14,6 +14,8 @@ from .pilot_journal import fingerprint, read_record
 
 LOG = logging.getLogger(__name__)
 MEMBERS = tuple(dict.fromkeys((*e110.MODES, *MODES.values(), *e28.LABELS, *TRACKED)))
+MEMBERS_31 = tuple(m for m in MEMBERS if m != "E114-A")
+LEGACY_MEMBERS = tuple(m for m in MEMBERS_31 if m != "E113")
 EXTRA_RULES = (
     "e110",
     "e110_panel",
@@ -29,16 +31,27 @@ EXTRA_RULES = (
     "e53",
     "e55",
     "e56",
+    "e113",
+    "e114",
     "virtual_followups",
 )
 
 
 def enabled(cfg):
-    return len(MEMBERS) == 30 and cfg.e28_enabled and set(MEMBERS) == {*cfg.enabled, *cfg.followups, *e28.LABELS}
+    return len(MEMBERS) == 32 and cfg.e28_enabled and set(MEMBERS) == {*cfg.enabled, *cfg.followups, *e28.LABELS}
 
 
 def directory(base, capital):
-    return base / f"e110-validation-v1-{round(capital * 100)}c"
+    return base / f"e110-validation-v3-{round(capital * 100)}c"
+
+
+def history_31(base, capital):
+    return e110.load_history(base / f"e110-validation-v2-{round(capital * 100)}c", capital, MEMBERS_31)
+
+
+def legacy_history(base, capital):
+    folder = base / f"e110-validation-v1-{round(capital * 100)}c"
+    return e110.load_history(folder, capital, LEGACY_MEMBERS)
 
 
 def sources(base, capital):
@@ -130,7 +143,7 @@ def observe(base, root, day, cfg):
     stamp = signature(root, anchor)
     if previous:
         if stamp != previous["signature"]:
-            raise ValueError("Version de stratégie modifiée pendant le suivi des trente comptes.")
+            raise ValueError("Version de stratégie modifiée pendant le suivi des 32 comptes.")
         if day == previous["day"] and seals == previous["sources"]:
             return previous
         if day <= previous["day"] or anchor["index"] <= previous["index"]:
@@ -139,7 +152,15 @@ def observe(base, root, day, cfg):
     source = seals[journal(base, "P2-P4", capital).name]
     books = {}
     warm = pair["books"][e110.REFERENCE]["preparation"]
-    if warm < 0 or (previous and warm > previous["remaining"]):
+    corr = frozen[journal(base, "E113", capital)]["data"]
+    variant = frozen[journal(base, "E114-A", capital)]["data"]
+    for mode in ("E33", "E113"):
+        if variant["inputs"][mode.lower() + "_sha256"] != frozen[journal(base, mode, capital)]["sha256"]:
+            raise ValueError(f"Source incompatible pour E114-A et {mode}.")
+    remaining = max(warm, corr["preparation"])
+    if corr["preparation"] != max(0, 24 - corr["index"]):
+        raise ValueError("Préparation E113 incohérente.")
+    if warm < 0 or (previous and remaining > previous["remaining"]):
         raise ValueError("Préparation incohérente.")
     for path, modes in groups.items():
         current = frozen[path]["data"]
@@ -173,7 +194,7 @@ def observe(base, root, day, cfg):
         "day": day,
         "version": 1,
         "index": idx,
-        "remaining": warm,
+        "remaining": remaining,
         "capital": capital,
         "batch": batch,
         "sources": seals,
@@ -191,5 +212,5 @@ def observe(base, root, day, cfg):
         row["report"] = e110_validation.validation_report(active, MEMBERS)
     folder.mkdir(exist_ok=True)
     published = publish(folder / f"{day}.json", row)["data"]
-    LOG.info("Validation E110 · 30 portefeuilles · %s · %d séances communes", day, row["sessions"])
+    LOG.info("Validation E110 · 32 portefeuilles · %s · %d séances communes", day, row["sessions"])
     return published

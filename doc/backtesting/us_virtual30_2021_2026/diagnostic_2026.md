@@ -1,32 +1,36 @@
 # Pourquoi les trois premiers ont reculé en 2026
 
-![Performance cumulée des trois portefeuilles et du SPY](courbes_2026.png)
+![Performance cumulée des quatre portefeuilles et du SPY](courbes_2026.png)
 
-Les trois stratégies ont ouvert les mêmes 172 positions en 2026, aux mêmes dates. Elles ont aussi soldé les quatre positions héritées de 2025. Les dates et les motifs de sortie coïncident pour les 176 positions. Les montants investis diffèrent. On suit donc essentiellement les mêmes paris.
+[Pourquoi E74-B5 finit devant en 2026 et quelles conséquences pour E111](analyse_e74_b5.md)
+
+E33, E28-E26 et P2 ont ouvert les mêmes 172 positions en 2026, aux mêmes dates. Elles ont aussi soldé les quatre positions héritées de 2025. Les dates et les motifs de sortie coïncident pour les 176 positions. Les montants investis diffèrent. E74-B5 a ouvert 158 positions, dont 43 communes avec E33 le même jour.
 
 ## Évolution du capital
 
 Les rendements sont calculés depuis la clôture du 31 décembre 2025. SPY sert de repère de marché hors dividendes. Les portefeuilles ont conservé le capital accumulé depuis 2021.
 
-| Date | E33 | E28-E26 | P2 | SPY |
-|:--|--:|--:|--:|--:|
-| 22/01 | +13,24 % | +14,60 % | +14,47 % | +1,04 % |
-| 20/03 | −3,97 % | −4,33 % | −7,98 % | −4,89 % |
-| 01/06 | +18,87 % | +21,46 % | +22,30 % | +11,24 % |
-| 30/06 | +14,10 % | +17,14 % | +17,30 % | +9,51 % |
-| 31/07 | +8,35 % | +10,12 % | +10,79 % | +9,55 % |
-| 31/08 | +8,89 % | +10,74 % | +12,96 % | +12,48 % |
-| 30/09 | +5,97 % | +5,99 % | +10,96 % | +11,84 % |
-| 16/10 | −2,25 % | −2,80 % | +1,05 % | +11,93 % |
-| 20/10 | −3,13 % | −3,67 % | −0,49 % | +12,78 % |
-| 02/11 | −1,43 % | −2,21 % | +1,79 % | +10,29 % |
-| 30/12 | −1,43 % | −2,21 % | +1,79 % | +6,99 % |
+| Date | E33 | E28-E26 | P2 | E74-B5 | SPY |
+|:--|--:|--:|--:|--:|--:|
+| 22/01 | +13,24 % | +14,60 % | +14,47 % | +14,47 % | +1,04 % |
+| 20/03 | −3,97 % | −4,33 % | −7,98 % | +12,39 % | −4,89 % |
+| 01/06 | +18,87 % | +21,46 % | +22,30 % | +47,20 % | +11,24 % |
+| 30/06 | +14,10 % | +17,14 % | +17,30 % | +54,24 % | +9,51 % |
+| 31/07 | +8,35 % | +10,12 % | +10,79 % | +44,88 % | +9,55 % |
+| 17/08 | +14,55 % | +16,14 % | +17,90 % | +59,05 % | +13,31 % |
+| 31/08 | +8,89 % | +10,74 % | +12,96 % | +54,91 % | +12,48 % |
+| 30/09 | +5,97 % | +5,99 % | +10,96 % | +46,88 % | +11,84 % |
+| 16/10 | −2,25 % | −2,80 % | +1,05 % | +35,61 % | +11,93 % |
+| 20/10 | −3,13 % | −3,67 % | −0,49 % | +34,69 % | +12,78 % |
+| 02/11 | −1,43 % | −2,21 % | +1,79 % | +34,63 % | +10,29 % |
+| 30/12 | −1,43 % | −2,21 % | +1,79 % | +34,63 % | +6,99 % |
 
 | Compte | Fin 2025 | 1er juin | 20 octobre | Repli du 1er juin au 20 octobre | Fin 2026 | Frais en 2026 |
 |:--|--:|--:|--:|--:|--:|--:|
 | E33 | 17 197 $ | 20 443 $ | 16 659 $ | −18,51 % | 16 952 $ | 663 $ |
 | E28-E26 | 17 209 $ | 20 902 $ | 16 578 $ | −20,69 % | 16 829 $ | 715 $ |
 | P2 | 16 449 $ | 20 118 $ | 16 369 $ | −18,64 % | 16 744 $ | 818 $ |
+| E74-B5 | 8 776 $ | 12 918 $ | 11 820 $ | −8,49 % | 11 815 $ | 464 $ |
 
 Pour P2, le repli de janvier à mars a même été plus prononcé que celui de juin à octobre. Le 16 octobre, la dernière sélection exploitable précède la baisse de couverture Oracle sous 93 %. Dès le 2 novembre, les trois comptes ne détiennent plus aucune action. Une fin de graphique horizontale indique donc une absence de positions. La simulation ne permet pas de savoir ce qui se serait passé avec des sélections complètes en novembre et décembre.
 

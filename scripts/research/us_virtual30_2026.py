@@ -9,7 +9,7 @@ from scripts.research.us_virtual30_train import DOC, OUT
 NAMES = ["E33", "E28-E26", "P2"]
 PEAK = "2026-06-01"
 LOW = "2026-10-20"
-COLORS = ["#007466", "#D56208", "#384AB2", "#6F7F90"]
+COLORS = ["#007466", "#D56208", "#384AB2", "#972271", "#6F7F90"]
 INK = "#162F40"
 MUTED = "#516A7B"
 
@@ -47,7 +47,7 @@ def draw(p):
     fig.text(
         0.028, 0.944, "PORTEFEUILLES VIRTUELS US      /      BACKTEST 2026", color=COLORS[0], fontsize=10, weight="bold"
     )
-    fig.text(0.028, 0.881, "Les trois portefeuilles ont culminé le 1ᵉʳ juin", fontsize=23, weight="bold")
+    fig.text(0.028, 0.881, "E74-B5 prend de l’avance au printemps 2026", fontsize=23, weight="bold")
     fig.text(
         0.028,
         0.833,
@@ -56,40 +56,45 @@ def draw(p):
         fontsize=12,
     )
     ax.set_xlim(chart.index.min(), pd.Timestamp("2026-12-31"))
-    ax.set_ylim(-10.5, 26.8)
+    ax.set_ylim(-11, 68)
     ax.set_axisbelow(True)
     ax.grid(axis="y", color="#E0E7EA", lw=0.8)
     ax.axhline(0, color="#879CAB", lw=1.1)
     ax.axvspan(pd.Timestamp("2026-11-02"), chart.index.max(), color="#EDF0F3", zorder=-2)
-    for j in [3, 2, 1, 0]:
+    for j in [4, 2, 1, 0, 3]:
         col = chart.columns[j]
         ax.plot(
             chart.index,
             chart[col],
-            lw=1.9 if j < 3 else 1.5,
+            lw=2.6 if j == 3 else 1.8 if j < 3 else 1.5,
             color=COLORS[j],
-            linestyle="-" if j < 3 else (0, (4, 3)),
+            linestyle="-" if j < 4 else (0, (4, 3)),
             alpha=0.96,
         )
-    for d, tag in [("2026-03-20", "20 mars"), (PEAK, "1ᵉʳ juin"), (LOW, "20 oct.")]:
+    for d, tag in [
+        ("2026-03-20", "20 mars"),
+        (PEAK, "1ᵉʳ juin"),
+        ("2026-08-17", "17 août  ·  +59,05 %"),
+        (LOW, "20 oct."),
+    ]:
         day = pd.Timestamp(d)
         ax.axvline(day, color="#93A2AA", lw=0.9, ls=":", zorder=0)
-        ax.text(day, 24.1, tag, ha="center", color=INK, fontsize=10, weight="bold")
-        for k, c in enumerate(NAMES):
+        ax.text(day, 64.8, tag, ha="center", color=COLORS[3] if d == "2026-08-17" else INK, fontsize=10, weight="bold")
+        for k, c in enumerate([*NAMES, "E74-B5"]):
             ax.scatter(day, chart.loc[d, c], color=COLORS[k], edgecolor="white", s=30, zorder=6)
-    ax.text(pd.Timestamp("2026-12-01"), 19.3, "Comptes\nen espèces", ha="center", color=MUTED, fontsize=10)
+    ax.text(pd.Timestamp("2026-12-01"), 51.3, "Comptes\nen espèces", ha="center", color=MUTED, fontsize=10)
     dates = pd.date_range("2026-01-01", periods=12, freq="MS")
     ax.set_xticks(
         dates + pd.Timedelta(days=14),
         ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
     )
-    ticks = list(range(-10, 26, 5))
+    ticks = list(range(-10, 61, 10))
     ax.set_yticks(ticks, [str(k).replace("-", "−") + " %" for k in ticks])
     ax.tick_params(length=0, pad=8, colors=MUTED, labelsize=10)
     for i, (name, col) in enumerate(zip(chart, COLORS, strict=True)):
-        start = [0.03, 0.256, 0.502, 0.719][i]
+        start = [0.03, 0.205, 0.415, 0.578, 0.815][i]
         fig.add_artist(
-            Line2D([start, start + 0.025], [0.118, 0.118], color=col, linewidth=3, linestyle="-" if i < 3 else "--")
+            Line2D([start, start + 0.025], [0.118, 0.118], color=col, linewidth=3, linestyle="-" if i < 4 else "--")
         )
         fig.text(
             start + 0.033, 0.107, name + "   " + pct(chart[name].iloc[-1] / 100), fontsize=12, color=col, weight="bold"
@@ -107,7 +112,7 @@ def draw(p):
 
 def run():
     nav = pd.read_csv(OUT / "principal/nav.csv", parse_dates=["date"], index_col="date")
-    p = nav.loc["2025-12-31":, NAMES].copy()
+    p = nav.loc["2025-12-31":, [*NAMES, "E74-B5"]].copy()
     p["SPY"] = pd.read_parquet(OUT / "close.parquet", columns=["SPY"]).SPY
     assert not p.isna().any().any() and p[NAMES].idxmax().eq(pd.Timestamp(PEAK)).all()
     assert p.loc[PEAK:, NAMES].idxmin().eq(pd.Timestamp(LOW)).all()
@@ -115,6 +120,7 @@ def run():
     r = p / p.iloc[0] - 1
     r.to_csv(DOC / "courbes_2026.csv", sep=";", decimal=",", float_format="%.8f", encoding="utf-8-sig")
     o = pd.read_parquet(OUT / "principal/orders.parquet")
+    fees = (o.qty * o.price * 0.0008).where(o.day.str.startswith("2026-"), 0).groupby(o["mode"]).sum()
     o = o[o["mode"].isin(NAMES)].copy()
     o["day"] = pd.to_datetime(o.day)
     o["entry"] = pd.to_datetime(o.entry)
@@ -147,16 +153,18 @@ def run():
     lines = [
         "# Pourquoi les trois premiers ont reculé en 2026",
         "",
-        "![Performance cumulée des trois portefeuilles et du SPY](courbes_2026.png)",
+        "![Performance cumulée des quatre portefeuilles et du SPY](courbes_2026.png)",
         "",
-        "Les trois stratégies ont ouvert les mêmes 172 positions en 2026, aux mêmes dates. Elles ont aussi soldé les quatre positions héritées de 2025. Les dates et les motifs de sortie coïncident pour les 176 positions. Les montants investis diffèrent. On suit donc essentiellement les mêmes paris.",
+        "[Pourquoi E74-B5 finit devant en 2026 et quelles conséquences pour E111](analyse_e74_b5.md)",
+        "",
+        "E33, E28-E26 et P2 ont ouvert les mêmes 172 positions en 2026, aux mêmes dates. Elles ont aussi soldé les quatre positions héritées de 2025. Les dates et les motifs de sortie coïncident pour les 176 positions. Les montants investis diffèrent. E74-B5 a ouvert 158 positions, dont 43 communes avec E33 le même jour.",
         "",
         "## Évolution du capital",
         "",
         "Les rendements sont calculés depuis la clôture du 31 décembre 2025. SPY sert de repère de marché hors dividendes. Les portefeuilles ont conservé le capital accumulé depuis 2021.",
         "",
-        "| Date | E33 | E28-E26 | P2 | SPY |",
-        "|:--|--:|--:|--:|--:|",
+        "| Date | E33 | E28-E26 | P2 | E74-B5 | SPY |",
+        "|:--|--:|--:|--:|--:|--:|",
     ]
     for d in [
         "2026-01-22",
@@ -164,6 +172,7 @@ def run():
         PEAK,
         "2026-06-30",
         "2026-07-31",
+        "2026-08-17",
         "2026-08-31",
         "2026-09-30",
         "2026-10-16",
@@ -177,10 +186,10 @@ def run():
         "| Compte | Fin 2025 | 1er juin | 20 octobre | Repli du 1er juin au 20 octobre | Fin 2026 | Frais en 2026 |",
         "|:--|--:|--:|--:|--:|--:|--:|",
     ]
-    for name in NAMES:
+    for name in [*NAMES, "E74-B5"]:
         s = p[name]
         lines.append(
-            f"| {name} | {usd(s.iloc[0])} | {usd(s.loc[PEAK])} | {usd(s.loc[LOW])} | {pct(s.loc[LOW] / s.loc[PEAK] - 1)} | {usd(s.iloc[-1])} | {usd(o[o['mode'] == name].fees.sum())} |"
+            f"| {name} | {usd(s.iloc[0])} | {usd(s.loc[PEAK])} | {usd(s.loc[LOW])} | {pct(s.loc[LOW] / s.loc[PEAK] - 1)} | {usd(s.iloc[-1])} | {usd(fees[name])} |"
         )
     lines += [
         "",

@@ -15,7 +15,7 @@ from common.virtual_portfolios import MIXED
 from modelFactory.oracle.security_continuity import load_security_discontinuities
 from scripts.research.us_virtual30_train import OUT
 from service.q051_paper import e37, e53, e55, e56, e74, e83, e96, e98, pilot, virtual_b, virtual_p2
-from service.q051_paper.e110_panel import MEMBERS
+from service.q051_paper.e110_panel import LEGACY_MEMBERS as MEMBERS
 
 CAPITAL = 5000.0
 PLAIN = ("T3", "P1-A", "P1-B", "P2", "P4", "P1-A-P3B", "P2-P4")
