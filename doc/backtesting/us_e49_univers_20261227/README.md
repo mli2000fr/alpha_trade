@@ -4,7 +4,9 @@ Le modèle actif est `model-factory-20261227104347-f84316`. Le profil PAPER rest
 
 ## Périmètre
 
-Les deux listes `univers_filtred_tradable.txt` sous `config/univers` et `config/univers_batch` passent de 1 790 à 1 788 titres. Seuls EXPI et SATS sortent. AGNT reste présent. Les cours d’origine restent dans la base. La liste [E49](../../../config/univers_batch/e49_1788.txt) fige l’entrée utilisée pour entraîner le nouveau modèle. Il s’agit d’un univers fixe, avec les limites historiques de composition et d’identité exposées dans [E48](../us_e48_identite_20261227/README.md).
+Les deux listes `univers_filtred_tradable.txt` sous `config/univers` et `config/univers_batch` passent de 1 790 à 1 788 titres. Seuls EXPI et SATS sortent. AGNT reste présent. Les cours d’origine restent dans la base. La liste [E49](e49_1788.txt) fige l’entrée utilisée pour entraîner le nouveau modèle. Il s’agit d’un univers fixe, avec les limites historiques de composition et d’identité exposées dans [E48](../us_e48_identite_20261227/README.md).
+
+Depuis E126, cette copie historique est conservée ici, hors des univers configurables. Son empreinte d’origine est inchangée. Les listes opérationnelles comptent désormais 1 786 titres après retrait de DD et MLI.
 
 L’entraînement du 1er janvier 2020 au 24 décembre 2026 couvre les 1 788 titres. Oracle H10 utilise 173 variables et huit fenêtres chronologiques. La présélection Oracle conserve 179 titres avant le classement LONG sur 29 variables. Les critères de qualification laissent 1 719 modèles LONG en 2026 et 1 621 en 2027. Les modèles d’espérance et P2 sont disponibles dans le même lot pour ces deux années. Un titre sans modèle annuel qualifié ne reçoit pas de score LONG de substitution.
 

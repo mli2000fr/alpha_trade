@@ -1,0 +1,23 @@
+{
+  "doc/backtesting/us_e117_hasard_20261231/comparaison.csv": "2b1519eb863b85d9d6336f552f6d8c610f7befc3c39b5a8c1dbb39ebce7cafdd",
+  "doc/backtesting/us_e117_hasard_20261231/comptes.csv": "2d3aa936834c03dcefa1bddf3b46dd56c55bc8bba0ea4b8ec0407c476dbea27a",
+  "doc/backtesting/us_e117_hasard_20261231/courbes.csv": "448c8d4fc8306c2fa724e93a2652cff2b4e50a9c47434f36ba0995bce40ca07e",
+  "doc/backtesting/us_e117_hasard_20261231/decisions.csv": "d325e0cf81bbe7512fdd3286df11bd9e1ff204ddccbd278d9398c6119badfcaf",
+  "doc/backtesting/us_e117_hasard_20261231/operations.csv": "2c97ea8510ef0fcaac250e10fac5021950701473d6a9465395f627336d4aa6d2",
+  "doc/backtesting/us_e117_hasard_20261231/signal.csv": "2725ece14071bb73c3bbcfcfeaafa632546f2eaa4fcb15669e9984517c5dbd3e",
+  "doc/backtesting/us_e117_hasard_20261231/stabilite.csv": "2f34a817a1493560ba0df4e36f764b6d51e6cb3476b078c64ff8fcea3e9bf26f",
+  "doc/backtesting/us_e117_hasard_20261231/protocole.md": "b7ac984226fa281fa68ed06c741cae6b10976ba427b4ea12a293cb8f3e4d980f",
+  "doc/backtesting/us_e117_hasard_20261231/comparaison.png": "659b46df548bfdcb68533f44c31fc7bfe04a69ab370d7ba89c89b4d14fc7271e",
+  "scripts/research/us_e117_hasard.py": "ea7a462287a4462334fe2c2eac0aefc6fc0a5ad59a11b465f15ffb4d1728cc8d",
+  "scripts/research/us_e117_rapport.py": "298ac5223dfe169ebb05abc12adb7b121e55a6b460bc9300d1e17e509f101d2e",
+  "tests/test_us_e117_hasard.py": "a746e46ae0baef91d7c36e4db7da9afb9236834536d0ced0f2bd244366946152",
+  "backtesting/winner_pilot_book.py": "30de2001862e868dd658aeb4f83dbe41a62236d89a06a6f0e4cdaa7e545cb856",
+  "scripts/research/us_virtual30_replay.py": "c25828c55ed633ee0a5cd137c38562fdfd51375f51597842cecd06ac02f03529",
+  "artifacts/research/us_virtual30_2021_2026/e116/principal/ordres.parquet": "31961a81bdbead445429264636c1a39ce5afb36df74dd1e119a375783a9bc560",
+  "artifacts/research/us_virtual30_2021_2026/e116/principal/decisions.parquet": "67b6b89537e74acfe90f19a396d0d2df18ca59f2a374578d7d9fd744366ffc33",
+  "artifacts/research/us_virtual30_2021_2026/e116/principal/courbes.csv": "c77a844e56514ddc3abfe93328dd8702a412dd64a371d87f4458442fc79604d6",
+  "artifacts/research/us_virtual30_2021_2026/e116/principal/bilan.csv": "eeeecf0cdaeef5073846230f2e82b828387442e1422d42d9ca7026dee8edd61c",
+  "artifacts/research/us_virtual30_2021_2026/e117/reductions.parquet": "c3b1ebd7b7f1c36f052a1721c72cb6eb475d60a140d4ab12f0d0c5eb0ba2eda7",
+  "artifacts/research/us_virtual30_2021_2026/e117/courbes.parquet": "71703346d5969469e3af6e6fbb7fc86dae0b8c12f8a25153589bf4431da12e8a",
+  "artifacts/research/us_virtual30_2021_2026/e117/bilan.csv": "c40a826668336851c06a7cdf1ea4c242670bdb7c187c36ed8e4f5d4ec87e6e6e"
+}

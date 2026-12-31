@@ -1,0 +1,22 @@
+{
+  "doc/backtesting/us_e111b_adaptatif_20261231/attribution.csv": "20b8a5fcebe0e428152c344c2449229934e2583e7b8f254fbdcb3b92468b275a",
+  "doc/backtesting/us_e111b_adaptatif_20261231/comptes.csv": "809447841d68a1bc8b0473aa28be3491445ffab74cf92d3f8c5ca3d64454f57c",
+  "doc/backtesting/us_e111b_adaptatif_20261231/courbes.csv": "15da1c8bf10f27430fe5551b855bd3ab10948a2d329b73e78b3f7f2f4d7bb656",
+  "doc/backtesting/us_e111b_adaptatif_20261231/decisions.csv": "3d1e9469791bb668dba610009bbe476b3014876f275fe6c147d809380dc67391",
+  "doc/backtesting/us_e111b_adaptatif_20261231/grilles_B1.csv": "727a5a5761f69c8b1a453ef9a869451b0104fb5d14ca5e926d98f0d1a0c389c4",
+  "doc/backtesting/us_e111b_adaptatif_20261231/ordres.csv": "8eeb99125dfd766f907d31fc1fe06d28c67e5b457ebdd956db3f25b5d26b0fc7",
+  "doc/backtesting/us_e111b_adaptatif_20261231/resultats.csv": "aad5dc8c1f7bf30c38e75666adaab892719d472c3aef7dd01c865c171fb31a9a",
+  "doc/backtesting/us_e111b_adaptatif_20261231/protocole.md": "6b70876251d22e5a22fa1158c641deb035d19060f0f19f19d7dfd0326603c9fc",
+  "doc/backtesting/us_e111b_adaptatif_20261231/e111b.png": "d9670b453d916ec081706fbac178aab540fd186fc4083ec8d65f0fd1f95450a4",
+  "doc/backtesting/us_e111b_adaptatif_20261231/comparaison.html": "623f05d5278282718d4797867a7933036c439f17c91a7e8f653d99f9bb417c3d",
+  "scripts/research/us_e111b_adaptatif.py": "4a63ce69afe36c496821ecdcd40f2d7e66b2388dc047327ecca0dfcc37987e20",
+  "scripts/research/us_e111b_rapport.py": "5e5f32c4eb69ac4551fad51c3ceb8b993b5f674646b2cbbead971bf6cdf1d005",
+  "scripts/research/us_e111_fiabilite.py": "0722f56c77375e541da433b656f65bd8c103dc8c9a2c9f8ca30f5990dec3baaf",
+  "scripts/research/us_virtual30_replay.py": "519e9c2d50889a0b9904a0b4305ef99796c9fc747a31db3b9193eeece4bbc04b",
+  "scripts/research/us_virtual30_b5.py": "f7e994f37fd425cd32661317c4dfe1fb9d073dc8cb67eeb5268c1903e3e05b6b",
+  "artifacts/research/us_virtual30_2021_2026/enhanced.parquet": "3b01527d20ee76272651b3e66edcebd03e23fc07861c2e4b0d2d7ee1f4fd7d77",
+  "artifacts/research/us_virtual30_2021_2026/slates.parquet": "ee377d76b81f551a64713cd2e1ebc5c80d7dbbf8daba17db3a9a1f9c0bebd920",
+  "artifacts/research/us_virtual30_2021_2026/controle_b5.csv": "86267ec7735d60a6aaed9fd7a52e8f47dd7f140be14a92f74c8ea5b47a813632",
+  "artifacts/research/us_virtual30_2021_2026/controle_b5_2026.csv": "92651db64ca9727dcd14f36e63b4ce8be2d4d01b8394ec779c5ae558bcc42989",
+  "backtesting/winner_pilot_book.py": "30de2001862e868dd658aeb4f83dbe41a62236d89a06a6f0e4cdaa7e545cb856"
+}

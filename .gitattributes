@@ -43,3 +43,5 @@
 /scripts/research/us_p5_book.py text eol=lf
 /scripts/research/us_p4_observe.py text eol=lf
 /tests/test_us_intraday_fidelity*.py text eol=lf
+# LightGBM stores byte offsets and a mixed LF/CRLF footer in the sealed E80 model.
+/service/q051_paper/models/e80_c.txt -text whitespace=cr-at-eol

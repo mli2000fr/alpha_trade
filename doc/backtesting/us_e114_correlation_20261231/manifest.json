@@ -1,0 +1,16 @@
+{
+  "doc/backtesting/us_e114_correlation_20261231/bilan.csv": "44c1b3f0eabe1518427c801d217ee5eeafe4c8cc9f382ba2861c335e9eddc0f9",
+  "doc/backtesting/us_e114_correlation_20261231/courbes.csv": "6982f337d42d7d059e7ccf32e13eeecdee01f0a610cfb6f4028271c3de32b148",
+  "doc/backtesting/us_e114_correlation_20261231/ecarts.csv": "7d9fddf653f1f38af12c35d163508419d5deade03b6e8bbf597f8999c91e456b",
+  "doc/backtesting/us_e114_correlation_20261231/expositions.csv": "89101b431020ed2836fe7d08c01a49d34571c222d30955e5acff483c0f391b27",
+  "doc/backtesting/us_e114_correlation_20261231/grands_gagnants.csv": "d2010058397370eb1de7500e12a7298aa2c215d3d2224d1a3b4011fc26808081",
+  "doc/backtesting/us_e114_correlation_20261231/ordres.csv": "58f987d6562babe67d107e00f9838c091ec56c92e4d5b5d937362095eefafa73",
+  "doc/backtesting/us_e114_correlation_20261231/protocole.md": "dce0967405235fcae20347f46dff15625fe9b480b68b615aabf0a32ad483d5d9",
+  "doc/backtesting/us_e114_correlation_20261231/comparaison.png": "ad10eb5ac34356b7f554e31230f16e8876f38fdddc89e32b71e4cacfb41c85ff",
+  "doc/backtesting/us_e114_correlation_20261231/comparaison.html": "93c75d94002155b70d189c2f9bfce5284c514938a6df1770479060eaef606230",
+  "scripts/research/us_e114_correlation.py": "40b914effca3b7800db7022dd4fb45be911232b2d601c6aeb234e7bdc4b08705",
+  "scripts/research/us_e114_rapport.py": "f576585283b753d66e39b64d66fbf2213e70b0aeab8a57f4f09f5b05bd2a54c9",
+  "doc/backtesting/us_e113_correlation_20261231/decisions.csv": "53ae2dc052cf18e3349115fa66e165cf89a6b2ee685d60d0ff7304762d7658ea",
+  "scripts/research/us_virtual30_replay.py": "c25828c55ed633ee0a5cd137c38562fdfd51375f51597842cecd06ac02f03529",
+  "scripts/research/us_e113_correlation.py": "3bd763d770623b5f8a9f8a2f3ea2ddcdb79e9fe3085963abc433d589b9109241"
+}

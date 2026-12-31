@@ -177,6 +177,10 @@ def simulate_batch(args,output,config,protocol,simulate):
                 from modelFactory.oracle_path.p2_predictions import FIELDS
                 selected = p2_replay_scores(conn,root,batch,selected,protocol)
                 selected = selected[[*original,'ev',*FIELDS,'p2_sha256']]
+            # P2 verification needs the exact historical cohort, including retired names.
+            from common.universe_files import US_RETIRED_SYMBOLS
+            protocol['retired_symbols'] = sorted(US_RETIRED_SYMBOLS.intersection(universe))
+            selected = selected.loc[~selected.symbol.isin(US_RETIRED_SYMBOLS)].copy()
             symbols = sorted(set(selected.symbol) | ({'SPY'} if config.mixed_protection else set())) or ['SPY']
             bars = daily_bars(conn,symbols,days[0].date(),days[-1].date())
             daily = {k:bars.pivot(index='date',columns='symbol',values=k).astype(float).reindex(

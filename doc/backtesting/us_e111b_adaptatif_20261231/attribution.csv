@@ -1,0 +1,48 @@
+﻿variante;temoin;alerte;type;positions;effet
+B1;Top10;False;gains communs du témoin;139;0,21154240
+B1;Top10;False;pertes communes du témoin;214;513,98199456
+B1;Top10;False;témoin seul;181;-2977,81504800
+B1;Top10;False;variante seule;164;5,80998552
+B1;Top10;True;gains communs du témoin;145;-287,57259680
+B1;Top10;True;pertes communes du témoin;256;354,10814480
+B1;Top10;True;témoin seul;102;-1007,39919267
+B1;Top10;True;variante seule;83;1706,35023280
+B2;Mix;False;gains communs du témoin;179;1503,16234400
+B2;Mix;False;pertes communes du témoin;286;-1484,84155903
+B2;Mix;False;témoin seul;79;311,71033600
+B2;Mix;False;variante seule;72;758,01425440
+B2;Mix;True;gains communs du témoin;163;858,22479760
+B2;Mix;True;pertes communes du témoin;285;-597,72112640
+B2;Mix;True;témoin seul;39;-469,56029450
+B2;Mix;True;variante seule;51;366,37599360
+B3;Top10;False;gains communs du témoin;211;-3326,58163387
+B3;Top10;False;pertes communes du témoin;321;3246,24302965
+B3;Top10;False;témoin seul;2;-74,09296800
+B3;Top10;True;gains communs du témoin;183;-11500,89288554
+B3;Top10;True;pertes communes du témoin;307;9557,99743342
+B3;Top10;True;témoin seul;13;118,86444000
+B3;Top10;True;variante seule;1;-34,94730400
+B4;B2;False;gains communs du témoin;190;-1221,90960486
+B4;B2;False;pertes communes du témoin;316;1285,91611249
+B4;B2;False;témoin seul;31;-500,63083440
+B4;B2;False;variante seule;34;568,40708800
+B4;B2;True;gains communs du témoin;171;-7962,65492072
+B4;B2;True;pertes communes du témoin;292;6687,69428142
+B4;B2;True;témoin seul;36;54,68665440
+B4;B2;True;variante seule;17;-85,96120800
+B3;Top10_75;False;gains communs du témoin;213;6771,72000431
+B3;Top10_75;False;pertes communes du témoin;317;-5726,80811715
+B3;Top10_75;False;témoin seul;2;-230,20953600
+B3;Top10_75;False;variante seule;2;-98,04657600
+B3;Top10_75;True;gains communs du témoin;183;-4890,56298999
+B3;Top10_75;True;pertes communes du témoin;307;4171,04956407
+B3;Top10_75;True;témoin seul;11;-378,37393600
+B3;Top10_75;True;variante seule;1;-34,94730400
+B4;B2_75;False;gains communs du témoin;187;4226,11044638
+B4;B2_75;False;pertes communes du témoin;306;-3628,17251698
+B4;B2_75;False;témoin seul;45;-219,04474400
+B4;B2_75;False;variante seule;47;419,18346400
+B4;B2_75;True;gains communs du témoin;167;-3440,41695806
+B4;B2_75;True;pertes communes du témoin;286;2935,25021207
+B4;B2_75;True;témoin seul;33;-391,43291200
+B4;B2_75;True;variante seule;27;-161,51656000

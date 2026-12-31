@@ -269,7 +269,13 @@ def predict_oracle_path_history(engine, batch_id, start_date, end_date, *, artif
     if not wanted or wanted-set(universe):
         raise ValueError(f'Univers vide ou hors contrat du modèle : {sorted(wanted-set(universe))[:20]}')
     if enabled(protocol) and wanted!=set(universe):
-        raise ValueError('Bundle parcours : utiliser l’univers entier du modèle avant le TOP Oracle, sans reclasser un sous-ensemble')
+        from common.universe_files import matches_us_model_universe
+        if not matches_us_model_universe(wanted, universe):
+            raise ValueError('Bundle parcours : utiliser l’univers entier du modèle avant le TOP Oracle, sans reclasser un sous-ensemble')
+        # Full lineage is required by saved rankings. Entry filters enforce retirements.
+        LOGGER.info("Contrat historique complet pour les rangs, titres retirés de la sélection US : %s",
+                    sorted(set(universe) - wanted))
+        wanted = set(universe)
     from modelFactory.oracle.build_labels import nyse_sessions
     sessions = nyse_sessions(pd.Timestamp(start_date).date(), pd.Timestamp(end_date).date())
     if not len(sessions):
