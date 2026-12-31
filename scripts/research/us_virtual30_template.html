@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 portefeuilles US • 2021–2026</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 3vw 60px;max-width:1570px;background:#f5f6f3;color:#132c36;font:15px/1.5 system-ui,sans-serif}
+header,.row,.keys{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.04em}h2{font-size:19px}
+small,.tiny{color:#536673;font-size:13px}.eyebrow{letter-spacing:.13em;color:#007367;font-size:12px;font-weight:700}
+section{margin-top:20px;padding:20px;background:white;border-radius:13px;border:1px solid #dfe6e2}
+button,select{cursor:pointer;background:white;border-radius:6px;border:1px solid #bdcdcd;color:inherit;padding:8px;font:inherit}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px;padding:18px 0}
+#cards b{font-size:23px;display:block;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto;min-width:640px}svg text{font:13px system-ui;fill:#526973}
+.scroller{overflow:auto}#legend{display:flex;gap:16px;flex-wrap:wrap;font-weight:650}
+#legend span:before{content:"";display:inline-block;width:10px;height:10px;background:currentColor;border-radius:50%;margin-right:6px}
+#note{padding:9px 13px;background:#fff2dc;border-left:3px solid #b67430;margin:16px 0 0}
+table{width:100%;border-spacing:0;font:13px/1.45 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:12px}
+th,td{text-align:right;border-bottom:1px solid #e8eeee;padding:9px 8px}th{position:sticky;top:0;background:#edf3f3;cursor:pointer;z-index:1}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:white;min-width:145px}th:first-child{background:#edf3f3;z-index:2}
+tbody tr:hover td{background:#edf7f6}td:first-child{font-weight:650}label{cursor:pointer}input{accent-color:#036c61}
+.neg{color:#9e3b2e}.pos{color:#006956}.method{max-width:990px;margin-top:18px}#readout{min-height:26px;font-variant-numeric:tabular-nums}
+</style>
+<header><div><div class="eyebrow">MARCHÉ US · SIMULATION HISTORIQUE</div><h1>30 portefeuilles virtuels</h1></div>
+<label>Scénario <select id="scenario"><option value="principal">Principal · 2021–2026</option><option value="daily">Cours journaliers seuls</option><option value="recent">Nouveau départ en 2023</option><option value="stress">Frais de 0,18 % par ordre</option></select></label></header>
+<p id="note">Les signaux s’arrêtent le 16 octobre 2026 faute de couverture suffisante. Les positions sont soldées au plus tard le 2 novembre. Le capital reste ensuite en espèces jusqu’au 30 décembre.</p>
+<section><div class="row"><h2 id="focus"></h2><small>5 000 $ par compte · sans remise à zéro annuelle</small></div>
+<div id="cards"></div><div class="row"><div id="legend"></div><select id="metric" aria-label="Mesure"><option value="capital">Capital en dollars</option><option value="draw">Baisse depuis le sommet</option></select></div>
+<div class="scroller"><svg viewBox="0 0 1160 310" id="chart" role="img" aria-label="Évolution quotidienne des comptes sélectionnés"></svg></div>
+<div class="tiny" id="readout">Survolez la courbe pour lire les valeurs quotidiennes.</div></section>
+<section><div class="row"><div><h2>Classement et rendements annuels</h2><p class="tiny">Cochez jusqu’à cinq comptes à comparer. Cliquez sur un en-tête pour trier.</p></div><button id="reset">Afficher les trois premiers</button></div>
+<div class="scroller" style="max-height:730px"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></section>
+<p class="method">Le repli maximal est la plus forte baisse entre un sommet du compte et une clôture ultérieure. Les frais sont déduits. Le taux de réussite indique la proportion des positions clôturées avec un gain.</p>
+<p class="tiny method">Simulation rétrospective sur les modèles et les historiques disponibles, avec exécution en actions entières à l’ouverture suivante. E26 devient disponible en janvier 2022 et E42/E43 en avril 2022. Les données manquantes ne provoquent aucune réduction de taille. Les archives intrajournalières sont partielles. Les résultats passés ne garantissent pas les résultats futurs et ne valident pas E110.</p>
+<script>
+const data=__PAYLOAD__;
+const el=id=>document.getElementById(id), usd=x=>Math.round(x).toLocaleString('fr-FR')+' $', pc=x=>(x*100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
+const palette=['#00776b','#ac5021','#3448a1','#9d3380','#586900'];
+let selection=[],sort='final',dir=-1,run;
+function start(){
+ run=data[el('scenario').value];selection=run.rows.slice(0,3).map(r=>r.portefeuille);sort='final';dir=-1;render()
+}
+function render(){
+ let years=Object.keys(run.rows[0]).filter(k=>/^20\d\d$/.test(k))
+ const cols=[['portefeuille','Compte'],['final','Capital'],['performance','Total'],['annualise','Annualisé'],['repli_max','Repli max.'],...years.map(y=>[y,y]),['operations','Achats'],['gagnantes','Réussite'],['frais','Frais']]
+ el('head').innerHTML='<tr>'+cols.map(([k,label])=>'<th data-key="'+k+'">'+label+(sort===k?(dir<0?' ↓':' ↑'):'')+'</th>').join('')+'</tr>';
+ el('head').querySelectorAll('th').forEach(cell=>cell.onclick=()=>{let k=cell.dataset.key;dir=sort===k?-dir:-1;sort=k;render()});
+ const ordered=[...run.rows].sort((a,b)=>dir*(typeof a[sort]==='string'?a[sort].localeCompare(b[sort]):a[sort]-b[sort]));
+ el('rows').innerHTML=ordered.map(r=>'<tr>'+cols.map(([key])=>{
+ let v=r[key],i=selection.indexOf(v);
+ if(key==='portefeuille')return '<td><label style="color:'+(palette[i]||'inherit')+'"><input type="checkbox" value="'+v+'" '+(i>=0?'checked':'')+' '+(i<0&&selection.length===5||i>=0&&selection.length===1?'disabled':'')+'> '+v+'</label></td>';
+ if(key==='operations')return '<td>'+v+'</td>';
+ if(['final','frais'].includes(key))return '<td>'+usd(v)+'</td>';
+ return '<td class="'+(v<0?'neg':'pos')+'">'+pc(v)+'</td>'
+ }).join('')+'</tr>').join('');
+ el('rows').querySelectorAll('input').forEach(i=>i.onchange=()=>{selection=i.checked?[...selection,i.value]:selection.filter(v=>v!==i.value);render()});
+ const f=run.rows.find(r=>r.portefeuille===selection[0])
+ el('focus').textContent=f.portefeuille+' · compte sélectionné'
+ el('cards').innerHTML=[['Capital final',usd(f.final)],['Gain net',usd(f.gain)],['Total',pc(f.performance)],['Par an',pc(f.annualise)],['Repli maximal',pc(f.repli_max)]].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')
+ graph()
+}
+function graph(){
+ const draw=el('metric').value==='draw',show=draw?pc:usd;
+ const curves=selection.map(s=>{let peak=5000;return run.nav[s].map(v=>{peak=Math.max(v,peak);return draw?v/peak-1:v})});
+ const all=curves.flat(),min=draw?Math.floor(Math.min(...all)*20)/20:Math.floor(Math.min(...all)/1000)*1000,max=draw?0:Math.ceil(Math.max(...all)/1000)*1000;
+ const x=i=>84+1055*i/(run.days.length-1),y=v=>274-(v-min)/(max-min)*254;
+ let svg='',chart=el('chart');el('legend').innerHTML=selection.map((s,i)=>'<span style="color:'+palette[i]+'">'+s+'</span>').join('');
+ for(let i=0;i<6;i++){let v=min+(max-min)*i/5;svg+='<path stroke="#e0e8e8" d="M84 '+y(v)+'h1055"/><text x="74" text-anchor="end" y="'+(y(v)+4)+'">'+show(v)+'</text>'}
+ let stop=x(run.days.indexOf('2026-10-16'));svg+='<rect x="'+stop+'" y="20" width="'+(1139-stop)+'" height="254" fill="#fff1d9"/>';
+ run.days.forEach((d,i)=>{if(!i||d.slice(0,4)!==run.days[i-1].slice(0,4))svg+='<text x="'+x(i)+'" y="299">'+d.slice(0,4)+'</text>'})
+ curves.forEach((c,j)=>svg+='<polyline fill="none" stroke="'+palette[j]+'" stroke-width="1.7" points="'+c.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')+'"/>')
+ chart.innerHTML=svg+'<path id="cursor" stroke="#607583" stroke-dasharray="3 3"/>';
+ el('readout').textContent='Survolez la courbe pour lire les valeurs quotidiennes.';
+ chart.onpointermove=e=>{let rect=chart.getBoundingClientRect(),i=Math.round(Math.min(1,Math.max(0,((e.clientX-rect.left)*1160/rect.width-84)/1055))*(run.days.length-1));
+ el('cursor').setAttribute('d','M'+x(i)+' 20v254');el('readout').textContent=run.days[i].split('-').reverse().join('/')+'   ·   '+selection.map((s,j)=>s+'  '+show(curves[j][i])).join('   ·   ')}
+}
+el('scenario').onchange=start;el('reset').onclick=start;el('metric').onchange=graph;start()
+</script></html>
