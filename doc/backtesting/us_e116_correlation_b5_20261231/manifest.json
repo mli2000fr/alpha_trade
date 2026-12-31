@@ -1,0 +1,19 @@
+{
+  "doc/backtesting/us_e116_correlation_b5_20261231/achats_hors_top10.csv": "e48cd146e61910425f3ea83008651fd2a977b731cee10f731c1357c9e8862634",
+  "doc/backtesting/us_e116_correlation_b5_20261231/bilan.csv": "105f116035beac8635111ce87fba498c9885de73b57fbcb112574743ff95ce66",
+  "doc/backtesting/us_e116_correlation_b5_20261231/controles.csv": "eae4747f6d58b23e71dc5a14f9adca8698a4d98519a6a88195952de60199bbcd",
+  "doc/backtesting/us_e116_correlation_b5_20261231/courbes.csv": "7a9dc93ccc0a70ceb55ad5cfd9198809baf9add4be17f37f7587669b05170749",
+  "doc/backtesting/us_e116_correlation_b5_20261231/decisions.csv": "5b2895241c81359b454d8eee0ec2711c9d87fe1a6bf988fc2e9d26bf005f260d",
+  "doc/backtesting/us_e116_correlation_b5_20261231/expositions.csv": "e2c0ab8a46a828876d7a0c6269e5d6051512a2b556902610eab24f73c071af8b",
+  "doc/backtesting/us_e116_correlation_b5_20261231/grands_gagnants.csv": "ec9c9465d7a662dc7f236689fb9a969374b65b2e479ad133430d41d1796ff220",
+  "doc/backtesting/us_e116_correlation_b5_20261231/ordres.csv": "3a52c9617aba13be6c3444dc6e844bceb96ad1189fc1dd1ac3eddd47b420f342",
+  "doc/backtesting/us_e116_correlation_b5_20261231/protocole.md": "df0ae1201709aa088f271bb74229a61612acd9e4a9b66043538e1defbd691890",
+  "doc/backtesting/us_e116_correlation_b5_20261231/comparaison.png": "b6e9774f4a86947af54444a388b3c479174d3780f2a6fb73af266352f3f187e1",
+  "doc/backtesting/us_e116_correlation_b5_20261231/comparaison.html": "c2e7b1b85a533d221e59bd89be4d1bd7abb3c1b02340ded5174992fc26d6c0c3",
+  "scripts/research/us_e116_b5.py": "9c781951e4e6e190770cf0dfaa9beef4d6b76dc2cc5d4e0b1aa35fac9bdd22e2",
+  "scripts/research/us_e116_rapport.py": "a65d53979846a2368f17faae0a309c51c0b306cad95e3d4d17d38f551dcf9191",
+  "doc/backtesting/us_e115_stabilite_20261231/perimetre.csv": "349b67ef4229869494108da0f83cd14197f0c142db91a179b3f623a5bf2b83b9",
+  "scripts/research/us_virtual30_replay.py": "c25828c55ed633ee0a5cd137c38562fdfd51375f51597842cecd06ac02f03529",
+  "scripts/research/us_e113_correlation.py": "3bd763d770623b5f8a9f8a2f3ea2ddcdb79e9fe3085963abc433d589b9109241",
+  "tests/test_us_e116_b5.py": "5e5b08019b41eb3fe625562d53bf57d8f67d22e610a1f15c51895af28cd1728d"
+}
