@@ -21,7 +21,7 @@ def _checkpoint(report, scope):
     with st.expander(f"{title} · {count} séances · {_date(report['start'])} au {_date(report['end'])}"):
         if validation == "final":
             st.caption(
-                "Le test de Romano-Wolf compare 29 stratégies à E98-B. "
+                f"Le test de Romano-Wolf compare {len(report['results']) - 1} stratégies à E98-B. "
                 "Une valeur p ajustée ≤ 0,05 indique un avantage statistique sur la période. "
                 "Un écart constant ne permet pas de conclure. Aucune mise en production automatique."
             )
@@ -138,15 +138,24 @@ def render():
     if not cfg.followups:
         return
     with st.container(border=True):
-        st.markdown("**E110 · Validation prospective des 30 portefeuilles**")
+        st.markdown("**E110 · Validation prospective des 32 portefeuilles**")
         st.caption(
-            "Chaque portefeuille conserve ses ordres simulés. E98-B sert de référence aux 29 autres. "
+            "Chaque portefeuille conserve ses ordres simulés. E98-B sert de référence aux 31 autres. "
+            "E113 et E114-A partagent la mesure de corrélation préparée sur 25 clôtures. "
             "Après préparation, bilan intermédiaire à 60 séances communes et test de Romano-Wolf à 120 séances. "
             "Le classement ne modifie aucune stratégie."
         )
         try:
+            previous = e110_panel.history_31(pilot_performance.BASE, cfg.capital)
+            if previous:
+                with st.expander("Ancienne validation à 31 · archives"):
+                    _progress(previous, "legacy31")
+            legacy = e110_panel.legacy_history(pilot_performance.BASE, cfg.capital)
+            if legacy:
+                with st.expander("Ancienne validation à 30 · archives"):
+                    _progress(legacy, "legacy30")
             if not e110_panel.enabled(cfg):
-                st.info("Validation suspendue. Les 30 portefeuilles doivent être actifs.")
+                st.info("Validation suspendue. Les 32 portefeuilles doivent être actifs.")
                 archived = e110.history(pilot_performance.BASE, cfg.capital)
                 if archived:
                     with st.expander("Ancien suivi à quatre · archives"):

@@ -572,8 +572,13 @@ def render_reconstruction_guide():
 
 @st.dialog('Comparaison interactive des stratégies et de SPY',width='large')
 def show_reference_comparison():
-    view = st.radio("Période et capital de départ", ["Référence · 4 000 $", "E74, E80, E83, E87, E96, E98 et E105 · 100 000 $"],
+    view = st.radio("Période et capital de départ", ["Référence · 4 000 $", "E74, E80, E83, E87, E96, E98 et E105 · 100 000 $",
+                                                     "32 portefeuilles dont E114-A · 5 000 $"],
                     horizontal=True, key="bt_comparison_scope")
+    if view.startswith("32 "):
+        from ihm.components.e113_comparison import render
+        render()
+        return
     if view.startswith("E74"):
         from ihm.components.e74_comparison import render
         render(include_e80=True, include_e83=True)

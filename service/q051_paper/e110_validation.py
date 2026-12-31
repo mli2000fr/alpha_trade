@@ -1,11 +1,13 @@
-"""One pre-specified family of 29 comparisons against E98-B, tested once."""
+"""One pre-specified family of 31 comparisons against E98-B, tested once."""
 
 import numpy as np
 
 from . import e110
 
 PROTOCOL = {
-    "version": 1,
+    "version": 3,
+    "members": 32,
+    "correlation_warmup": 24,
     "reference": e110.REFERENCE,
     "method": "Romano-Wolf basic StepM, one-sided, mean excess log growth",
     "block": 5,
@@ -48,12 +50,13 @@ def validation_report(active, members):
     final = count == PROTOCOL["final"]
     if (
         (not final and count != PROTOCOL["interim"])
-        or len(set(members)) != 30
-        or len(members) != 30
+        or len(set(members)) != PROTOCOL["members"]
+        or len(members) != PROTOCOL["members"]
+        or not {"E113", "E114-A"}.issubset(members)
         or members[0] != e110.REFERENCE
         or any(row["remaining"] or set(row["books"]) != set(members) for row in active)
     ):
-        raise ValueError("La validation E110 exige les 30 comptes sur la période prévue.")
+        raise ValueError("La validation E110 exige les 32 comptes sur la période prévue.")
     nav = np.array([[row["books"][m]["nav"] for m in members] for row in active], dtype=float)
     if not np.isfinite(nav).all() or (nav <= 0).any():
         raise ValueError("Valeur de portefeuille E110 invalide.")

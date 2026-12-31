@@ -21,6 +21,7 @@ from sqlalchemy import MetaData, Table
 from common.q051_paper import (ROOT, reference, settings, require_paper,
                                execution_config, validate_frozen)
 from common.winner_pyramiding import aware
+from common.universe_files import US_RETIRED_SYMBOLS
 
 LOG = logging.getLogger(__name__)
 ARTIFACTS = ROOT / 'artifacts/q051_paper'
@@ -79,6 +80,8 @@ def contract(batch, artifacts_dir, day):
 
 def rank_selection(verified, model_root, universe_size):
     from backtesting.per_symbol_selection import PerSymbolSelection, attach_calibration_auc, select_per_symbol
+    # Keep lineage checks on the full trained universe, exclude before all new rankings.
+    verified = verified.loc[~verified.symbol.isin(US_RETIRED_SYMBOLS)].copy()
     policy = reference()['selection']
     config = PerSymbolSelection(oracle_top_n=max(1, math.ceil(universe_size*policy['oracle_fraction'])),
         long_top_n=policy['long_top_n'], allow_short=False,
@@ -123,16 +126,17 @@ def _predict(engine, *, run_id, batch, day, artifacts_dir, account, llm_filter_e
     if len(covered) < minimum:
         raise ValueError('Q051 : couverture Oracle insuffisante')
     verified = read_predictions(engine, root, oracle, batch, cutoff=cutoff)
-    ranked, policy = rank_selection(verified, root, len(protocol['universe']))
+    allowed = set(protocol['universe']) - US_RETIRED_SYMBOLS
+    ranked, policy = rank_selection(verified, root, len(allowed))
     pilot_record = None
     if reference().get('pilot'):
         from .pilot import prepare, apply as apply_pilot
         pilot_record = prepare(engine,folder,ranked,root,batch,day)
     if publish_virtual and protocol.get('directional_contract', {}).get('feature_mode') == 'compact_volatility':
         from .virtual_b import observe
-        observe(engine, folder, ranked, root, batch, day, coverage['eligible'], signals=pilot_record,
+        observe(engine, folder, ranked, root, batch, day, [s for s in coverage['eligible'] if s in allowed], signals=pilot_record,
                 rerank=None if pilot_record else
-                lambda: rank_selection(verified.copy(), root, len(protocol['universe']))[0])
+                lambda: rank_selection(verified.copy(), root, len(allowed))[0])
     if pilot_record is not None:
         ranked = apply_pilot(ranked,pilot_record,reference()['pilot']['sizing'])
     llm_receipt = None
@@ -147,6 +151,7 @@ def _predict(engine, *, run_id, batch, day, artifacts_dir, account, llm_filter_e
         entry_time_in_force=settings().get('entry_time_in_force','opg'),
         exit_time_in_force=settings().get('exit_time_in_force','opg'),
         profile=reference(), policy=asdict(policy), universe_count=len(protocol['universe']),
+        selection_universe_count=len(allowed), retired_symbols=sorted(set(protocol['universe']) - allowed),
         coverage=dict(scope=coverage['scope'], observed=len(covered), denominator=len(coverage['eligible']),
             ratio=len(covered)/len(coverage['eligible']), minimum=minimum, threshold=prediction_coverage_ratio(),
             excluded_count=len(coverage['excluded']), receipt_sha256=digest(folder/'coverage.json'),
@@ -297,6 +302,9 @@ def risk(engine, folder, selection, account, day):
         decisions, targets = [], []
         for row in selected.to_dict('records'):
             symbol = row['symbol']
+            if symbol in US_RETIRED_SYMBOLS:
+                LOG.warning('Q051 %s : titre retiré de l’univers US, entrée refusée', symbol)
+                continue
             price = context['reference_closes'].get(symbol)
             if price is None or not math.isfinite(float(price)) or price <= 0:
                 LOG.warning('Q051 %s : clôture J absente, entrée refusée', symbol)

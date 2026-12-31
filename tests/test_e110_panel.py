@@ -1,4 +1,4 @@
-"""Validate all 30 E110 strategies against synthetic signed ledgers only."""
+"""Validate all 32 E110 strategies against synthetic signed ledgers only."""
 
 import json
 from datetime import date, timedelta
@@ -34,6 +34,9 @@ def stage(base, i, parents, *, skip=None, wrong=None):
         }
         if folder == pair:
             inputs["e83_sha256"] = parents[journal(base, "E87-B", CFG.capital)]
+        if "E114-A" in members:
+            for mode in ("E33", "E113"):
+                inputs[mode.lower() + "_sha256"] = parents[journal(base, mode, CFG.capital)]
         if wrong in members:
             inputs["source_sha256"] = "wrong"
         row = {
@@ -56,7 +59,7 @@ def stage(base, i, parents, *, skip=None, wrong=None):
                 "state": {"nav": 5000 + (i if mode == "E53" else 0)},
                 "transactions": [],
                 "settlements": [],
-                "preparation": max(0, 20 - i) if mode in e110.MODES else 0,
+                "preparation": max(0, 20 - i) if mode in e110.MODES else max(0, 24 - i) if mode == "E113" else 0,
             }
             if mode == MIXED:
                 book["state"]["mixed"] = {"closes": [[5000, 200 - i]]}
@@ -65,11 +68,11 @@ def stage(base, i, parents, *, skip=None, wrong=None):
             if mode == "E53":
                 del book["settlements"]
                 book["sleeves"] = [None, {"settlements": []}]
-            if mode in ("E53", "E83-A") and i == 21:
+            if mode in ("E53", "E83-A") and i == 25:
                 book["transactions"] = [
                     {"day": day, "reason": "OPEN", "symbol": "X", "qty": v, "price": 100} for v in (1, 2)
                 ]
-            if mode == "E53" and i == 22:
+            if mode == "E53" and i == 26:
                 book["transactions"] = [
                     {"day": day, "reason": "STOP", "symbol": "X", "qty": v, "price": 100, "pnl": p}
                     for v, p in [(1, -5), (2, 20)]
@@ -95,21 +98,21 @@ def local(tmp_path, monkeypatch):
     return base
 
 
-def test_all_30_two_checkpoints(local):
+def test_all_32_two_checkpoints(local):
     parents = {}
-    assert len(panel.MEMBERS) == 30
-    for i in range(141):
+    assert len(panel.MEMBERS) == 32
+    for i in range(145):
         day = stage(local, i, parents)
         record = panel.observe(local, local, day, CFG)
-        assert record["sessions"] == max(i - 20, 0)
-        assert ("report" in record) == (i in (80, 140))
+        assert record["sessions"] == max(i - 24, 0)
+        assert ("report" in record) == (i in (84, 144))
     assert panel.observe(local, local, day, CFG) == record
     assert virtual_reset.virtual_directory(panel.directory(local, 5000).name)
     rows = panel.history(local, 5000)
-    assert len(rows[80]["report"]["results"]) == 30
+    assert len(rows[84]["report"]["results"]) == 32
     assert rows[0]["protocol"] == record["report"]["protocol"]
-    assert rows[80]["report"]["stage"] == "interim"
-    assert all(v["p_adjusted"] is None for v in rows[80]["report"]["results"].values())
+    assert rows[84]["report"]["stage"] == "interim"
+    assert all(v["p_adjusted"] is None for v in rows[84]["report"]["results"].values())
     assert record["report"]["stage"] == "final"
     results = record["report"]["results"]
     assert results["E98-B"]["verdict"] == "Référence"
@@ -121,11 +124,11 @@ def test_all_30_two_checkpoints(local):
     assert results["E53"]["fills"] == 4 and results["E53"]["fees"] == pytest.approx(0.48)
     assert results["E53"]["buys"] == 1 and results["E53"]["down_count"] == 120
     assert results["E53"]["sharpe"] > 0 and results["E98-B"]["sharpe"] is None
-    assert results["E53"]["down_pct"] == pytest.approx(120 / 5020 * 100)
+    assert results["E53"]["down_pct"] == pytest.approx(120 / 5024 * 100)
     app = AppTest.from_string("from ihm.components.e110_observation import render\nrender()").run(timeout=30)
     assert not app.exception and not app.warning
     assert len(app.get("download_button")) == 2
-    assert [len(frame.value) for frame in app.dataframe] == [30, 30]
+    assert [len(frame.value) for frame in app.dataframe] == [32, 32]
     assert "p ajustée" in app.dataframe[0].value and "p ajustée" not in app.dataframe[1].value
     assert "Conclusion" in app.dataframe[0].value
 
@@ -137,8 +140,8 @@ def test_missing_day_single_calendar_and_signature(local, monkeypatch):
         return json.loads((journal(local, mode, 5000) / f"{day}.json").read_bytes())
 
     monkeypatch.setattr(virtual_followups, "publish", publish)
-    for i in (20, 21, 22):
-        day = stage(local, i, parents, skip="B" if i == 21 else None)
+    for i in (24, 25, 26):
+        day = stage(local, i, parents, skip="B" if i == 25 else None)
         virtual_followups.observe(None, local / "run", local)
     assert not e110.history(local, 5000)
     records = panel.history(local, 5000)
@@ -147,7 +150,7 @@ def test_missing_day_single_calendar_and_signature(local, monkeypatch):
     stats = e110.report(records, panel.MEMBERS)
     assert stats["unpublished"] == 1 and stats["results"]["E53"]["daily_count"] == 0
     assert panel.observe(local, local, day, CFG) == records[-1]
-    day = stage(local, 23, parents, wrong="E42")
+    day = stage(local, 27, parents, wrong="E42")
     with pytest.raises(ValueError, match="Source incompatible"):
         panel.observe(local, local, day, CFG)
     virtual_followups.observe(None, local / "run", local)

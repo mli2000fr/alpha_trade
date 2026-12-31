@@ -9,7 +9,7 @@ import pandas as pd
 from common.p4_signal_decay import evaluate as decay
 from common.virtual_portfolios import E74, E80, E83, E98, MIXED, journal, pair_directory, settings
 
-from . import e28, e33, e37, e42, pilot, virtual_p2
+from . import e28, e33, e37, e42, e113, e114, pilot, virtual_p2
 from .pilot_journal import read_record
 
 LOG = logging.getLogger(__name__)
@@ -74,7 +74,7 @@ def _targets(mode, proposed, book, decisions, checks):
     result = []
     for t in proposed:
         s = t["symbol"]
-        if mode in ("E33", *e42.MODES):
+        if mode in ("E33", "E113", "E114-A", *e42.MODES):
             coefficient = decisions[s]["factor"]
             detail = {"factor": coefficient}
         else:
@@ -100,6 +100,9 @@ def publish(engine, folder, root, mode, *, now=None):
         "source_sha256": record["sha256"],
         "selection_sha256": selection_hash,
     }
+    if mode == "E114-A":
+        sealed = e114.inputs_for(folder.parent, folder.name, day, source["entry"], inputs)
+        inputs.update(e33_sha256=sealed["E33"]["sha256"], e113_sha256=sealed["E113"]["sha256"])
     if mode in E98:
         shared = read_record(journal(folder.parent, "E83-A", cfg.capital) / f"{day}.json")
         group = shared["data"]
@@ -184,6 +187,8 @@ def publish(engine, folder, root, mode, *, now=None):
         return pilot.publish(path, data)
     names = [t["symbol"] for t in source["targets"]]
     symbols = {"SPY", *names}
+    if mode == "E113":
+        symbols.update(e113.candidates(source))
     if mode == "E56":
         symbols.update(votes["decisions"])
     if mode in ("E37", "E55"):
@@ -221,6 +226,12 @@ def publish(engine, folder, root, mode, *, now=None):
             )
         elif mode == "E56":
             decisions, proposed, extra = e56.evaluate(shared, votes, dates[:i])
+        elif mode == "E113":
+            decisions, extra = e113.evaluate(source, prior, prices, dates[:i+1], index)
+            proposed, checks = source["targets"], {}
+        elif mode == "E114-A":
+            proposed, checks = source["targets"], {}
+            decisions, extra = e114.evaluate(sealed, proposed)
         elif mode in e42.MODES:
             decisions, extra = e42.evaluate(engine, root, folder, day, source, inputs, guard)
             proposed, checks = source["targets"], {}
@@ -281,7 +292,7 @@ def observe(engine, folder, root):
             if e110_panel.enabled(cfg):
                 e110_panel.observe(folder.parent, root, common_day, cfg)
             else:
-                LOG.warning("Validation E110 suspendue le %s. Les 30 portefeuilles doivent être actifs.", common_day)
+                LOG.warning("Validation E110 suspendue le %s. Les 32 portefeuilles doivent être actifs.", common_day)
         except Exception:
             LOG.warning("Validation E110 indisponible le %s. Les comptes restent indépendants.",
                         common_day, exc_info=True)

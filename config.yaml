@@ -102,6 +102,8 @@ us_pipeline:
     e80_enabled: true  # Deux comptes simulés E49, modèle commun personnalisé et combinaison dynamique.
     e83_enabled: true  # E83-A et E83-D, puis E87-B et E96-C après 20 séances de préparation, uniquement en virtuel.
     e98_enabled: true  # E98-B et E105-B en virtuel, mêmes cinq pilotes et même préparation qu’E96-C.
+    e113_enabled: true  # Corrélation du Top 10 B29, portefeuille virtuel indépendant.
+    e114_a_enabled: true  # Plafonds E33 et corrélation E113, uniquement en virtuel.
     e74_enabled: true  # Deux pilotes E49 indépendants, C5 témoin et E71-D, B5 témoin et E68-C.
     b_enabled: true         # B témoin avant reclassement, sans anti-SL
     t3_enabled: true

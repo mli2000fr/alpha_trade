@@ -2,9 +2,9 @@
 
 import json
 from datetime import date
+from pathlib import Path
 
 from common.q051_paper import profile_scope
-from common.universe_files import load_universe_file_symbols
 from modelFactory.oracle_path.train import atomic_json, digest
 from scripts.research.us_e49_replay import BATCH, LAST, OUT, REMOVED, ROOT, SIGNAL
 
@@ -15,7 +15,8 @@ def validate():
     from service.q051_paper.pilot import weights_file
     from service.q051_paper.pipeline import contract
 
-    expected = load_universe_file_symbols("universe-file:config/univers_batch/e49_1788.txt")
+    archive = Path("doc/backtesting/us_e49_univers_20261227/e49_1788.txt")
+    expected = archive.read_text(encoding="utf-8-sig").strip().split(",")
     with profile_scope("q051_p2_p4_v1"):
         root, protocol = contract(BATCH, "artifacts/models", date(2026, 12, 28))
     if (

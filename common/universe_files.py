@@ -17,6 +17,17 @@ UNIVERSE_CONFIG_ROOT = Path("config")
 UNIVERSE_FILE_SOURCE_PREFIX = "universe-file:"
 LEGACY_TICKET_SOURCE = "ticket-recherche"
 DEFAULT_UNIVERSE_FILENAME = "univers_filtred_tradable.txt"
+# E126. Applies to US entry candidates, never to the management of existing positions.
+US_RETIRED_SYMBOLS = frozenset({"DD", "MLI"})
+
+
+def matches_us_model_universe(symbols, model_symbols):
+    """Only the fixed US retirements may be missing from a frozen model contract."""
+    names = set(model_symbols)
+    requested = set(symbols)
+    return bool(requested) and requested <= names and names - requested <= US_RETIRED_SYMBOLS
+
+
 # Old names are recognized only to migrate current UI selections, never as
 # loader aliases: replaying a historical source must not silently change it.
 RETIRED_UNIVERSE_FILENAMES = frozenset({
@@ -232,6 +243,8 @@ def load_universe_file_symbols(
 
     symbols: list[str] = []
     seen: set[str] = set()
+    if path.parent.name in {"univers", "univers_batch", "univers_bis"}:
+        seen.update(US_RETIRED_SYMBOLS)
     raw = path.read_text(encoding="utf-8-sig")
     for line in raw.splitlines():
         content = line.split("#", 1)[0]

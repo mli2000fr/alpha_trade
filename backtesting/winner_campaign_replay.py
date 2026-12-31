@@ -184,7 +184,7 @@ def run(args):
     from backtesting.simulator import BacktestConfig, BacktestEngine
     from backtesting.trading_constraints import TradingConstraintConfig
     from common.market_calendar import get_market_calendar
-    from common.universe_files import load_universe_file_symbols
+    from common.universe_files import load_universe_file_symbols, matches_us_model_universe, US_RETIRED_SYMBOLS
     from common.winner_pyramiding import load_winner_pyramiding_config
     from common.daily_bar_sources import preferred_daily_source
     from database.connection import get_sqlalchemy_engine
@@ -275,12 +275,16 @@ def run(args):
             else load_universe_file_symbols(args.symbol_source))
         if not universe:
             raise ValueError('Empty universe')
-        if directional_bundle and set(universe)!=set(protocol['universe']):
+        if directional_bundle and not matches_us_model_universe(universe, protocol['universe']):
             raise ValueError('Bundle parcours : choisir le fichier contenant l’univers entier du batch avant le classement per-symbol. '
                 f'Fichier choisi : {len(set(universe))} titres ; modèle : {len(set(protocol["universe"]))} titres. '
                 'Top N Oracle ne modifie pas l’univers d’entraînement.')
+        if directional_bundle:
+            # Validate saved ranks against the full contract before applying exclusions.
+            universe=universe_from_model(protocol)
         from backtesting.winner_exclusions import excluded_symbols,apply_exclusions
-        exclusions=excluded_symbols(getattr(args,'exclude_symbols',''))
+        manual_exclusions=excluded_symbols(getattr(args,'exclude_symbols',''))
+        exclusions=sorted(set(manual_exclusions) | (US_RETIRED_SYMBOLS & set(universe)))
         if set(exclusions)-set(universe):
             raise ValueError('Titres exclus hors de l’univers demandé : '+', '.join(sorted(set(exclusions)-set(universe))))
         engine = get_sqlalchemy_engine(db_name='alpha_trade')
@@ -325,7 +329,6 @@ def run(args):
             selected,excluded_signals=apply_exclusions(selected,exclusions)
             LOG.info('Exclusions Winner sur toute la période : %s ; %d signaux retirés, aucun remplacement',
                 ','.join(exclusions) or 'aucune',len(excluded_signals))
-            manual_exclusions=list(exclusions)
             source = SqlIntradaySource(conn,discard_unqualified=daily_entry or getattr(args,'ignore_missing_intraday',False),
                 allow_daily_fallback=daily_entry)
             if daily_entry:
@@ -392,7 +395,7 @@ def run(args):
                 protection_resolution_policy=('COMPLETE_COMPATIBLE_5M_ELSE_DAILY_OHLC' if daily_entry else 'STRICT_5M'),
                 settings_profile='production_defaults_with_explicit_replay_overrides',
                 selection_exclusions=dict(symbols=exclusions,removed_signals=len(excluded_signals),
-                    manual_symbols=manual_exclusions,
+                    manual_symbols=manual_exclusions,retired_symbols=sorted(US_RETIRED_SYMBOLS.intersection(universe)),
                     policy='AFTER_ORACLE_TOP_N_NO_REFILL',original_selection_sha256=original_selection_hash,
                     qualification='USER_DEFINED_SUBUNIVERSE_POSSIBLE_POST_HOC_SELECTION_BIAS'),
                 missing_intraday_screen={k:v for k,v in missing_audit.items() if k!='gaps'} if missing_audit else

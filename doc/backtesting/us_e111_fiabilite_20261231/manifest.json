@@ -1,0 +1,22 @@
+{
+  "artifacts/research/us_virtual30_2021_2026/enhanced.parquet": "3b01527d20ee76272651b3e66edcebd03e23fc07861c2e4b0d2d7ee1f4fd7d77",
+  "artifacts/research/us_virtual30_2021_2026/slates.parquet": "ee377d76b81f551a64713cd2e1ebc5c80d7dbbf8daba17db3a9a1f9c0bebd920",
+  "artifacts/research/us_virtual30_2021_2026/close.parquet": "d154872b2a49428f8a8eb13536c4ec8a71d3cfd4567006af57c77faeb99b7b3f",
+  "artifacts/research/us_virtual30_2021_2026/controle_b5.csv": "86267ec7735d60a6aaed9fd7a52e8f47dd7f140be14a92f74c8ea5b47a813632",
+  "doc/backtesting/us_e111_fiabilite_20261231/protocole.md": "169f71bf181ccf7760f862a79fc9966bebbe58d503f8061306d06bfb36a1c773",
+  "scripts/research/us_e111_fiabilite.py": "0722f56c77375e541da433b656f65bd8c103dc8c9a2c9f8ca30f5990dec3baaf",
+  "scripts/research/us_virtual30_b5.py": "f7e994f37fd425cd32661317c4dfe1fb9d073dc8cb67eeb5268c1903e3e05b6b",
+  "service/q051_paper/pilot.py": "2008f6d832cbff161468df8ef4173a6f39846d4163da0946c399a2b0cccaecf5",
+  "service/q051_paper/e74.py": "255993a1537ea780e9e91e6a881ab09ed91a55a11d415fbf2b4b02b849a579ee",
+  "backtesting/winner_pilot_book.py": "30de2001862e868dd658aeb4f83dbe41a62236d89a06a6f0e4cdaa7e545cb856",
+  "doc/backtesting/us_e111_fiabilite_20261231/annuel.csv": "de4e505e1e6eb2b531203d063fd749d19c24ea626d2e194c2236ef3d401b4f7c",
+  "doc/backtesting/us_e111_fiabilite_20261231/calendrier.csv": "40c0e3d004b62ed490b6e76ee6dba1c730d4b52e97788e4fd994a0d7c565ee5a",
+  "doc/backtesting/us_e111_fiabilite_20261231/candidats.csv": "a8b7fd9d2016aa0a16173f65f17498da4dbd66c7d2c0a0a6d4a893669798059d",
+  "doc/backtesting/us_e111_fiabilite_20261231/partiel.csv": "d31696662904d449fd06900ac7c271ce207e96bb6539b22175b42e6dc4a2f081",
+  "doc/backtesting/us_e111_fiabilite_20261231/periodes.csv": "4656ea6f983f5ba4b740a62af675ec2a73ce3bacc53d8cc771883d2fe998a610",
+  "doc/backtesting/us_e111_fiabilite_20261231/portefeuilles_J1.csv": "f4099f13d92aae98b61f01ef3a9d3ef7bb9db160ba1ba4a21dd6eeca923efb1a",
+  "doc/backtesting/us_e111_fiabilite_20261231/sensibilite.csv": "352f68f5febc4a8ba129c6dedce67415cdb8cff08e0a06cfde9c85c728bf92fe",
+  "doc/backtesting/us_e111_fiabilite_20261231/trajectoires.csv": "8f73a7bf1962ac29776398c200af9f79e56d237c8b10efad497997e68afeb058",
+  "doc/backtesting/us_e111_fiabilite_20261231/trimestres.csv": "2902f6e7ecb7cf8c934175b867a3374b08bbe099a219669faec6f93332d1f3c5",
+  "doc/backtesting/us_e111_fiabilite_20261231/e111.png": "10eb0c08c59a0fc09104d4009cba85ff5547b13ea6d47ed72c17254e7d76193e"
+}

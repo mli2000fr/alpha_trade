@@ -43,7 +43,7 @@ def _series(history, dollars):
 
 def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=None, p2=None, p4=None,
                        p1_a_p3_b=None, p2_p4=None, mixed=None, pair=None, e33=None, e37=None, e42=None, e43=None,
-                       e53=None, e55=None, e56=None, e74=None, e80=None, e83=None, capital=DEFAULT_CAPITAL):
+                       e53=None, e55=None, e56=None, e74=None, e80=None, e83=None, e113=None, e114_a=None, capital=DEFAULT_CAPITAL):
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[.65, .35],
                         vertical_spacing=.09)
     label = "Capital ($)" if dollars else "Rendement cumulé (%)"
@@ -58,7 +58,8 @@ def build_pilot_figure(history, *, dollars=False, witness=None, p1_a=None, p1_b=
     series.extend([(e33, TRACKED["E33"], "#b45309"), (e37, TRACKED["E37"], "#5145cd"),
                    (e42, TRACKED["E42"], "#006ea8"), (e43, TRACKED["E43"], "#bd491e"),
                    (e53, TRACKED["E53"], "#156349"), (e55, TRACKED["E55"], "#a32857"),
-                   (e56, TRACKED["E56"], "#007c99")])
+                   (e56, TRACKED["E56"], "#007c99"), (e113, TRACKED["E113"], "#096457"),
+                   (e114_a, TRACKED["E114-A"], "#923280")])
     if e74:
         series.extend((e74.get(mode), name, color) for (mode, name), color in
                       zip(E74.items(), ("#6483a8", "#1844ae", "#c3854b", "#952848"), strict=True))
@@ -115,6 +116,13 @@ def render_pilot_performance():
             if {"E42", "E43"}.intersection(cfg.followups):
                 st.caption("E42 et E43 évaluent les mêmes achats B29. E42 conserve 100 %, 75 % ou 50 % du montant. "
                            "E43 ne réduit que les achats les plus risqués, à 50 %.")
+            if "E113" in cfg.followups:
+                st.caption("E113 suit le Top 10 B29. Si la corrélation moyenne des cinq dernières séances "
+                           "ne dépasse pas celle des vingt précédentes, les nouveaux achats sont réduits "
+                           "de moitié. Sans mesure suffisante, le budget normal est conservé.")
+            if "E114-A" in cfg.followups:
+                st.caption("E114-A applique la réduction d’E113 aux montants retenus par E33. "
+                           "Le compte gère séparément ses positions, ses protections et ses liquidités.")
             if "E56" in cfg.followups:
                 st.caption("E56 reprend les quatre pilotes d’E55. Ils démarrent à cinq séances d’intervalle. "
                            "L’accord mesure la part des votes obtenus sur tous les titres proposés, y compris "
@@ -256,7 +264,7 @@ def render_pilot_performance():
                 e42=frames.get("E42"), e43=frames.get("E43"), e53=frames.get("E53"), e55=frames.get("E55"),
                 e83={m: frames[m] for m in (*E83, *E98) if m in frames},
                 e80={m: frames[m] for m in E80 if m in frames},
-                e56=frames.get("E56"), e74={m: frames[m] for m in E74 if m in frames},
+                e56=frames.get("E56"), e113=frames.get("E113"), e114_a=frames.get("E114-A"), e74={m: frames[m] for m in E74 if m in frames},
                 dollars=view == "Capital ($)", capital=cfg.capital)
             st.plotly_chart(figure, key="paper_pilot_chart", width="stretch")
         for mode, name in LABELS.items():
@@ -319,6 +327,17 @@ def _render_history(frame, latest, *, mode):
     cols[1].metric("Rendement cumulé", f"{last.return_pct:+.2f} %".replace(".", ","))
     cols[2].metric("DD max aux clôtures", f"{frame.dd_pct.min():.2f} %".replace(".", ","))
     cols[3].metric("Positions à la clôture", f"{last.positions} / {25 if mode == 'E83-A' else 20 if witness or mode == 'E53' else 5}")
+    if mode in ("E113", "E114-A"):
+        indicator = latest["correlation"]
+        base = "E33 avant protection du compte" if mode == "E114-A" else "B29"
+        st.caption(f"Budget des nouveaux achats · {indicator['factor']:.0%} du montant {base}")
+        if indicator["delta"] is not None:
+            st.caption(f"Corrélation moyenne sur 5 séances · {indicator['recent']:.3f} "
+                       f"contre {indicator['past']:.3f} sur les 20 précédentes.")
+        elif latest["preparation"]:
+            st.caption(f"Préparation de la corrélation · encore {latest['preparation']} séance(s).")
+        else:
+            st.caption("Corrélation indisponible sur la fenêtre récente.")
     if mode in ("E55", "E56"):
         started = sum(bool(g) for g in latest["guides"]) if mode == "E55" else latest["active_guides"]
         st.caption(f"{started} pilote(s) actif(s) sur 4 · Un seul compte. Un vote correspond à une proposition "
@@ -437,13 +456,18 @@ def _render_history(frame, latest, *, mode):
                            "Clôture ($)": t["close"], "Montant indicatif ($)": t["close"]*t["shares"]}
                           for t in latest["targets"]], hide_index=True)
             st.caption("Achats simulés à l’ouverture suivante, en actions entières et sous réserve du capital disponible.")
+        elif latest["targets"] and mode == "E114-A":
+            st.dataframe([{"Titre": t["symbol"], "Taille E33 (%)": 100*a["e33"],
+                           "Facteur E113 (%)": 100*a["e113"], "Taille retenue (%)": 100*t["factor"],
+                           "Poids cible (%)": 100*t["weight"], "Montant indicatif ($)": last.nav*t["weight"]}
+                          for t in latest["targets"] for a in [latest["decisions"][t["symbol"]]]], hide_index=True)
         elif latest["targets"] and mode == "E33":
             st.dataframe([{"Titre": t["symbol"], "Taille E26 (%)": 100*a["e26"],
                            "Plafond E33 (%)": 100*a["cap"] if "cap" in a else None,
                            "Taille retenue (%)": 100*t["factor"], "Poids cible (%)": 100*t["weight"],
                            "Dépôt SEC": a.get("filed"), "Motif": _e33_reason(a)}
                           for t in latest["targets"] for a in [latest["decisions"][t["symbol"]]]], hide_index=True)
-        elif latest["targets"] and (mode in e28.LABELS or mode in ("E42", "E43", "E55", "E56")):
+        elif latest["targets"] and (mode in e28.LABELS or mode in ("E42", "E43", "E55", "E56", "E113")):
             st.dataframe([{"Titre":t["symbol"], "Taille conservée (%)":100*t["factor"],
                            "Poids cible (%)":100*t["weight"],"Montant indicatif ($)":last.nav*t["weight"]}
                           for t in latest["targets"]], hide_index=True)
