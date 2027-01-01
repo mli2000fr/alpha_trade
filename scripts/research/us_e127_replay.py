@@ -17,7 +17,7 @@ sim = e126.sim
 COLS = ["e26", "cap33", "pct126", "E42", "E43"]
 
 
-def inputs(arm):
+def inputs(arm, *, allocation_root=None, benchmark=None):
     folder, root = WORK / arm, ROOTS[arm]
     x = pd.read_parquet(folder / "top.parquet").sort_values(["date", "oracle_rank"])
     ranks = pd.read_parquet(folder / "ranks.parquet", columns=KEY + ["oracle_rank"])
@@ -36,7 +36,7 @@ def inputs(arm):
     x["p2_score"] = np.nan
     for _, g in preds.groupby(x.date):
         x.loc[g.index, "p2_score"] = virtual_p2.joint_score(g)
-    x = data.annual(x.copy(), 2026, root_2026=root)
+    x = data.annual(x.copy(), 2026, root_2026=allocation_root or root)
     x[COLS] = np.nan
     x.to_parquet(folder / "scores.parquet", index=False)
     reference = pd.read_parquet(data.OUT / "scores.parquet",
@@ -56,7 +56,7 @@ def inputs(arm):
     sec = overlays.accounts(x)
     overlays.update_sec(x, p, sec)
     with patch.object(overlays, "OUT", folder), patch.object(overlays, "ROOT", root):
-        updated = overlays.new_year(x, sec, ranks=ranks, panel_root=ROOTS["candidat"], benchmark=WORK / "spy.parquet")
+        updated = overlays.new_year(x, sec, ranks=ranks, panel_root=ROOTS["candidat"], benchmark=benchmark or WORK / "spy.parquet")
     x = x.set_index(KEY)
     x.update(updated.set_index(KEY))
     assert x.loc[x.selected, ["e26", "cap33", "E42", "E43"]].notna().all().all()

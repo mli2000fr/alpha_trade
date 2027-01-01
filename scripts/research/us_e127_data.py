@@ -169,18 +169,18 @@ def oracle(arm):
     return scores[~scores.symbol.isin(EXCLUDED)].copy()
 
 
-def rank(arm, *, top_n=179):
+def rank(arm, *, top_n=179, oracle_scores=None, panel_dir=None):
     from modelFactory.oracle_path import directional
     from modelFactory.oracle_path.directional_metrics import predict as probability
     from scripts.research.us_e51_inputs import select
 
     root = ROOTS[arm]
-    scores = oracle(arm)
+    scores = oracle(arm) if oracle_scores is None else oracle_scores
     manifest, _ = directional.load_manifest(root)
     selector = directional.ModelSelector(manifest)
     needed = scores.sort_values(["date", "proba_extreme", "symbol"], ascending=[True, False, True])
     names = set(needed.groupby("date").head(top_n).symbol)
-    features = pd.read_parquet(WORK / "panel")
+    features = pd.read_parquet(panel_dir if panel_dir is not None else WORK / "panel")
     rows = []
     for s, f in features[features.symbol.isin(names)].groupby("symbol"):
         m = selector.select(s, "long", DATES[0])
