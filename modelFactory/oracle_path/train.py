@@ -346,7 +346,7 @@ def fit_folds(dataset, columns, cfg, root, progress):
 def train_oracle_path(cfg, engine, batch_id, symbols):
     from modelFactory.orchestrator import _oracle_generator_options
     from modelFactory.feature_profiles import load_feature_profile
-    from modelFactory.oracle_path.split_checks import check_adjustments
+    from modelFactory.oracle_path.split_checks import check_adjustments, review_bars
 
     horizon = validate_horizon(cfg.oracle_horizon)
     target, mode = target_name(horizon), mode_name(horizon)
@@ -354,7 +354,8 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
     if root.parent.exists() and any(child.name != "oracle_path" for child in root.parent.iterdir()):
         raise ValueError("Oracle parcours : dossier de campagne déjà occupé ; aucun artefact existant ne sera remplacé")
     root.mkdir(parents=True, exist_ok=True)
-    symbols = sorted({str(s).strip().upper() for s in symbols if str(s).strip()})
+    from common.universe_files import us_coverage_symbols
+    symbols = us_coverage_symbols(str(s).strip().upper() for s in symbols if str(s).strip())
     if len(symbols) < 20:
         raise ValueError("Oracle parcours requiert au moins 20 symboles (univers complet recommandé)")
     start, end = str(cfg.data.training_start_date), str(cfg.data.training_end_date)
@@ -440,6 +441,8 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
         sessions = nyse_sessions(pd.Timestamp(start).date(), (pd.Timestamp(end) + pd.Timedelta(days=90)).date())
         total = int(np.ceil(len(symbols) / CHUNK_SIZE))
         feature_parts, label_parts = [], []
+        market_checks = {}
+        training_sessions = sessions[sessions <= pd.Timestamp(end)]
         for number, offset in enumerate(range(0, len(symbols), CHUNK_SIZE)):
             chunk = symbols[offset:offset + CHUNK_SIZE]
             folder = root / "chunks" / f"{number:04d}"
@@ -451,8 +454,11 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
                 if not all((folder / name).is_file() and digest(folder / name) == checksum
                            for name, checksum in saved["files"].items()):
                     raise ValueError(f"Corrupt Oracle parcours dataset checkpoint: {folder}")
+                bars = pd.read_parquet(folder / "bars.parquet")
+                market_checks.update(review_bars(bars, training_sessions, chunk))
             else:
                 bars = load_bars(engine, chunk, start, end)
+                market_checks.update(review_bars(bars, training_sessions, chunk))
                 labels, memberships = [], []
                 for _, group in bars.groupby("symbol"):
                     paths, membership = symbol_paths(group, sessions, start=start, end=end, registry=registry, horizon=horizon)
@@ -473,6 +479,10 @@ def train_oracle_path(cfg, engine, batch_id, symbols):
                     for name in ("bars.parquet", "labels.parquet", "features.parquet")}})
             feature_parts.append(pd.read_parquet(folder / "features.parquet"))
             label_parts.append(pd.read_parquet(folder / "labels.parquet"))
+        atomic_json(root / "market_checks.json", {"symbols": len(symbols), "warnings": market_checks})
+        if market_checks:
+            LOGGER.warning("Cours à examiner pour %d titres sur %d dans %s", len(market_checks),
+                           len(symbols), root / "market_checks.json")
         features = restore_ranks(pd.concat(feature_parts, ignore_index=True), options)
         labels = qualify_feature_membership(pd.concat(label_parts, ignore_index=True), features, horizon=horizon)
         labels.to_parquet(root / "labels.parquet", index=False)

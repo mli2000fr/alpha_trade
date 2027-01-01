@@ -171,7 +171,7 @@ class BacktestRunOptions:
     winner_excluded_symbols: str = ''
     winner_ignore_missing_intraday: bool = False
     winner_research_assumptions: bool = False
-    winner_min_oracle_coverage: float = .9
+    winner_min_oracle_coverage: float | None = None
     winner_options_filter_enabled: bool | None = None
     winner_per_symbol_long_enabled: bool | None = None
     winner_per_symbol_allow_long: bool = True
@@ -362,7 +362,8 @@ def build_backtesting_command(
                 '--oracle-batch-id', options.oracle_batch_id, '--artifacts-dir', options.artifacts_dir,
                 '--start-date', options.start, '--end-date', options.end,
                 '--symbol-source', options.winner_symbol_source, '--top-n', str(options.winner_top_n),
-                '--min-oracle-coverage', str(options.winner_min_oracle_coverage),
+                *(['--min-oracle-coverage', str(options.winner_min_oracle_coverage)]
+                  if options.winner_min_oracle_coverage is not None else []),
                 '--initial-equity', str(options.equity), '--max-positions', str(options.max_positions),
                 '--account-type', options.account_type, '--max-leverage', str(options.winner_max_leverage),
                 '--margin-interest-annual', str(options.margin_interest_rate),

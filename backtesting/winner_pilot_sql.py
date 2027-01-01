@@ -139,6 +139,9 @@ def simulate_batch(args,output,config,protocol,simulate):
     if contract['horizon']!=10 or contract.get('directional_contract',{}).get('feature_mode')!='compact_volatility':
         raise ValueError('Choisir un bundle B29 Oracle H10')
     universe = contract['universe']
+    from common.universe_files import us_coverage_symbols
+    coverage_symbols = us_coverage_symbols(universe)
+    protocol.update(coverage_count=len(coverage_symbols), coverage_basis="CURRENT_US_SIP_STATIC")
     top = ceil(len(universe)*.10)
     protocol.update(oracle_top_n=top,min_oracle_coverage=args.min_oracle_coverage,
                     model_protocol_sha256=digest(root/'protocol.json'))
@@ -158,7 +161,7 @@ def simulate_batch(args,output,config,protocol,simulate):
             oracle = read_oracle_scores(conn,batch,signal_days[0],grid[-1].session_date,universe)
             validate_scores(oracle,profile_hash=digest(root/'feature_profile.json'),folds=folds,
                             expected_days=signal_days,top_n=top,horizon=10,universe_size=len(universe),
-                            min_coverage=args.min_oracle_coverage)
+                            min_coverage=args.min_oracle_coverage,coverage_symbols=coverage_symbols,contract=contract)
             ranked = attach_calibration_auc(read_predictions(engine,root,oracle,batch),root)
             settings = PerSymbolSelection(oracle_top_n=top,long_top_n=min(10,top),min_long_probability=.5,min_long_auc=.5)
             ranked = select_per_symbol(ranked,settings,apply_anti_sl=False)

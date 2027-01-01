@@ -16,10 +16,9 @@ PRICE = ["open", "high", "low", "close", "volume", "data_source", "is_filled", "
 
 
 def universe():
-    current = Path("config/univers_batch/univers_filtred_tradable.txt").read_text(
-        encoding="utf-8-sig").strip().split(",")
+    # E130 a réduit les fichiers opérationnels. E128 reste reproductible sur le lot original.
     frozen = json.loads((BATCH / "protocol.json").read_bytes())["universe"]
-    assert sorted(current) == sorted(frozen) and len(set(frozen)) == 1786
+    assert len(set(frozen)) == len(frozen) == 1786
     return sorted(frozen)
 
 
@@ -36,9 +35,10 @@ def extract():
     x.to_parquet(WORK / "batch.parquet", index=False)
 
 
-def intraday(conn, shard=None):
+def intraday(conn, shard=None, warm=False):
     # Reconstituer les heures UTC à partir de la séance locale, y compris les changements d'heure.
-    dates = pd.DatetimeIndex(pd.read_parquet(WORK / "batch.parquet", columns=["date"]).date.unique()).sort_values()
+    source = "warmup.parquet" if warm else "batch.parquet"
+    dates = pd.DatetimeIndex(pd.read_parquet(WORK / source, columns=["date"]).date.unique()).sort_values()
     times = (dates + pd.Timedelta(hours=9, minutes=30)).tz_localize("America/New_York").tz_convert("UTC")
     stamps = ",".join(times.strftime("'%Y-%m-%d %H:%M:%S'"))
     query = text(f"""SELECT symbol,trade_date AS date,open AS raw_open,high AS raw_high,
@@ -46,7 +46,7 @@ def intraday(conn, shard=None):
         WHERE symbol=:s AND bar_timestamp IN ({stamps}) AND interval_code='5m'
         AND session_tag='regular' AND data_adjustment='raw' AND data_source='alpaca_sip'
         AND is_filled=0""")
-    folder = WORK / "openings"
+    folder = WORK / ("before" if warm else "openings")
     folder.mkdir(exist_ok=True)
     symbols = universe()
     batches = list(range(0, len(symbols), 25))
@@ -56,8 +56,6 @@ def intraday(conn, shard=None):
         path = folder / f"{i:04d}.parquet"
         if path.exists():
             continue
-        if shard is not None and all((folder / f"{j:04d}.parquet").exists() for j in range(0, i, 25)):
-            break
         parts = [pd.read_sql(query, conn, params={"s": s}, parse_dates=["date"]) for s in symbols[i:i+25]]
         nonempty = [part for part in parts if len(part)]
         f = pd.concat(nonempty or parts[:1], ignore_index=True)
@@ -106,6 +104,24 @@ def actions(conn):
     print(df.to_string(index=False), flush=True)
 
 
+def mirrors(conn):
+    from common.daily_bar_sources import select_daily_bars
+
+    names = "SNEX MNST SFBS RUSHA EMBJ SITM ATRO SPGI REZI CLBK AVB TOELY DWAHY TKOMY KLAC NVDA SBS".split()
+    sql = text("""SELECT d.symbol,d.date,d.data_source,d.data_adjustment,d.is_filled,
+        d.open,d.close,d.high,d.low,d.volume,d.adj_close,b.data_source AS mirror_source,
+        b.open_price,b.low_price,b.high_price,b.close_price,b.volume AS mirror_volume
+        FROM stock_bars_daily d LEFT JOIN stock_bars b ON b.symbol=d.symbol
+        AND b.timeframe='1D' AND b.timestamp=TIMESTAMP(d.date,'09:30:00')
+        WHERE d.symbol IN :names AND d.date BETWEEN '2026-01-01' AND :end""")
+    f = pd.read_sql(sql.bindparams(bindparam("names", expanding=True)), conn,
+                    params=dict(names=names, end=END), parse_dates=["date"])
+    x = select_daily_bars(f)
+    assert not x.duplicated(KEY).any()
+    x.to_parquet(WORK / "mirrors.parquet", index=False)
+    print(len(x), x.open_price.count(), (x.open - x.open_price).abs().gt(.00001).sum())
+
+
 if __name__ == "__main__":
     from database.connection import get_sqlalchemy_engine
 
@@ -114,9 +130,13 @@ if __name__ == "__main__":
         extract()
     with get_sqlalchemy_engine(db_name="alpha_trade").connect() as connection:
         connection.execute(text("SET TRANSACTION READ ONLY"))
+        if "mirrors" in sys.argv:
+            mirrors(connection)
         if "actions" in sys.argv:
             actions(connection)
         if "context" in sys.argv:
             context(connection)
+        if "warm" in sys.argv:
+            intraday(connection, warm=True)
         if "intraday" in sys.argv:
             intraday(connection, next((int(a) for a in sys.argv[1:] if a in ("0", "1")), None))

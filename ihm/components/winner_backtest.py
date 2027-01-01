@@ -47,7 +47,11 @@ def render_universe_selection(contract,batch):
     from common.universe_files import US_RETIRED_SYMBOLS
     retired = sorted(US_RETIRED_SYMBOLS.intersection(symbols))
     if retired:
-        st.caption(f"{len(symbols) - len(retired)} titres autorisés après exclusion permanente de {', '.join(retired)}.")
+        st.caption(f"Couverture US sur {len(symbols) - len(retired)} titres. "
+                   f"{len(retired)} titres retirés des nouveaux achats. "
+                   "La liste actuelle est appliquée à toute la période du backtest.")
+        with st.expander("Titres retirés de l’univers US"):
+            st.write(", ".join(retired))
     return MODEL_UNIVERSE_SOURCE
 
 

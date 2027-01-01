@@ -73,7 +73,7 @@ class SqlIntradaySource:
 
 
 def validate_scores(frame, *, profile_hash, folds, expected_days, top_n, horizon=20,
-                    universe_size=None, min_coverage=.9):
+                    universe_size=None, min_coverage=.9, coverage_symbols=None, contract=None):
     """Validate the complete scoring set BEFORE ranking; never read labels."""
     from modelFactory.oracle_path import target_name
     target = target_name(horizon)
@@ -109,8 +109,17 @@ def validate_scores(frame, *, profile_hash, folds, expected_days, top_n, horizon
         raise ValueError('Oracle-path lineage absent, non-causal or inconsistent with archived model')
     frame = frame.copy()
     frame['trade_date'] = days.dt.date
-    counts = frame.groupby('trade_date').size()
-    minimum = max(top_n, math.ceil((universe_size or top_n)*min_coverage))
+    if coverage_symbols is not None:
+        from common.universe_files import us_coverage_symbols
+        from modelFactory.oracle_path.predict import coverage_minimum
+        scope = us_coverage_symbols(coverage_symbols)
+        universe_size = len(scope)
+        # All rows have already passed lineage checks. Only eligible symbols count.
+        counts = frame[frame.symbol.isin(scope)].groupby('trade_date').symbol.nunique()
+        minimum = coverage_minimum(universe_size, contract or {}, min_coverage, top_n=top_n)
+    else:
+        counts = frame.groupby('trade_date').size()
+        minimum = max(top_n, math.ceil((universe_size or top_n)*min_coverage))
     missing = [f'{day} ({counts.get(day,0)}/{universe_size or top_n})'
                for day in expected_days if counts.get(day, 0) < minimum]
     if missing:
@@ -184,7 +193,7 @@ def run(args):
     from backtesting.simulator import BacktestConfig, BacktestEngine
     from backtesting.trading_constraints import TradingConstraintConfig
     from common.market_calendar import get_market_calendar
-    from common.universe_files import load_universe_file_symbols, matches_us_model_universe, US_RETIRED_SYMBOLS
+    from common.universe_files import load_universe_file_symbols, matches_us_model_universe, US_RETIRED_SYMBOLS, us_coverage_symbols
     from common.winner_pyramiding import load_winner_pyramiding_config
     from common.daily_bar_sources import preferred_daily_source
     from database.connection import get_sqlalchemy_engine
@@ -205,6 +214,9 @@ def run(args):
     recovery=None
     atomic_json(output/'progress.json', dict(status='RUNNING', completed=0, phase='READ_ONLY_INPUTS'))
     try:
+        if getattr(args, "min_oracle_coverage", None) is None:
+            from modelFactory.oracle_path.predict import prediction_coverage_ratio
+            args.min_oracle_coverage = prediction_coverage_ratio()
         if getattr(args, 'pilot_settings_json', None) is not None:
             from backtesting.winner_pilot import run_pilot
             return run_pilot(args, output, started)
@@ -282,6 +294,7 @@ def run(args):
         if directional_bundle:
             # Validate saved ranks against the full contract before applying exclusions.
             universe=universe_from_model(protocol)
+        coverage_symbols = us_coverage_symbols(universe) if directional_bundle else None
         from backtesting.winner_exclusions import excluded_symbols,apply_exclusions
         manual_exclusions=excluded_symbols(getattr(args,'exclude_symbols',''))
         exclusions=sorted(set(manual_exclusions) | (US_RETIRED_SYMBOLS & set(universe)))
@@ -298,7 +311,8 @@ def run(args):
             selected = validate_scores(scores, profile_hash=digest(root/'feature_profile.json'),
                 folds=folds, expected_days=signal_days,
                 top_n=args.top_n, horizon=protocol['horizon'],
-                universe_size=len(universe), min_coverage=getattr(args,'min_oracle_coverage',.9))
+                universe_size=len(universe), min_coverage=args.min_oracle_coverage,
+                coverage_symbols=coverage_symbols, contract=protocol)
             if directional_bundle:
                 ranked=read_predictions(engine,root,scores,args.oracle_batch_id)
                 from backtesting.per_symbol_selection import select_per_symbol
@@ -415,6 +429,8 @@ def run(args):
                 per_symbol_long_enabled=directional_bundle,
                 per_symbol_selection=directional_selection.snapshot() if directional_selection else None,
                 universe_resolution=dict(source=args.symbol_source,
+                    coverage_count=len(coverage_symbols or universe),coverage_ratio=args.min_oracle_coverage,
+                    coverage_basis='CURRENT_US_SIP_STATIC' if directional_bundle else 'REQUESTED_UNIVERSE',
                     mode='MODEL_CONTRACT' if args.symbol_source==MODEL_UNIVERSE_SOURCE else 'EXPLICIT_FILE',
                     symbol_count=len(universe),symbols=universe,
                     sha256=hashlib.sha256(json.dumps(sorted(universe)).encode()).hexdigest()),
@@ -616,7 +632,8 @@ def build_parser():
     parser.add_argument('--exclude-symbols',default='',help='Run-wide symbol exclusions after Oracle TOP-N, no refill, e.g. SDGR,APP')
     parser.add_argument('--ignore-missing-intraday',action=argparse.BooleanOptionalAction,default=False,
         help='Try SIP -> Yahoo -> EODHD for missing 5m bars; block only entry dates crossing residual gaps, post-hoc audit')
-    parser.add_argument('--min-oracle-coverage', type=float, default=.9)
+    from modelFactory.oracle_path.predict import prediction_coverage_ratio
+    parser.add_argument('--min-oracle-coverage', type=float, default=prediction_coverage_ratio())
     parser.add_argument('--initial-equity', type=float, default=4000.)
     parser.add_argument('--account-type', choices=['cash', 'margin'], default='margin')
     parser.add_argument('--max-leverage', type=float, choices=[1., 2.], default=2.)

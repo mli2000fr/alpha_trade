@@ -21,7 +21,7 @@ from sqlalchemy import MetaData, Table
 from common.q051_paper import (ROOT, reference, settings, require_paper,
                                execution_config, validate_frozen)
 from common.winner_pyramiding import aware
-from common.universe_files import US_RETIRED_SYMBOLS
+from common.universe_files import US_RETIRED_SYMBOLS, us_coverage_symbols
 
 LOG = logging.getLogger(__name__)
 ARTIFACTS = ROOT / 'artifacts/q051_paper'
@@ -120,23 +120,25 @@ def _predict(engine, *, run_id, batch, day, artifacts_dir, account, llm_filter_e
     cutoff = datetime.now(UTC)
     oracle = load_oracle_predictions(engine, batch_id=batch, start_date=str(day), end_date=str(day),
                                      artifacts_dir=artifacts_dir)
-    from modelFactory.oracle_path.predict import prediction_coverage_ratio
-    covered = set(oracle.symbol) & set(coverage['eligible'])
-    minimum = math.ceil(len(coverage['eligible'])*prediction_coverage_ratio())
+    from modelFactory.oracle_path.predict import prediction_coverage_ratio, coverage_minimum
+    eligible = us_coverage_symbols(protocol['universe'], eligible=coverage['eligible'])
+    covered = set(oracle.symbol) & set(eligible)
+    minimum = coverage_minimum(len(eligible), protocol, prediction_coverage_ratio())
     if len(covered) < minimum:
         raise ValueError('Q051 : couverture Oracle insuffisante')
     verified = read_predictions(engine, root, oracle, batch, cutoff=cutoff)
     allowed = set(protocol['universe']) - US_RETIRED_SYMBOLS
-    ranked, policy = rank_selection(verified, root, len(allowed))
+    # Keep the trained TOP fraction and P2 cohort on old bundles (179), 163 after retraining.
+    ranked, policy = rank_selection(verified, root, len(protocol['universe']))
     pilot_record = None
     if reference().get('pilot'):
         from .pilot import prepare, apply as apply_pilot
         pilot_record = prepare(engine,folder,ranked,root,batch,day)
     if publish_virtual and protocol.get('directional_contract', {}).get('feature_mode') == 'compact_volatility':
         from .virtual_b import observe
-        observe(engine, folder, ranked, root, batch, day, [s for s in coverage['eligible'] if s in allowed], signals=pilot_record,
+        observe(engine, folder, ranked, root, batch, day, eligible, signals=pilot_record,
                 rerank=None if pilot_record else
-                lambda: rank_selection(verified.copy(), root, len(allowed))[0])
+                lambda: rank_selection(verified.copy(), root, len(protocol['universe']))[0])
     if pilot_record is not None:
         ranked = apply_pilot(ranked,pilot_record,reference()['pilot']['sizing'])
     llm_receipt = None
@@ -152,9 +154,9 @@ def _predict(engine, *, run_id, batch, day, artifacts_dir, account, llm_filter_e
         exit_time_in_force=settings().get('exit_time_in_force','opg'),
         profile=reference(), policy=asdict(policy), universe_count=len(protocol['universe']),
         selection_universe_count=len(allowed), retired_symbols=sorted(set(protocol['universe']) - allowed),
-        coverage=dict(scope=coverage['scope'], observed=len(covered), denominator=len(coverage['eligible']),
-            ratio=len(covered)/len(coverage['eligible']), minimum=minimum, threshold=prediction_coverage_ratio(),
-            excluded_count=len(coverage['excluded']), receipt_sha256=digest(folder/'coverage.json'),
+        coverage=dict(scope=coverage['scope'], observed=len(covered), denominator=len(eligible),
+            ratio=len(covered)/len(eligible), minimum=minimum, threshold=prediction_coverage_ratio(),
+            excluded_count=len(protocol['universe'])-len(eligible), receipt_sha256=digest(folder/'coverage.json'),
             assets_sha256=digest(folder/'alpaca_assets.json')),
         selected=selected.symbol.tolist(), protocol_sha256=digest(root/'protocol.json'),
         directional_manifest_sha256=digest(root/'directional/manifest.json'),
