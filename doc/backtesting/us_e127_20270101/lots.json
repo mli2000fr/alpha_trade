@@ -1,0 +1,130 @@
+{
+  "reference": {
+    "lot": "model-factory-20261227104347-f84316",
+    "titres": 1788,
+    "variables": 173,
+    "exploitation": {
+      "profil_p2_p4": true,
+      "export_config_modele": true,
+      "export_quotidien_inclut_dependance_e53": true,
+      "contrat_e53": true,
+      "continuite_e110": true,
+      "seances_validees_e110": 0,
+      "preparation_restante": 23
+    },
+    "long": {
+      "2026": 1719,
+      "2027": 1621
+    },
+    "qualite": {
+      "requested_symbols": 1788,
+      "observed_symbols": 1788,
+      "missing_symbols": [],
+      "rows": 3112588,
+      "qualified_paths": 3072746,
+      "feature_ineligible_at_j": 24466,
+      "eligible_targets": 3032113,
+      "reasons": {
+        "": 3072746,
+        "INVALID_OR_MISSING_PATH": 21752,
+        "UNKNOWN_OR_CHANGED_DATA_SOURCE": 16461,
+        "IMMATURE_WINDOW": 1629
+      }
+    },
+    "oracle": {
+      "auc": 0.787267618617007,
+      "prevalence": 0.20028265002172094,
+      "rows": 1800106,
+      "dates": 1008,
+      "precision_at_10pct": 0.575657767883267,
+      "recall_at_10pct": 0.2879001563037721,
+      "mean_path_amplitude_top10_pct": 14.225893348525744,
+      "mean_path_amplitude_universe_pct": 8.416830607434832,
+      "precision_at_20pct": 0.48669411323748196,
+      "recall_at_20pct": 0.4866929862610122,
+      "mean_path_amplitude_top20_pct": 12.809184902515202,
+      "precision_top_10_titles": 0.7977182539682541,
+      "mean_path_amplitude_top_10_titles_pct": 19.35889723208815,
+      "dates_top_10_titles": 1008,
+      "precision_top_20_titles": 0.7609623015873015,
+      "mean_path_amplitude_top_20_titles_pct": 18.122536851225078,
+      "dates_top_20_titles": 1008,
+      "precision_top_50_titles": 0.6988888888888889,
+      "mean_path_amplitude_top_50_titles_pct": 16.601082820499716,
+      "dates_top_50_titles": 1008
+    },
+    "prochain_oracle": "2026-01-08",
+    "esperance": "03c0e0698fb576aa9fa38b67566c753122dfe38822fe521e11da8da65f4250d3",
+    "empreintes": {
+      "protocol.json": "0be6c8496c98f494b9c7cddf9531dd7f2a7995713793c3018619565ad2d09c35",
+      "report.json": "323363eb92fd18526dfde0674697abdf1443e16b54b9b1f343189604c6d5655c",
+      "directional/manifest.json": "7180564424361c6454ad8887ba7301772c597e3a0f56d4bebf9a6d881ec72125",
+      "p2/manifest.json": "f52a3f8bffac681f60625fc6b61f169b6cb25e77ec68e1f0e4806821e464542c",
+      "expected_value/manifest.json": "f56aa5a95001ba18e842cadb671586829fa7749c029cdd16fb7d5ba9985e3f9a"
+    }
+  },
+  "candidat": {
+    "lot": "model-factory-20270101014824-caa8e0",
+    "titres": 1786,
+    "variables": 173,
+    "exploitation": {
+      "profil_p2_p4": true,
+      "export_config_modele": true,
+      "export_quotidien_inclut_dependance_e53": false,
+      "contrat_e53": false,
+      "continuite_e110": false,
+      "seances_validees_e110": 0,
+      "preparation_restante": 23
+    },
+    "long": {
+      "2026": 1717,
+      "2027": 1620
+    },
+    "qualite": {
+      "requested_symbols": 1786,
+      "observed_symbols": 1786,
+      "missing_symbols": [],
+      "rows": 3115583,
+      "qualified_paths": 3075794,
+      "feature_ineligible_at_j": 24466,
+      "eligible_targets": 3035171,
+      "reasons": {
+        "": 3075794,
+        "INVALID_OR_MISSING_PATH": 21722,
+        "UNKNOWN_OR_CHANGED_DATA_SOURCE": 16441,
+        "IMMATURE_WINDOW": 1626
+      }
+    },
+    "oracle": {
+      "auc": 0.7877706044174,
+      "prevalence": 0.20029242124008184,
+      "rows": 1798091,
+      "dates": 1008,
+      "precision_at_10pct": 0.5756895237974547,
+      "recall_at_10pct": 0.2881639241518298,
+      "mean_path_amplitude_top10_pct": 14.211274943845217,
+      "mean_path_amplitude_universe_pct": 8.414214291908106,
+      "precision_at_20pct": 0.4866407098785717,
+      "recall_at_20pct": 0.48663956746406817,
+      "mean_path_amplitude_top20_pct": 12.801378646659758,
+      "precision_top_10_titles": 0.7913690476190477,
+      "mean_path_amplitude_top_10_titles_pct": 19.234887120388645,
+      "dates_top_10_titles": 1008,
+      "precision_top_20_titles": 0.7578373015873017,
+      "mean_path_amplitude_top_20_titles_pct": 18.03680743797596,
+      "dates_top_20_titles": 1008,
+      "precision_top_50_titles": 0.6984722222222222,
+      "mean_path_amplitude_top_50_titles_pct": 16.54056323987514,
+      "dates_top_50_titles": 1008
+    },
+    "prochain_oracle": "2026-01-08",
+    "esperance": "4183e8cc986e28fb2bc2ca1aaa480be1de396aaff6bd3012c781eaff6181bbf6",
+    "empreintes": {
+      "protocol.json": "a148098df2285ade12613fbd7ec0ab684854ebdb916a56b4fb5800cc54396b4c",
+      "report.json": "cc26edf0f28577d15e07f316d3fb5470ce49469e807e4a5f022a9748af548150",
+      "directional/manifest.json": "dc16e088744ef23cccf83d6bd6c38c451ff471a4c66de644b475d49aafed0583",
+      "p2/manifest.json": "486e5a40177f9412e9be95163f9c32715505fbfa1f19251d916642039e05d532",
+      "expected_value/manifest.json": "eab1ee6da41284873a7c6b5618549435bf1a636dd745b96748e0deba04435332"
+    }
+  }
+}
