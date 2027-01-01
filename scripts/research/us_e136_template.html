@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E136 · Fiabilité des probabilités LONG</title>
+<style>
+*{box-sizing:border-box}body{max-width:1120px;padding:24px 3%;margin:auto;background:#f4f6f7;color:#163041;font:15px/1.5 system-ui,sans-serif}
+h1,h2,p{margin:0 0 .55em}h1{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.03em}h2{font-size:19px}
+section{padding:18px;background:white;border:1px solid #dfe5e7;border-radius:12px;margin:16px 0}
+.flex{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+select{font:inherit;border:1px solid #bfccd0;background:white;color:inherit;padding:5px 10px;border-radius:6px;max-width:100%}label{font-weight:600;display:grid;gap:4px;max-width:100%}
+small{color:#536774}strong{font-variant-numeric:tabular-nums}.a{color:#3853a0}.b{color:#007361}.c{color:#9e4b10}
+svg{display:block;width:100%;margin:12px 0;touch-action:pan-y}svg text{font:15px system-ui;fill:#536774}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e8edef}th{font-size:13px;background:#eef3f6}td:first-child,th:first-child{text-align:left}
+#summary{font-size:17px;margin:12px 0}#cursor{min-height:1.6em}input{width:100%;accent-color:#007361}
+button{color:#803300;border:1px solid #efd6bd;background:#ffefe2;padding:5px 10px;border-radius:6px;cursor:pointer;margin:4px}tr.active{background:#e5f3ed}
+@media(max-width:620px){section{padding:10px}svg text{font-size:21px}}
+</style></head>
+<body>
+<p class="b"><b>E136 &nbsp; / &nbsp; MARCHÉ US &nbsp; / &nbsp; 2026</b></p>
+<h1>Peut-on se fier aux probabilités LONG ?</h1>
+<p>Chaque point utilise uniquement les propositions dont le résultat à dix séances était connu à la clôture indiquée. Les courbes mesurent la fréquence de gain par proposition, indépendamment des montants investis.</p>
+<div class="flex">
+<label>Modèle<select id="lot"><option value="A">Actif · f84316</option><option value="N">Candidat · 5a75ad</option></select></label>
+<label>Étape<select id="stage"><option value="LONG">Sélection LONG finale</option><option value="Oracle">Présélection Oracle</option><option value="univers">Univers comparable</option></select></label>
+<label>Fenêtre des résultats<select id="window"><option value="20">20 séances</option><option value="60">60 séances</option></select></label>
+</div>
+<section>
+<div class="flex"><h2>Résultats connus à la clôture</h2><strong id="cursor"></strong></div>
+<div class="flex" id="summary"></div>
+<svg viewBox="0 0 1000 315" id="chart" role="img" aria-label="Probabilité moyenne et fréquence réelle de gain"></svg>
+<input type="range" min="0" max="250" value="250" id="day" aria-label="Date de suivi">
+<small id="details"></small>
+<p id="events"></p>
+<small>Les bandes orange signalent cinq clôtures consécutives ou plus avec un écart sur 20 séances dépassant d’au moins 10 points celui des 60 précédentes. Ce repère reste fixé à 20 séances. Une interruption de courbe indique une couverture insuffisante.</small>
+</section>
+<section>
+<div class="flex"><h2>Effet de la sélection sur les probabilités</h2>
+<label>Période du signal<select id="period"><option value="2026">Année 2026</option><option value="2026Q1">T1</option><option value="2026Q2">T2</option><option value="2026Q3">T3</option><option value="2026Q4">T4 partiel</option></select></label></div>
+<p>Comparaison rétrospective selon la date de proposition. Les deux scores portent sur les mêmes titres à chaque ligne.</p>
+<div style="overflow:auto"><table><thead><tr><th>Étape</th><th>Mesurables</th><th>Score brut</th><th class="a">Après calibration</th><th class="b">Gagnants</th><th>Écart</th><th>Rendement net moyen</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>L’écart correspond à la probabilité après calibration moins la fréquence réelle des gains. Les propositions se chevauchent. Leur rendement moyen ne représente pas celui d’un portefeuille.</small></section>
+<p>Simulation historique sur les signaux du 2 janvier au 15 décembre 2026, résultats arrêtés au 31 décembre. Les deux lots partagent une grande partie de leurs données. Aucune règle d’achat n’a été modifiée.</p>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=x=>x==null?"—":fmt(100*x)+" %", pts=x=>x==null?"—":fmt(100*x)+" pts", stamp=s=>s?s.slice(5).split("-").reverse().join("/"):"—";
+const lot=el("lot"),stage=el("stage"),win=el("window"),chart=el("chart"),day=el("day"),period=el("period");
+const names={univers:"Univers",Oracle:"Après Oracle",top10:"Dix premiers",seuil:"Seuil de 50 %",LONG:"LONG finale",rang1_3:"Rangs 1 à 3",rang4_10:"Rangs 4 à 10",rang11_30:"Rangs 11 à 30",rang31plus:"Rangs suivants",top10_sans_Oracle:"Dix premiers sans Oracle"};
+function table(){
+ const rows=data.stages.filter(x=>x.lot===lot.value&&x.periode===period.value);
+ el("rows").innerHTML=Object.keys(names).map(k=>{
+   const t=rows.find(x=>x.etape===k);
+   return '<tr class="'+(k===stage.value?'active':'')+'"><td>'+names[k]+'</td><td>'+t.mesures+' / '+t.propositions+'</td><td>'+pct(t.brut)+'</td><td class="a">'+pct(t.prevision)+'</td><td class="b">'+pct(t.reel)+'</td><td>'+pts(t.biais)+'</td><td>'+pct(t.net)+'</td></tr>';
+ }).join("");
+}
+function render(){
+ const rows=data.days.filter(t=>t.lot===lot.value&&t.etape===stage.value),last=rows.length-1, n=win.value;
+ const X=i=>77+890*i/last,Y=v=>270-250*v;
+ let html="";
+ for(let j=0;j<=5;j++){
+   const y=Y(j/5);
+   html+='<path stroke="#dce4e7" d="M77 '+y+'H967"/><text x="66" y="'+(y+5)+'" text-anchor="end">'+20*j+' %</text>';
+   const i=Math.round(j*last/5);
+   html+='<text x="'+X(i)+'" y="300" text-anchor="middle">'+stamp(rows[i].date)+'</text>';
+ }
+ rows.forEach((t,i)=>{if(t.aggravation)html+='<rect x="'+(X(i)-1.8)+'" y="20" width="3.7" height="250" fill="#f3b37a" opacity=".42"/>';});
+ for(const [col,color] of [["prev","#3853a0"],["reel","#007361"]]){
+   let path="", active=false;
+   rows.forEach((t,i)=>{const v=t[col+n];if(v==null){active=false;return}path+=(active?"L":"M")+X(i)+" "+Y(v);active=true;});
+   chart.setAttribute("aria-label","Probabilité prévue et part de gains sur "+n+" séances");
+   html+='<path fill="none" stroke="'+color+'" stroke-width="2.7" d="'+path+'"/>';
+ }
+ chart.innerHTML=html+'<path id="line" stroke="#799097"/>';
+ function point(i){
+   day.value=i;
+   const t=rows[i], ok=t["prev"+n]!=null;
+   el("cursor").textContent=stamp(t.date)+"/2026";
+   el("summary").innerHTML='<b class="a">Probabilité '+pct(t["prev"+n])+'</b><b class="b">Gagnants '+pct(t["reel"+n])+'</b><b>Écart '+pts(t["biais"+n])+'</b>';
+   el("details").textContent=(ok?t["n"+n]+" résultats sur "+t["jours"+n]+" séances couvertes. Dernier signal mesuré le "+stamp(t.dernier_signal_mesure)+".":"Couverture insuffisante pour cette fenêtre.")+(t.aggravation?" Aggravation détectée sur 20 séances.":"");
+   el("line").setAttribute("d","M"+X(i)+" 20V270");
+ }
+ chart.onpointermove=e=>point(Math.min(last,Math.max(0,Math.round((e.offsetX*1000/chart.clientWidth-77)/890*last))));
+ day.oninput=()=>point(+day.value);point(+day.value);
+ el("events").innerHTML="Débuts d’aggravation en 2026 "+rows.map((t,i)=>t.debut?'<button data-day="'+i+'">'+stamp(t.date)+'</button>':"").join("");
+ el("events").querySelectorAll("button").forEach(btn=>btn.onclick=()=>point(+btn.dataset.day));
+ table();
+}
+[lot,stage,win].forEach(select=>select.onchange=render);
+period.onchange=table;render();
+</script></body></html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E134 · Rendement attendu et achats</title>
+<style>
+*{box-sizing:border-box}body{max-width:1120px;padding:24px 3%;margin:auto;background:#f2f5f6;color:#163041;font:15px/1.5 system-ui,sans-serif}
+h1,h2,p{margin:0 0 .55em}h1{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.03em}h2{font-size:19px}
+section{padding:18px;background:white;border:1px solid #dfe5e7;border-radius:12px;margin:16px 0}
+.flex{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+select{font:inherit;border:1px solid #bfccd0;background:white;color:inherit;padding:5px 10px;border-radius:6px;max-width:100%}label{font-weight:600;display:grid;gap:4px;max-width:100%}
+small{color:#536774}strong{font-variant-numeric:tabular-nums}.a{color:#39569d}.b{color:#007361}
+svg{display:block;width:100%;margin:12px 0;touch-action:pan-y}svg text{font:15px system-ui;fill:#536774}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e8edef}th{font-size:13px;background:#eef3f6}td:first-child,th:first-child{text-align:left}
+#summary{font-size:18px;margin:12px 0}#cursor{min-height:1.6em}
+</style></head>
+<body><p class="b"><b>E134 &nbsp; / &nbsp; MARCHÉ US &nbsp; / &nbsp; SIMULATIONS 2026</b></p>
+<h1>Comment le rendement attendu change les achats</h1>
+<p>Chaque simulation démarre avec 5 000 $. Les deux courbes utilisent la même liste de titres et le même P2 dans le contexte choisi. Seul le calcul du rendement attendu change.</p>
+<div class="flex">
+<label>Contexte<select id="context"><option value="A">Lot actif · 179 places</option><option value="N">Lot candidat · 163 places</option></select></label>
+<label>Portefeuille<select id="book"></select></label>
+<label>Composantes remplacées<select id="arm">
+<option value="PGL">Toutes les composantes</option><option value="P">Probabilité de gain</option><option value="G">Montant du gain</option>
+<option value="L">Montant de la perte</option><option value="PG">Probabilité et gain</option><option value="PL">Probabilité et perte</option>
+<option value="GL">Gain et perte</option><option value="fixed">Toutes, priorité d’origine rétablie</option></select></label></div>
+<section><div class="flex"><h2>Capital simulé</h2><strong id="cursor"></strong></div>
+<div class="flex" id="summary"></div>
+<svg viewBox="0 0 1000 315" id="chart" role="img" aria-label="Capital simulé en dollars américains"></svg>
+<small>Ancienne estimation en pointillés bleus, variante en vert. Déplacez le pointeur sur la courbe pour consulter une séance. Les deux courbes se superposent si les résultats sont identiques.</small>
+</section>
+<section><h2>Qualité des prévisions sur la liste LONG du contexte choisi</h2>
+<p>Ce tableau compare les deux estimations complètes, indépendamment du portefeuille et du mélange choisi. Il indique le rendement moyen par proposition à dix séances, frais et stop inclus.</p>
+<div style="overflow:auto"><table><thead><tr><th>Période</th><th>Mesurables</th><th class="a">Ancienne</th><th class="b">Nouvelle</th><th>Observé</th><th>Probabilité de gain¹</th><th>Gagnants observés</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>¹ Probabilité moyenne de gain selon le nouvel estimateur. Les signaux s’arrêtent le 15 décembre. Les fenêtres sans résultat qualifié sont exclues de ce tableau et conservées dans les simulations.</small></section>
+<p>Les données de 2026 ont déjà servi à d’autres expériences. L’univers a été choisi a posteriori. Ces résultats ne permettent pas de prédire ceux de 2027.</p>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=x=>fmt(x)+" $", pct=x=>fmt(100*x)+" %";
+const book=el("book"),ctx=el("context"),arm=el("arm"),chart=el("chart");
+Object.keys(data.curves.A.old).sort().forEach(k=>book.add(new Option(k,k)));
+book.value="P2-P4-MIXED";
+function render(){
+ const s=data.curves[ctx.value], a=s.old[book.value], b=s[arm.value][book.value], last=a.length-1;
+ const delta=b[last]-a[last];
+ el("summary").innerHTML='<b class="a">Ancienne estimation '+money(a[last])+'</b><b class="b">Variante '+money(b[last])+'</b><b>Écart '+(delta>0?"+":"")+money(delta)+'</b>';
+ const lo=Math.min(...a,...b),hi=Math.max(...a,...b),pad=Math.max(50,(hi-lo)*.08);
+ const X=i=>80+890*i/last,Y=v=>270-254*(v-lo+pad)/(hi-lo+2*pad);
+ let html="";
+ for(let n=0;n<5;n++){
+   const v=lo-pad+n*(hi-lo+2*pad)/4, y=Y(v);
+   html+='<path stroke="#dce4e7" d="M80 '+y+'H970"/><text x="70" y="'+(y+5)+'" text-anchor="end">'+Math.round(v).toLocaleString("fr-FR")+'</text>';
+ }
+ for(let n=0;n<=5;n++){
+   const i=Math.round(n*last/5);
+   html+='<text x="'+X(i)+'" y="300" text-anchor="middle">'+data.dates[i]+'</text>';
+ }
+ for(const [arr,color,dash] of [[b,"#008372",""],[a,"#39569d","6 3"]]){
+   html+='<polyline stroke="'+color+'" stroke-dasharray="'+dash+'" stroke-width="2.6" fill="none" points="'+arr.map((v,i)=>X(i)+","+Y(v)).join(" ")+'"/>';
+ }
+ chart.innerHTML=html+'<path id="line" stroke="#799097"/>';
+ function point(i){
+   el("cursor").innerHTML=data.dates[i]+' &nbsp; <span class="a">'+money(a[i])+'</span> &nbsp; <span class="b">'+money(b[i])+'</span>';
+   el("line").setAttribute("d","M"+X(i)+" 16V270");
+ }
+ chart.onpointermove=e=>point(Math.min(last,Math.max(0,Math.round((e.offsetX*1000/chart.clientWidth-80)/890*last))));
+ chart.onpointerleave=()=>point(last);point(last);
+ const q=data.scores.filter(t=>t.contexte===ctx.value);
+ el("rows").innerHTML=q.filter(t=>t.estimation==="N").map(t=>{
+  const old=q.find(u=>u.estimation==="A"&&u.periode===t.periode);
+  return "<tr><td>T"+t.periode.slice(-1)+"</td><td>"+t.mesures+" / "+t.proposes+"</td><td>"+pct(old.predit)+"</td><td>"+pct(t.predit)+"</td><td><b>"+pct(t.reel)+"</b></td><td>"+pct(t.probabilite)+"</td><td>"+pct(t.frequence_gain)+"</td></tr>";
+ }).join("");
+}
+[book,ctx,arm].forEach(select=>select.onchange=render);render();
+</script></body></html>

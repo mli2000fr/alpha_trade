@@ -1,0 +1,8 @@
+# E135 — Protocole avant les nouveaux calculs
+
+Le 1er janvier 2027, reprendre la comparaison E131 sur les 240 dates de signal de 2026 et les cours corrigés des 1 626 titres communs. Les résultats des expériences E131 à E134 sont déjà connus. Aucun réglage à choisir après observation.
+
+1. Comparer les probabilités Oracle, les rangs et le recouvrement des présélections à taille égale et native. Comparer les probabilités LONG par titre sur les mêmes couples date-titre, en distinguant données absentes, seuil de 50 %, filtre AUC, classements et listes retenues. Étudier l’écart entre les achats et les propositions de départ.
+2. Croiser cinq changements sur B29 et les 31 autres comptes à 5 000 USD. Séparer Oracle, Per Symbol, taille de présélection, rendement attendu et P2. Répartir les interactions sur les 120 ordres possibles. Présenter également les substitutions isolées. Les calculs restent conditionnels aux archives et au moteur E131.
+3. Conserver intégralement le rendement attendu. Neutraliser uniquement le rang Win de P2 à sa valeur centrale, sans renormaliser Early et Tail, dans les deux lots natifs. Préserver le calcul historique E53. Distinguer priorité seule, taille seule et effet combiné. Contrôler ce dernier en journalier seul et à 15 000 USD. Comparer soldes, replis, achats, semaines et trimestres, sans chercher de variante gagnante.
+4. Vérifier la concordance des témoins, journaux et courbes. Interpréter le rééchantillonnage apparié par blocs de 20 séances comme une sensibilité. Les stratégies sont corrélées et la période a servi à des expériences antérieures. Aucun changement de production ou de suivi prospectif.

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E133 · Les trois scores de P2</title>
+<style>
+*{box-sizing:border-box}body{max-width:1220px;margin:auto;padding:32px 4vw;background:#f2f5f6;color:#163041;font:15px/1.5 system-ui,sans-serif}
+h1,h2,p{margin:0 0 .55em}h1{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.03em}h2{font-size:19px}
+.tag{color:#226461;letter-spacing:.13em;font-weight:700;font-size:12px}
+section{padding:18px;background:white;border:1px solid #dfe5e7;border-radius:12px;margin:16px 0}
+.flex{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+select,button{font:inherit;border:1px solid #bfccd0;background:white;color:inherit;padding:5px 10px;border-radius:6px;cursor:pointer}
+select{max-width:100%}label{font-weight:600;display:grid;gap:4px;max-width:100%}
+.muted,small{color:#536774}strong{font-variant-numeric:tabular-nums}.a{color:#39569d}.b{color:#007361}.neg{color:#af4029}
+svg{display:block;width:100%;margin:12px 0;touch-action:pan-y}svg text{font:14px system-ui;fill:#536774}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e8edef}th{font-size:13px;background:#eef3f6}td:first-child,th:first-child{text-align:left}
+tbody tr:hover,.picked{background:#e2f4ef}td button{border:0;background:transparent;padding:0;text-decoration:underline;text-underline-offset:3px}
+#cursor{min-height:1.5em}.summary{display:flex;gap:2em;flex-wrap:wrap;margin-top:1em}.summary b{font-size:1.3em;display:block}
+@media(max-width:680px){body{padding:18px 8px}section{padding:12px}.summary{gap:12px}svg text{font-size:20px}}
+</style></head>
+<body><p class="tag">E133 &nbsp; / &nbsp; MARCHÉ US &nbsp; / &nbsp; SIMULATIONS 2026</p>
+<h1>Comment P2 modifie les achats</h1>
+<p>Dans chaque contexte, les deux courbes partent de la même sélection LONG. Seules les règles de P2 changent. Chaque courbe suit ses propres ordres.</p>
+<div class="flex">
+<label>Contexte<select id="pool"><option value="179">179 places · ancienne espérance</option><option value="163">163 places · nouvelle espérance</option></select></label>
+<label>Portefeuille<select id="book"></select></label>
+<label>Scénario<select id="scenario"><option value="principal">5 000 $ · intrajournalier disponible</option><option value="daily">5 000 $ · journalier seul</option><option value="capital15000">15 000 $ · intrajournalier disponible</option></select></label>
+</div>
+<section><div class="flex"><h2 id="heading"></h2><strong id="cursor"></strong></div>
+<div class="summary" id="summary"></div>
+<svg viewBox="0 0 1024 310" id="chart" role="img" aria-label="Capital simulé en dollars américains"></svg>
+<small>Ancien P2 en pointillés bleus. Variante en vert. Dernier signal le 15 décembre, puis dénouement des opérations. Le témoin utilise les scores P2 actifs avec les nouveaux modèles de sélection.</small>
+</section>
+<section>
+<h2>Choisir une variante pour afficher sa courbe</h2>
+<p class="muted">Les noms indiquent les scores remplacés. Early estime le risque de stop sous deux séances, Win la probabilité de gain et Tail celle d’un gain net supérieur à 20 %.</p>
+<div style="overflow:auto"><table>
+<thead><tr><th>Variante</th><th>Solde</th><th>Écart avec ancien P2</th><th>Rendement</th><th>Repli maximal</th><th>Achats</th></tr></thead>
+<tbody id="rows"></tbody></table></div></section>
+<p class="muted">Les deux contextes diffèrent par la liste et par l’estimation des rendements attendus. Les comptes simulés partagent des signaux. Les performances sont rétrospectives sur un univers connu a posteriori.</p>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=x=>fmt(x)+" $", pct=x=>fmt(100*x)+" %", delta=x=>(x>.005?"+":"")+money(x);
+const stamp=d=>d.split("-").reverse().join("/");
+const book=el("book"),chart=el("chart"),scenario=el("scenario"),pool=el("pool");
+const names={old:"Ancien P2",E:"Early",W:"Win",T:"Tail",EW:"Early + Win",ET:"Early + Tail",WT:"Win + Tail",EWT:"Nouveau P2 complet",priority:"Nouvelle priorité seule",size:"Nouvelle taille seule",simple:"Sans P2"};
+Object.keys(data.series.principal179.old).sort().forEach(k=>book.add(new Option(k,k)));
+book.value="P2-P4-MIXED";
+let arm="EWT";
+function render(){
+ const s=data.series[scenario.value+pool.value], name=book.value;
+ const rows=data.rows.filter(t=>t.scenario===scenario.value&&t.places===+pool.value&&t.portefeuille===name);
+ const r=rows.find(t=>t.essai===arm), ds=data.dates, a=s.old[name],b=s[arm][name],end=ds.length-1;
+ el("heading").textContent=name+" · "+names[arm];
+ el("summary").innerHTML='<div class="a">Ancien P2<b>'+money(a[end])+'</b></div><div class="b">Variante<b>'+money(r.final)+'</b></div><div>Écart final<b>'+delta(r.ecart_usd)+'</b></div><div>Repli maximal<b>'+pct(r.repli)+'</b></div>';
+ const lo=Math.min(...a,...b),hi=Math.max(...a,...b),pad=Math.max(50,(hi-lo)*.08);
+ const X=i=>85+910*i/end,Y=v=>270-254*(v-lo+pad)/(hi-lo+2*pad);
+ let html="";
+ for(let n=0;n<5;n++){
+   const v=lo-pad+n*(hi-lo+2*pad)/4, y=Y(v);
+   html+='<path stroke="#dce4e7" d="M85 '+y+'H995"/><text x="74" y="'+(y+5)+'" text-anchor="end">'+Math.round(v).toLocaleString("fr-FR")+'</text>';
+ }
+ for(let n=0;n<=5;n++){
+   const i=Math.round(n*end/5);
+   html+='<text x="'+X(i)+'" y="300" text-anchor="middle">'+stamp(ds[i]).slice(0,5)+'</text>';
+ }
+ for(const [arr,color,dash] of [[b,"#008372",""],[a,"#39569d","6 3"]]){
+   html+='<polyline stroke="'+color+'" stroke-dasharray="'+dash+'" stroke-width="2.6" fill="none" points="'+arr.map((v,i)=>X(i)+","+Y(v)).join(" ")+'"/>';
+ }
+ chart.innerHTML=html+'<path id="line" stroke="#799097"/>';
+ function point(i){
+   el("cursor").innerHTML=stamp(ds[i])+' &nbsp; <span class="a">'+money(a[i])+'</span> &nbsp; <span class="b">'+money(b[i])+'</span>';
+   el("line").setAttribute("d","M"+X(i)+" 16V270");
+ }
+ chart.onpointermove=e=>point(Math.min(end,Math.max(0,Math.round((e.offsetX*1024/chart.clientWidth-85)/910*end))));
+ chart.onpointerleave=()=>point(end);point(end);
+ el("rows").innerHTML=rows.map(t=>'<tr class="'+(arm===t.essai?"picked":"")+'"><td><button data-code="'+t.essai+'">'+names[t.essai]+'</button></td><td>'+money(t.final)+'</td><td class="'+(t.ecart_usd<0?"neg":"b")+'">'+delta(t.ecart_usd)+'</td><td>'+pct(t.final/a[0]-1)+'</td><td>'+pct(t.repli)+'</td><td>'+t.achats_2026+'</td></tr>').join("");
+ el("rows").querySelectorAll("button").forEach(btn=>btn.onclick=()=>{arm=btn.dataset.code;render();el("heading").scrollIntoView({block:"start"});});
+}
+[book,scenario,pool].forEach(select=>select.onchange=render);render();
+</script></body></html>

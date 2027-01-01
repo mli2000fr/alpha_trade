@@ -1,0 +1,10 @@
+# E134 — Protocole avant calculs
+
+Le 1er janvier 2027, étudier l’effet V d’[E133](../us_e133_20270101/README.md) sans chercher de nouveau paramètre. Les comparaisons de soldes aux extrémités des huit paires E133 sont déjà connues. Les calculs suivants sont exploratoires.
+
+1. Refaire en mémoire les trois composantes de chaque estimation du rendement net à dix séances, vérifier les dates et les prévisions. Sur les mêmes observations, comparer erreur absolue, biais, corrélation des rangs par jour et rendement du premier choix. Distinguer le contrôle historique commun de 2025, la présélection Oracle de 2026 et la liste LONG de 2026, par trimestre et sur l’année. Exclure les cibles incomplètes des mesures prédictives uniquement. Aucun ajustement sur les résultats.
+2. Conserver deux contextes. A conserve l’Oracle, les LONG, les 179 places et P2 du lot actif. N conserve les équivalents du candidat à 163 places. Changer uniquement la probabilité de gain (P), l’ampleur du gain (G) et celle de la perte (L). Rejouer les huit combinaisons par contexte pour les 32 comptes à 5 000 USD en 2026. Répartir les interactions sur les six ordres possibles. Témoins secondaires E133 en journalier seul et à 15 000 USD pour le changement complet.
+3. Vérifier comment le score intervient dans la priorité et les montants. Avec les nouveaux scores, rétablir les anciennes priorités dans le pilote, sans changer les règles de taille. Comparer les journaux, les courbes et les montants. Distinguer les changements d’achats et les quantités des achats communs. Chaque compte reste autonome.
+4. Décomposer les écarts B29 par trimestre, semaine de valorisation et titre. Contrôler aussi les huit paires E133 et la moyenne pondérée des effets V. Mesurer les cinq plus gros écarts absolus et le solde hors de ces cinq contributions. Il s’agit d’une décomposition comptable, sans retirer de titre en amont. Vérifier la dispersion sur les 32 comptes.
+
+Reprendre les prix, dates, frais et limites E131. Aucune écriture dans les comptes, la configuration, les modèles publiés ou la base. Les poids 2027 sont exclus.

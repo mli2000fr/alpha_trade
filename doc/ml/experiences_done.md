@@ -10870,3 +10870,23 @@ Le [protocole de validation E110 des 30 portefeuilles](../backtesting/us_e110_ro
 ## 2027-01-01 — E131 · Réentraînement sur les 1 626 titres E130
 
 [Rapport](../backtesting/us_e131_20270101/README.md) · [Courbes](../backtesting/us_e131_20270101/comparaison.html) · [Contrôle à 163 places](../backtesting/us_e131_20270101/effets.csv). Le candidat 5a75ad est entraîné et transférable. Pour 5 000 USD au départ en 2026, B29 clôture à 4 259 USD contre 4 830 USD et 29 des 32 comptes reculent. Maintenir f84316 en exploitation. La signature E110 et le contrat E53 empêchent une substitution transparente.
+
+## 2027-01-01 — E132 · Oracle, modèles individuels, pondérations et consensus
+
+[Rapport](../backtesting/us_e132_20270101/README.md) · [Courbes interactives](../backtesting/us_e132_20270101/comparaison.html) · [Décomposition](../backtesting/us_e132_20270101/effets.csv). A améliore 23 comptes sur 32, mais un seul si le modèle individuel de NVDA reste inchangé. À sélection identique, le nouveau P2 seul retranche 746,80 USD au témoin B29 à 5 000 USD. Conserver f84316. Aucune bascule de modèle ou modification des validations prospectives.
+
+## 2027-01-01 — E133 · Priorité des achats P2 et origine de l’écart entre les deux lots
+
+[Rapport](../backtesting/us_e133_20270101/README.md) · [Courbes interactives](../backtesting/us_e133_20270101/comparaison.html) · [Contributions des quatre changements](../backtesting/us_e133_20270101/attribution_lots.csv). Le nouveau P2 modifie surtout les priorités d’achat. Sur B29, son effet passe de −746,80 USD dans le contexte E132 à +717,36 USD à 163 places avec la nouvelle estimation de rendement. Les 16 configurations attribuent en moyenne −368,67 USD sur −570,76 USD à l’estimation de rendement, avec de fortes interactions. Conserver f84316 et les validations E110. Aucune bascule en exploitation.
+
+## 2027-01-01 — E134 · Rendement attendu et priorité des achats
+
+[Rapport](../backtesting/us_e134_20270101/README.md) · [Courbes des 32 comptes](../backtesting/us_e134_20270101/comparaison.html) · [Qualité par trimestre](../backtesting/us_e134_20270101/qualite.csv). Les anciennes priorités rétablissent exactement les journaux et soldes dans les deux contextes. Sur B29, remplacer uniquement le rendement attendu produit −1 194,85 USD dans le contexte actif et +149,45 USD dans celui du candidat. Le classement LONG est peu informatif en 2026 et la probabilité de gain reproduit Win de P2. Conserver f84316. E135 proposée pour isoler l’apport de Win.
+
+## 2027-01-01 — E135 · Oracle, Per Symbol et neutralisation de Win
+
+[Rapport](../backtesting/us_e135_20270101/README.md) · [Comparaison par titre et courbes](../backtesting/us_e135_20270101/comparaison.html) · [Attribution sur cinq changements](../backtesting/us_e135_20270101/attribution.csv). Les probabilités Per Symbol 2026 sont identiques dans 99,74 % des comparaisons mais trop optimistes sur les listes LONG dans les deux lots. Sur B29, le rendement attendu et P2 expliquent la plus grande part de l’écart moyen. Sans Win, B29 perd 1 209,77 USD sur le lot actif. Le gain du candidat à 5 000 USD disparaît à 15 000 USD. Conserver Win et f84316. E136 proposée sur la calibration après sélection.
+
+## 2027-01-01 — E136 · Fiabilité des probabilités après sélection LONG
+
+[Rapport](../backtesting/us_e136_20270101/README.md) · [Suivi interactif](../backtesting/us_e136_20270101/comparaison.html) · [Étapes et trimestres](../backtesting/us_e136_20270101/etapes.csv). Le biais du candidat passe de +9,51 points après Oracle à +32,77 sur le top 10 puis +32,92 après AUC. L’écart persiste sans les cinq titres les plus fréquents. Les deux lots signalent une aggravation le 23 juin 2026, puis celle du 10 juillet précède un rebond. Aucune règle activée. E137 proposée pour comparer une calibration partagée aux références simples.
