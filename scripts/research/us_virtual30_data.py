@@ -69,7 +69,7 @@ def overlay():
     return a
 
 
-def annual(x, year):
+def annual(x, year, *, root_2026=None):
     def predict(model, cols=BASE + ["oracle_rank"], frame=x):
         if isinstance(model, tuple):
             model = model[0]
@@ -100,7 +100,7 @@ def annual(x, year):
         x[h] = x["old_" + h]
     x["ev"] = x.old_ev
     if year == 2026:
-        root = ROOTS["f84316"]
+        root = root_2026 or ROOTS["f84316"]
         x["ev"] = ev(joblib.load(root / "expected_value/ev-2026.joblib"))
         for h, model in json.loads((root / "p2/2026.json").read_bytes())["models"].items():
             x[h] = predict(lgb.Booster(model_str=model))
