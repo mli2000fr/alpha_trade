@@ -29,7 +29,7 @@ def run30(case="retrait"):
         sim.run("e126/" + case)
 
 
-def extra(case):
+def extra(case, *, start=None, last=None):
     """E113 and E114-A share a signal guide but settle in independent books."""
     from collections import Counter
 
@@ -39,13 +39,13 @@ def extra(case):
     from scripts.research import us_e113_correlation as prior
 
     p = sim.b.Prices({c: pd.read_parquet(sim.OUT / f"{c}.parquet") for c in ("open", "low", "close")})
-    first = p.dates.get_loc(prior.ref.START)
+    first = p.dates.get_loc(prior.ref.START if start is None else pd.Timestamp(start))
     days = sim.get_slates(p)
     remove = case != "reference"
     if remove:
         filtered(days, case == "sensibilite")
     rho = {}
-    for i in range(first, p.dates.get_loc(prior.ref.LAST) + 1):
+    for i in range(first, p.dates.get_loc(prior.ref.LAST if last is None else pd.Timestamp(last)) + 1):
         day = p.dates[i]
         cols = [p.cols[r.symbol] for r in days[day]["base"]]
         rho[day] = np.nan
@@ -59,7 +59,7 @@ def extra(case):
     daily = prior.rule(pd.Series(rho))
     books = {k: sim.pilot.restore(simulation=sim.MIXED, capital=sim.CAPITAL) for k in ["E113", "E114-A"]}
     guide = sim.Guide()
-    archive = sim.tapes(first, True)
+    archive = sim.tapes(p.dates.get_loc(prior.ref.START), True)
     div = sim.dividends()
     spy = p.close[:, p.cols["SPY"]]
     nav = []

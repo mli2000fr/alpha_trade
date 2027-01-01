@@ -123,15 +123,16 @@ def current_paths(t, bars, bench, calendar):
     return pd.DataFrame(results)
 
 
-def new_year(x, sec):
+def new_year(x, sec, *, ranks=None, panel_root=None, benchmark=None):
     from scripts.research.us_e42_risque import FULL, matured
 
-    all_ranks = read("us_e52_hybride/*/ranks.parquet")
+    all_ranks = read("us_e52_hybride/*/ranks.parquet") if ranks is None else ranks
     rank = all_ranks.pivot(index="date", columns="symbol", values="oracle_rank")
     t = x[(x.date.dt.year == 2026) & x.long_rank.le(10) & x.long_probability.gt(0.5) & x.long_auc.ge(0.5)].copy()
-    bench = pd.read_parquet(ROOT / "directional/benchmark.parquet")
+    source = panel_root or ROOT
+    bench = pd.read_parquet(benchmark or source / "directional/benchmark.parquet")
     calendar = pd.DatetimeIndex(bench.date)
-    bars = pd.concat([pd.read_parquet(file) for file in sorted(ROOT.glob("chunks/*/bars.parquet"))])
+    bars = pd.concat([pd.read_parquet(file) for file in sorted(source.glob("chunks/*/bars.parquet"))])
     bars = bars[bars.symbol.isin(t.symbol)].sort_values(["symbol", "date"])
     assert not bars.duplicated(KEY).any()
     paths = OUT / "current_paths.parquet"
@@ -169,6 +170,8 @@ def new_year(x, sec):
         print(q, meta["training"], meta["last"], flush=True)
         for idx, r in decisions.items():
             t.loc[int(idx), ["E42", "E43"]] = r["E42"], r["E43"]
+    if ranks is not None:
+        return trajectories.merge(t[KEY + ["E42", "E43"]], on=KEY, validate="1:1")
     ref = pd.read_csv(next(b.RESEARCH.glob("us_e49_univers/*/risk.csv")), parse_dates=["date"])
     check = ref.merge(t, on=KEY)
     print("E42 cross-check", len(check), sum(check.E42_x == check.E42_y))

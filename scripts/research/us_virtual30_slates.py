@@ -6,15 +6,7 @@ from scripts.research.us_virtual30_data import HEADS, KEY, OUT, b, read
 from service.q051_paper import e74, e80, e83
 
 
-def build():
-    x = pd.read_parquet(OUT / "scores.parquet")
-    cal = pd.read_parquet(OUT / "close.parquet", columns=["SPY"]).index
-    older = read("us_e52_hybride/*/hybrid.parquet").rename(columns={"trade_date": "date"})
-    x = x.merge(older[KEY + ["p2_score"]], on=KEY, how="left", validate="1:1")
-    risk = pd.read_csv(next(b.RESEARCH.glob("us_e49_univers/*/risk.csv")), parse_dates=["date"])
-    x = x.set_index(KEY)
-    x.update(risk.set_index(KEY)[["E42", "E43"]])
-    x = x.reset_index()
+def form_slates(x, cal):
     labels = {}
     trajectory = []
     feedback = {}
@@ -67,6 +59,19 @@ def build():
         if j % 250 == 0:
             print(day, j, k, flush=True)
     slates = pd.concat(result, ignore_index=True)
+    return slates
+
+
+def build():
+    x = pd.read_parquet(OUT / "scores.parquet")
+    cal = pd.read_parquet(OUT / "close.parquet", columns=["SPY"]).index
+    older = read("us_e52_hybride/*/hybrid.parquet").rename(columns={"trade_date": "date"})
+    x = x.merge(older[KEY + ["p2_score"]], on=KEY, how="left", validate="1:1")
+    risk = pd.read_csv(next(b.RESEARCH.glob("us_e49_univers/*/risk.csv")), parse_dates=["date"])
+    x = x.set_index(KEY)
+    x.update(risk.set_index(KEY)[["E42", "E43"]])
+    x = x.reset_index()
+    slates = form_slates(x, cal)
     slates.to_parquet(OUT / "slates.parquet", index=False)
     print(slates.groupby("signal").size())
 

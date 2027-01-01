@@ -10850,3 +10850,7 @@ Le [protocole de validation E110 des 30 portefeuilles](../backtesting/us_e110_ro
 ### 2026-12-31 — E126 · Correction de KLAC, SBS et NVDA
 
 [Contrôles, sources et restauration](../backtesting/us_e126_correctif_20261231/README.md). Les deux tables quotidiennes ont été corrigées. Les lecteurs des indicateurs et des cibles concordent sur 5 274 lignes. À dix séances, 15 cibles LONG historiques changent de signe et 12 redeviennent calculables. Contrôle avant le prochain entraînement Oracle parcours. Le lot actif et les portefeuilles n’ont pas été remplacés.
+
+## 2027-01-01 — E127 · Réentraînement US sur 1 786 titres et décision de remplacement
+
+[Rapport](../backtesting/us_e127_20270101/README.md) et [comparateur des 32 portefeuilles](../backtesting/us_e127_20270101/comparaison.html). Le candidat caa8e0 est entraîné jusqu’au 31 décembre 2026 sur les cours corrigés. Les années 2021–2025 sont communes. Sur 199 séances de signaux en 2026, 16 comptes font mieux et 23 subissent un repli plus profond. B29 passe de −5,37 % à −9,55 %. L’avantage observé avec un nouveau départ à 5 000 USD ne se maintient pas avec le capital accumulé. Conserver f84316 actif et la validation E110 existante. Le contrôle complémentaire sans SNEX confirme la décision.
