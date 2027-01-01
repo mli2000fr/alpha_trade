@@ -89,11 +89,11 @@ def directions(engine, symbols):
     return pd.concat(rows, ignore_index=True)
 
 
-def select(scores, probs, root):
+def select(scores, probs, root, *, top_n=179):
     ranked = scores.merge(probs, on=KEY, how="left", validate="1:1")
     ranked["short_probability"] = np.nan
     ranked = attach_calibration_auc(ranked, root)
-    settings = PerSymbolSelection(oracle_top_n=179, long_top_n=10, min_long_probability=0.5, min_long_auc=0.5)
+    settings = PerSymbolSelection(oracle_top_n=top_n, long_top_n=10, min_long_probability=0.5, min_long_auc=0.5)
     return select_per_symbol(ranked, settings, apply_anti_sl=False)
 
 

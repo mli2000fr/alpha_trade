@@ -10854,3 +10854,19 @@ Le [protocole de validation E110 des 30 portefeuilles](../backtesting/us_e110_ro
 ## 2027-01-01 — E127 · Réentraînement US sur 1 786 titres et décision de remplacement
 
 [Rapport](../backtesting/us_e127_20270101/README.md) et [comparateur des 32 portefeuilles](../backtesting/us_e127_20270101/comparaison.html). Le candidat caa8e0 est entraîné jusqu’au 31 décembre 2026 sur les cours corrigés. Les années 2021–2025 sont communes. Sur 199 séances de signaux en 2026, 16 comptes font mieux et 23 subissent un repli plus profond. B29 passe de −5,37 % à −9,55 %. L’avantage observé avec un nouveau départ à 5 000 USD ne se maintient pas avec le capital accumulé. Conserver f84316 actif et la validation E110 existante. Le contrôle complémentaire sans SNEX confirme la décision.
+
+## 2027-01-01 — E128 · Audit des fractionnements sur 1 786 titres US
+
+[Rapport et sources](../backtesting/us_e128_20270101/README.md) · [Couverture par titre](../backtesting/us_e128_20270101/univers.csv) · [Cibles à dix séances](../backtesting/us_e128_20270101/cibles.csv). L’harmonisation expérimentale de six titres inverse 31 résultats LONG et change 88 classements binaires Oracle. Les ruptures sur SNEX et ATRO affectent aussi les simulations. Avec onze exclusions rétrospectives, le candidat dépasse la référence sur 13 comptes sur 32. Conserver f84316 et contrôler les prix et les volumes avant réentraînement. Aucun changement de la base ni des portefeuilles.
+
+## 2027-01-01 — E129 · Correction des 11 séries et audit de l’univers US
+
+[Rapport, contrôles et sauvegarde](../backtesting/us_e129_20270101/README.md) · [1 786 titres](../backtesting/us_e129_20270101/univers.csv) · [Volumes à vérifier](../backtesting/us_e129_20270101/volumes_prioritaires.csv). Correction transactionnelle des deux tables locales sur 11 titres, avec 72 inversions de cibles LONG à dix séances. Les nouveaux entraînements Oracle parcours contrôlent les régressions et produisent un rapport de qualité. L’audit signale 67 autres titres à contrôler pour les volumes et 160 historiques arrêtés avant fin décembre. Le 19 octobre, 1 646 titres ont une barre sur les 1 661 nécessaires. Aucun modèle réentraîné ou activé, aucun changement des portefeuilles.
+
+## 2027-01-01 — E130 · Univers US compatible avec Alpaca SIP
+
+[Rapport et méthode](../backtesting/us_e130_20270101/README.md) · [95 OTC](../backtesting/us_e130_20270101/otc_95.csv) · [65 autres historiques](../backtesting/us_e130_20270101/autres_65.csv) · [Contrôles 2026](../backtesting/us_e130_20270101/couverture_2026.csv). Les deux listes opérationnelles passent de 1 786 à 1 626 titres. Avec le seuil commun de 93 %, les variables des deux modèles couvrent 251 séances sur 251 contre 199 auparavant. Mesure rétrospective avec biais de survivance, sans conclusion de rentabilité. Historiques conservés, aucun nouvel entraînement ou ordre.
+
+## 2027-01-01 — E131 · Réentraînement sur les 1 626 titres E130
+
+[Rapport](../backtesting/us_e131_20270101/README.md) · [Courbes](../backtesting/us_e131_20270101/comparaison.html) · [Contrôle à 163 places](../backtesting/us_e131_20270101/effets.csv). Le candidat 5a75ad est entraîné et transférable. Pour 5 000 USD au départ en 2026, B29 clôture à 4 259 USD contre 4 830 USD et 29 des 32 comptes reculent. Maintenir f84316 en exploitation. La signature E110 et le contrat E53 empêchent une substitution transparente.

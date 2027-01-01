@@ -46,7 +46,7 @@ intraday_backfill:
   account_id: default  # Clés du compte principal via le registre Alpaca existant.
 
 oracle_path:
-  min_prediction_coverage_ratio: 0.93  # Inférence du bundle : 30/32 titres suffisent ; cible d'entraînement inchangée.
+  min_prediction_coverage_ratio: 0.93  # Collecte US, prédiction et seuil par défaut du backtest. Cibles d'entraînement inchangées.
   directional:
     enabled: true  # Défaut de la case bundle parcours ; les anciens batches restent inchangés.
     oracle_top_fraction: 0.10  # Nouveaux entraînements : résolu sur l'univers complet, puis figé dans le modèle.

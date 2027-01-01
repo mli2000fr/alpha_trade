@@ -4,14 +4,14 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from common.universe_files import US_RETIRED_SYMBOLS, load_universe_file_symbols, matches_us_model_universe
+from common.universe_files import E126_EXCLUSIONS, US_RETIRED_SYMBOLS, load_universe_file_symbols, matches_us_model_universe
 from scripts.research.us_e126_audit import changes
 from scripts.research.us_e126_modeles import scenario
 from scripts.research.us_e126_replay import REMOVED, filtered
 
 
 def test_current_us_files_and_frozen_source():
-    assert US_RETIRED_SYMBOLS == REMOVED == {"DD", "MLI"}
+    assert E126_EXCLUSIONS == REMOVED == {"DD", "MLI"}
     for folder in ["univers", "univers_batch", "univers_bis"]:
         for path in (Path("config") / folder).glob("*.txt"):
             raw = path.read_text(encoding="utf-8-sig")
@@ -21,7 +21,7 @@ def test_current_us_files_and_frozen_source():
     assert len(set(old)) == 1788
     for folder in ["univers", "univers_batch"]:
         symbols = load_universe_file_symbols(f"universe-file:config/{folder}/univers_filtred_tradable.txt")
-        assert symbols == [s for s in old if s not in REMOVED] and len(symbols) == 1786
+        assert symbols == [s for s in old if s not in US_RETIRED_SYMBOLS] and len(symbols) == 1626
         assert matches_us_model_universe(symbols, old)
         assert not matches_us_model_universe(symbols[1:], old)
         assert not matches_us_model_universe([*symbols, "UNKNOWN"], old)

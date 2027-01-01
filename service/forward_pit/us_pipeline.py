@@ -76,12 +76,13 @@ def execution_options(options, policy, steps):
 def collection_options(options, cfg, day):
     """Pin collection windows to the session, not the wall clock after midnight."""
     from common.universe_files import universe_file_source_from_path
+    from modelFactory.oracle_path.predict import prediction_coverage_ratio
     values = {}
     bars = cfg.get('bars_collection') or {}
     values.update(eodhd_import_target_date=day.isoformat(),
                   eodhd_import_require_target_coverage=True,
                   eodhd_import_wait_for_publication=True,
-                  eodhd_import_min_target_coverage=float(bars.get('min_coverage_ratio', .95)),
+                  eodhd_import_min_target_coverage=prediction_coverage_ratio(),
                   eodhd_import_benchmark_symbol=str(bars.get('benchmark_symbol', 'SPY')))
     shared_file = cfg.get('symbols_file')
     if shared_file:

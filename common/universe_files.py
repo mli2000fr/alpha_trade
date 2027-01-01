@@ -17,8 +17,23 @@ UNIVERSE_CONFIG_ROOT = Path("config")
 UNIVERSE_FILE_SOURCE_PREFIX = "universe-file:"
 LEGACY_TICKET_SOURCE = "ticket-recherche"
 DEFAULT_UNIVERSE_FILENAME = "univers_filtred_tradable.txt"
-# E126. Applies to US entry candidates, never to the management of existing positions.
-US_RETIRED_SYMBOLS = frozenset({"DD", "MLI"})
+# E126 and E130. Does not govern exits, price research or historical account records.
+E126_EXCLUSIONS = frozenset({"DD", "MLI"})
+US_SIP_EXCLUSIONS = frozenset(
+    (Path(__file__).resolve().parents[1] / "config/data_quality/us_sip_exclusions.txt")
+    .read_text(encoding="utf-8-sig").split()
+)
+US_RETIRED_SYMBOLS = E126_EXCLUSIONS | US_SIP_EXCLUSIONS
+
+
+def us_coverage_symbols(model_symbols, *, eligible=None):
+    """Fixed US scope. Only current PAPER may also supply a verified account roster."""
+    names = set(model_symbols) - US_RETIRED_SYMBOLS
+    if eligible is not None:
+        names.intersection_update(eligible)
+    if not names:
+        raise ValueError("Aucun titre compatible dans l’univers de couverture US")
+    return sorted(names)
 
 
 def matches_us_model_universe(symbols, model_symbols):
@@ -244,7 +259,9 @@ def load_universe_file_symbols(
     symbols: list[str] = []
     seen: set[str] = set()
     if path.parent.name in {"univers", "univers_batch", "univers_bis"}:
-        seen.update(US_RETIRED_SYMBOLS)
+        seen.update(E126_EXCLUSIONS)
+        if path.name.casefold() == DEFAULT_UNIVERSE_FILENAME:
+            seen.update(US_SIP_EXCLUSIONS)
     raw = path.read_text(encoding="utf-8-sig")
     for line in raw.splitlines():
         content = line.split("#", 1)[0]

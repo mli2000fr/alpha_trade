@@ -192,10 +192,19 @@ def prediction_coverage_ratio():
     return float(value)
 
 
+def coverage_minimum(size, protocol, ratio, *, top_n=0):
+    import math
+    if not size or not 0 < ratio <= 1:
+        raise ValueError("Couverture Oracle invalide")
+    return max(int(protocol.get('min_daily_universe',20)),
+               int(protocol.get('directional_contract',{}).get('oracle_top_n',20)),
+               top_n, math.ceil(size * ratio))
+
+
 def validate_prediction_coverage(features, universe, days, protocol, ratio):
-    minimum=max(int(protocol.get('min_daily_universe',20)),
-        int(protocol.get('directional_contract',{}).get('oracle_top_n',20)),
-        int(np.ceil(len(universe)*ratio)))
+    from common.universe_files import us_coverage_symbols
+    universe = us_coverage_symbols(universe)
+    minimum = coverage_minimum(len(universe), protocol, ratio)
     failures=[]
     for day in days:
         observed=set(features.loc[features.date.eq(pd.Timestamp(day)),'symbol']) & set(universe)
@@ -286,6 +295,10 @@ def predict_oracle_path_history(engine, batch_id, start_date, end_date, *, artif
         if not enabled(protocol) or wanted != set(universe):
             raise ValueError('Couverture PAPER : bundle et univers complet requis')
         coverage_universe = validate(paper_serving_coverage, universe, sessions)
+    if enabled(protocol):
+        from common.universe_files import us_coverage_symbols
+        coverage_universe = us_coverage_symbols(coverage_universe)
+        wanted = set(us_coverage_symbols(wanted))
     # Preflight the entire range before writing: never use a future first fold.
     schedule = {day: select_fold(day, folds) for day in sessions}
     columns = profile['feature_columns']
@@ -297,6 +310,7 @@ def predict_oracle_path_history(engine, batch_id, start_date, end_date, *, artif
     cache, persisted, observed = {}, 0, set()
     for offset in range(0, len(sessions), max(1, int(persist_chunk_dates))):
         chunk = sessions[offset:offset+max(1, int(persist_chunk_dates))]
+        # Preserve the frozen feature basis. Only the retained rows reach model inference.
         features = build_inference_features(engine, universe, str(chunk[0].date()), str(chunk[-1].date()),
             profile['generator_options'])
         if features.empty or set(columns)-set(features):
@@ -356,6 +370,7 @@ def predict_oracle_path_history(engine, batch_id, start_date, end_date, *, artif
         n_symbols=len(observed), target=protocol['target'], horizon=trained_horizon, directional=enabled(protocol),
         min_prediction_coverage_ratio=coverage_ratio,
         **(dict(p2_rows=p2_rows,p2_unavailable=p2_missing,p2_failed_chunks=p2_failures) if with_p2 else {}),
-        coverage_scope='model_universe' if paper_serving_coverage is None else paper_serving_coverage['scope'],
+        coverage_scope=(paper_serving_coverage['scope'] if paper_serving_coverage is not None else
+                        'us_sip_universe' if len(coverage_universe) != len(universe) else 'model_universe'),
         coverage_universe_count=len(coverage_universe), model_universe_count=len(universe),
         selection_policy='ORACLE_TOP_N_THEN_LONG_TOP_N' if enabled(protocol) else 'AMPLITUDE_ONLY')

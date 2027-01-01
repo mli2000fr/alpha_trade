@@ -179,7 +179,8 @@ def drawdown(nav, initial):
     return (nav / nav.cummax().clip(lower=initial, axis=1) - 1).min()
 
 
-def audit(arm, case):
+def audit(arm, case, *, fresh_start=False):
+    fresh_start = fresh_start or case == "depart2026"
     path = WORK / arm / case
     nav, extra = [pd.read_csv(path / name, index_col="date", parse_dates=True) for name in ("nav.csv", "extra.csv")]
     pd.testing.assert_index_equal(nav.index, extra.index)
@@ -190,7 +191,7 @@ def audit(arm, case):
     assert np.isfinite(nav).all().all() and (nav > 0).all().all()
     assert nav.index.is_unique and nav.index.is_monotonic_increasing
     assert nav.index[-1] == DATES[-1] and nav.index[0] == (
-        DATES[0] if case == "depart2026" else pd.Timestamp("2021-01-04"))
+        DATES[0] if fresh_start else pd.Timestamp("2021-01-04"))
     assert np.array_equal(nav["E28-B29"], nav[B29])
     assert not orders.symbol.isin(EXCLUDED | {"SATS", "EXPI"}).any()
     assert orders.qty.gt(0).all() and orders.qty.mod(1).eq(0).all()
@@ -201,7 +202,7 @@ def audit(arm, case):
     error = (nav.iloc[-1] - CAPITAL - pnl).abs()
     assert error.max() < .01, error
     initial = pd.Series(float(CAPITAL), index=nav.columns)
-    start = nav.loc[:"2025"].iloc[-1] if case != "depart2026" else initial
+    start = initial if fresh_start else nav.loc[:"2025"].iloc[-1]
     annual = nav.groupby(nav.index.year).last().pct_change()
     annual.iloc[0] = nav.groupby(nav.index.year).last().iloc[0] / CAPITAL - 1
     results = pd.DataFrame({
@@ -264,7 +265,7 @@ def summary(case, result):
                 b29_points=row.ecart_points_2026, b29_points_repli=row.ecart_points_repli_2026)
 
 
-def html(runs):
+def html(runs, *, template_name="us_e127_template.html"):
     payload = {}
     for case, (result, a, b) in runs.items():
         payload[case] = {
@@ -272,7 +273,7 @@ def html(runs):
             "series": {name: [frame[name].round(2).tolist() for frame in (a, b)] for name in a},
             "rows": json.loads(result.reset_index().to_json(orient="records", double_precision=8)),
         }
-    template = Path(__file__).with_name("us_e127_template.html").read_text(encoding="utf-8")
+    template = Path(__file__).with_name(template_name).read_text(encoding="utf-8")
     page = template.replace("__PAYLOAD__", json.dumps(payload, allow_nan=False, separators=(",", ":")))
     (DOC / "comparaison.html").write_text(page, encoding="utf-8")
 

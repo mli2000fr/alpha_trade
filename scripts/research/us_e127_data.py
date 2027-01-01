@@ -169,7 +169,7 @@ def oracle(arm):
     return scores[~scores.symbol.isin(EXCLUDED)].copy()
 
 
-def rank(arm):
+def rank(arm, *, top_n=179):
     from modelFactory.oracle_path import directional
     from modelFactory.oracle_path.directional_metrics import predict as probability
     from scripts.research.us_e51_inputs import select
@@ -179,7 +179,7 @@ def rank(arm):
     manifest, _ = directional.load_manifest(root)
     selector = directional.ModelSelector(manifest)
     needed = scores.sort_values(["date", "proba_extreme", "symbol"], ascending=[True, False, True])
-    names = set(needed.groupby("date").head(179).symbol)
+    names = set(needed.groupby("date").head(top_n).symbol)
     features = pd.read_parquet(WORK / "panel")
     rows = []
     for s, f in features[features.symbol.isin(names)].groupby("symbol"):
@@ -194,11 +194,11 @@ def rank(arm):
         rows.append(f[KEY].assign(long_probability=probability(weights, f), long_model_sha256=m["sha256"]))
     daily = pd.concat(rows, ignore_index=True)
     daily.to_parquet(WORK / arm / "long.parquet", index=False)
-    pool = needed.groupby("date").head(179)[KEY]
-    ranks = select(scores, daily.merge(pool, on=KEY, validate="1:1"), root)
+    pool = needed.groupby("date").head(top_n)[KEY]
+    ranks = select(scores, daily.merge(pool, on=KEY, validate="1:1"), root, top_n=top_n)
     ranks.to_parquet(WORK / arm / "ranks.parquet", index=False)
-    x = ranks[ranks.oracle_rank.le(179)].copy()
-    assert x.groupby("date").size().eq(179).all()
+    x = ranks[ranks.oracle_rank.le(top_n)].copy()
+    assert x.groupby("date").size().eq(top_n).all()
     assert x.selected.eq(x.long_rank.le(10) & x.long_probability.gt(.5) & x.long_auc.ge(.5)).all()
     x["long_auc_available_date"] = pd.to_datetime(x.long_auc_available_date)
     assert (x.loc[x.selected, "long_auc_available_date"] < x.loc[x.selected, "date"]).all()

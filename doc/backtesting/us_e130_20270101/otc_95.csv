@@ -1,0 +1,96 @@
+﻿symbol;groupe;marche;dernier_cours;statut_alpaca;negociable_paper;motif;operations;date_operation;autre_code;autre_deja_dans_univers;autre_actif_negociable;dernier_sip_positif_depuis_19_octobre;lignes_sans_volume_apres_fin;imports_sans_barre;observations_alpaca;nom_alpaca;id_actif;marche_alpaca;fractionnable;achat_sur_marge;vente_a_decouvert
+AAGIY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;AIA Group, Ltd. Sponsored American Depository Receipt (Hong Kong);7fb993c9-289e-42d8-8285-95cf09796194;OTC;True;False;True
+ADDYY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;adidas AG Sponsored ADR (Germany);f4f63c59-1013-424c-be0d-d9f262182ad3;OTC;True;False;True
+ADRNY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;KONINKLIJKE AHOLD DELHAIZE N V SPONSORED ADR NEW (Netherlands);f9dbbe13-ccac-4481-9dd8-c77f7d652841;OTC;True;False;True
+ADYEY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Adyen N.V. Unsponsored ADR (Netherlands);1f29d295-0b19-4ed9-8255-8ccc296acf0d;OTC;True;False;True
+AKZOY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Akzo Nobel N.V. American Depositary Receipts - Sponsored;4540255f-7d70-4828-b4f9-a0aa06355caa;OTC;True;False;False
+ALIZY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Allianz SE Unsponsored ADR (Germany);1a952698-7916-45d1-a7a6-41151161cd43;OTC;True;False;True
+ASAZY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Assa Abloy AB Unsponsored ADR (Sweden);c0e45ea1-d14a-4927-a854-5540000e8ec1;OTC;True;False;False
+ATEYY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Advantest Corporation American Depositary Receipts - Sponsored (Japan);525ba6b7-7390-4cc4-8549-af51f8684b10;OTC;True;False;True
+ATLKY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Atlas Copco Ab Sponsored ADR repstg Class A;9e6b526e-6096-46dd-b69b-42d0d8a049e2;OTC;True;False;False
+BAESY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;BAE SYSTEMS plc Sponsored ADR;2afb9151-376b-4b24-bf45-f3cb61f90748;OTC;True;False;True
+BKRKY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Bank Rakyat Indonesia Unsponsored ADR Rep Shs B (Indonesia);7d30a3e1-f828-42d8-9b29-e7f767183cac;OTC;True;False;False
+BURBY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Burberry Group Plc Sponsored ADR;4ed3cb2c-2240-48d3-b6ca-eed3f20452f1;OTC;True;False;False
+BZLFY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;BUNZL PLC SPONSORED ADR NEW (United Kingdom);4b7259f4-8751-4742-8510-28467a84de19;OTC;True;False;False
+CABGY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Carlsberg AS Sponsored ADR Representing Class B Shares (Denmark);0fa4266f-b56b-4aee-9461-e525e545abef;OTC;True;False;False
+CFRUY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Compagnie Financiere Richemont Unsponsored ADR (Switzerland);977d7dda-0add-42ff-b399-3c6107551027;OTC;True;False;True
+CHGCY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Chugai Pharmaceutical Ltd Unsponsored ADR (Japan);20f715fb-dfdd-4285-b4ca-d77c39029f1f;OTC;True;False;True
+CJPRY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Central Japan Railway Co Unsponsored ADR (Japan);631a349c-7559-48fd-b151-599d17fdd82f;OTC;True;False;True
+CLPBY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Coloplast AS American Depositary Receipts - Sponsored;0e28cf08-de12-47ed-90a2-20c5def65e9f;OTC;True;False;False
+CMPGY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Compass Group Plc American Depositary Receipts - Sponsored;4a98501d-815b-44f5-a461-fb7ea5d4053c;OTC;True;False;True
+COVTY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;cash_mergers;2026-11-30;;;;;0;28;f80572dd-3919-4de4-abd1-f26c0cc6c8ab;Covestro AG ADR - Sponsored (Germany);37153a38-3223-4b66-a443-8b3c6b75a257;OTC;True;False;False
+CSLLY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Csl Ltd SPONSORED ADR (Australia);66e98600-22c5-4eda-b580-8438ea8cd2c5;OTC;True;False;False
+DANOY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Danone Sponsored ADR (France);53c838b2-26b7-4d9b-ba07-38a861a16a29;OTC;False;False;False
+DBOEY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;DEUTSCHE BOERSE ADR - Unsponsored (Germany);2f3a4ae9-3ba9-40b5-89a7-23ba80601110;OTC;True;False;True
+DHLGY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;DHL AG  SPONSORED ADR American Depositary Receipts - Sponsored;b5759b5b-b983-4932-8373-79abf4629b04;OTC;True;False;False
+DKILY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Daikin Inds Ltd Unsponsored ADR (Japan);fa9d5601-6b44-4c2d-9d2a-36e7da2798a3;OTC;True;False;False
+DNBBY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;DNB BK ASA SPONSORED ADR (Norway);6539bba9-70a7-4879-8438-ccbf53f3161e;OTC;True;False;True
+DNNGY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Orsted A/S American Depositary Receipts - Unsponsored;51064145-06fe-4973-ac90-b8172a900040;OTC;True;False;False
+DNZOY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Denso Corp Ltd Ord American Depositary Shares;7c6dffa9-383e-45b9-990f-773b4e70a3b9;OTC;True;False;True
+DSDVY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;DSV A/S ADR - Unsponsored (Denmark);f8816df1-857d-4d44-bab2-e55cb5a5969c;OTC;True;False;False
+DSNKY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;DAIICHI SANKYO CO LTD SPONSORED ADR (Japan);1f1447e5-3b92-4faa-b312-2e8bf789f8e8;OTC;True;False;True
+DTEGY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;DEUTSCHE TELEKOM AG SPONSORED ADR  (Germany);6bc09ee8-aaa4-4112-b0a0-f52d8d276415;OTC;True;False;True
+DWAHY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Daiwa House Ind Ltd American Depositary Shares;76cd69be-7c4d-4e3f-a376-7dd59ea17239;OTC;True;False;True
+EADSY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;AIRBUS SE ADR - Unsponsored (Netherlands);ee46114f-03a7-42aa-9375-1d931acd2609;OTC;False;False;True
+ENGIY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;ENGIE  S A SPONSORED ADR (France);978ce876-be48-411d-a3a2-53c9807871e4;OTC;False;False;False
+EVVTY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Evolution AB American Depositary Receipts - Unsponsored;d0e67a90-e821-421b-9478-d1b3e524d27c;OTC;True;False;True
+EXPGY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Experian Plc Sponsored ADR (UK);0be8730e-b79c-4dde-a7b3-c8dfa5b1c7d5;OTC;True;False;True
+FANUY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Fanuc Corporation Unsponsored ADR (Japan);38fc8ee4-a769-430e-bffb-0418569e74e7;OTC;True;False;True
+FJTSY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;FUJITSU LTD ADR 5 COM - Unsponsored (Japan);1608b8c3-7f31-42ca-b212-d8e4235f1668;OTC;True;False;True
+GBOOY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Grupo Financiero Banorte, S.A.B. De C.V Sponsored ADR (Mexico);6b9bd5cf-ae2e-49b2-884d-b2745f9c6d9c;OTC;True;False;False
+GLNCY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;GLENCORE PLC American Depositary Receipts - Unsponsored;3120303f-661e-49cc-8f6b-2563f28deceb;OTC;True;False;True
+HEINY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Heineken Nv Sponsored ADR (Netherlands);33c1ef44-31bd-4694-8056-be175d9f322c;OTC;True;False;True
+HENKY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;HENKEL AG & CO KGAA SPONSORED ADR REPSTG ORD SHS (Germany);f73a1505-8c8b-4787-b647-e6a7c96db64d;OTC;True;False;True
+HKXCY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;HONG KONG EXCHANGES & CLEARING LTD ADR - Unsponsored (Hong Kong);590a5606-9552-4746-b463-2f744b60d917;OTC;True;False;True
+HTHIY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Hitachi, Ltd. American Depositary Shares;fd9a410b-516b-455f-aae8-d1777d527f4e;OTC;True;False;True
+IBDRY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Iberdrola Sa Sponsored ADR (Spain);d947fa5b-4671-409e-91a5-64eea844b38c;OTC;False;False;True
+IDEXY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Industria De Diseno Textil Inditex Sa Unsponsored ADR (Spain);45a7604f-a520-404f-b4f3-93a11b15b4a0;OTC;False;False;True
+IFNNY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Infineon Technologies AG;9e6466a5-9162-4ca3-a74e-a00ae5ad8ed0;OTC;True;False;True
+IMBBY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Imperial Brands PLC American Depositary Receipts - Sponsored;692d4abf-70c2-411e-824d-29f1acc72a05;OTC;True;False;True
+ISNPY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Intesa Sanpaolo S.P.A. Sponsored ADR (Italy);75458743-4c22-4989-86f7-4a1e37ae485e;OTC;False;False;True
+JBAXY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Julius Baer Group Ltd Unsponsored ADR (Switzerland);3e6ecc67-e9c1-4578-80ae-e37240e6e857;OTC;True;False;False
+KDDIY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;KDDI Corporation Unsponsored ADR (Japan);efab86a1-353d-4e42-81da-6a45cf8d796f;OTC;True;False;True
+KMTUY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Komatsu Ltd Ord American Depositary Shares;f474f014-5a01-4144-b903-c158f22b2147;OTC;True;False;False
+LGRDY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;LEGRAND SA Unsponsored ADR (France);6cd01924-48c5-4ef1-a554-034d5f56cc25;OTC;False;False;False
+LNVGY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Lenovo Group Ltd Sponsored ADR (Hong Kong);f1846ac2-a17f-408b-a54e-52bcdb74132d;OTC;True;False;True
+LSRCY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;LASERTEC CORP ADR - Unsponsored (Japan);131a1f68-da38-4cbd-93a6-bb618508bc00;OTC;True;False;False
+LVMUY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;LVMH MOET HENNESSY LOUIS VUITTON ADR - Unsponsored (France);5efc4fa3-1e4c-4463-8b67-61be135db746;OTC;True;False;True
+MBGYY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Mercedes-Benz Group AG American Depositary Receipts - Unsponsored;42a91367-99a8-4329-8f33-fad95c511964;OTC;True;False;False
+MGDDY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Michelin Compagnie Generale des Etablissements Michelin Unsponsored ADR representing Nom Shares (France);1e89cb71-5df2-4543-b88b-d303d0d7ba41;OTC;False;False;True
+MIELY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Mitsubishi Electric Corp ADR;d92677e5-a020-4548-9296-2649e076683e;OTC;True;False;True
+MURGY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Muenchener Re Group AG Unsponsored ADR (Germany);64e13aee-bc01-4a37-8f21-e611185530e1;OTC;True;False;False
+NDEKY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;NITTO DENKO CORP American Depositary Receipts - Unsponsored (Japan);7bcdaa49-225e-43b0-9e0c-e3f784db71fb;OTC;False;False;True
+NGLOY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Anglo American plc American Depositary Receipts - Sponsored;91d9e6e7-cdf2-455a-9f1d-98a524239316;OTC;True;False;False
+NRDBY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;NORDEA BK ABP SPONSORED ADR (Finland);feaceb9d-2577-4d87-9edd-251cc4962ec7;OTC;False;False;False
+NSRGY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;NESTLE S A SPONSORED ADR REPSTG REG SH (Switzerland);b048be3b-8d92-4fd8-960d-61fc72d6231e;OTC;True;False;True
+NTDOY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;NINTENDO LTD ADR - Unsponsored (Japan);db00f631-985c-beec-f47f-02b2286675c0;OTC;True;False;True
+NTTYY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;NTT, Inc. American Depositary Shares - Sponsored;5da672c0-bcb4-4b41-83f1-705622dfe3e8;OTC;True;False;False
+OMRNY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Omron Corporation Sponsored American Depositary Shares;3a22f847-9657-48ba-8175-283900d38d7c;OTC;True;False;True
+PBCRY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;PT BANK CENTRAL ASIA TBK ADR - Unsponsored (Indonesia);f0b3901a-7fa5-4209-bc23-d599e03bb95a;OTC;True;False;False
+PPERY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;PT Bank Mandiri Persero TBK Unsponsored ADR (Indonesia);6500160d-9b77-468a-9edc-adacf4671dd9;OTC;True;False;False
+RBGLY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;RECKITT BENCKISER GROUP PLC SPONSORED ADR NEW (United Kingdom);9dfbd28b-67db-4b53-97f9-f6ce0982a656;OTC;True;False;True
+RCRUY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Recruit Holdings Co. Ltd. American Depositary Receipts - Unsponsored;bcfe2ec4-bd13-4d06-a544-f2d26843a05d;OTC;True;False;True
+RHHBY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Roche Holdings AG Basel American Depositary Shares;58408758-e20d-4a78-a2ca-82fccd25c4cb;OTC;True;False;True
+SBGSY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;SCHNEIDER ELEC SA ADR - Unsponsored (France);7d610553-f35c-4019-bba8-53d47e967864;OTC;False;False;True
+SDVKY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Sandvik A B Sponsored ADR (Sweden);8b4acd8c-bc3d-4df2-826d-45b3e0e2e4b6;OTC;True;False;True
+SHECY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Shin-Etsu Chemical Co Ltd Unsponsored ADR (Japan);ac273c4b-d70a-4d77-bbbb-c09d14c3ab8a;OTC;True;False;True
+SIEGY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;SIEMENS AG SPONSORED ADR (Germany);df98fc69-2847-4355-83da-a46a67f89f80;OTC;True;False;True
+SKHHY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Sonic Healthcare Ltd American Depositary Receipts - Sponsored;a3563483-6f70-46b6-afb7-3af6dfc0e53e;OTC;True;False;False
+SMCAY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;SMC Corp Japan SPONSORED ADR (Japan);7947218b-1361-4909-88d8-7336ec664f7b;OTC;True;False;False
+SPKKY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;SPARK NEW ZEALAND LTD ADR - Sponsored (New Zealand);de96f81f-342c-4832-b99b-d1d82e345c27;OTC;True;False;False
+SSDOY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Shiseido Co Ltd Ord American Depositary Shares;c11fdad8-809d-4eb9-9963-5f451049eec8;OTC;True;False;False
+SSMXY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Sysmex Corporation Unsponsored ADR (Japan);2d4e0511-8759-4957-bb20-a066777aee6a;OTC;False;False;False
+SVNDY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;SEVEN & I HLDGS CO LTD ADR - Unsponsored (Japan);b0fa58e1-e4ed-4b6c-b587-9c661065d270;OTC;True;False;False
+SXYAY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;SIKA AG American Depositary Share (Switzerland);8bc2e3a7-088f-4208-81d9-3894095f386a;OTC;True;False;False
+SYIEY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Symrise Ag Unsponsored ADR (Germany);9dc026ab-203e-4e6e-93a7-6bfbcacafbe8;OTC;True;False;False
+TCEHY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Tencent Holdings Limited Unsponsored ADR Representing B Shares (Cayman Islands);77d79244-e4e1-46ad-ae35-86df4454e958;OTC;True;False;True
+TKOMY;95_OTC;OTCM;2026-10-16;active;False;non négociable;;;;;;;0;28;;Tokio Marine Holdings, Inc. Sponsored ADR (Japan);ba9e782b-c8ad-47a6-bb2e-ebba13e79afc;OTC;True;False;False
+TSCDY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;TESCO PLC American Depositary Receipts - Sponsored;ffcf74c0-abc4-485e-9304-c527ed157ee5;OTC;True;False;False
+TTDKY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;TDK CORP American Depositary Receipts - Sponsored (Japan);ddc88858-ebda-48a5-86ad-29ece91ee57b;OTC;True;False;False
+TTNDY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Techtronic Industries Company Ltd American Depositary Shares;61f04be8-2220-426c-90e0-81de0aa78ae1;OTC;True;False;True
+UNCRY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Unicredito SPA American Depositary Receipts - Unsponsored (Italy);c17ddcfe-0cec-469c-b7c9-d90edea7f49c;OTC;False;False;False
+VWAGY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Volkswagen A G Unsponsored ADR Represent 1/10th Sh;39418c62-89e9-4f8d-a7a2-03df9979fb03;OTC;True;False;False
+VWAPY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Volkswagen A G Unsponsored ADR Representing 10:1 Pref Shes;9e534969-30c0-429c-b932-714ac31c65b6;OTC;True;False;False
+WMMVY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Wal-mart de Mexico S A B de C V Sponsored ADR representing Series V Shares (Mexico);3435c97b-f472-4e19-9911-918b5d2d6ac2;OTC;True;False;True
+XIACY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Xiaomi Corporation American Depositary Receipts - Unsponsored;4d388941-cf8e-4c82-9284-3f02181f598e;OTC;True;False;True
+ZURVY;95_OTC;OTCM;2026-10-16;active;True;flux OTC non souscrit;;;;;;;0;28;;Zurich Insurance Group Limited Sponsored American Depositary Shares;7f76608d-e87b-4dc6-b018-a30655c0f15b;OTC;True;False;True
